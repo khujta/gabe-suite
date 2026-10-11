@@ -123,7 +123,8 @@
         pfFld(t, xStation("table:" + q[1], 13, tc.ec || EX.col.kind.model) || xSvg("model", 13, tc.ec || EX.col.kind.model), q[1], pfChip(rw.toUpperCase(), EX.col.rw[rw]), tc.model || null).setAttribute("data-table", q[1]); }); }
     if ((o.calls || []).length) { var t2 = pfTab(b, [PF.cols.calls, PF.cols.role, PF.cols.lines], o.calls.length, L, null, "calls", PF.sec.calls);
       o.calls.forEach(function (q) { var K = xT(q[0]), cc = EX.cat[K] || {}, col = EX.col.role[cc.role] || "var(--muted)";
-        pfFld(t2, xSvg("function", 13, col), xFnName(K) || PF.none, cc.role ? pfChip(cc.role, col) : null, cc.lines != null ? String(cc.lines) : null).setAttribute("data-call", xFnName(K) || ""); }); } }
+        pfFld(t2, xSvg("function", 13, col), xFnName(K) || PF.none, cc.role ? pfChip(cc.role, col) : null, cc.lines != null ? String(cc.lines) : null).setAttribute("data-call", xFnName(K) || ""); }); }
+    pfPatSec(b, "fn", c, it); }   /* D-104 */
 
   /* ── the ENDING (the command panel's Exit — D-098's sections, now in the frame's record) ── */
   function pfExit(b, c, it, S0, L) { b.classList.add("ptrec"); var F = PW.f, g = XPART.end("icon", c, it, L, 18);
@@ -187,6 +188,7 @@
     pfRow(b, "lives", pfIco("journey", 14, lc), pfChip(xLife(c.dies), lc));
     pfRow(b, "set", "file", c.set); pfRow(b, "by", "function", c.by); pfRow(b, "in", "link", c["in"]);
     pfRow(b, "carrier", "key", c.carrier); pfRow(b, "from", "link", c.from ? c.from.filter(Boolean).join(" ") : null); pfRow(b, "value", "doc", c.expr);
+    pfPatSec(b, "inf", c, it);   /* D-104 */
     if ((o.reads || []).length) { var s = pfSec(b, "reads", PF.sec.reads, o.reads.length); o.reads.forEach(function (q) { pfRow(s, "read", "function", [xT(q[1]) || PF.none].concat(q[0] != null ? [el("span", "pfat", xT(q[0]))] : []), q[2] || PF.none); }); }
     pfLines(b, S0); }
 

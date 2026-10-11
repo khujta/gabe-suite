@@ -233,3 +233,6 @@
 #sec-ex .ptptbl .exptr { grid-template-columns: 30px minmax(0, 1fr); }
 #sec-ex .ptptbl .ptprow .exprn { padding-left: 18px; }
 #sec-ex .expvbox .blk { border: 0; box-shadow: none; padding: 0; background: none; }
+/* D-104 · the pattern part: one chip per pattern, its glyph in the pattern's colour, then "pattern · role" */
+#sec-ex .expat { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
+#sec-ex .expt { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px 0 4px; border: 1px solid color-mix(in srgb, var(--ptc) 55%, transparent); border-radius: 999px; line-height: 1.5; }

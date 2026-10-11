@@ -2934,7 +2934,8 @@
                 "noIn": "No table the bench knows points back. The rest of the database is not in the feed, so this is a floor.",
                 "noUq": "Nothing is latched unique on this table." },
       "sec": { "tables": "tables it touches", "calls": "functions it calls", "proves": "endings it proves", "steps": "what it calls, in order", "lines": "before · checks · gives",
-               "sends": "what it sends", "refresh": "what it refreshes", "screens": "screens that use it", "react": "what it does on each ending", "reads": "read at", "tests": "tests that prove it" },
+               "sends": "what it sends", "refresh": "what it refreshes", "screens": "screens that use it", "react": "what it does on each ending", "reads": "read at", "tests": "tests that prove it",
+               "pat": "patterns it takes part in" },
       "own": "its own branch",
       "rest": "the shared handling",
       "nothing": "nothing",
@@ -3003,7 +3004,8 @@
     "parts": {
       "table": { "icon": { "name": "glyph" }, "rw": { "name": "channel" }, "name": { "name": "name" }, "ent": { "name": "entity" }, "count": { "name": "fields" }, "model": { "name": "class" } },
       "schema": { "icon": { "name": "glyph" }, "dir": { "name": "direction" }, "name": { "name": "name" }, "ent": { "name": "entity" }, "count": { "name": "fields" }, "via": { "name": "where" } },
-      "fn": { "icon": { "name": "glyph" }, "role": { "name": "role" }, "name": { "name": "name" }, "commit": { "name": "commit" }, "file": { "name": "file" }, "count": { "name": "lines" }, "via": { "name": "where" } },
+      "fn": { "icon": { "name": "glyph" }, "role": { "name": "role" }, "name": { "name": "name" }, "commit": { "name": "commit" }, "file": { "name": "file" }, "count": { "name": "lines" }, "via": { "name": "where" },
+              "pat": { "name": "pattern", "plain": "The pattern this function takes part in, and its role there: point at it to read what the pattern is." } },
       "end": {
         "icon": { "name": "glyph", "plain": "The kind of ending, as its glyph." },
         "status": { "name": "status", "plain": "The status the caller gets." },
@@ -3048,7 +3050,8 @@
         "name": { "name": "name", "plain": "The value's name in the code." },
         "ikind": { "name": "kind", "plain": "What kind of value it is, in BY MOMENT's words." },
         "set": { "name": "set by", "plain": "Who sets it, and where." },
-        "count": { "name": "reads", "plain": "How many places read it." } }
+        "count": { "name": "reads", "plain": "How many places read it." },
+        "pat": { "name": "pattern", "plain": "The pattern this value takes part in, and its role there: point at it to read what the pattern is." } }
     },
     "cp": {
       "table": { "icon": "icon", "rw": "chip", "name": "name", "ent": "entity", "count": "count", "model": "model" }
@@ -3276,6 +3279,119 @@
       }
     },
     "copy": { "where": "examples", "on": "on {ep}", "all": "every endpoint", "role": "role {v}" },
+    "pat": {
+      "_about": "D-104, his: \"I had an interview, and I was weak in some fields related to architectures, like MVC, observer, factory, singleton, that kind of thing, and also in the O notation. I was wondering if we can include some of this in the elements somehow.\" A pattern is named from what the code is seen to do — the event bus, a cached function, a FastAPI dependency, a setting that picks a class — never from a name list; Big-O waits for its own reading of loops",
+      "name": "pattern",
+      "p": {
+        "mvc": {
+          "name": "MVC",
+          "plain": "The work kept apart in a model, a view and a controller: the model holds the data and its rules, the view is the shape of what goes back, the controller takes the request and decides.",
+          "roles": {
+            "controller": {
+              "name": "controller",
+              "plain": "It takes the request, asks the model for the data, and hands the result to the view."
+            }
+          }
+        },
+        "observer": {
+          "name": "observer",
+          "plain": "One piece announces that something happened; every piece that signed up for it reacts, and the announcer never knows who they are.",
+          "roles": {
+            "announces": {
+              "name": "announces",
+              "plain": "It announces the event and moves on; it never calls the listeners by name."
+            },
+            "reacts": {
+              "name": "reacts",
+              "plain": "It signed up for the event, and it runs each time the event is announced."
+            },
+            "delivers": {
+              "name": "delivers",
+              "plain": "It keeps the list of who signed up, and runs each of them when an event is announced."
+            }
+          }
+        },
+        "singleton": {
+          "name": "singleton",
+          "plain": "One shared copy: built the first time it is asked for, then handed to everyone who asks, for as long as the server runs.",
+          "roles": {
+            "copy": {
+              "name": "the one copy",
+              "plain": "Every caller gets this same copy; it is built only once."
+            }
+          }
+        },
+        "di": {
+          "name": "dependency injection",
+          "plain": "A function asks for what it needs instead of building it; the framework builds it and hands it in.",
+          "roles": {
+            "handed": {
+              "name": "handed in",
+              "plain": "FastAPI builds it for each request and hands it to whoever asks for it."
+            },
+            "opened": {
+              "name": "opened and closed",
+              "plain": "FastAPI opens it for each request, hands it in, and closes it once the answer is sent."
+            }
+          }
+        },
+        "factory": {
+          "name": "factory",
+          "plain": "One function decides which class to build, so the code that uses the result never names the class.",
+          "roles": {
+            "picks": {
+              "name": "picks the class",
+              "plain": "It reads a setting and builds one of several classes that share one interface."
+            }
+          }
+        },
+        "strategy": {
+          "name": "strategy",
+          "plain": "Several interchangeable versions of one job behind one interface; which one runs is decided outside the code that uses it.",
+          "roles": {
+            "uses": {
+              "name": "uses the interface",
+              "plain": "It calls the interface without knowing which version answers."
+            },
+            "version": {
+              "name": "one version",
+              "plain": "It is one of the interchangeable versions; another can take its place."
+            }
+          }
+        }
+      },
+      "card": {
+        "means": "what it is",
+        "role": "its role",
+        "ev": "event {v}",
+        "to": "who reacts",
+        "by": "announced by {v}",
+        "turn": "runs {i} of {n}",
+        "mates": "also reacting",
+        "drop": "a listener that fails is skipped; the others still run",
+        "port": "interface {v}",
+        "impl": "versions",
+        "when": "chosen when {v}",
+        "others": "other versions",
+        "picker": "picked by {v}", "pickedBy": "picked by",
+        "for": "for {v}",
+        "nOne": "on {n} endpoint",
+        "nMany": "on {n} endpoints",
+        "sec": "read from the request as a security scheme",
+        "how": {
+          "functools-cache": "kept by a cache on the function",
+          "dep-cached": "its builder is cached",
+          "middleware-init": "built when the middleware is created"
+        },
+        "model": "model",
+        "view": "view",
+        "noModel": "no table",
+        "noView": "no answer shape",
+        "setBy": "built by {v}",
+        "seq": "runs them one after another"
+      },
+      "none": "this element takes part in no pattern the code shows"
+    },
     "yn": {
       "_about": "D-091 item 4 (his: for functions, endpoints, gates or any other element, a similar encoding, but maybe in the other corners or with other colours): a yes or no the feed itself records on a kind's marks, offered as an option of that kind's column, off until it is chosen, my pick dashed — never on by default. Built for the three kinds whose marks carry such a fact: a function's write that a commit saves, a test's request that proves an ending, a fork the way takes. `corners` uses the two corners a unique key leaves free; `grey` is another colour. A mark of another nature (a read, a request that only sets up, a check) has no such fact and is never marked.",
       "title": "extra mark: {v}",

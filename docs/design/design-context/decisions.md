@@ -1638,3 +1638,35 @@ Chosen alone (his to correct): the value box beside the name, outside the area s
 frame (its edge bar and padding) left out of the box, so only the part shows; the box on focus too, for the keyboard.
 Proof: full probe 1041 passed · 0 failed (D-100's three portrait tabs re-pinned to four, parts first); the look by real clicks from a
 bench remembered "under" — four titled sections in one row, each preview holding only its part, hide and show round-tripping on both sides.
+
+## D-104 — The patterns an element takes part in: a part on the function and the in-flight value, a card per pattern
+Date: 2026-10-10 · Input: his message after D-103 (dictated), then "go patterns" on my proposal.
+Decision, his: "What I want to do here is that I had an interview, and I was weak in some fields related to architectures, like MVC,
+observer, factory, singleton, that kind of thing, and also in the O notation. I was wondering if we can include some of this in the elements
+somehow." · "go patterns".
+Read as (dictation): "the swing parallel session" = the parallel session (its telemetry work, not this page); "the O notation" = Big-O;
+"the elements" = the bench's element blocks.
+Consequence: (1) a function and an in-flight value gain a part, PATTERN, on line 3 at the right: one chip per pattern the element takes part
+in — the pattern's glyph in its colour, then "pattern · role" (MVC · controller · observer · announces / reacts / delivers · singleton · the
+one copy · dependency injection · handed in / opened and closed · strategy · uses the interface / one version). (2) Each chip hovers its own
+card: what the pattern is in one plain line, what this element does in it, the others in it (the event, who reacts — listeners that share a
+name told apart by their file — the interface, its versions, the condition that picks one, the factory) and the place. (3) The portrait
+gains the section "patterns it takes part in", one row per pattern; each row has its own key, so the parts tab hides one pattern by name.
+(4) The names come from the feed's own facts (`_ae_pat.py`), never from a list of names: the event bus's handlers, a function cached for the
+server's life, a FastAPI dependency, a binding's factory and versions. MVC's controller is the endpoint's handler, its model the endpoint's
+tables, its view the answer's shape. On cooking-complete five of the six show: MVC and observer on post_complete, observer on the bus and on
+both listeners, dependency injection on get_auth_context and on the session and ctx values, strategy on build_auth_context and on both token
+verifiers, singleton on the rate limiter's two stores.
+Found: the factory (get_verifier) has no block on any endpoint. The page's function lists stop at the first dependency: get_auth_context is
+listed, its own dependencies (_resolve_verifier → get_verifier, and get_session) are not. So the factory shows where it acts — a line on the
+strategy cards, "picked by get_verifier", with the factory's glyph and the pill "factory · picks the class".
+Chosen alone (his to correct): line 3 at the right on both kinds; no MVC part on each table and answer shape (every item would carry the same
+chip) — the controller's card names them instead; the six glyphs and colours; MVC's model = every table the endpoint reaches (16 on
+cooking-complete).
+Deferred: Big-O, until he has seen the pattern part — it needs a map arm that reads loops around queries (N+1), a map-side change with its
+own regime (D-063). The function list one dependency deeper, until he asks to see get_verifier as its own block (map-side too).
+Proof: full probe 1047 passed · 0 failed (five D-104 checks by real clicks on cooking-complete — the handler's two chips, the observer and MVC
+cards, the strategy card with its factory line, a listener first of two, the session, the rate limiter's store and a value in no pattern, the
+portrait's section; ten stale pins re-pinned: D-090's function and in-flight copy lines, default rows and region table gain the pattern part,
+nothing else moved, and a chip is read as the part around it). Every pattern card on the 80 endpoints (698) made through the card guard:
+none with an issue, none with a word left unfilled. Build + `--check` current.

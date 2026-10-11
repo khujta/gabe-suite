@@ -531,6 +531,7 @@
       if (c.from) { var fr = fill(XW.tip.inf.from, { k: c.from[0], v: c.from[1] }); F.facts.push(cdFact("from", fr, cdIco("down"), [crV(fr)], null)); } return F; },
     marks: function (S0) { var c = S0.c, x = S0.it.o.reads[S0.ri], mw = x[2] === "middleware", col = EN.life[c.dies] || "var(--muted)", F = crItem(S0, xSvg(mw ? "shield" : "function", 16, col), xT(x[1]) || W.unknown, col);   /* a place that reads it */
       crAt(F, xT(x[0])); F.facts.push(cdFact("read", mw ? CRI.readMw : CRI.readFn, cdIco(mw ? "shield" : "function", col), [crV(mw ? CRI.readMw : CRI.readFn)], null)); return F; } };
+  CDREG.fn.pat = CDREG.inf.pat = cdPatCard;   /* D-104: one card for each pattern chip (_ae-pat.js) */
   /* what a pointer on a region node is: the block it sits in, the region, the part, the item — or the block's own card when no provider serves it */
   /* ══ D-093 · A PART'S OWN CARD (his: "let's make a hover for every one of the items"). A title part whose hover he switches on (look.hov) gets this card: the part's
      glyph, its value in full (the part drawn in its fullest form — a count with its unit, a chip's word, a value without its glyph cut), the part's name at the right;

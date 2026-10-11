@@ -29,6 +29,7 @@ import re
 import subprocess
 from pathlib import Path
 
+import _ae_pat as PAT  # noqa: E402  (D-104: the patterns an element takes part in, named from the feed's own facts)
 import _ae_universe as UNI
 import _ae_truth as TRUTH  # noqa: E402  (merge of the round-1b lanes: the race line said as BY MOMENT says it)
 
@@ -36,6 +37,7 @@ HERE = UNI.HERE
 LAB_HTML, LAB_PANELS, LAB_CSS = HERE / "endpoint-lab.html", HERE / "_lab-ep-panels.js", HERE / "_lab-ep.css"
 PROBE_EPLAB = HERE / "probe-eplab.mjs"
 BENCH_JS, BENCH_CSS = HERE / "_ae-bench.js", HERE / "_ae-bench.css"
+PAT_JS = HERE / "_ae-pat.js"                                      # D-104: the pattern part, its card and its portrait section — inlined after the parts, same scope
 PARTS_JS = HERE / "_ae-parts.js"                                  # D-101: the PARTS tab, a remembered look's new parts, the item's own mark — inlined after the bench, same scope
 KINDS = ("end", "table", "schema", "fn", "test", "gate", "hook", "inf")          # his order (L-23), the columns left to right
 WIDTHS = ["dynamic", "shorter", "compact", "tight"]                     # L-36 → D-087: the default and his three narrower ones, in his order — "full" is gone (the page draws them in _ae-bench.css by data-w, on the element only)
@@ -55,12 +57,13 @@ REGIONS = {
             "check": "title", "code": "title", "marks": "items"},
     "table": {"icon": "head", "rw": "head", "name": "title", "ent": "title", "count": "title", "model": "items", "marks": "items"},
     "schema": {"icon": "head", "dir": "head", "name": "title", "ent": "title", "count": "title", "via": "items", "marks": "items"},
-    "fn": {"icon": "head", "role": "head", "name": "title", "commit": "title", "file": "items", "count": "title", "via": "items", "marks": "items"},
+    "fn": {"icon": "head", "role": "head", "name": "title", "commit": "title", "file": "items", "count": "title", "via": "items", "pat": "items", "marks": "items"},
     "test": {"icon": "head", "state": "head", "cid": "title", "proves": "title", "role": "title", "name": "title", "file": "items", "sends": "title", "asserts": "title", "marks": "items"},
     "gate": {"icon": "head", "role": "head", "cond": "title", "fn": "items", "level": "items", "effect": "title", "via": "items", "count": "title", "marks": "items"},
     "hook": {"icon": "head", "role": "head", "name": "title", "fkind": "title", "sends": "items", "file": "items", "count": "title", "marks": "items"},
-    "inf": {"icon": "head", "life": "head", "name": "title", "ikind": "title", "set": "items", "count": "title", "marks": "items"},
+    "inf": {"icon": "head", "life": "head", "name": "title", "ikind": "title", "set": "items", "count": "title", "pat": "items", "marks": "items"},
 }
+# D-104: a pattern part is `items` too — one card for each pattern the element takes part in (what it is, the element's role, the others in it)
 # D-091 item 4 — a yes/no FACT a kind's marks can carry, each the feed's own (never invented), drawn only as an OPTION of the kind's column (`look.fact`, "off" by default; my pick, dashed, is YN_PICK):
 #   fn   — a table's write mark: a commit on a way saves it (the lab's `committed` bucket of the step that writes it)          → o.ops[i][2] · 1 · 0 · null (a read has no such fact)
 #   test — a request mark: the request PROVES an ending (its `refs` name an exit the code produces, not an ambiguous one)    → call[8] · 1 · 0, on an `act` request only
@@ -68,6 +71,9 @@ REGIONS = {
 # Not built, found: a gate's own check proved by a test (o.tests — one mark, the count badge says it already) · a schema field that carries a rule (f[5] — a schema is not in item 4's list) ·
 # a hook's ending answered in a branch of its own and an in-flight value's read in middleware or a function (both already drawn: paler, and by glyph).
 YN = {"fn": "saved", "test": "proves", "end": "taken"}
+# D-104 — a part the bench adds to a kind the lab registers (the function): the pattern it takes part in, on line 3 at the right (my pick, dashed)
+BENCH_PARTS = {"fn": [{"part": {"key": "pat", "word": "pattern", "ico": "layers", "note": "the pattern this function takes part in, and its role there"},
+                       "row": 2, "side": "r", "size": 12}]}
 YN_VARIANTS = ("off", "corners", "grey")
 YN_PICK = "corners"
 GATE_ROLES = ("limiter", "scheme", "login", "rule", "own", "down", "branch", "catch", "switch")   # EX-4: the feed's own groups
@@ -197,6 +203,11 @@ def lift(types: set) -> dict:
         B = dict(X["cfg"][k]["bk"])
         base = {**shared, **{x: B[x] for x in B if x in shared}} if k == "table" else dict(shared)   # schema · fn: Data's look, as the lab shares it
         L = {**base, **{x: v for x, v in B.items() if x not in shared}, **sq}
+        if k in BENCH_PARTS:                            # D-104: a part the bench adds after the lab's own, drawn where BENCH_PARTS puts it
+            X["parts"][k] = X["parts"][k] + [dict(q["part"]) for q in BENCH_PARTS[k]]
+            for q in BENCH_PARTS[k]:
+                L["rows"][q["row"]][q["side"]] = L["rows"][q["row"]][q["side"]] + [q["part"]["key"]]
+                B["size"][q["part"]["key"]] = q["size"]
         keys = [p["key"] for p in X["parts"][k]]
         L["size"] = dict(B["size"])
         for p in keys:                                  # a part the lab sizes by Data's chip or count (--rw-fs · --cnt-fs) takes that size
@@ -585,6 +596,8 @@ def per_endpoint(L: dict, fj: dict, r: dict, X: dict, phase_stage: dict, write_o
                           "async": f.get("async"), "ret": f.get("returns"), "role": f.get("role"),
                           "commits": 1 if q in COMMITS else 0,               # N3-19: from the forms feed's steps (op commit), never the station's flag
                           "raises": raises_of(q), "doc": (f.get("insight") or {}).get("doc"), "ent": f.get("entity")}
+                if PAT.facts_of(fj).get(q):                    # D-104: the patterns it takes part in, feed-wide
+                    cat[i]["pat"] = PAT.facts_of(fj)[q]
             else:
                 cat[i] = {"k": "fn", "n": f["name"], "key": None, "nokey": 1, "raises": [], "commits": 0}
         o = {"lv": lv, "via": via, "h": 1 if lv == 0 else 0, "ops": [[o0.get("rw"), o0.get("table"), saved_of(q, o0.get("rw"), o0.get("table"))] for o0 in f.get("ops") or []],
@@ -775,6 +788,8 @@ def per_endpoint(L: dict, fj: dict, r: dict, X: dict, phase_stage: dict, write_o
                                           x["set_by"] if str(x.get("set_by") or "").startswith("middleware:") else None,
                                           ("middleware:" + str(x["set_by"]).split("::")[-1].split(".")[0]) if "::" in str(x.get("set_by") or "")
                                           and ("middleware:" + str(x["set_by"]).split("::")[-1].split(".")[0]) in (fj.get("middleware") or {}) else None) if q]}
+            if PAT.inf_facts(x):                               # D-104: one copy for the server's life (singleton) · built and handed in per request (di)
+                cat[i]["pat"] = PAT.inf_facts(x)
         # where it is read is THIS endpoint's (a dependency value is read by each handler at its own lines)
         ex["inf"].append([i, x.get("kind") or "unknown", {"reads": [[I(_short(ra.get("at"))), I(_fname(ra.get("fn") or "")), ra.get("in")] for ra in x.get("read_at") or []]}])
     # CR-16 · F26: no two items of one column wear the same face — an ending carries its limit, a twin name its place; the build
@@ -822,9 +837,9 @@ MINE = {   # my picks (dashed on the page): each kind's parts in three lines of 
     "hook": {"parts": ["icon", "role", "name", "fkind", "sends", "file", "count"],
              "rows": [{"l": ["icon", "name"], "r": ["role"]}, {"l": ["sends"], "r": ["count"]}, {"l": ["file"], "r": ["fkind"]}],
              "size": {"icon": 13, "role": 12, "name": 13, "fkind": 12, "sends": 12, "file": 12, "count": 12}, "iconCol": "kind"},
-    "inf": {"parts": ["icon", "life", "name", "ikind", "set", "count"],
-            "rows": [{"l": ["icon", "name"], "r": ["life"]}, {"l": ["ikind"], "r": ["count"]}, {"l": ["set"], "r": []}],
-            "size": {"icon": 13, "life": 12, "name": 13, "ikind": 12, "set": 12, "count": 12}, "iconCol": "kind"},
+    "inf": {"parts": ["icon", "life", "name", "ikind", "set", "count", "pat"],
+            "rows": [{"l": ["icon", "name"], "r": ["life"]}, {"l": ["ikind"], "r": ["count"]}, {"l": ["set"], "r": ["pat"]}],   # D-104: the pattern, line 3 at the right
+            "size": {"icon": 13, "life": 12, "name": 13, "ikind": 12, "set": 12, "count": 12, "pat": 12}, "iconCol": "kind"},
 }
 MODES = {"ent": ["word", "icon", "both"], "count": ["words", "badge"], "model": ["word", "icon", "both"], "via": ["word", "icon", "both"],
          "file": ["word", "icon", "both"]}
@@ -840,11 +855,11 @@ PART_TYPE = {
     "end": {"status": "chip", "stage": "text", "count": "count", "via": "gtext", "how": "gtext", "form": "text", "decl": "chip", "check": "text", "code": "text"},
     "table": {"rw": "chip", "ent": "gtext", "count": "count", "model": "gtext"},
     "schema": {"dir": "chip", "ent": "gtext", "count": "count", "via": "gtext"},
-    "fn": {"role": "chip", "file": "gtext", "count": "count", "via": "gtext"},
+    "fn": {"role": "chip", "file": "gtext", "count": "count", "via": "gtext", "pat": "gtext"},
     "test": {"state": "chip", "proves": "chip", "role": "chip", "file": "gtext", "sends": "text", "asserts": "text"},
     "gate": {"role": "chip", "fn": "gtext", "level": "text", "effect": "chip", "via": "gtext", "count": "count"},
     "hook": {"role": "chip", "fkind": "text", "sends": "gtext", "file": "gtext", "count": "count"},
-    "inf": {"life": "chip", "ikind": "text", "set": "gtext", "count": "count"},
+    "inf": {"life": "chip", "ikind": "text", "set": "gtext", "count": "count", "pat": "gtext"},
 }
 # D-093 — what no control changes any more (his: "the size of the glyph will not change … mark size … the gap between marks … glyph color won't change. It
 # would be its kind's color in every case"): the look's own values, kept by every saved look and every reset. The table's "model" colour IS its kind's colour.
@@ -1031,7 +1046,7 @@ def bench(facts: list, rows: list, fj: dict, W: dict, X: dict, phase_stage: dict
     for need in ("--uq-len", "--sq-opt-a", "uqm-corners.uqc-both", "uqc-flip"):          # D-091: the lab's unique corners and its opacity bar must have come over with the block rules
         if need not in css:
             die(f"the bench's stylesheet lost the lab's {need!r} rule (the field marks' corners and optional stop)")
-    js = BENCH_JS.read_text(encoding="utf-8") + "\n" + PARTS_JS.read_text(encoding="utf-8")
+    js = BENCH_JS.read_text(encoding="utf-8") + "\n" + PARTS_JS.read_text(encoding="utf-8") + "\n" + PAT_JS.read_text(encoding="utf-8")
     line = ("L-23 · examples · " + " · ".join(f"{k} {tally['n:' + k]}" for k in KINDS) + f" (on {len(rows)} endpoints, {len(cat)} elements feed-wide)"
             + f" · endings the code skips here {tally['skipped']} · test links {tally['testLinks']} · tables whose column names the lab and the model spell differently {tally['tblMismatch']}"
             + (" (" + ", ".join(sorted(k[4:] for k in tally if k.startswith("tbl:"))) + ")" if tally["tblMismatch"] else "")

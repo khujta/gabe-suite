@@ -177,6 +177,7 @@
       if (p === "count") { if (c.lines == null) return null; var q = xCount(c.lines, z, md.count, fill(XW.tip.fn.lines, { n: c.lines }), "lines"); if (q && c.god) q.classList.add("god"); return q; }
       if (p === "via") return c.nokey ? xMeta(null, XW.face.noKey, z, "word") : o.h ? xMeta("target", XW.face.handler, z, md.via) : o.lv != null ? xMeta("link", fill(XW.face.level, { i: o.lv, name: o.via }), z, md.via)
         : o.by ? xMeta("link", fill(XW.face.calledBy, { name: xT(o.by[0]), at: xT(o.by[1]) }), z, md.via) : null;
+      if (p === "pat") return xPatPart("fn", c, it, L, z);   /* D-104: the patterns it takes part in (_ae-pat.js) */
       return null; },
     end: function (p, c, it, L, z) { var md = L.mode || {};
       if (p === "icon") { var s = el("span", "bki"); s.appendChild(xSvg((EN.kind[c.kd] || {}).icon || XW.icons.end, z, xGlyphCol("end", c, it, L))); return s; }
@@ -235,6 +236,7 @@
       if (p === "set") { if (!c.by && !c.set) return null; var g0 = (c.byk || []).map(function (K) { return xStation(K, z, "var(--muted)"); }).filter(Boolean)[0];
         return xMeta(g0 || "link", [c.by, c.set].filter(Boolean).join(" · "), z, md.set || "both"); }
       if (p === "count") return xCount(it.o.reads.length, z, md.count, xPl("reads", it.o.reads.length), "reads");
+      if (p === "pat") return xPatPart("inf", c, it, L, z);   /* D-104 */
       return null; }
   };
   /* a test's endings here, by how it reaches them (N3-14): proved by what it reads · fits among others · checked while setting up */
