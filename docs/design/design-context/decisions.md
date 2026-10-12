@@ -1670,3 +1670,35 @@ cards, the strategy card with its factory line, a listener first of two, the ses
 portrait's section; ten stale pins re-pinned: D-090's function and in-flight copy lines, default rows and region table gain the pattern part,
 nothing else moved, and a chip is read as the part around it). Every pattern card on the 80 endpoints (698) made through the card guard:
 none with an issue, none with a word left unfilled. Build + `--check` current.
+
+## D-105 — A hover for every field of the portrait: label and value one target, the card its element's part gives, his switch per row
+Date: 2026-10-12 · Input: his two messages after D-104 (dictated).
+Decision, his: "On the portrait section, we also should have hovers, just like we have in the element. I'm also going to choose which hover
+to keep." · "And the hovers there should be by field, including the label. For example, for the row or for the stage, whatever we hover on
+in the stage, in the label section or in the content section, we should hover over the same information for the stage."
+Read as: "the portrait section" = the whole portrait panel (his D-099 word); "by field, including the label" = each field — a row, a
+table's line, a cell of the shape, a segment of the wheel, a key — is ONE hover target, its label and its value alike; "just like we have in
+the element" = a field gives the card the element's same part gives; "choose which hover to keep" = a hover switch per section and per row
+in the portrait's parts tab, on by default.
+Consequence: (1) Every field of every portrait hovers one card; nothing inside a field hovers on its own. (2) The element decides which
+card. A part its D-093 switch leaves off — the stage, the answer form, in the contract, check, code, each kind's name and count, as the
+bench opens — gives the block's own card, on the element and on its portrait row alike; turned on, both give the part's own card. A part
+whose region draws no card of its own (an ending's how) gives the block's card on both. A table's field line, a function's table line and a
+test's step hover the card of their mark on the strip; a pattern row its chip's card (D-104). (3) A field the element draws no part for
+(the answer's media, body and headers, a function's doc …) hovers a card of its own: its glyph, its value in full, its label. A label too
+long to be one (a refused body's field path, "body.items.[].display_name") names the card, and the value is its line. (4) The parts tab
+gains a hover switch after each eye, on by default. Off takes the card off that row's fields; a section's switch, off every field in it.
+The copy line names what is off ("no hover card on stage") and says nothing while all are on, so the default line is unchanged.
+(5) The card guard keeps its rules on every card. A docstring the card quotes is the code's words, marked data-code, so a "here" inside
+one is not read as the page talking about itself.
+Chosen alone (his to correct): every switch on by default; the card follows the element's own switch, not a second choice on the
+portrait; no footer on a portrait's card (a click on a field opens nothing); not made hovers this round — the record's head, the ending's
+ways, the tests pills, the "endings it proves" list, the before · checks · gives lines (each a line with its own words, or a click).
+Found: the table dish_history_events' own card on GET /recipes breaks P4.1 — its strip does not name build_cooked_ledger, one of its
+functions — on the element as well as on the portrait. Open, not fixed (the D-105 sweep judges only the cards D-105 draws).
+Proof: full probe 1054 passed · 0 failed (seven D-105 checks: on POST /cooking/sessions the ending's stage, by its label or its value,
+gives the card the element's stage gives, and its where the element's where card; the answer's media a card of its own; his stage switch
+off takes the card off both and the copy line says so, on puts it back; the element's own stage switch on gives the stage's card on the
+element and on the portrait alike; a table's field line its mark's card; post_complete's observer row its chip's card; and the sweep
+below). Swept on 2805 portraits (every ending, the first five of each other kind on every endpoint): all 23982 fields hover, each one card,
+none breaking a rule of the card, none leaving a token unfilled. Build + `--check` current.

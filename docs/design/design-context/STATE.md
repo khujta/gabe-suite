@@ -1,7 +1,7 @@
 # Where loop 1 stands
 
 One page, rewritten (never appended) whenever the position moves. Read it before `method.md` (the method) and
-`decisions.md` (every ruling, D-001 … D-103). Updated 2026-10-08 · on `graft-adoption`, **committed
+`decisions.md` (every ruling, D-001 … D-105). Updated 2026-10-12 · on `graft-adoption`, **committed
 locally, not pushed** (his rule: "All this work can remain local for now. Just committed.").
 
 ## In plain words
@@ -38,13 +38,15 @@ controls · the element at 280 px · the portrait · its controls; every column'
 a PARTS tab on the portrait's controls too, and in both a part's name shows that part alone as this element draws it, hidden or not (full probe 1041 passed · 0 failed) · D-104 PATTERNS (his interview: MVC, observer, factory, singleton): a function and an in-flight value draw the patterns they take part in, one chip each
 — glyph + "pattern · role" — named from the feed's own facts; each chip's card says what the pattern is and this element's role, the portrait gains "patterns it takes part in";
 on cooking-complete five of six show; the factory (get_verifier) has no block — the function lists stop at the first dependency — so it shows as a line on the strategy cards;
-Big-O deferred until he has seen this (full probe 1047 passed · 0 failed). Before any push: `git log
+Big-O deferred until he has seen this (full probe 1047 passed · 0 failed) · D-105 a hover for every field of the portrait: label and value one target, the card its element's
+part gives (the stage's, as the bench opens, the ending's own card; its D-093 switch on, the stage's card, on both), a card of its own for a field the element draws no part for;
+his hover switch per section and row in the portrait's parts tab, on by default (full probe 1054 passed · 0 failed; 23982 fields swept, each one card). Before any push: `git log
 origin/graft-adoption..HEAD` for a foreign commit (the branch is shared).
 Disk (D-086): C: is at 160 GB free (2026-10-08, after he cleared space; it had fallen to 28) — his step 1 capped the restore points (15.3 → 3 GB used, max 15 GB; they were the cause);
 step 2, the WSL disk compact (~150 GB stranded), still waits in `C:\Users\Gabe\disk-fix\` and needs every WSL session closed.
 Testing cadence (2026-10-05, his ask): per ask a build + `--check` + one targeted look; the full page probe (~12 min) once per round of asks,
 before the round's commit; the doctor only before a push that carries suite code. `~/.local/bin/heavy` runs every browser job.
-Next: from him — his read of D-104 (the pattern chips, their cards, the factory line; then whether Big-O comes next); his read of D-103 (the four sections, the two parts tabs, the value on hover), of D-102 (the icon chips) and of D-101 (the corners + paler mark); then his read of D-100's card line 3 and the portrait controls, and of the tailoring area (D-099) — which views, which rows, the two options; each kind's bench copy line when he is happy with it → it becomes that kind's ruled default.
+Next: from him — which portrait hovers he keeps (D-105: the switches, and whether a field should give its part's own card rather than the element's); his read of D-104 (the pattern chips, their cards, the factory line; then whether Big-O comes next); his read of D-103 (the four sections, the two parts tabs, the value on hover), of D-102 (the icon chips) and of D-101 (the corners + paler mark); then his read of D-100's card line 3 and the portrait controls, and of the tailoring area (D-099) — which views, which rows, the two options; each kind's bench copy line when he is happy with it → it becomes that kind's ruled default.
 Round 1 is ruled (D-081, D-084, D-085). D-085 ("land it", "use recommended approach", "go"): Security = marks, after-a-decision = stop there
 (`9a9bb86`); the doubled rate limit middleware as an option, merged (my pick, dashed) or apart (`1790c87`, probe 776/0); L-33 traced + the
 hover emitter designed + P2.1/P3.2 redrafted (`8b7917d`, `legibility/drafts/hover-and-corpus/`).

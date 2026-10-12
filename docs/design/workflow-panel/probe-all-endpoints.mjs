@@ -4307,10 +4307,43 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       const pf = await p.evaluate(() => { const s = document.querySelector('#exact .expf .exptsec[data-ps="pat"]'); return s ? { h: s.querySelector('.ptsec').textContent, rows: [...s.querySelectorAll('[data-pat]')].filter((r) => r.classList.contains('rcrow')).map((r) => r.getAttribute('data-pat')), txt: s.innerText.replace(/\s+/g, ' ') } : null; });
       ok(pf && pf.h.startsWith(D.words.ex.pf.sec.pat) && JSON.stringify(pf.rows) === JSON.stringify(['mvc', 'observer']) && pf.txt.includes('on_cooked_meal_created (services/skills.py)'),
         'D-104 · the portrait of post_complete has its section "' + (pf || {}).h + '": one row per pattern, the listeners told apart by their file', pf); }
+    /* ══ D-105 · his: "On the portrait section, we also should have hovers, just like we have in the element. I'm also going to choose which hover to keep" · "the hovers
+       there should be by field, including the label … whatever we hover on in the stage, in the label section or in the content section, we should hover over the same
+       information for the stage" — by real hovers: the card a portrait's field gives against the card its element's part gives, his switch in the parts tab ══ */
+    { const PFC = D.words.ex.pf.ctl, F = '#exact .expf ', PP = '#exact .expctl .extp[data-ptp="parts"] ', B = (k) => '#exgrid .excol[data-k="' + k + '"] .blk ';
+      const tipOf = async (sel) => { await p.mouse.move(5, 5); await p.waitForFunction(() => document.getElementById('tip').getAttribute('data-show') !== 'true', null, { timeout: 1500 }).catch(() => {});   /* a card one can point into lingers a moment */
+        await p.$eval(sel, (e) => e.scrollIntoView({ block: 'center' })); await p.hover(sel); await p.waitForTimeout(200);
+        return p.evaluate(() => { const t = document.getElementById('tip'); if (!t || t.getAttribute('data-show') !== 'true') return null; const c = t.cloneNode(true); c.querySelectorAll('.cdfoot').forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); }); };   /* the footer says what a click does on the element; a portrait's field opens nothing */
+      const pressed = (sel) => p.$eval(sel, (b) => b.getAttribute('aria-pressed')), line = () => p.evaluate(() => (document.querySelector('#exact .exptline') || {}).textContent || '');
+      await open(PAGE); await p.evaluate(() => window.__allep.pick('POST /cooking/sessions')); await p.waitForTimeout(450);
+      const bSt = await tipOf(B('end') + '[data-part="stage"]'), bVia = await tipOf(B('end') + '[data-part="via"][data-tip="exreg"], ' + B('end') + '[data-part="via"] [data-tip="exreg"]');
+      await tailor('end'); const tg = await p.evaluate((F) => { const q = document.querySelector(F), fs = [...q.querySelectorAll('.rcrow, .fld, .shcell, .wseg, .krow')]; return { n: fs.length, tagged: fs.filter((n) => n.getAttribute('data-tip') === 'pfreg').length, inner: q.querySelectorAll('[data-tip="pfreg"] [data-tip]').length }; }, F);
+      const sk = await tipOf(F + '.rcrow[data-row="stage"] > .k'), sv = await tipOf(F + '.rcrow[data-row="stage"] > .v'), wk = await tipOf(F + '.rcrow[data-row="where"] > .k'), wv = await tipOf(F + '.rcrow[data-row="where"] > .v');
+      ok(tg.n > 5 && tg.tagged === tg.n && !tg.inner && sk && sk === sv && sk === bSt && wk === wv && wk === bVia,
+        'D-105 · every field of the ending\'s portrait is one hover (' + tg.n + ' fields, nothing inside one hovers alone): its stage, by the label or the value, gives the card the element\'s stage gives ("' + (sk || '').slice(0, 40) + '…"); its where, the element\'s where card', { tg, sk: sk && sk.slice(0, 80), bSt: bSt && bSt.slice(0, 80), wk: wk && wk.slice(0, 60), bVia: bVia && bVia.slice(0, 60) });
+      const mv = await p.$eval(F + '.rcrow[data-row="media"] > .v', (n) => n.textContent.trim()), mk = await p.$eval(F + '.rcrow[data-row="media"] > .k', (n) => n.textContent.trim()), mt = await tipOf(F + '.rcrow[data-row="media"] > .v');
+      ok(mt && mt.includes(mv) && mt.toLowerCase().includes(mk.toLowerCase()) && mt !== bSt,
+        'D-105 · a field the element draws no part for (the answer\'s media) hovers a card of its own: its value "' + mv + '" and its label', mt);
+      const HS = PP + '.exptr[data-row="stage"] .exphov', h0 = await pressed(HS); await p.click(HS); await p.waitForTimeout(200);
+      const h1 = await pressed(HS), off = await tipOf(F + '.rcrow[data-row="stage"] > .v'), offK = await tipOf(F + '.rcrow[data-row="stage"] > .k'), ln1 = await line(), stillW = await tipOf(F + '.rcrow[data-row="where"] > .v');
+      await p.click(HS); await p.waitForTimeout(200); const h2 = await pressed(HS), back = await tipOf(F + '.rcrow[data-row="stage"] > .v'), ln2 = await line();
+      ok(h0 === 'true' && h1 === 'false' && off === null && offK === null && stillW === bVia && ln1.includes(PFC.hov + ' ' + D.words.ex.portrait.f.stage) && h2 === 'true' && back === sk && !ln2.includes(PFC.hov),
+        'D-105 · his switch: the stage row\'s hover switch in the parts tab, on by default, takes the card off its label and its value (the where keeps its own) and the copy line says "' + PFC.hov + ' ' + D.words.ex.portrait.f.stage + '"; again puts it back', { h0, h1, h2, ln1: ln1.slice(-60) });
+      const ES = CT('end') + ' .extp[data-tp="parts"] .exptr[data-part="stage"] .exhov'; await p.click(CT('end') + ' .extab[data-tab="parts"]'); await p.waitForTimeout(100); await p.click(ES); await p.waitForTimeout(250);
+      const bSt2 = await tipOf(B('end') + '[data-part="stage"]'), sv2 = await tipOf(F + '.rcrow[data-row="stage"] > .v'); await p.click(ES); await p.waitForTimeout(250); const sv3 = await tipOf(F + '.rcrow[data-row="stage"] > .v');
+      ok(bSt2 && bSt2 !== bSt && sv2 === bSt2 && sv3 === bSt,
+        'D-105 · the element\'s own switch decides which card: its stage switch on (D-093) gives the stage its own card on the element ("' + (bSt2 || '').slice(0, 30) + '") and on the portrait\'s stage row alike; off, both the element\'s card again', { bSt2: bSt2 && bSt2.slice(0, 80), sv2: sv2 && sv2.slice(0, 80) });
+      await tailor('table'); const fi = await p.$eval(F + '.fld[data-col]', (n) => [+n.getAttribute('data-pri'), n.getAttribute('data-prp')]);
+      const tf = await tipOf(F + '.fld[data-col]'), tb = await tipOf(B('table') + '.sqs > :nth-child(' + (fi[0] + 1) + ')');
+      ok(fi[1] === 'marks' && tf && tf === tb, 'D-105 · a table\'s field line in the portrait hovers the card of its mark on the element\'s strip ("' + (tf || '').slice(0, 40) + '…")', { fi, tf: tf && tf.slice(0, 80), tb: tb && tb.slice(0, 80) });
+      await open(PAGE); await p.evaluate(() => window.__allep.pick('POST /cooking/sessions/{session_id}/complete')); await p.waitForTimeout(450);
+      const S = '#exgrid .excol[data-k="fn"] select.exselect', v0 = await p.$$eval(S + ' option', (o) => (o.find((x) => x.textContent.startsWith('post_complete')) || {}).value); await p.selectOption(S, v0); await p.waitForTimeout(150);
+      const cb = await tipOf(B('fn') + '[data-part="pat"] [data-it]:nth-child(2)'); await tailor('fn'); const cp = await tipOf(F + '.rcrow[data-row="pat-observer"] > .k'), cv = await tipOf(F + '.rcrow[data-row="pat-observer"] > .v');
+      ok(cb && cp === cb && cv === cb && cb.includes('CookedMealCreated'), 'D-105 · post_complete\'s portrait row "observer" hovers the card of its observer chip on the element, by the label or the value', { cb: cb && cb.slice(0, 80), cp: cp && cp.slice(0, 80) }); }
     /* swept: every ending of every endpoint, and the first five of every other kind on every endpoint, open a drawn portrait whose words are whole — no token unfilled, no
        undefined, null, NaN or [object the PAGE wrote. Judged per text node and per " · " fact: a brace or a null inside the code's own words (the element's data, or the
        endpoint's endings it quotes — an f-string message, a date pattern, "cannot be null") is the code's */
-    const sw = await p.evaluate(async (CAP) => { const C = window.__allep.data.ex.cat, X = window.__allepEx, NK = window.__allep.data.words.ex.face.noKey, bad = [], eps = [...new Set(Object.keys(C).filter((i) => C[i].k === 'end').map((i) => i.split('|')[0]))], n = {}, of = {}; let quoted = 0, nokey = 0, nokeySaid = 0;
+    const sw = await p.evaluate(async (CAP) => { const C = window.__allep.data.ex.cat, X = window.__allepEx, NK = window.__allep.data.words.ex.face.noKey, CD = window.__allepCard, hv = { fields: 0, tagged: 0, cards: 0, blk: 0, own: 0, nIssue: 0, issues: [], nosubj: 0, tok: [], err: [] }, bad = [], eps = [...new Set(Object.keys(C).filter((i) => C[i].k === 'end').map((i) => i.split('|')[0]))], n = {}, of = {}; let quoted = 0, nokey = 0, nokeySaid = 0;
       const strs = (o, a = []) => { if (typeof o === 'string') a.push(o); else if (o && typeof o === 'object') Object.values(o).forEach((v) => strs(v, a)); return a; }, RX = /[{}]|undefined|\bnull\b|NaN|\[object/;
       for (const k of window.__allep.data.ex.kinds) { const sel = document.querySelector('#exact .exkind'); sel.value = k; sel.dispatchEvent(new Event('change')); await new Promise((r) => setTimeout(r, 30)); n[k] = 0; of[k] = 0;
         for (const ep of eps) { window.__allep.pick(ep); await new Promise((r) => setTimeout(r, 15)); const epOwn = strs(Object.keys(C).filter((i) => i.startsWith(ep + '|')).map((i) => C[i])), all = X.items(k); of[k] += all.length;
@@ -4320,10 +4353,18 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
             const own = strs(C[it.id]).concat(strs(it), epOwn).map((x) => String(x).replace(/\s+/g, ' ')), tw = document.createTreeWalker(q, NodeFilter.SHOW_TEXT); let nd, hit = null, q0 = false;
             while ((nd = tw.nextNode())) { const v = nd.nodeValue.replace(/\s+/g, ' '); if (!RX.test(v)) continue; const segs = v.replace(/^[\s…]+|[\s…]+$/g, '').split(' · ').filter((g) => RX.test(g));
               if (segs.length && segs.every((g) => own.some((x) => x.includes(g)))) { q0 = true; continue; } hit = v.slice(0, 80); break; }
-            if (q0) quoted++; if (hit) bad.push([it.id, hit]); } } }
-      return { n, of, eps: eps.length, quoted, nokey, nokeySaid, bad: bad.slice(0, 5), nbad: bad.length }; }, 5);
+            if (q0) quoted++; if (hit) bad.push([it.id, hit]);
+            q.querySelectorAll('.rcrow, .fld, .shcell, .wseg, .krow').forEach((f) => { hv.fields++; if (f.getAttribute('data-tip') !== 'pfreg') return; hv.tagged++; let S0, h;   /* D-105: each field's card, made as its hover makes it */
+              try { S0 = CD.subject(f); if (!S0) { hv.nosubj++; return; } h = CD.make(S0.ck, S0); } catch (e) { if (hv.err.length < 3) hv.err.push(it.id + ' ' + e.message); return; }
+              const d = document.createElement('div'); d.innerHTML = h; const cc = d.firstElementChild, blk = S0.ck === k; hv.cards++; if (blk) hv.blk++; if (f.getAttribute('data-prp') === 'pfown') hv.own++;
+              if (!blk && cc && +cc.getAttribute('data-card-issues')) { hv.nIssue++; if (hv.issues.length < 3) hv.issues.push(it.id + ' ' + f.getAttribute('data-prp') + ' → ' + cc.getAttribute('data-card-issue')); }   /* the block's card is the element's own, judged with the element */
+              ((cc ? cc.textContent : '').match(/\{[a-z]\w*\}|undefined|\bNaN\b|\[object/g) || []).forEach((m) => { if (!own.some((x) => x.includes(m)) && hv.tok.length < 3) hv.tok.push(it.id + ' ' + m); }); }); } } }
+      return { n, of, eps: eps.length, quoted, nokey, nokeySaid, bad: bad.slice(0, 5), nbad: bad.length, hv }; }, 5);
     ok(sw.n.end >= 700 && sw.n.end === sw.of.end && Object.keys(sw.n).length === KS.length && KS.every((k) => sw.n[k] > 0) && !sw.nbad && sw.nokey > 0 && sw.nokeySaid === sw.nokey,
       'D-098 · D-099 · swept on ' + sw.eps + ' endpoints: all ' + sw.n.end + ' endings, and ' + KS.filter((k) => k !== 'end').map((k) => sw.n[k] + ' of ' + sw.of[k] + ' ' + CW.kinds[k].name).join(' · ') + ' (the first five per endpoint, and every function the map knows by name only) open a drawn portrait, its words whole (' + sw.quoted + ' quote the code\'s own braces or nulls); the ' + sw.nokey + ' functions the map knows by name only say so', sw);
+    const hv = sw.hv;
+    ok(hv.fields > 20000 && hv.tagged === hv.fields && hv.cards === hv.tagged && !hv.nosubj && !hv.nIssue && !hv.tok.length && !hv.err.length && hv.own > 0 && hv.blk > 0,
+      'D-105 · swept on the same portraits: all ' + hv.fields + ' fields hover, each one card — ' + hv.blk + ' the element\'s own (a part its switch leaves to the block), ' + hv.own + ' a card of the field\'s own, the rest the part\'s — none breaks a rule of the card, none leaves a token unfilled', hv);
     ok(!errs.length, 'D-098 · D-099 · the clicks raised no error', errs.slice(0, 3)); }
   await labp.close(); }
 }

@@ -11,7 +11,7 @@
        P1.1 · what every item of a kind shares is a short label (the kind at the right, a part's heading), never a sentence — the kind's
               plain line stays on the row's legend and on heads and controls; most of a card is what differs between items;
        P2.1 · no words about the page or the map (the stop-list below); the one line it keeps about the page is the closing "counted in"
-              of his L-20, marked data-page, and the footer his D-088 asked for;
+              of his L-20, marked data-page, and the footer his D-088 asked for; the code's own words a card quotes (a docstring, D-105) are marked data-code;
        P4.1 · an element that joins two things names the other end — each join a kind declares is checked against the card's text;
        P8.1 · a count's label comes from the unit the count is made with, and what is not recorded reads "unknown", never 0. ══ */
   var CDW = W.mo.card, CDU = Object.assign({}, XW.unit, CDW.unit), CDLOG = [], CDPLAIN = [];
@@ -317,8 +317,9 @@
   function cdNode(t) { var d = cdDx(t); if (!d) return null; var tb = d.K.indexOf("table:") === 0, bk = tb ? "table" : "fn", B = cdBind(bk, d.K);
     var S0 = { t: t, ik: bk, key: d.K, ck: B.c ? bk : "other", bk: bk, c: B.c || null, it: B.it || null, X: {}, foot: cdFoot(t) };
     S0.P = { name: kName(d.K), kind: elKind(d.K), b: [], c: d.lines, g: [], n: "", L: { b: [], c: d.L, g: [] } }; S0.joinOwn = d.ends; return S0; }
-  function cdBlock(t) { var k = t.getAttribute("data-exk"), id = t.getAttribute("data-exid"), ep = t.getAttribute("data-exep"), r = BYID[ep], e = ((r && r.ex[k]) || []).filter(function (x) { return x[0] === id; })[0]; if (!e) return null;
-    var it = { k: k, id: id, role: e[1], ep: ep, o: e[2] }; return { t: t, ik: null, key: (EX.cat[id] || {}).key || null, ck: k, bk: k, c: EX.cat[id], it: it, X: {}, P: cdBenchP(k, EX.cat[id], it, xTipParts(k, it)), foot: cdFoot(t), bench: true }; }
+  function cdBlock(t) { return cdBlockOf(t, t.getAttribute("data-exk"), t.getAttribute("data-exid"), t.getAttribute("data-exep"), cdFoot(t)); }
+  function cdBlockOf(t, k, id, ep, foot) { var r = BYID[ep], e = ((r && r.ex[k]) || []).filter(function (x) { return x[0] === id; })[0]; if (!e) return null;   /* D-105: a portrait's field asks for its element's card too */
+    var it = { k: k, id: id, role: e[1], ep: ep, o: e[2] }; return { t: t, ik: null, key: (EX.cat[id] || {}).key || null, ck: k, bk: k, c: EX.cat[id], it: it, X: {}, P: cdBenchP(k, EX.cat[id], it, xTipParts(k, it)), foot: foot, bench: true }; }
   function cdJourney(t) { var J = t._jy; if (!J) return null; var P = jyParts(J), B = cdBind("test", "case:" + J.c);
     P.name = J.c; P.kind = ioKind("journey"); var S0 = { t: t, ik: "journey", key: "case:" + J.c, ck: B.c ? "test" : "other", bk: "test", c: B.c || null, it: B.it || null, X: {}, P: P, foot: cdFoot(t) }; return S0; }
   /* the lanes: an in-flight value's fold of values */
@@ -562,7 +563,7 @@
     var all = txt(root).length - (foot ? txt(foot).length : 0); if (shared * 2 > all && root.querySelector(".cdd")) is.push("p1.1 the shared labels are more than half of the card");   /* a card that is only a name and its kind has no facts to repeat or to differ */
     if (foot && txt(foot).length > 48) is.push("p1.1 the footer is longer than a short line");
     var whole = txt(root); CDPLAIN.forEach(function (p) { if (whole.indexOf(p) >= 0) is.push("p1.1 a kind's plain line stands on the card: " + p.slice(0, 40)); });
-    var own = root.cloneNode(true); [].forEach.call(own.querySelectorAll("[data-page], .cdfoot"), function (n) { n.remove(); }); var tw = document.createTreeWalker(own, NodeFilter.SHOW_TEXT), tn, words = []; while ((tn = tw.nextNode())) words.push(tn.nodeValue);   /* the words of each part, a space between parts: two parts never glue into one word */
+    var own = root.cloneNode(true); [].forEach.call(own.querySelectorAll("[data-page], [data-code], .cdfoot"), function (n) { n.remove(); }); var tw = document.createTreeWalker(own, NodeFilter.SHOW_TEXT), tn, words = []; while ((tn = tw.nextNode())) words.push(tn.nodeValue);   /* the words of each part, a space between parts: two parts never glue into one word */
     var m = CDSTOP.exec(words.join(" ")); if (m) is.push("p2.1 words about the page or the map: “" + m[0] + "”");
     (F.joins || []).forEach(function (j) { (j.want || []).forEach(function (w) { if (w != null && w !== "" && whole.indexOf(String(w)) < 0) is.push("p4.1 the " + j.end + " “" + String(w).slice(0, 40) + "” is not named"); }); });
     [].forEach.call(root.querySelectorAll("[data-unit]"), function (n) { var u = n.getAttribute("data-unit"), v = n.getAttribute("data-n"), ex = JSON.parse(n.getAttribute("data-extra") || "{}");
@@ -579,7 +580,7 @@
     root.setAttribute("data-card", ck); if (S0.ik) root.setAttribute("data-ik", S0.ik); if (S0.c) root.setAttribute("data-bound", S0.bk); if (S0.bench) root.setAttribute("data-bench", S0.bk);
     var lk = S0.bk && XS.col[S0.bk] ? XS.col[S0.bk].look : null; root.setAttribute("data-lay", (lk && lk.card) || XW.cardLay.pick);   /* D-095: the kind's card layout, my pick when the card speaks for no bench kind */
     if (S0.region) { root.setAttribute("data-reg", S0.region); root.setAttribute("data-rp", S0.rp); root.setAttribute("data-ri", String(S0.ri || 0)); }   /* D-089: the region this card speaks for */
-    var nb = xWrap(el("b"), F.name); if (F.nameCol) nb.style.color = F.nameCol;
+    var nb = xWrap(el("b"), F.name); if (F.nameCol) nb.style.color = F.nameCol; if (F.nameCode) nb.setAttribute("data-code", "");   /* D-105: a docstring quoted is the code's words, not the page's */
     g.appendChild(F.glyph); h.appendChild(g); h.appendChild(nb);
     if (F.kind) { var v = el("span", "cdv", F.kind); v.setAttribute("data-shared", "1"); h.appendChild(v); } root.appendChild(h);
     F.ident.forEach(function (l) { root.appendChild(l); });
@@ -600,9 +601,9 @@
   /* D-098 → D-099 · the portrait (what the endpoint lab opens on a click) moved to _ae-port.js: the lab's frame and its record per kind, inlined after this file */
   /* the hover handler's one door: a card for what is hovered, or null (the page's other hovers stay as they are) */
   function cardFor(t) { var k = t.getAttribute("data-tip"), S0 = null;
-    try { S0 = k === "mochip" ? cdChip(t) : k === "modxn" ? cdNode(t) : k === "exblk" ? cdBlock(t) : k === "exreg" ? cdRegion(t) : k === "mojy" ? cdJourney(t) : k === "moilf" ? cdLane(t) : null; } catch (e) { CDLOG.push({ ck: "error", ik: k, name: t.textContent.slice(0, 40), issues: ["error: " + e.message] }); if (window.console) console.warn("card:", e); return null; }
+    try { S0 = k === "mochip" ? cdChip(t) : k === "modxn" ? cdNode(t) : k === "exblk" ? cdBlock(t) : k === "exreg" ? cdRegion(t) : k === "pfreg" ? pfRegion(t) : k === "mojy" ? cdJourney(t) : k === "moilf" ? cdLane(t) : null; } catch (e) { CDLOG.push({ ck: "error", ik: k, name: t.textContent.slice(0, 40), issues: ["error: " + e.message] }); if (window.console) console.warn("card:", e); return null; }
     return S0 ? card(S0.ck, S0) : null; }
   function hoverFor(t) { var h = cardFor(t); tip.classList.toggle("cd", !!h); return h || tipFor(t); }
-  window.__allepCard = { make: card, spec: CDSPEC, subject: function (t) { var k = t.getAttribute("data-tip"); return k === "mochip" ? cdChip(t) : k === "modxn" ? cdNode(t) : k === "exblk" ? cdBlock(t) : k === "exreg" ? cdRegion(t) : k === "mojy" ? cdJourney(t) : k === "moilf" ? cdLane(t) : null; },
+  window.__allepCard = { make: card, spec: CDSPEC, subject: function (t) { var k = t.getAttribute("data-tip"); return k === "mochip" ? cdChip(t) : k === "modxn" ? cdNode(t) : k === "exblk" ? cdBlock(t) : k === "exreg" ? cdRegion(t) : k === "pfreg" ? pfRegion(t) : k === "mojy" ? cdJourney(t) : k === "moilf" ? cdLane(t) : null; },
     region: cdRegionOf, providers: CDREG,
     guard: cdGuard, log: CDLOG, kinds: CDIK, words: CDW, stop: CDSTOP };

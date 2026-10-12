@@ -21,7 +21,8 @@
     if (!PTLAB[k]) box.appendChild(el("p", "expfnote", fill(PW.approx, { kind: XW.kinds[k].name })));
     var b0 = el("div", "ptbody"); box.appendChild(b0);
     if (!c) { b0.className = "ptidle"; b0.appendChild(el("span", null, xCurrent(k) ? PW.empty : XS.col[k].role ? XW.ctl.noneRole : XW.ctl.none)); box.setAttribute("data-state", "empty"); return box; }   /* nothing to pick: the column's own sentence, not "pick one" */
-    box.setAttribute("data-state", "drawn"); PFV[k][v](b0, c, it, S0, XS.col[k].look); box._pt = pfTailor(b0, k, v); return box; }
+    box.setAttribute("data-state", "drawn"); box.setAttribute("data-ptid", it.id); box.setAttribute("data-ptep", it.ep);
+    PFV[k][v](b0, c, it, S0, XS.col[k].look); pfHovTag(b0, k, c, it); box._pt = pfTailor(b0, k, v); pfHovOff(box._pt, pfLook(k, v)); return box; }   /* D-105: each field one hover */
   function pfSubject(k, c) { return k === "end" ? c.st + " · " + xEndWords(c) : k === "test" ? c.cid : c.n; }
 
   /* ── the record's pieces, the lab's classes: the head (glyph · name), a row (its icon · its label · its value), a section, a table with named columns ── */
@@ -204,7 +205,7 @@
     var A = function (x) { return Array.isArray(x) ? x.filter(function (q) { return typeof q === "string"; }) : []; },
       O = function (x, f) { var o = {}; if (x && typeof x === "object" && !Array.isArray(x)) Object.keys(x).forEach(function (q) { var y = f(x[q]); if (y != null) o[q] = y; }); return o; },
       In = function (L) { return function (x) { return L.indexOf(x) >= 0 ? x : null; }; };
-    return { order: A(T.order), off: A(T.off), rows: O(T.rows, A), roff: O(T.roff, A), form: O(T.form, In(PFORMS)), lay: O(T.lay, In(PLAYS)) }; }
+    return { order: A(T.order), off: A(T.off), rows: O(T.rows, A), roff: O(T.roff, A), form: O(T.form, In(PFORMS)), lay: O(T.lay, In(PLAYS)), hov: O(T.hov, function (x) { return x === 0 ? 0 : null; }) }; }
   /* the remembered order over what this element has: a section or a row he has not placed keeps its place after the one it followed */
   function pfMerge(nat, saved) { var out = saved.filter(function (q, i) { return nat.indexOf(q) >= 0 && saved.indexOf(q) === i; });
     nat.forEach(function (q, i) { if (out.indexOf(q) >= 0) return; var j = i - 1; while (j >= 0 && out.indexOf(nat[j]) < 0) j--; out.splice(j < 0 ? 0 : out.indexOf(nat[j]) + 1, 0, q); }); return out; }
@@ -244,7 +245,9 @@
     return XW.copy.where + " · " + C.copy + " · " + XW.kinds[k].name + " · " + PF.v[v].name + " · " + C.secs + " " + on.map(function (d) { var rs = d.rows.filter(function (x) { return !x.off; }), ro = d.rows.filter(function (x) { return x.off; });
         return d.name + (d.kind === "lines" || rs.length ? " (" + C.lays[d.lay].name + ")" : "") + (rs.length ? ": " + rs.map(function (x) { return x.name + (x.form !== PFORMS[0] ? " as " + C.forms[x.form].name : ""); }).join(", ") : "")
           + (ro.length ? "; " + C.tray + " " + ro.map(function (x) { return x.name; }).join(", ") : ""); }).join(" → ")
-      + " · " + C.tray + " " + (off.map(function (d) { return d.name; }).join(", ") || "—") + " (" + (mine ? W.copy.his : W.copy.pick) + ")"; }
+      + " · " + C.tray + " " + (off.map(function (d) { return d.name; }).join(", ") || "—")
+      + (function () { var h = []; D.secs.forEach(function (d) { if (d.hov === false) h.push(d.name); d.rows.forEach(function (x) { if (x.hov === false) h.push(x.name); }); }); return h.length ? " · " + C.hov + " " + h.join(", ") : ""; })()
+      + " (" + (mine ? W.copy.his : W.copy.pick) + ")"; }
   function pfCtl(k, blk, f) { var C = PF.ctl, box = el("div", "expctl"), D = f && f._pt, v = D ? D.v : null; box.setAttribute("data-k", k); box.appendChild(el("h4", "exsh", C.title));
     if (!D || !D.secs.length) { box.appendChild(el("p", "exhint", D ? C.noSec : XW.row.noEl)); return box; }
     var bar = el("div", "extabs"); bar.setAttribute("role", "tablist"); bar.setAttribute("aria-label", C.tabsLabel);
@@ -259,15 +262,18 @@
     var keys = function (L, drawn) { return L.filter(function (x) { return !!x.off !== drawn; }).map(function (x) { return x.key; }); };
     /* PARTS (D-103): every section and its rows in the order the portrait draws them, each an eye; hiding keeps the row in place (D-102), its name shows its value */
     var pp = pane("parts"), tb = el("div", "exptbl ptptbl"), sk = D.secs.map(function (x) { return x.key; });
+    /* D-105: the hover switch — on, the fields hover their card; off, nothing */
+    var hv = function (key, name, on) { var b = xAct("opt exo exi exhov exphov", XICON.hov, on ? "ptHovOff" : "ptHovOn", { name: name }, function () { pfPut(k, v, blk, function (T) { if (on) T.hov[key] = 0; else delete T.hov[key]; }); });
+      b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("data-phov", key); return b; };
     D.secs.forEach(function (d) { var r = el("div", "exptr" + (d.off ? " exptoff" : "")), h = el("span", "exprn"); r.setAttribute("data-ps", d.key);
       var e = xAct("opt exo exi expon", d.off ? XICON.eye.off : XICON.eye.on, d.off ? "ptShow" : "ptHide", { name: d.name }, function () {
         pfPut(k, v, blk, function (T) { T.order = sk.slice(); T.off = d.off ? T.off.filter(function (q) { return q !== d.key; }) : T.off.concat([d.key]); }); });
-      e.setAttribute("aria-pressed", d.off ? "false" : "true"); r.appendChild(e); h.appendChild(pfSecIco(d)); h.appendChild(el("span", null, d.name)); r.appendChild(h);
+      e.setAttribute("aria-pressed", d.off ? "false" : "true"); r.appendChild(e); r.appendChild(hv(d.key, d.name, d.hov)); h.appendChild(pfSecIco(d)); h.appendChild(el("span", null, d.name)); r.appendChild(h);
       xPv(h, function () { return pfPvNode(f, d); }); tb.appendChild(r);
       d.rows.forEach(function (rw) { var rr = el("div", "exptr ptprow" + (rw.off || d.off ? " exptoff" : "")), h2 = el("span", "exprn"); rr.setAttribute("data-ps", d.key); rr.setAttribute("data-row", rw.key);
         var e2 = xAct("opt exo exi expon", rw.off ? XICON.eye.off : XICON.eye.on, rw.off ? "ptShow" : "ptHide", { name: rw.name }, function () {
           pfPut(k, v, blk, function (T) { var o = T.roff[d.key] || []; T.rows[d.key] = d.rows.map(function (x) { return x.key; }); T.roff[d.key] = rw.off ? o.filter(function (q) { return q !== rw.key; }) : o.concat([rw.key]); }); });
-        e2.setAttribute("aria-pressed", rw.off ? "false" : "true"); rr.appendChild(e2); if (rw.icon) h2.appendChild(rw.icon.cloneNode(true)); h2.appendChild(el("span", null, rw.name)); rr.appendChild(h2);
+        e2.setAttribute("aria-pressed", rw.off ? "false" : "true"); rr.appendChild(e2); rr.appendChild(hv(d.key + "/" + rw.key, rw.name, rw.hov)); if (rw.icon) h2.appendChild(rw.icon.cloneNode(true)); h2.appendChild(el("span", null, rw.name)); rr.appendChild(h2);
         xPv(h2, function () { return pfPvNode(f, d, rw); }); tb.appendChild(rr); }); });
     pp.appendChild(tb);
     /* ORDER: the sections top to bottom, each with its rows; drag a section onto another (above or below its middle), a row along its own section; either into not drawn */
@@ -316,6 +322,54 @@
     fw.removeAttribute("id"); fw.setAttribute("data-box", "grow"); fw.classList.add("expvf");
     if (rw) { s = d.node.cloneNode(false); rw.nodes.forEach(function (r) { s.appendChild(r.cloneNode(true)); }); } else s = d.node.cloneNode(true);
     bw.appendChild(s); fw.appendChild(bw); return fw; }
+  /* ══ D-105 · A HOVER FOR EVERY FIELD OF THE PORTRAIT (his: "On the portrait section, we also should have hovers, just like we have in the element. I'm also going to
+     choose which hover to keep" · "the hovers there should be by field, including the label … whatever we hover on in the stage, in the label section or in the content
+     section, we should hover over the same information for the stage"). A field — a row, a table's line, a cell of the shape, a segment of the wheel, a key — is ONE hover
+     target, its label and its value alike (data-tip="pfreg"; nothing inside it hovers on its own). A field that draws a part of the element hovers the card that part gives
+     on the block (PFMAP: a row's key → its region and part; a line, a cell or a segment → the mark of the strip at its index; a pattern's row → its chip) — the block's own
+     card while the element's switch for that part is off, as the stage's is by default (D-093), its part's card once he turns it on; a field the
+     block has no part for hovers a card of its own — its glyph, its value in full, its label (pfOwnCard). The PARTS tab gives each section and each row a hover switch, on
+     by default; off, its fields hover nothing (T.hov keeps only the ones he turned off). ══ */
+  var PFMAP = {
+    table: { entity: ["part", "ent"], model: ["items", "model"], channel: ["head", "rw"] },
+    schema: { channel: ["head", "dir"], entity: ["part", "ent"], file: ["items", "via"] },
+    fn: { role: ["head", "role"], level: ["items", "via"], file: ["items", "file"], size: ["part", "count"], commits: ["part", "commit"] },
+    end: { stage: ["part", "stage"], where: ["items", "via"], how: ["items", "how"], check: ["part", "check"], code: ["part", "code"], form: ["part", "form"], decl: ["part", "decl"] },
+    test: { name: ["part", "name"], file: ["items", "file"], state: ["head", "state"], role: ["part", "role"], asserts: ["part", "asserts"], sends: ["part", "sends"] },
+    gate: { role: ["head", "role"], where: ["items", "fn"], file: ["items", "via"], cond: ["part", "cond"], gives: ["part", "effect"], level: ["items", "level"] },
+    hook: { role: ["head", "role"], fkind: ["part", "fkind"], file: ["items", "file"], send: ["items", "sends"], react: ["items", "marks"] },
+    inf: { kind: ["part", "ikind"], lives: ["head", "life"], set: ["items", "set"], by: ["items", "set"], read: ["items", "marks"] } };
+  Object.keys(CDREG).forEach(function (q) { CDREG[q].pfown = pfOwnCard; });   /* the card of a field the block has no part for, under every kind */
+  /* where a field's line sits in the element's strip: a column (the table's own, then the model's), a test's step; -1 = no mark */
+  function pfMarkAt(k, c, n) { if (n.hasAttribute("data-col")) { var nm = n.getAttribute("data-col"), cs = (c.cols || []).map(function (f) { return f[0]; });
+      if (k === "table") cs = cs.concat((c.more || []).map(function (f) { return Array.isArray(f) ? f[0] : f; })); return cs.indexOf(nm); }
+    return n.hasAttribute("data-step") && k === "test" && (c.calls || []).length ? +n.getAttribute("data-step") : -1; }
+  function pfHovTag(b, k, c, it) { var M = PFMAP[k] || {}, seen = {}, nt = 0, nm = cdMarkN(k, c, it);
+    var mk = function (n, reg, rp, ri) { n.setAttribute("data-tip", "pfreg"); n.setAttribute("data-preg", reg); n.setAttribute("data-prp", rp); n.setAttribute("data-pri", String(ri || 0));
+      [].forEach.call(n.querySelectorAll("[data-tip]"), function (x) { x.removeAttribute("data-tip"); }); };
+    [].forEach.call(b.querySelectorAll(".rcrow, .fld, .shcell, .wseg, .krow"), function (n) {
+      if (n.classList.contains("rcrow")) { var q = n.getAttribute("data-row") || "row", i = seen[q] = seen[q] == null ? 0 : seen[q] + 1, m = M[q];
+        if (/^pat-/.test(q)) { seen._pat = seen._pat == null ? 0 : seen._pat + 1; return mk(n, "items", "pat", seen._pat); }
+        if (m && m[1] === "marks") return i < nm ? mk(n, "items", "marks", i) : mk(n, "part", "pfown", 0);
+        return m && (m[1] !== "sends" || i === 0) ? mk(n, m[0], m[1], 0) : mk(n, "part", "pfown", 0); }   /* the block's sends card is the first send's */
+      if (k === "fn" && n.hasAttribute("data-table")) return nt < nm ? mk(n, "items", "marks", nt++) : mk(n, "part", "pfown", 0);
+      var ri = pfMarkAt(k, c, n); mk(n, ri >= 0 && ri < nm ? "items" : "part", ri >= 0 && ri < nm ? "marks" : "pfown", ri >= 0 ? ri : 0); }); }
+  /* his switches: a section off takes every hover in it away, a row off its own lines' */
+  function pfHovOff(D, T) { var strip = function (n) { [n].concat([].slice.call(n.querySelectorAll('[data-tip="pfreg"]'))).forEach(function (x) { if (x.getAttribute("data-tip") === "pfreg") { x.removeAttribute("data-tip"); x.setAttribute("data-phoff", ""); } }); };
+    D.secs.forEach(function (d) { d.hov = T.hov[d.key] !== 0; d.rows.forEach(function (rw) { rw.hov = T.hov[d.key + "/" + rw.key] !== 0; if (!rw.hov) rw.nodes.forEach(strip); }); if (!d.hov) strip(d.node); }); }
+  function pfOwnCard(S0) { var n = S0.pn, F = cdBase(S0), k = S0.bk, T = function (x) { return x ? cdOneLine(x.textContent) : ""; };
+    var g = n && (n.querySelector(".rci svg") || n.querySelector(".c-f svg") || n.querySelector("svg")), lab = n && n.querySelector(":scope > .k"), sec = n && n.closest(".exptsec");
+    F.glyph = g ? g.cloneNode(true) : cdSvg("doc", null, 16); F.glyph.setAttribute("width", 16); F.glyph.setAttribute("height", 16);
+    F.name = !n ? W.unknown : n.classList.contains("rcrow") ? T(n.querySelector(":scope > .v")) : n.classList.contains("fld") ? [].map.call(n.children, T).filter(Boolean).join(" · ") : T(n);
+    var kl = T(lab), sh = function (s) { return s && s.length <= 24 ? s : ""; }, sn = sh(sec && sec.getAttribute("data-pn")) || XW.kinds[k].name;
+    if (kl.length > 24) { if (F.name) F.ident.push(cdLine("own", null, F.name)); F.name = kl; F.kind = sn; return F; }   /* a label too long for one (a refused body's field path) is what the row is about: its name, the value its line */
+    F.name = F.name || W.unknown; F.kind = kl || sn; F.nameCode = n.getAttribute("data-row") === "doc"; return F; }
+  /* the hovered field's card: the element the portrait draws (its frame names it), the region and part the field draws */
+  function pfRegion(t) { var f = t.closest(".expf"); if (!f) return null; var k = f.getAttribute("data-pt"), id = f.getAttribute("data-ptid"), ep = f.getAttribute("data-ptep"), r = BYID[ep],
+      e = ((r && r.ex[k]) || []).filter(function (x) { return x[0] === id; })[0], rp = t.getAttribute("data-prp"); if (!e) return null;
+    if (rp !== "pfown" && !(XS.col[k].look.hov || {})[rp]) return cdBlockOf(t, k, id, ep, null);   /* the element's part gives the block's card while its switch is off: its field does too */
+    var S0 = cdRegionOf(k, { k: k, id: id, role: e[1], ep: ep, o: e[2] }, t.getAttribute("data-preg"), rp, +t.getAttribute("data-pri") || 0, null); if (S0) S0.pn = t;
+    return S0 || cdBlockOf(t, k, id, ep, null); }   /* a part whose region draws no card of its own (an ending's how) gives the block's, on the block and here */
   var PFV = { table: { record: pfTblRecord, shape: pfTblShape, wheel: pfTblWheel, keys: pfTblKeys }, schema: { record: pfSchRecord }, fn: { record: pfFnRecord },
     end: { exit: pfExit }, test: { "case": pfCase }, gate: { record: pfGate }, hook: { record: pfHook }, inf: { record: pfInf } };
   window.__allepPort = { frame: pfFrame, ctl: pfCtl, views: PTV, lab: PTLAB, look: pfLook };

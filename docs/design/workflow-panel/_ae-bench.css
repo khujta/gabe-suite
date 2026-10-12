@@ -236,3 +236,5 @@
 /* D-104 · the pattern part: one chip per pattern, its glyph in the pattern's colour, then "pattern · role" */
 #sec-ex .expat { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
 #sec-ex .expt { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px 0 4px; border: 1px solid color-mix(in srgb, var(--ptc) 55%, transparent); border-radius: 999px; line-height: 1.5; }
+/* D-105 · a portrait field is one hover: its label and its value light together */
+#sec-ex .expf [data-tip="pfreg"]:hover { background: color-mix(in srgb, currentColor 9%, transparent); border-radius: 3px; }
