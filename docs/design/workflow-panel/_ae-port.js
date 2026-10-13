@@ -7,7 +7,8 @@
      approximated, said in the frame, for the three it draws none for (gate · hook · in-flight): the same record pattern over the bench's own data. Every value is the bench's
      catalogue (D.ex.cat) or the element's place on this endpoint (r.ex); the field marks wear the column's look, as the lab's portrait wears the blocks'. This file is inlined
      after _ae-card.js inside the page's script, so it draws with the bench's and the card's helpers. ══ */
-  var PTV = { table: ["record", "shape", "wheel", "keys"], schema: ["record"], fn: ["record"], end: ["exit"], test: ["case"], gate: ["record"], hook: ["record"], inf: ["record"] };
+  var PTV = { table: ["record", "shape", "wheel", "keys"], schema: ["record"], fn: ["record"], end: ["exit", "way", "answer", "proof"], test: ["case"], gate: ["record"], hook: ["record"], inf: ["record"] };   /* D-106: an ending's Way · Answer · Proof beside the lab's Exit */
+  var PTLABV = { end: ["exit"] };   /* the views the lab draws, where a kind has views the lab does not */
   var PTLAB = { table: 1, schema: 1, fn: 1, end: 1, test: 1 };          /* the kinds the lab opens a portrait for — the other three are approximated, and the frame says so */
   var PF = XW.pf, PW = XW.portrait;
   function pfFrame(k, blk) { var box = el("div", "expf"), S0 = blk ? cdBlock(blk) : null, c = S0 && S0.c, it = S0 && S0.it, vs = PTV[k] || ["record"], v = vs.indexOf(XS.pv[k]) >= 0 ? XS.pv[k] : vs[0];
@@ -19,6 +20,7 @@
       b.addEventListener("click", function () { XS.pv[k] = q; xSave(); pfRe(k, blk, box); }); nav.appendChild(b); });   /* D-100: the controls follow the view, each view its own */
     hd.appendChild(nav); box.appendChild(hd);
     if (!PTLAB[k]) box.appendChild(el("p", "expfnote", fill(PW.approx, { kind: XW.kinds[k].name })));
+    else if (PTLABV[k] && PTLABV[k].indexOf(v) < 0) { box.setAttribute("data-src", "bench"); box.appendChild(el("p", "expfnote", PF.lab)); }
     var b0 = el("div", "ptbody"); box.appendChild(b0);
     if (!c) { b0.className = "ptidle"; b0.appendChild(el("span", null, xCurrent(k) ? PW.empty : XS.col[k].role ? XW.ctl.noneRole : XW.ctl.none)); box.setAttribute("data-state", "empty"); return box; }   /* nothing to pick: the column's own sentence, not "pick one" */
     box.setAttribute("data-state", "drawn"); box.setAttribute("data-ptid", it.id); box.setAttribute("data-ptep", it.ep);
@@ -142,6 +144,44 @@
     c.paths.forEach(function (pid, i) { var r = el("div", "exptway"); r.appendChild(el("span", "exptl", String(i + 1))); r.appendChild(xStrip("end", Object.assign({}, c, { paths: [pid] }), it, L)); wr.appendChild(r); }); s5.appendChild(wr);
     var s6 = pfSec(b, "tests", PW.sec.tests, (c.tests || []).length), tl = el("div", "expttests"); (c.tests || []).forEach(function (t) { tl.appendChild(cdPill(t, EX.col.opc.read, L)); });
     if (!(c.tests || []).length) tl.appendChild(el("span", "exhint", PW.noTest)); s6.appendChild(tl); }
+
+  /* ══ D-106 · AN ENDING'S FOUR VIEWS (his: "Just like we had in the endpoint lab, where we have different tabs in the portrait section for the tables, let's do the same here for the
+     endpoints or the endings in the portrait … We might change the options that we can tailor in the portrait, in how the portrait is drawn, based on the tab that we are displaying").
+     The lab draws an ending one way, Exit; the three beside it are mine, each drawn from the bench's data and said so in the frame: WAY — each way through the code, a table per way,
+     a line per step in the order a request meets it (the strip's marks, written out); ANSWER — what the caller gets back: the status and its meaning, the body's fields as cells, what
+     goes beside the body, the rules that refuse it; PROOF — the tests that prove it, each its state, the statuses it checks, its file. Each view has its own look and so its own controls
+     (D-100): a view of tables has no rows to switch, a view of rows has no table. ══ */
+  function pfEndHd(b, c, it, L) { var g = XPART.end("icon", c, it, L, 18); pfHd(b, g ? g.firstChild : null, xEndWords(c), [cdStatusPill(c.st), el("span", "cdv", c.sg)]).classList.add("pfexit"); }
+  function pfPlace(at) { return at ? String(at).split("/").pop() : null; }   /* a file by its name and line: the lab's 440 holds three columns only so */
+  function pfWayCh(c, pid) { var P = BYID[c.ep].ex.paths[pid]; return (P ? P.ch : []).filter(function (q) { return q[0] !== "step"; }); }   /* the strip's own reading (xWayList), for any way */
+  function pfStepWhat(c, it, q) { var t = q[0], R = XW.region;
+    if (t === "gate") return q[2] === 1 && xT(q[3]) === it.id.slice(c.ep.length + 1) ? xEndIn(c)[0] : xChk(q)[0];
+    if (t === "call") return xT(q[3]) ? xFnName(xT(q[3])) : xT(q[1]);
+    if (t === "branch") return cdOneLine(xT(q[1])) + " · " + (q[2] ? R.taken : R.notTaken);
+    if (t === "switch") return fill(XW.face.sw[xT(q[1])] || "{v}", { v: xT(q[5]) || W.unknown });
+    return c.st + " · " + c.sg; }
+  function pfEndWay(b, c, it, S0, L) { b.classList.add("ptrec"); pfEndHd(b, c, it, L); var R = XW.region, T = W.terms.gate, Y = PF.way;
+    if (!c.paths.length) { b.appendChild(el("p", "exhint", Y.none)); return; }
+    c.paths.forEach(function (pid, i) { var ch = pfWayCh(c, pid), t = pfTab(b, [Y.step, Y.what, Y.where], ch.length, L, null, "way-" + (i + 1), fill(Y.name, { i: i + 1 })); t.classList.add("rcbench");
+      ch.forEach(function (q, j) { var w = xWay(c, q);   /* the step: its mark's glyph and its place in the way; what happens: what kind of step, then what it does */
+        var f = pfFld(t, xSvg(w.sym, 14, w.col), String(j + 1), [el("span", "pfk", fill(R.way[w.mk], { "switch": T["switch"], check: T.check, fork: T.fork })), pfStepWhat(c, it, q)], pfPlace(xT(q[4])));
+        if (i === 0) f.setAttribute("data-mark", String(j)); }); }); }   /* the first way is the strip's: its lines hover their marks' cards (D-105) */
+  function pfEndAnswer(b, c, it, S0, L) { b.classList.add("ptrec"); pfEndHd(b, c, it, L); var F = PW.f, Y = PF.ans, sw = cdStatusWords(c.st);
+    var s1 = pfSec(b, "means", Y.means); pfRow(s1, "status", "bubble", sw.name, Y.status); pfRow(s1, "meaning", "info", sw.plain, Y.meaning); pfRow(s1, "form", "doc", xAform(c), F.form);
+    pfRow(s1, "decl", "info", pfChip.apply(null, xDecl(c)), F.decl); pfRow(s1, "model", "model", c.model, F.model);
+    var fl = (c.fl || []).concat((c.body || []).filter(function (q) { return (c.fl || []).indexOf(q) < 0; })), s2 = pfSec(b, "body", Y.body, fl.length || null);
+    if (fl.length) { var g = el("div", "shgrid"); fl.forEach(function (q) { var x = el("div", "shcell"); x.style.setProperty("--fc", xKindCol("end", c)); x.appendChild(el("i", "shsw")); x.appendChild(xWrap(el("span", "fn"), q)); g.appendChild(x); }); s2.appendChild(g); }
+    else s2.appendChild(el("p", "exhint", Y.noBody));
+    var s3 = pfSec(b, "beside", Y.beside); pfRow(s3, "media", "doc", c.media, F.media);
+    pfRow(s3, "headers", "info", (c.hd || []).map(function (q) { return q[0] + (q[1] && q[1] !== "…" ? ": " + q[1] : ""); }).join(" · ") || PW.noHdr, F.headers);
+    if ((c.cases || []).length) { var t = pfTab(b, [Y.field, Y.refusal, Y.limit], c.cases.length, L, null, "rules", PW.sec.rules);
+      c.cases.forEach(function (q) { pfFld(t, xSvg("schema", 14, "var(--muted)"), q[0], q[1], q[2]); }); } }
+  function pfEndProof(b, c, it, S0, L) { b.classList.add("ptrec"); pfEndHd(b, c, it, L); var Y = PF.proof, ids = (c.tests || []).filter(function (q, i, a) { return a.indexOf(q) === i; });
+    if (!ids.length) { b.appendChild(el("p", "exhint", PW.noTest)); return; }
+    var t = pfTab(b, [Y.test, Y.checks, Y.file], ids.length, L, null, "tests", PW.sec.tests); t.classList.add("rcbench");
+    ids.forEach(function (cid) { var q = EX.cat["case:" + cid] || {}, col = q.state ? (q.state === "pass" ? EX.col.opc.read : "#d64545") : "var(--muted)", st = {};
+      (q.calls || []).forEach(function (x) { if (x[1] === c.ep) (x[6] || []).forEach(function (n) { st[n] = 1; }); });   /* the statuses its requests to this endpoint check */
+      pfFld(t, xSvg("test", 14, col), cid, [q.n || null].concat(Object.keys(st).map(function (n) { return cdStatusPill(+n); })), q.file ? pfPlace(q.file) + (q.line != null ? ":" + q.line : "") : null); }); }
 
   /* ── the TEST (the command panel's Case) ── */
   function pfCase(b, c, it, S0, L) { b.classList.add("ptrec"); var o = it.o, here = (o.here || []).map(function (i) { return c.calls[i]; }).filter(Boolean), A = xAsserts(here), tc = xKindCol("test", c);
@@ -336,7 +376,7 @@
     table: { entity: ["part", "ent"], model: ["items", "model"], channel: ["head", "rw"] },
     schema: { channel: ["head", "dir"], entity: ["part", "ent"], file: ["items", "via"] },
     fn: { role: ["head", "role"], level: ["items", "via"], file: ["items", "file"], size: ["part", "count"], commits: ["part", "commit"] },
-    end: { stage: ["part", "stage"], where: ["items", "via"], how: ["items", "how"], check: ["part", "check"], code: ["part", "code"], form: ["part", "form"], decl: ["part", "decl"] },
+    end: { status: ["head", "status"], meaning: ["head", "status"], stage: ["part", "stage"], where: ["items", "via"], how: ["items", "how"], check: ["part", "check"], code: ["part", "code"], form: ["part", "form"], decl: ["part", "decl"] },
     test: { name: ["part", "name"], file: ["items", "file"], state: ["head", "state"], role: ["part", "role"], asserts: ["part", "asserts"], sends: ["part", "sends"] },
     gate: { role: ["head", "role"], where: ["items", "fn"], file: ["items", "via"], cond: ["part", "cond"], gives: ["part", "effect"], level: ["items", "level"] },
     hook: { role: ["head", "role"], fkind: ["part", "fkind"], file: ["items", "file"], send: ["items", "sends"], react: ["items", "marks"] },
@@ -345,6 +385,7 @@
   /* where a field's line sits in the element's strip: a column (the table's own, then the model's), a test's step; -1 = no mark */
   function pfMarkAt(k, c, n) { if (n.hasAttribute("data-col")) { var nm = n.getAttribute("data-col"), cs = (c.cols || []).map(function (f) { return f[0]; });
       if (k === "table") cs = cs.concat((c.more || []).map(function (f) { return Array.isArray(f) ? f[0] : f; })); return cs.indexOf(nm); }
+    if (n.hasAttribute("data-mark")) return +n.getAttribute("data-mark");   /* D-106: a line of an ending's first way */
     return n.hasAttribute("data-step") && k === "test" && (c.calls || []).length ? +n.getAttribute("data-step") : -1; }
   function pfHovTag(b, k, c, it) { var M = PFMAP[k] || {}, seen = {}, nt = 0, nm = cdMarkN(k, c, it);
     var mk = function (n, reg, rp, ri) { n.setAttribute("data-tip", "pfreg"); n.setAttribute("data-preg", reg); n.setAttribute("data-prp", rp); n.setAttribute("data-pri", String(ri || 0));
@@ -362,7 +403,7 @@
   function pfOwnCard(S0) { var n = S0.pn, F = cdBase(S0), k = S0.bk, T = function (x) { return x ? cdOneLine(x.textContent) : ""; };
     var g = n && (n.querySelector(".rci svg") || n.querySelector(".c-f svg") || n.querySelector("svg")), lab = n && n.querySelector(":scope > .k"), sec = n && n.closest(".exptsec");
     F.glyph = g ? g.cloneNode(true) : cdSvg("doc", null, 16); F.glyph.setAttribute("width", 16); F.glyph.setAttribute("height", 16);
-    F.name = !n ? W.unknown : n.classList.contains("rcrow") ? T(n.querySelector(":scope > .v")) : n.classList.contains("fld") ? [].map.call(n.children, T).filter(Boolean).join(" · ") : T(n);
+    F.name = !n ? W.unknown : n.classList.contains("rcrow") ? T(n.querySelector(":scope > .v")) : n.classList.contains("fld") ? [].map.call(n.children, function (x) { return [].map.call(x.childNodes, T).filter(Boolean).join(" "); }).filter(Boolean).join(" · ") : T(n);
     var kl = T(lab), sh = function (s) { return s && s.length <= 24 ? s : ""; }, sn = sh(sec && sec.getAttribute("data-pn")) || XW.kinds[k].name;
     if (kl.length > 24) { if (F.name) F.ident.push(cdLine("own", null, F.name)); F.name = kl; F.kind = sn; return F; }   /* a label too long for one (a refused body's field path) is what the row is about: its name, the value its line */
     F.name = F.name || W.unknown; F.kind = kl || sn; F.nameCode = n.getAttribute("data-row") === "doc"; return F; }
@@ -373,5 +414,5 @@
     var S0 = cdRegionOf(k, { k: k, id: id, role: e[1], ep: ep, o: e[2] }, t.getAttribute("data-preg"), rp, +t.getAttribute("data-pri") || 0, null); if (S0) S0.pn = t;
     return S0 || cdBlockOf(t, k, id, ep, null); }   /* a part whose region draws no card of its own (an ending's how) gives the block's, on the block and here */
   var PFV = { table: { record: pfTblRecord, shape: pfTblShape, wheel: pfTblWheel, keys: pfTblKeys }, schema: { record: pfSchRecord }, fn: { record: pfFnRecord },
-    end: { exit: pfExit }, test: { "case": pfCase }, gate: { record: pfGate }, hook: { record: pfHook }, inf: { record: pfInf } };
+    end: { exit: pfExit, way: pfEndWay, answer: pfEndAnswer, proof: pfEndProof }, test: { "case": pfCase }, gate: { record: pfGate }, hook: { record: pfHook }, inf: { record: pfInf } };
   window.__allepPort = { frame: pfFrame, ctl: pfCtl, views: PTV, lab: PTLAB, look: pfLook };

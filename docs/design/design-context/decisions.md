@@ -1710,3 +1710,36 @@ row (drawn · hover card, each its icon, its word on hover), then per section an
 name set apart from its rows (bold, a rule above), its rows indented. 3425 → 853 px on the ending. The order, show and layout tabs were
 already readable and are unchanged. Proof: full probe 1055 passed · 0 failed (one more D-105 check: on the ending's parts tab no row is
 taller than 40 px, no name narrower than 100 px, every row its eye first and its hover switch last, the head row's two icons named).
+
+## D-106 — An ending's portrait gets tabs, as a table's does: Exit · Way · Answer · Proof, each with its own controls
+Date: 2026-10-12 · Input: his message after D-105's layout fix (dictated).
+Decision, his: "Just like we had in the endpoint lab, where we have different tabs in the portrait section for the tables, let's do the same
+here for the endpoints or the endings in the portrait. Let's have different tabs also. We might change the options that we can tailor in the
+portrait, in how the portrait is drawn, based on the tab that we are displaying."
+Read as: "different tabs in the portrait section for the tables" = a table's four views (Record · Shape · Wheel · Keys), the squares at
+the head of the portrait's frame (D-099); "the endpoints or the endings" = the ending element (the Endings column); "the options that we can
+tailor … based on the tab" = the portrait's controls (parts · order · show · layout) follow the view.
+Consequence: (1) The ending's frame gains three squares beside the lab's Exit: Way, Answer, Proof. Each is drawn from the bench's data,
+and the frame says so in one line ("The lab draws an ending one way, Exit. This view is drawn from the bench's own data, beside it.").
+(2) WAY: a table per way through the code (step · what happens · where), a line per step in the order a request meets it. The step is the
+strip's mark and its number. What happens is the kind of step in ink (check it passes, check that stops it, call, fork, switch, the way
+out), then what it does. Where is the file by name and line. The first way's lines hover their marks' cards, as the strip does.
+(3) ANSWER: what it means (status, meaning, answer form, in the contract, model), the body (a cell per field), beside the body (media,
+headers), and, where the ending has them, the rules that refuse the body (field · refusal · limit). Its status and meaning rows hover the
+element's status card. (4) PROOF: the tests that prove it (test · what it checks · file). Each line: the test's glyph in its state's colour,
+its id, its name and the statuses its requests to this endpoint check, its file by name and line. (5) Each view keeps its own look (D-100's
+"kind:view" key), so the controls follow the tab: Way's parts are its ways, with no rows to show; Answer's its three or four sections, with
+rows; Proof's its one table; Exit's unchanged. The body hidden on Answer leaves Exit's answer drawn. An ending no way reaches, or no test
+proves, has nothing to tailor on that view, and the controls say so.
+Chosen alone (his to correct, by seeing): the three views and what each holds; their names and icons (Way · journey, Answer · schema,
+Proof · test); the file by its name only in Way and Proof (the lab's 440 holds three columns only so: the middle column is the reading, the
+file at most 11em); only the first way's lines hover their marks (the strip draws the first way); Exit stays the lab's view as it was, so
+the answer's facts show on both Exit and Answer.
+Proof: the nine D-106 checks alone 9/9, by real clicks on POST /setup/complete's 200 (three ways of 16 · 18 · 20 steps, eight tests, six
+body fields): each square draws its view and Exit is the lab's; Way a table per way, the first way's lines carrying their marks; Answer its
+three sections and a cell per body field; Proof the eight tests; the parts tab lists each view's own sections (Exit 6 · Way 3 · Answer 3 ·
+Proof 1); the body hidden on Answer stays hidden through Proof, Exit and a reload, and Exit keeps every section; way 1's step 3 hovers its
+mark's card, the status row the element's status card, a test's line a card of its own; on the stream's 422 the seven rules after the body.
+Swept: all 728 endings in each of Way · Answer · Proof draw, their words whole, all 12133 fields one card each (Way 6269 · Answer 5456 ·
+Proof 408; 5990 way lines give their mark's card), none breaking a rule of the card; the one ending no way reaches and the 544 no test proves
+have nothing to tailor on that view. Full probe 1064 passed · 0 failed. Build + `--check` current.

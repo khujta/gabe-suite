@@ -4015,7 +4015,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
      By real clicks and real picks. ══ */
   { await open(PAGE); await p.evaluate((ep) => window.__allep.pick(ep), 'DELETE /me'); await p.waitForTimeout(450);
     const CW = D.words.ex, RW = CW.row, PW = CW.portrait, PF = CW.pf, KS = D.ex.kinds;
-    const PTV = { table: ['record', 'shape', 'wheel', 'keys'], schema: ['record'], fn: ['record'], end: ['exit'], test: ['case'], gate: ['record'], hook: ['record'], inf: ['record'] }, LAB = ['table', 'schema', 'fn', 'end', 'test'];
+    const PTV = { table: ['record', 'shape', 'wheel', 'keys'], schema: ['record'], fn: ['record'], end: ['exit', 'way', 'answer', 'proof'], test: ['case'], gate: ['record'], hook: ['record'], inf: ['record'] }, LAB = ['table', 'schema', 'fn', 'end', 'test'];   /* CHANGED 2026-10-12 (D-106): an ending has Way · Answer · Proof beside the lab's Exit */
     const st = () => p.evaluate(() => { const r = document.getElementById('exact'), f = r && r.querySelector('.expf'); return { k: r && r.getAttribute('data-k'), ctl: document.querySelectorAll('#sec-ex .exctl').length,
       inGrid: document.querySelectorAll('#exgrid .exctl, #exgrid .exline, #exgrid .extabs, #exgrid .excol[data-clone]').length,
       active: [...document.querySelectorAll('#exgrid .excol[data-active="true"]')].map((c) => c.getAttribute('data-k')), pressed: [...document.querySelectorAll('#exgrid .extailor[aria-pressed="true"]')].map((b) => b.closest('.excol').getAttribute('data-k')),
@@ -4370,6 +4370,80 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
     const hv = sw.hv;
     ok(hv.fields > 20000 && hv.tagged === hv.fields && hv.cards === hv.tagged && !hv.nosubj && !hv.nIssue && !hv.tok.length && !hv.err.length && hv.own > 0 && hv.blk > 0,
       'D-105 · swept on the same portraits: all ' + hv.fields + ' fields hover, each one card — ' + hv.blk + ' the element\'s own (a part its switch leaves to the block), ' + hv.own + ' a card of the field\'s own, the rest the part\'s — none breaks a rule of the card, none leaves a token unfilled', hv);
+    /* ══ D-106 · his: "Just like we had in the endpoint lab, where we have different tabs in the portrait section for the tables, let's do the same here for the endpoints or
+       the endings in the portrait … We might change the options that we can tailor in the portrait, in how the portrait is drawn, based on the tab that we are displaying" — by
+       real clicks on the frame's squares: an ending's four views (the lab's Exit, then Way · Answer · Proof drawn from the bench's data, and said so), each its own controls ══ */
+    { const PFW = D.words.ex.pf, F = '#exact .expf ', PP = '#exact .expctl .extp[data-ptp="parts"] ', B = (k) => '#exgrid .excol[data-k="' + k + '"] .blk ', V4 = ['exit', 'way', 'answer', 'proof'];
+      const tipOf = async (sel) => { await p.mouse.move(5, 5); await p.waitForFunction(() => document.getElementById('tip').getAttribute('data-show') !== 'true', null, { timeout: 1500 }).catch(() => {});
+        await p.$eval(sel, (e) => e.scrollIntoView({ block: 'center' })); await p.hover(sel); await p.waitForTimeout(200);
+        return p.evaluate(() => { const t = document.getElementById('tip'); if (!t || t.getAttribute('data-show') !== 'true') return null; const c = t.cloneNode(true); c.querySelectorAll('.cdfoot').forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); }); };
+      const view = async (v) => { await p.click(F + '.ptv[data-pv="' + v + '"]'); await p.waitForTimeout(180); };
+      const pickEnd = async (ep, id) => { await p.evaluate((ep) => window.__allep.pick(ep), ep); await p.waitForTimeout(400); const S = '#exgrid .excol[data-k="end"] select.exselect';
+        const v0 = await p.$$eval(S + ' option', (o, id) => (o.find((x) => x.value === id) || {}).value, id); await p.selectOption(S, v0); await p.waitForTimeout(150); await tailor('end'); };
+      const fr = () => p.evaluate((PP) => { const f = document.querySelector('#exact .expf'), P = document.querySelector(PP);
+        return { pv: f.getAttribute('data-pv'), src: f.getAttribute('data-src'), id: f.getAttribute('data-ptid'), note: (f.querySelector('.expfnote') || {}).textContent || null, views: [...f.querySelectorAll('.ptv')].map((b) => b.getAttribute('data-pv')),
+          on: [...f.querySelectorAll('.ptv.on')].map((b) => b.getAttribute('data-pv')), secs: P ? [...P.querySelectorAll('.exptr:not(.ptprow):not(.exphd)')].map((r) => r.getAttribute('data-ps')) : [],
+          rows: P ? [...P.querySelectorAll('.exptr.ptprow')].map((r) => r.getAttribute('data-ps') + '/' + r.getAttribute('data-row')) : [], show: document.querySelectorAll('#exact .expctl .extp[data-ptp="show"] .ptsh').length,
+          tabs: [...f.querySelectorAll('.rctab')].map((t) => [t.getAttribute('data-tk'), t.querySelectorAll('.fld').length, [...t.querySelectorAll('.rcth > span')].map((s) => s.childNodes[0].textContent.trim())]),
+          cells: [...f.querySelectorAll('.shcell .fn')].map((x) => x.textContent), marks: [...f.querySelectorAll('.fld[data-mark]')].map((x) => +x.getAttribute('data-mark')),
+          off: P ? [...P.querySelectorAll('.exptr.exptoff:not(.ptprow)')].map((r) => r.getAttribute('data-ps')) : [] }; }, PP);
+      const ID = 'POST /setup/complete|r:406d313dde', exp = await p.evaluate((id) => { const A = window.__allep.data, c = A.ex.cat[id], r = A.rows.find((x) => x.id === c.ep);
+        return { ways: c.paths.map((pid) => r.ex.paths[pid].ch.filter((q) => q[0] !== 'step').length), tests: [...new Set(c.tests || [])].length, cells: [...new Set((c.fl || []).concat(c.body || []))] }; }, ID);
+      await open(PAGE); await pickEnd('POST /setup/complete', ID); const Q = {}; for (const v of V4) { await view(v); Q[v] = await fr(); }
+      ok(V4.every((v) => Q[v].id === ID && JSON.stringify(Q[v].views) === JSON.stringify(V4) && JSON.stringify(Q[v].on) === JSON.stringify([v]) && Q[v].pv === v)
+         && Q.exit.src === 'lab' && Q.exit.note === null && ['way', 'answer', 'proof'].every((v) => Q[v].src === 'bench' && Q[v].note === PFW.lab),
+        'D-106 · an ending\'s portrait has four squares, as the table has (' + V4.map((v) => PFW.v[v].name).join(' · ') + '): a real click on each draws it; Exit is the lab\'s, the three beside it say "' + PFW.lab + '"', V4.map((v) => [v, Q[v].src, Q[v].note && Q[v].note.slice(0, 30)]));
+      ok(JSON.stringify(Q.way.tabs.map((t) => [t[0], t[1]])) === JSON.stringify(exp.ways.map((n, i) => ['way-' + (i + 1), n])) && Q.way.tabs.every((t) => JSON.stringify(t[2]) === JSON.stringify([PFW.way.step, PFW.way.what, PFW.way.where]))
+         && JSON.stringify(Q.way.marks) === JSON.stringify(exp.ways[0] ? [...Array(exp.ways[0]).keys()] : []) && JSON.stringify(Q.way.secs) === JSON.stringify(exp.ways.map((n, i) => 'way-' + (i + 1))) && !Q.way.rows.length && !Q.way.show,
+        'D-106 · Way on ' + ID.split('|')[0] + '\'s 200: a table per way (' + exp.ways.join(' · ') + ' steps), its columns ' + [PFW.way.step, PFW.way.what, PFW.way.where].join(' · ') + '; the first way\'s lines carry their marks; its controls are its ways, with no rows to show', { tabs: Q.way.tabs.map((t) => [t[0], t[1]]), secs: Q.way.secs });
+      ok(['means', 'body', 'beside'].every((s) => Q.answer.secs.includes(s)) && Q.answer.rows.includes('means/status') && Q.answer.rows.includes('means/meaning') && Q.answer.rows.includes('beside/media')
+         && JSON.stringify(Q.answer.cells) === JSON.stringify(exp.cells) && Q.answer.show > 0,
+        'D-106 · Answer: what it means (status, meaning, form …), the body (' + exp.cells.length + ' fields, a cell each), beside the body (media, headers); its controls are those three, with rows to show', { secs: Q.answer.secs, rows: Q.answer.rows });
+      ok(JSON.stringify(Q.proof.tabs.map((t) => [t[0], t[1]])) === JSON.stringify([['tests', exp.tests]]) && JSON.stringify(Q.proof.tabs[0][2]) === JSON.stringify([PFW.proof.test, PFW.proof.checks, PFW.proof.file]) && JSON.stringify(Q.proof.secs) === '["tests"]',
+        'D-106 · Proof: the ' + exp.tests + ' tests that prove it, one line each under ' + [PFW.proof.test, PFW.proof.checks, PFW.proof.file].join(' · ') + '; its controls are that one table', Q.proof.tabs.map((t) => [t[0], t[1]]));
+      ok(new Set(V4.map((v) => JSON.stringify(Q[v].secs))).size === 4,
+        'D-106 · his: "We might change the options that we can tailor … based on the tab" — the parts tab lists each view\'s own sections: ' + V4.map((v) => PFW.v[v].name + ' ' + Q[v].secs.length).join(' · '), V4.map((v) => [v, Q[v].secs]));
+      /* each view keeps its own look: the body hidden on Answer stays hidden there, through Proof and a reload; Exit's answer stays drawn */
+      await view('answer'); await p.click(PP + '.exptr[data-ps="body"]:not(.ptprow) .expon'); await p.waitForTimeout(200); const a1 = await fr(); await view('proof'); await view('exit'); const e1 = await fr();
+      await p.reload(); await p.waitForFunction('window.__allep && window.__allep.ready', { timeout: 20000 }); await p.waitForTimeout(300); await tailor('end'); const e2 = await fr(); await view('answer'); const a2 = await fr();
+      const a2b = await p.evaluate(() => !!document.querySelector('#exact .expf .exptsec[data-ps="body"]')); await p.click(PP + '.exptr[data-ps="body"]:not(.ptprow) .expon'); await p.waitForTimeout(200); const a3 = await fr();
+      ok(a1.off.includes('body') && !e1.off.length && e1.secs.includes('answer') && e2.pv === 'exit' && a2.off.includes('body') && !a2b && !a3.off.length,
+        'D-106 · each view keeps its own look (D-100): the body hidden on Answer stays hidden there through Proof, Exit and a reload; Exit keeps every section; shown again by its eye', { a1: a1.off, e1: e1.off, a2: a2.off, a3: a3.off });
+      /* each line one hover: a way's line its mark's card, the answer's status the element's status card, a test's line a card of its own */
+      await view('way'); const j = Math.min(2, exp.ways[0] - 1), tw = await tipOf(F + '.rctab[data-tk="way-1"] .fld[data-mark="' + j + '"]'), tm = await tipOf(B('end') + '.sqs > :nth-child(' + (j + 1) + ')');
+      await view('answer'); const ts = await tipOf(F + '.rcrow[data-row="status"] > .v'), tk = await tipOf(F + '.rcrow[data-row="status"] > .k'), te = await tipOf(B('end') + '[data-part="status"]');
+      await view('proof'); const t0 = await p.$eval(F + '.rctab[data-tk="tests"] .fld .fn', (n) => n.textContent), tp = await tipOf(F + '.rctab[data-tk="tests"] .fld');
+      ok(tw && tw === tm && ts && ts === tk && ts === te && tp && tp.includes(t0) && tp !== te,
+        'D-106 · each line is one hover: way 1\'s step ' + (j + 1) + ' gives the card of its mark on the element\'s strip ("' + (tw || '').slice(0, 30) + '…"), the answer\'s status the element\'s status card, a test\'s line a card of its own (' + t0 + ')', { tw: tw && tw.slice(0, 60), tm: tm && tm.slice(0, 60), ts: ts && ts.slice(0, 60), te: te && te.slice(0, 60), tp: tp && tp.slice(0, 60) });
+      /* the rules that refuse the body: the stream's 422 */
+      await pickEnd('GET /recipe-creation/gustify/stream', 'GET /recipe-creation/gustify/stream|x:88299af68d'); await view('answer'); const R7 = await fr(), [nc, bc] = await p.evaluate(() => { const c = window.__allep.data.ex.cat['GET /recipe-creation/gustify/stream|x:88299af68d']; return [c.cases.length, [...new Set((c.fl || []).concat(c.body || []))]]; });
+      ok(R7.tabs.length === 1 && R7.tabs[0][0] === 'rules' && R7.tabs[0][1] === nc && JSON.stringify(R7.tabs[0][2]) === JSON.stringify([PFW.ans.field, PFW.ans.refusal, PFW.ans.limit]) && R7.secs.includes('rules') && JSON.stringify(R7.cells) === JSON.stringify(bc),
+        'D-106 · Answer on the stream\'s 422: the ' + nc + ' rules that refuse the body, a line each under ' + [PFW.ans.field, PFW.ans.refusal, PFW.ans.limit].join(' · ') + ', after the body\'s ' + bc.length + ' (' + bc.join(' · ') + ')', R7.tabs.map((t) => [t[0], t[1]]));
+      /* swept: every ending in each of the three views — drawn, its words whole, each field one card, none breaking a rule of the card */
+      const s6 = await p.evaluate(async () => { const C = window.__allep.data.ex.cat, X = window.__allepEx, CD = window.__allepCard, RO = {}; window.__allep.data.rows.forEach((r) => { RO[r.id] = r; });
+        const strs = (o, a = []) => { if (typeof o === 'string') a.push(o); else if (o && typeof o === 'object') Object.values(o).forEach((v) => strs(v, a)); return a; }, RX = /[{}]|undefined|\bnull\b|NaN|\[object/;
+        const eps = [...new Set(Object.keys(C).filter((i) => C[i].k === 'end').map((i) => i.split('|')[0]))], out = {}, sel = document.querySelector('#exact .exkind'); sel.value = 'end'; sel.dispatchEvent(new Event('change')); await new Promise((r) => setTimeout(r, 30));
+        for (const v of ['way', 'answer', 'proof']) { document.querySelector('#exact .expf .ptv[data-pv="' + v + '"]').click(); await new Promise((r) => setTimeout(r, 30));
+          const o = out[v] = { n: 0, wrong: 0, bad: [], nbad: 0, quoted: 0, noSec: 0, tabs: 0, fields: 0, tagged: 0, cards: 0, own: 0, marks: 0, nIssue: 0, issues: [], nosubj: 0, err: [], tok: [] };
+          for (const ep of eps) { window.__allep.pick(ep); await new Promise((r) => setTimeout(r, 15)); const epOwn = strs(Object.keys(C).filter((i) => i.startsWith(ep + '|')).map((i) => C[i])).concat(strs(RO[ep].ex.paths));
+            for (const it of X.items('end')) { X.pick('end', it.id); o.n++; const q = document.querySelector('#exact .expf'), c = C[it.id];
+              if (!q || q.getAttribute('data-state') !== 'drawn' || q.getAttribute('data-pv') !== v) { o.wrong++; continue; }
+              const own = strs(c).concat(strs(it), epOwn, strs((c.tests || []).map((t) => C['case:' + t]))).map((x) => String(x).replace(/\s+/g, ' ')), tw = document.createTreeWalker(q, NodeFilter.SHOW_TEXT); let nd, hit = null, q0 = false;
+              while ((nd = tw.nextNode())) { const s = nd.nodeValue.replace(/\s+/g, ' '); if (!RX.test(s)) continue; const segs = s.replace(/^[\s…]+|[\s…]+$/g, '').split(' · ').filter((g) => RX.test(g));
+                if (segs.length && segs.every((g) => own.some((x) => x.includes(g)))) { q0 = true; continue; } hit = s.slice(0, 80); break; }
+              if (q0) o.quoted++; if (hit) { o.nbad++; if (o.bad.length < 3) o.bad.push(it.id + ' ' + hit); }
+              if (!document.querySelectorAll('#exact .expctl .extp[data-ptp="parts"] .exptr:not(.exphd)').length) o.noSec++; o.tabs += q.querySelectorAll('.rctab').length;
+              q.querySelectorAll('.rcrow, .fld, .shcell, .wseg, .krow').forEach((f) => { o.fields++; if (f.getAttribute('data-tip') !== 'pfreg') return; o.tagged++; let S0, h;
+                try { S0 = CD.subject(f); if (!S0) { o.nosubj++; return; } h = CD.make(S0.ck, S0); } catch (e) { if (o.err.length < 3) o.err.push(it.id + ' ' + e.message); return; }
+                const d = document.createElement('div'); d.innerHTML = h; const cc = d.firstElementChild, blk = S0.ck === 'end'; o.cards++; const rp = f.getAttribute('data-prp'); if (rp === 'pfown') o.own++; if (rp === 'marks') o.marks++;
+                if (!blk && cc && +cc.getAttribute('data-card-issues')) { o.nIssue++; if (o.issues.length < 3) o.issues.push(it.id + ' ' + rp + ' → ' + cc.getAttribute('data-card-issue')); }
+                ((cc ? cc.textContent : '').match(/\{[a-z]\w*\}|undefined|\bNaN\b|\[object/g) || []).forEach((m) => { if (!own.some((x) => x.includes(m)) && o.tok.length < 3) o.tok.push(it.id + ' ' + m); }); }); } } }
+        document.querySelector('#exact .expf .ptv[data-pv="exit"]').click(); await new Promise((r) => setTimeout(r, 30));
+        const E = Object.keys(C).filter((i) => C[i].k === 'end'); return { out, ends: E.length, noWay: E.filter((i) => !C[i].paths.length).length, noTest: E.filter((i) => !(C[i].tests || []).length).length }; });
+      const S6 = s6.out, sv6 = ['way', 'answer', 'proof'];
+      ok(sv6.every((v) => S6[v].n === s6.ends && !S6[v].wrong && !S6[v].nbad && S6[v].tagged === S6[v].fields && S6[v].cards === S6[v].tagged && !S6[v].nosubj && !S6[v].nIssue && !S6[v].err.length && !S6[v].tok.length)
+         && S6.way.noSec === s6.noWay && S6.proof.noSec === s6.noTest && !S6.answer.noSec && S6.way.marks > 0 && S6.proof.own > 0,
+        'D-106 · swept: all ' + s6.ends + ' endings in each of Way · Answer · Proof draw, their words whole, each field one card (' + sv6.map((v) => PFW.v[v].name + ' ' + S6[v].fields).join(' · ') + ' fields; ' + S6.way.marks + ' way lines give their mark\'s card), none breaking a rule of the card; the ' + s6.noWay + ' ending no way reaches and the ' + s6.noTest + ' no test proves have nothing to tailor on that view, and say so', s6); }
     ok(!errs.length, 'D-098 · D-099 · the clicks raised no error', errs.slice(0, 3)); }
   await labp.close(); }
 }
