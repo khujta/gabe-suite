@@ -1937,3 +1937,31 @@ Chosen alone (his to correct, by seeing): the name "stacked"; the message as the
 Proof: by real clicks on the same ending: before stacked, each of its two raises on three lines — "_get_firebase_app" with verifier.py:89 ·
 "GUSTIFY_FIREBASE_PROJECT_ID is not set" · `if _firebase_app is None and not settings.firebase_project_id:` in a monospace font; by default
 neither the message nor the if is seen; gives stacked takes the section's width a line. Full probe 1092 passed · 0 failed. Build + `--check` current.
+
+## D-114 — The Overview draws a diagram of the ending, first, in four styles: flow (my pick), hub, outline, lanes
+Date: 2026-10-13 · Input: his message after D-109/D-110 were asked (pasted; queued behind D-111, built after D-112/D-113), asked again in his
+message after D-111 ("Am I also missing the diagram or diagrams options?").
+Decision, his: "I think we can remove the parts in the portrait, so I will probably work with that. We are missing some kind of diagram, a
+little explanatory diagram with the ending in the middle, the ways, the paths, and all that, so we can quickly grasp everything linked to
+this ending. I would like different options for the diagram to be included in the overview section."
+Read as: "the overview section" = the Exit view (named Overview in his configuration); "remove the parts" = his to hide by their eyes, so
+nothing is taken out; "different options" = styles side by side in LAYOUT, decided by seeing (D-091).
+Consequence: (1) The Overview gains a section "diagram", drawn first, his to move and hide like any other. (2) Its nodes are the portrait's
+own rows, so each has an eye, a hover switch and its own card (D-105, D-108); its edges are one drawing behind them, by one law: solid, a
+request travels it; dashed, it only relates. (3) LAYOUT offers the diagram four styles and no other section any of them. FLOW: the ways in
+from the left as the strip's own marks, each way a run, into the ending in the middle, out to what it hands out, and who relies on it under
+that. HUB: the ending in the middle, each kind of thing tied to it in a slot of its own around it (raised by, check, where, ways, answer,
+tests, screens). OUTLINE: a short tree, the ending first, a line for each thing tied to it. LANES: the request's six stages side by side, the
+way in as a track to this ending's stage, the endpoint's other endings in theirs, this one lit. (4) What is missing is drawn, never hidden:
+no test, no way, no screen code, each a dashed node; a success shows no screens. (5) A node's words are cut where it is drawn, whole on its
+card; an ending's pill in lanes says that ending whole on its card. (6) The eye on a row his eye already hides (passed checks, D-098) takes
+it off the diagram too, and its edges with it. (7) Kept per kind and view, said in the copy line ("diagram (flow)").
+Chosen alone (his to correct, by seeing): the four styles and flow as the default (dashed in LAYOUT, "my pick"); three ways drawn at most,
+a way past 22 marks folded to its first 9 and last 2; eight tests, four endings a stage, then "+N more"; the edge law; a diagram of up to
+360px tall in a 390px-wide portrait.
+Proof: by real clicks on five endings: LAYOUT offers the diagram its four styles and no other section any of them; flow on POST /_e2e/seed
+draws its 3 ways as 53 marks (the first way's 16 carry their marks' cards) and 7 edges; the eye on the passed checks takes 53 marks to 36
+and the edges are drawn again; lanes lights ANSWER and puts the endpoint's 7 other endings in their stages; the ending in the middle hovers
+"this ending", another ending's pill hovers its whole name. Swept across all 728 endings in hub, outline and lanes (7963 · 9685 · 16526
+nodes): every node a hover, none outside its canvas, no token left unfilled; the tallest diagram 253px in flow, 326 in hub, 339 in outline,
+309 in lanes. D-112's LAYOUT pin re-pinned: every section but the diagram gets the columns. Full probe 1101 passed · 0 failed. Build + `--check` current.

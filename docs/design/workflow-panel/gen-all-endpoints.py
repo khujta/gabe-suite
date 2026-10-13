@@ -55,6 +55,7 @@ EPSLUG_JS = HERE / "_ep-slug.js"                                               #
 CARD_JS, CARD_CSS = HERE / "_ae-card.js", HERE / "_ae-card.css"                # D-088 — the hover card: the endpoint lab's, one renderer for every element hover
 PORT_JS, PORT_CSS = HERE / "_ae-port.js", HERE / "_ae-port.css"                # D-099 — the portrait in the lab's frame, per kind, beside the tailored element
 KNOB_JS, KNOB_CSS = HERE / "_ae-knob.js", HERE / "_ae-knob.css"                # D-109 · D-110 — every control's card and what it lights, the look before and after
+DGM_JS, DGM_CSS = HERE / "_ae-dgm.js", HERE / "_ae-dgm.css"                  # D-114 — the Overview's diagram, in four styles
 DEF_FORMS = Path("~/.cache/gabe-map-baselines/lab-input/forms.json")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _ae_universe as UNI  # noqa: E402  (D-036 — the one-endpoint section: the universe card, the block marks, the gaps)
@@ -4401,8 +4402,8 @@ def build(argv: list) -> tuple:
                       ("/*__BENCHJS__*/", ex_js.replace("</", "<\\/")),
                       ("<!--__CARDLOOK__-->", '<style id="cardlook">\n' + CARD_CSS.read_text(encoding="utf-8").replace("</", "<\\/") + "\n</style>"),
                       ("/*__CARDJS__*/", CARD_JS.read_text(encoding="utf-8").replace("</", "<\\/")),
-                      ("<!--__PORTLOOK__-->", '<style id="portlook">\n' + (PORT_CSS.read_text(encoding="utf-8") + "\n" + KNOB_CSS.read_text(encoding="utf-8")).replace("</", "<\\/") + "\n</style>"),
-                      ("/*__PORTJS__*/", (PORT_JS.read_text(encoding="utf-8") + "\n" + KNOB_JS.read_text(encoding="utf-8")).replace("</", "<\\/")),
+                      ("<!--__PORTLOOK__-->", '<style id="portlook">\n' + (PORT_CSS.read_text(encoding="utf-8") + "\n" + KNOB_CSS.read_text(encoding="utf-8") + "\n" + DGM_CSS.read_text(encoding="utf-8")).replace("</", "<\\/") + "\n</style>"),
+                      ("/*__PORTJS__*/", (PORT_JS.read_text(encoding="utf-8") + "\n" + KNOB_JS.read_text(encoding="utf-8") + "\n" + DGM_JS.read_text(encoding="utf-8")).replace("</", "<\\/")),
                       ("/*__DATA__*/null", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"))):
         if mark not in html:
             die("template marker missing: " + mark)

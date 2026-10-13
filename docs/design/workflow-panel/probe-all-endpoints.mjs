@@ -4106,7 +4106,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       return { head: q.querySelector('.expfhd').innerText.replace(/\s+/g, ' '), secs: [...q.querySelectorAll('.exptsec')].map((s) => s.getAttribute('data-ps')), how: row(window.__allep.data.words.ex.portrait.f.how), where: row(window.__allep.data.words.ex.portrait.f.where),
         ways: q.querySelectorAll('.exptsec[data-ps="ways"] .exptway').length, here: [...q.querySelectorAll('.exptsec[data-ps="ways"] .exptway')].map((w) => w.querySelectorAll('.sq.exhere').length),
         lines: [...q.querySelectorAll('.exptsec.ptlines > .ptsec')].map((i) => getComputedStyle(i).display + ':' + i.textContent),   /* CHANGED D-100: a section each · CHANGED D-115: the section's own name, its rows the portrait's */ left: [...q.querySelectorAll('.exptway .sqs')].map((x) => Math.round(x.getBoundingClientRect().left - x.closest('.exptway').getBoundingClientRect().left)) }; });
-    ok(pe.head.includes('401') && JSON.stringify(pe.secs) === JSON.stringify(['facts', 'before', 'checks', 'gives', 'answer', 'ways', 'tests']) && pe.how === CW.face.how.catch.replace('{name}', 'InvalidTokenError') && /context\.py:\d+$/.test(pe.where || '')
+    ok(pe.head.includes('401') && JSON.stringify(pe.secs) === JSON.stringify(['diagram', 'facts', 'before', 'checks', 'gives', 'answer', 'ways', 'tests'])   /* CHANGED D-114: the diagram drawn first */ && pe.how === CW.face.how.catch.replace('{name}', 'InvalidTokenError') && /context\.py:\d+$/.test(pe.where || '')
        && pe.ways === inv[1] && pe.here.every((n) => n === 1) && pe.lines.length === 3 && pe.lines.every((x) => !x.startsWith('inline')) && pe.left.every((x) => x < 40),
       'D-098 · D-099 · the ending\'s Exit on DELETE /me\'s 401 invalid token: what it is (where · "' + pe.how + '") → before · checks · gives, drawn as the card draws them → the answer it sends → ' + pe.ways + ' way, its own mark ringed, the strip at its number → the tests that prove it', pe);
     /* a 422 with rules: one row per rule the body is refused by */
@@ -4149,7 +4149,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
         before: (() => { const s = sec('before'); if (!s) return null; const i = s.querySelector(':scope > .ptsec'), w = s.querySelector(':scope > .rcrow');   /* CHANGED D-115: a line is a portrait row */ return { under: Math.round(w.getBoundingClientRect().top - i.getBoundingClientRect().bottom), left: Math.round(w.getBoundingClientRect().left - i.getBoundingClientRect().left) }; })(),
         line: c ? c.querySelector('.exptline').textContent : null, key: Object.keys(window.__allepEx.state.pt) }; });
     const q0 = await pq();
-    const lay0 = Object.fromEntries(q0.secs.map((q) => [q, ['before', 'checks', 'gives'].includes(q) ? 'above' : 'beside']));
+    const lay0 = Object.fromEntries(q0.secs.map((q) => [q, q === 'diagram' ? 'flow' : ['before', 'checks', 'gives'].includes(q) ? 'above' : 'beside']));   /* CHANGED D-114: the diagram's layout is its style */
     ok(q0.right >= 0 && Math.abs(q0.top) <= 12 && q0.h === PC.title && JSON.stringify(q0.tabs) === JSON.stringify([PC.tab.parts.name + '*', PC.tab.order.name, PC.tab.show.name, PC.tab.layout.name]) && JSON.stringify(q0.panes) === '["parts"]'
        && JSON.stringify(q0.order) === JSON.stringify(q0.secs) && JSON.stringify(q0.lay) === JSON.stringify(lay0) && q0.picks.length && q0.picks.every((x) => x.endsWith(':dashed')) && q0.before.under >= 0 && q0.where.under < 0 && !q0.key.length,
       'D-100 · CHANGED D-103 · the portrait\'s own controls, a column right of it: "' + q0.h + '", four tabs, parts open first (' + q0.tabs.join(' · ') + '), the sections in the portrait\'s order (' + q0.order.join(' · ') + '); my picks dashed — rows beside, before · checks · gives each a section, its name above its lines', q0);
@@ -4167,7 +4167,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
     await p.dragAndDrop('#exact .expctl .ptsc[data-ps="answer"]', '#exact .expctl .ptsrow[data-ps="facts"]', { targetPosition: { x: 8, y: 4 } }); await p.waitForTimeout(150);
     await p.dragAndDrop('#exact .expctl .ptsrow[data-ps="facts"] .ptrc[data-row="where"]', '#exact .expctl .ptsrow[data-ps="facts"] .ptroff'); await p.waitForTimeout(150);
     await p.dragAndDrop('#exact .expctl .ptsc[data-ps="tests"]', '#exact .expctl .ptsoff'); await p.waitForTimeout(150); const q3 = await pq();
-    ok(q3.secs[0] === 'answer' && q3.secs[1] === 'facts' && !q3.secs.includes('tests') && JSON.stringify(q3.bin) === '["tests"]' && q3.where === null && q3.line.includes(PC.tray + ' ' + PW.sec.tests) && JSON.stringify(q3.key) === '["end:exit"]',
+    ok(q3.secs[0] === 'diagram' && q3.secs[1] === 'answer' && q3.secs[2] === 'facts' && !q3.secs.includes('tests')   /* CHANGED D-114: the diagram first, the drop above what it is */ && JSON.stringify(q3.bin) === '["tests"]' && q3.where === null && q3.line.includes(PC.tray + ' ' + PW.sec.tests) && JSON.stringify(q3.key) === '["end:exit"]',
       'D-100 · order by real drags: the answer it sends above what it is, the where row into its section\'s not drawn, the tests into the sections\' not drawn — ' + q3.secs.join(' · ') + '; kept for the ending\'s Exit view', { secs: q3.secs, bin: q3.bin, line: q3.line });
     /* a reload keeps it; another kind keeps its own; back to the default puts every section and row back */
     await p.reload(); await p.waitForFunction('window.__allep && window.__allep.ready', { timeout: 20000 }); await p.waitForTimeout(300);
@@ -4272,13 +4272,13 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
         'D-103 · the card\'s parts: pointing at glyph shows the glyph alone, at status "' + st.txt + '" alone (as the card draws it), at check — not drawn — the check this element would draw; leaving empties it', { g, st, ck, gone });
       const lst = () => p.evaluate((P) => [...document.querySelectorAll(P + '.exptr:not(.exphd)')].map((r) =>   /* CHANGED 2026-10-12 (D-105): the tab gains the element's head row, which is no section */ r.getAttribute('data-ps') + '/' + (r.getAttribute('data-row') || '')), P);
       const fr = () => p.evaluate(() => [...document.querySelectorAll('#exact .expf .ptbody > .exptsec')].map((s) => s.getAttribute('data-ps') + ':' + s.querySelectorAll(':scope > .rcrow').length));
-      const L0 = await lst(), F0 = await fr(), sk = L0.filter((x) => x.endsWith('/')).map((x) => x.slice(0, -1)), mid = sk[2], rw = L0.find((x) => !x.endsWith('/')).split('/');
+      const L0 = await lst(), F0 = await fr(), sk = L0.filter((x) => x.endsWith('/')).map((x) => x.slice(0, -1)), mid = sk[2], rw = L0.find((x) => !x.endsWith('/') && !x.startsWith('diagram/')).split('/'), fi = F0.findIndex((x) => x.startsWith(rw[0] + ':'));   /* CHANGED D-114: a row of a section, the diagram's nodes sit in its zones */
       const sp = await pv(P + '.exptr[data-ps="' + sk[0] + '"]:not([data-row]) .exprn'), rp = await pv(P + '.exptr[data-ps="' + rw[0] + '"][data-row="' + rw[1] + '"] .exprn');
       await p.click(P + '.exptr[data-ps="' + mid + '"]:not([data-row]) .expon'); await p.waitForTimeout(150); const L1 = await lst(), F1 = await fr(), hp = await pv(P + '.exptr[data-ps="' + mid + '"]:not([data-row]) .exprn');
       await p.click(P + '.exptr[data-ps="' + mid + '"]:not([data-row]) .expon'); await p.waitForTimeout(150); const F2 = await fr();
       await p.click(P + '.exptr[data-ps="' + rw[0] + '"][data-row="' + rw[1] + '"] .expon'); await p.waitForTimeout(150); const L3 = await lst(), F3 = await fr(), rh = await pv(P + '.exptr[data-ps="' + rw[0] + '"][data-row="' + rw[1] + '"] .exprn');
       ok(sk.length === F0.length && JSON.stringify(sp.secs) === JSON.stringify([sk[0]]) && rp.rows === 1 && JSON.stringify(L1) === JSON.stringify(L0) && !F1.some((x) => x.startsWith(mid + ':')) && JSON.stringify(hp.secs) === JSON.stringify([mid])
-         && JSON.stringify(F2) === JSON.stringify(F0) && JSON.stringify(L3) === JSON.stringify(L0) && +F3[0].split(':')[1] === +F0[0].split(':')[1] - 1 && rh.rows === 1,
+         && JSON.stringify(F2) === JSON.stringify(F0) && JSON.stringify(L3) === JSON.stringify(L0) && +F3[fi].split(':')[1] === +F0[fi].split(':')[1] - 1 && rh.rows === 1,
         'D-103 · the portrait\'s parts: ' + sk.length + ' sections, each with its rows, an eye each; a section\'s name shows that section alone, a row\'s that row alone; hiding ' + mid + ' takes it out of the portrait and keeps its row in the list (its value still shown); its eye again puts it back in place; a row hides the same way', { L0, F0, F1, F2, F3 }); }
     /* ══ D-104 · his: "I had an interview, and I was weak in some fields related to architectures, like MVC, observer, factory, singleton … I was wondering if we can
        include some of this in the elements somehow" — a function and an in-flight value carry the patterns they take part in, named from the feed's own facts, each chip
@@ -4632,8 +4632,8 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       const s0 = await stk(); await p.click('#exact .expctl .exptab[data-ptab="layout"]'); await p.waitForTimeout(100);
       const offer = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#exact .expctl .extp[data-ptp="layout"] .expr')].map((r) => [r.getAttribute('data-ps'), [...r.querySelectorAll('[data-play]')].map((b) => b.getAttribute('data-v'))])));
       const LN3 = ['before', 'checks', 'gives'];
-      ok(Object.keys(offer).length >= 5 && Object.entries(offer).every(([q, vs]) => vs.includes('col2') && vs.includes('col2a') && vs.includes('lines3') === LN3.includes(q)) && s0.length === 2 && s0.every((r) => !r.msg && !r.cif && r.inl === 2),
-        'D-112 · D-113 · LAYOUT offers every section two columns, "' + LY.col2.name + '" and "' + LY.col2a.name + '"; before · checks · gives also "' + LY.lines3.name + '"; by default a raise\'s message and its if stay unseen', { offer, s0 });
+      ok(Object.keys(offer).length >= 5 && Object.entries(offer).filter(([q]) => q !== 'diagram').every(([q, vs]) => vs.includes('col2') && vs.includes('col2a') && vs.includes('lines3') === LN3.includes(q)) && s0.length === 2 && s0.every((r) => !r.msg && !r.cif && r.inl === 2),
+        'D-112 · D-113 · LAYOUT offers every section but the diagram (its styles, D-114) two columns, "' + LY.col2.name + '" and "' + LY.col2a.name + '"; before · checks · gives also "' + LY.lines3.name + '"; by default a raise\'s message and its if stay unseen', { offer, s0 });
       await lay('facts', 'col2'); const g1 = await geo('facts'); await lay('facts', 'col2a'); const g2 = await geo('facts');
       const two = (g) => g.disp === 'grid' && new Set(g.rs.map((r) => r.l)).size === 2 && g.rs[0].t === g.rs[1].t && g.rs.every((r) => r.w < g.w / 2 + 4);
       ok(g1.lay === 'col2' && two(g1) && g1.rs.filter((r) => r.kshow).every((r) => r.kv < 0) && g2.lay === 'col2a' && two(g2) && g2.rs.filter((r) => r.kshow).every((r) => r.kv >= 0),
@@ -4647,6 +4647,76 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       const kept = await p.evaluate(() => ['facts', 'before', 'gives'].map((q) => document.querySelector('#exact .expf .exptsec[data-ps="' + q + '"]').getAttribute('data-lay'))), line = await p.evaluate(() => (document.querySelector('#exact .exptline') || {}).textContent || '');
       ok(JSON.stringify(kept) === '["col2a","lines3","lines3"]' && line.includes(LY.lines3.name) && line.includes(LY.col2a.name), 'D-112 · D-113 · a reload keeps them, and the copy line says them ("' + LY.col2a.name + '", "' + LY.lines3.name + '")', { kept, line: line.slice(0, 200) });
       ok(!errs.length, 'D-112 · D-113 · the clicks raised no error', errs.slice(0, 3)); }
+    /* ══ D-114 · his: "We are missing some kind of diagram, a little explanatory diagram with the ending in the middle, the ways, the paths, and all that, so we can quickly grasp
+       everything linked to this ending. I would like different options for the diagram to be included in the overview section" — the Overview draws a diagram first, its style his
+       in LAYOUT (flow, my pick · hub · outline · lanes). By real clicks on five endings that stretch it (the most ways, no test, a success, no way, the most tests), each node one
+       card; then every ending swept in each of the other three styles (the page's own sweep above draws them all in flow) ══ */
+    { const LY = PF.ctl.lays, DG = PF.dg, ST = ['flow', 'hub', 'outline', 'lane'], CAP = 360;
+      await open(PAGE);
+      const pk = await p.evaluate(() => { const C = window.__allep.data.ex.cat, E = Object.keys(C).filter((i) => C[i].k === 'end'), u = (a) => [...new Set(a || [])], f = (fn) => E.filter((i) => fn(C[i])).sort((a, b) => fn(C[b]) - fn(C[a]))[0] || null;
+        return { multi: f((c) => c.paths.length > 1 && c.paths.length), bare: f((c) => c.kd !== 'success' && c.paths.length === 1 && !u(c.tests).length), ok: f((c) => c.kd === 'success' && c.paths.length >= 1), none: f((c) => !c.paths.length), many: f((c) => u(c.tests).length > 8 && u(c.tests).length) }; });
+      const go = async (id) => { await p.evaluate((ep) => window.__allep.pick(ep), id.split('|')[0]); await p.waitForTimeout(300); await tailor('end'); await p.evaluate((id) => window.__allepEx.pick('end', id), id); await p.waitForTimeout(250); };
+      const tab = async (t) => { const s = '#exact .expctl .exptab[data-ptab="' + t + '"]'; await p.$eval(s, (e) => window.scrollBy(0, e.getBoundingClientRect().top - 260)); await p.click(s); await p.waitForTimeout(100); };
+      const sty = async (v) => { await tab('layout'); const s = '#exact .expctl [data-play="diagram"][data-v="' + v + '"]'; await p.$eval(s, (e) => window.scrollBy(0, e.getBoundingClientRect().top - 260)); await p.click(s); await p.waitForTimeout(350); };
+      const dg0 = () => p.evaluate(() => { const s = document.querySelector('#exact .expf .exptsec[data-ps="diagram"]'); if (!s) return null; const cv = s.querySelector('.dgcv'), R = cv.getBoundingClientRect(), ns = [...s.querySelectorAll('.rcrow')];
+        const fs = ns.flatMap((n) => [n, ...n.querySelectorAll('*')].filter((x) => x.offsetParent && [...x.childNodes].some((t) => t.nodeType === 3 && t.nodeValue.trim())).map((x) => parseFloat(getComputedStyle(x).fontSize)));
+        return { first: document.querySelector('#exact .expf .ptbody > .exptsec') === s, st: cv.getAttribute('data-dgm'), lay: s.getAttribute('data-lay'), h: Math.round(R.height), n: ns.length, tagged: ns.filter((x) => x.getAttribute('data-tip') === 'pfreg').length,
+          keys: [...new Set(ns.map((x) => x.getAttribute('data-row')))], out: ns.filter((x) => { const b = x.getBoundingClientRect(); return b.width && (b.left < R.left - 1 || b.right > R.right + 1); }).length, empty: ns.filter((x) => x.getBoundingClientRect().width < 4).length,
+          minFs: fs.length ? Math.min(...fs) : 0, edges: cv.querySelectorAll('svg.dge path.dgf, svg.dge path.dgr').length, arrows: cv.querySelectorAll('svg.dge path.dga').length, runs: cv.querySelectorAll('.dgrun').length,
+          marks: ns.filter((x) => x.classList.contains('dgm')).length, mk0: ns.filter((x) => x.hasAttribute('data-mark')).length, dots: ns.filter((x) => x.classList.contains('dgdot')).length, centre: cv.querySelectorAll('.dgc').length,
+          none: ns.filter((x) => x.classList.contains('dgnone')).map((x) => x.getAttribute('data-row')), more: [...s.querySelectorAll('.dgmore')].map((x) => x.textContent), lit: [...cv.querySelectorAll('.dgz.on')].map((x) => x.getAttribute('data-z')),
+          sib: ns.filter((x) => x.classList.contains('dgsib')).length, z0: (cv.querySelector('.dgz') || {}).getAttribute?.('data-z') }; });
+      const dg = async () => { await p.waitForFunction(() => { const cv = document.querySelector('#exact .expf .exptsec[data-ps="diagram"] .dgcv'); return !cv || cv.hasAttribute('data-dgd'); }, null, { timeout: 5000 }).catch(() => null); return dg0(); };   /* the canvas says when its edges are drawn: a fixed wait loses that race on a loaded machine */
+      const cards = () => p.evaluate(() => { const CD = window.__allepCard, o = { n: 0, fld: 0, plain: 0, big: 0, dgw: 0, err: [] };
+        document.querySelectorAll('#exact .expf .exptsec[data-ps="diagram"] .rcrow').forEach((f) => { let S0, h; try { S0 = CD.subject(f); h = CD.make(S0.ck, S0); } catch (e) { o.err.push(e.message); return; }
+          const d = document.createElement('div'); d.innerHTML = h; const ls = d.firstElementChild ? [...d.firstElementChild.querySelectorAll('.cdl, .cdr, .cdw')].filter((x) => !x.closest('[hidden]')) : [];
+          o.n++; if (S0.ck === 'ptfld') o.fld++; if (ls.filter((x) => x.getAttribute('data-ln') === 'plain').length === 1) o.plain++; if (ls.length > 4) o.big++; if (ls.some((x) => x.getAttribute('data-ln') === 'dgw')) o.dgw++; });
+        return o; });
+      const sound = (g, c) => g && g.n > 0 && g.tagged === g.n && !g.out && !g.empty && g.minFs >= 12 && g.h <= CAP && g.centre === 1 && c.n === g.n && c.fld === c.n && c.plain === c.n && !c.big && !c.err.length;
+      await go(pk.multi); await tab('layout');
+      const offer = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#exact .expctl .extp[data-ptp="layout"] .expr')].map((r) => [r.getAttribute('data-ps'), [...r.querySelectorAll('[data-play]')].map((b) => [b.getAttribute('data-v'), b.getAttribute('data-pick') === 'true'])])));
+      const g0 = await dg(), c0 = await cards();
+      ok(g0 && g0.first && g0.st === 'flow' && g0.lay === 'flow' && JSON.stringify((offer.diagram || []).map((x) => x[0])) === JSON.stringify(ST) && offer.diagram[0][1] && !offer.diagram.slice(1).some((x) => x[1])
+          && Object.entries(offer).filter(([q]) => q !== 'diagram').every(([, vs]) => !vs.some((x) => ST.includes(x[0]))),
+        'D-114 · the Overview draws its diagram first, in "' + LY.flow.name + '" (my pick, dashed); LAYOUT offers the diagram its four styles — ' + ST.map((q) => LY[q].name).join(' · ') + ' — and no other section any of them', { offer: offer.diagram, g0 });
+      const W1 = await p.evaluate((id) => ({ ways: window.__allep.data.ex.cat[id].paths.length }), pk.multi);
+      ok(sound(g0, c0) && g0.runs === Math.min(W1.ways, 3) && g0.mk0 > 0 && g0.marks >= g0.mk0 && g0.edges >= g0.runs + 2 && g0.arrows >= g0.runs,
+        'D-114 · flow on ' + pk.multi.split('|')[0] + ' (' + W1.ways + ' ways): a run of the strip\'s own marks per way (' + g0.marks + ' marks, the first way\'s ' + g0.mk0 + ' its marks\' cards), into the ending, out to what it hands out — ' + g0.edges + ' edges, ' + g0.arrows + ' with an arrow; ' + g0.n + ' nodes, each one card', { g0, c0 });
+      const seen = {};
+      for (const v of ST) { for (const [nm, id] of Object.entries(pk)) { if (!id) continue; await go(id); if (v !== (await dg()).st) await sty(v); const g = await dg(), c = await cards(); seen[v + ':' + nm] = { g, c }; } }
+      const bad = Object.entries(seen).filter(([, x]) => !sound(x.g, x.c)).map(([q, x]) => [q, x.g && { n: x.g.n, tg: x.g.tagged, out: x.g.out, empty: x.g.empty, fs: x.g.minFs, h: x.g.h, c: x.g.centre }, x.c]);
+      ok(Object.keys(seen).length === 20 && !bad.length, 'D-114 · each style by a real click on each of the five endings: every node a hover of its own card (one line of what it tells), inside the canvas, words never under 12px, the diagram never taller than ' + CAP + 'px (tallest ' + Math.max(...Object.values(seen).map((x) => x.g.h)) + ')', bad.slice(0, 3));
+      const S = (q) => seen[q].g;
+      ok(S('flow:bare').none.includes('tests') && S('hub:bare').none.includes('tests') && !S('flow:ok').keys.includes('screens') && !S('lane:ok').keys.includes('screens') && S('flow:none').none.includes('ways') && S('outline:none').none.includes('ways')
+          && S('flow:many').dots === 8 && S('flow:many').more.some((x) => /^\+\d+ /.test(x)) && S('hub:multi').edges >= 3 && S('outline:multi').z0 === 'root' && !S('outline:multi').edges,
+        'D-114 · what is missing is drawn, never hidden: no test proves it, dashed; no way reaches it, dashed; a success never shows a screen (nobody looks); the most tests show eight and "' + S('flow:many').more[0] + '"; hub spokes, outline a tree with no edges', { bare: S('flow:bare').none, ok: S('flow:ok').keys, none: S('flow:none').none, many: [S('flow:many').dots, S('flow:many').more] });
+      const ln = await p.evaluate((id) => { const X = window.__allep.data, c = X.ex.cat[id], ends = (X.ex.cat ? Object.keys(X.ex.cat).filter((i) => i.startsWith(c.ep + '|') && X.ex.cat[i].k === 'end') : []); return { n: ends.length, sg: c.sg }; }, pk.multi);
+      const L1 = S('lane:multi'), bi = ['EDGE', 'GATE', 'INPUT', 'HANDLER', 'ANSWER', 'UNCAUGHT'].indexOf(ln.sg);
+      ok(JSON.stringify(L1.lit) === JSON.stringify(['h' + bi, 'p' + bi]) && L1.sib > 0 && L1.sib <= ln.n - 1 && L1.keys.includes('lane'),
+        'D-114 · lanes: the six stages, this ending lit in its own (' + ln.sg + '), ' + L1.sib + ' of the endpoint\'s ' + (ln.n - 1) + ' other endings in theirs (four a stage at most, then "+N more")', { lit: L1.lit, sib: L1.sib, n: ln.n });
+      /* an eye takes a kind of node away, its edges with it; a reload keeps it; the copy line names the style */
+      await go(pk.multi); await sty('flow'); await tab('parts'); const e0 = await dg();
+      const eye = '#exact .expctl .extp[data-ptp="parts"] .exptr.ptprow[data-ps="diagram"][data-row="pass"] .expon'; await p.$eval(eye, (e) => window.scrollBy(0, e.getBoundingClientRect().top - 260)); await p.click(eye); await p.waitForTimeout(350);
+      const e1 = await dg(); await p.reload(); await p.waitForFunction('window.__allep && window.__allep.ready', { timeout: 20000 }); await go(pk.multi); const e2 = await dg(), line = await p.evaluate(() => (document.querySelector('#exact .exptline') || {}).textContent || '');
+      ok(e0.keys.includes('pass') && !e1.keys.includes('pass') && e1.marks < e0.marks && e1.edges >= e1.runs && !e2.keys.includes('pass') && line.includes(PW.sec.diagram + ' (' + LY.flow.name + ')'),
+        'D-114 · his eye on the passed checks takes every passing mark away (' + e0.marks + ' → ' + e1.marks + ' marks), the edges drawn again; a reload keeps it; the copy line says "' + PW.sec.diagram + ' (' + LY.flow.name + ')"', { e0: e0.marks, e1: e1.marks, e2: e2.keys, line: line.slice(0, 160) });
+      /* the centre and a node whose words are cut, hovered by the mouse */
+      const hov = async (sel) => { const h = await p.$(sel); if (!h) return null; await h.evaluate((e) => window.scrollBy(0, e.getBoundingClientRect().top - 300)); await p.mouse.move(0, 0); await h.hover(); await p.waitForTimeout(450);
+        return p.evaluate(() => { const c = document.querySelector('#tip .cdc'); return c ? { name: (c.querySelector('.cdh b') || {}).textContent, lines: [...c.querySelectorAll('.cdl')].map((x) => [x.getAttribute('data-ln'), x.textContent.replace(/\s+/g, ' ').trim()]) } : null; }); };
+      const h1 = await hov('#exact .expf .exptsec[data-ps="diagram"] .rcrow.dgc'); await sty('lane'); const h2 = await hov('#exact .expf .exptsec[data-ps="diagram"] .rcrow.dgsib');
+      ok(h1 && h1.name === DG.r.dgEnd && h1.lines.some((l) => l[0] === 'plain' && l[1] === PF.fp.end.dgEnd) && h2 && h2.name === DG.r.sibling && h2.lines.some((l) => l[0] === 'dgw' && /^\d{3} · /.test(l[1])),
+        'D-114 · the mouse on the ending in the middle: its card, "' + DG.r.dgEnd + '", "' + PF.fp.end.dgEnd.slice(0, 40) + '…"; on another ending\'s pill in lanes, its card says that ending whole ("' + ((h2 && (h2.lines.find((l) => l[0] === 'dgw') || [])[1]) || '?').slice(0, 40) + '")', { h1, h2 });
+      /* every ending in hub, outline and lanes: the same rules, no token left unfilled */
+      const sw = {}; for (const v of ['hub', 'outline', 'lane']) { await go(pk.multi); await sty(v);
+        sw[v] = await p.evaluate(async (v) => { const C = window.__allep.data.ex.cat, X = window.__allepEx, eps = [...new Set(Object.keys(C).filter((i) => C[i].k === 'end').map((i) => i.split('|')[0]))], o = { n: 0, st: 0, tag: 0, out: 0, hmax: 0, tok: [], nodes: 0 }, RX = /[{}]|undefined|\bnull\b|NaN|\[object/;
+          for (const ep of eps) { window.__allep.pick(ep); await new Promise((r) => setTimeout(r, 15)); for (const it of X.items('end')) { X.pick('end', it.id); o.n++; const s = document.querySelector('#exact .expf .exptsec[data-ps="diagram"]'); if (!s) continue;
+            const cv = s.querySelector('.dgcv'), R = cv.getBoundingClientRect(), ns = [...s.querySelectorAll('.rcrow')]; if (cv.getAttribute('data-dgm') === v) o.st++; o.nodes += ns.length;
+            if (ns.length && ns.every((x) => x.getAttribute('data-tip') === 'pfreg')) o.tag++; o.out += ns.filter((x) => { const b = x.getBoundingClientRect(); return b.width && (b.left < R.left - 1 || b.right > R.right + 1); }).length; o.hmax = Math.max(o.hmax, Math.round(R.height));
+            const t = s.innerText; if (RX.test(t) && o.tok.length < 3) { const own = JSON.stringify(C[it.id]); const m = t.match(RX)[0]; if (!own.includes(m)) o.tok.push(it.id + ' ' + m); } } }
+          return o; }, v); }
+      ok(['hub', 'outline', 'lane'].every((v) => sw[v].n >= 700 && sw[v].st === sw[v].n && sw[v].tag === sw[v].n && !sw[v].out && sw[v].hmax <= CAP && !sw[v].tok.length),
+        'D-114 · swept: all ' + sw.hub.n + ' endings in hub, outline and lanes — ' + ['hub', 'outline', 'lane'].map((v) => sw[v].nodes + ' nodes in ' + LY[v].name).join(', ') + ' — every node a hover, none outside its canvas, none taller than ' + CAP + 'px (' + ['hub', 'outline', 'lane'].map((v) => sw[v].hmax).join(' · ') + '), no token unfilled', sw);
+      ok(!errs.length, 'D-114 · the clicks raised no error', errs.slice(0, 3)); }
     ok(!errs.length, 'D-098 · D-099 · the clicks raised no error', errs.slice(0, 3)); }
   await labp.close(); }
 }

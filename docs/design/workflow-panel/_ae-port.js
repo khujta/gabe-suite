@@ -145,6 +145,7 @@
   /* ── the ENDING (the command panel's Exit — D-098's sections, now in the frame's record) ── */
   function pfExit(b, c, it, S0, L) { b.classList.add("ptrec"); var F = PW.f, g = XPART.end("icon", c, it, L, 18);
     pfHd(b, g ? g.firstChild : null, xEndWords(c), [cdStatusPill(c.st), el("span", "cdv", c.sg)]).classList.add("pfexit");
+    pfDiagram(b, c, it, S0, L);   /* D-114: drawn first, his to move */
     var s1 = pfSec(b, "facts", PW.sec.facts);
     pfRow(s1, "stage", "journey", c.sg, F.stage); pfRow(s1, "where", "file", c.at, F.where); pfRow(s1, "how", "link", c.via ? xHow(c.via) : null, F.how); pfRow(s1, "check", "shield", c.pred, F.check);
     pfRow(s1, "code", "key", c.code, F.code); pfRow(s1, "form", "doc", xAform(c), F.form); pfRow(s1, "decl", "info", pfChip.apply(null, xDecl(c)), F.decl);
@@ -273,10 +274,14 @@
      The record is taken apart after it is drawn, the same way for every kind: its sections (.exptsec), its top rows (one section, "its facts"), each top table (a section of
      its own); rows under one key (a rule, a send) move as one. Kept per kind and per way of drawing it: the sections' order and which are drawn, each section's rows the same
      way, what each row shows, and where each section puts its names. My picks, dashed: every row as the lab draws it, names beside — before, checks and gives above (D-095) ══ */
-  var PTLN = { b: "before", c: "checks", g: "gives" }, PTABS = ["parts", "order", "show", "layout"], PFORMS = ["ilv", "lv", "iv", "v"], PLAYS = ["beside", "above", "cells", "col2", "col2a", "lines3"];   /* D-107: cells — each row a cell, side by side · D-112: col2 · col2a — the rows split into a left and a right column, names beside or above · D-113: lines3 — a line on three */
+  var PTLN = { b: "before", c: "checks", g: "gives" }, PTABS = ["parts", "order", "show", "layout"], PFORMS = ["ilv", "lv", "iv", "v"], PDIAG = ["flow", "hub", "outline", "lane"], PLAYS = ["beside", "above", "cells", "col2", "col2a", "lines3"].concat(PDIAG);   /* D-107: cells — each row a cell, side by side · D-112: col2 · col2a — the rows split into a left and a right column, names beside or above · D-113: lines3 — a line on three */
   var PLICO = { col2: '<path d="M3 7h2M7 7h4M3 12h2M7 12h4M3 17h2M7 17h4M13 7h2M17 7h4M13 12h2M17 12h4M13 17h2M17 17h4"/>', col2a: '<path d="M3 6h5M3 9h8M3 14h5M3 17h8M13 6h5M13 9h8M13 14h5M13 17h8"/>',
-    lines3: '<path d="M3 5h3M8 5h6M17 5h4M3 11h12"/><rect x="3" y="15" width="18" height="6" rx="1.2"/>' };
-  function pfLayOk(L0, d) { return L0 !== "lines3" || !!(d.node && d.node.classList.contains("ptlines")); }   /* three lines is a line section's only */
+    lines3: '<path d="M3 5h3M8 5h6M17 5h4M3 11h12"/><rect x="3" y="15" width="18" height="6" rx="1.2"/>',
+    flow: '<path d="M3 8h1M6 8h1M9 8h1M3 16h1M6 16h1M9 16h1M11 8c2 0 2 4 4 4M11 16c2 0 2-4 4-4"/><rect x="15" y="9" width="6" height="6" rx="1.5"/>',
+    hub: '<rect x="9" y="9" width="6" height="6" rx="1.5"/><path d="M12 9V5M12 15v4M9 12H5M15 12h4"/><path d="M10 3h4M10 21h4M3 10v4M21 10v4"/>',
+    outline: '<path d="M4 4h6M6 4v15M6 9h4M6 14h4M6 19h4M13 9h7M13 14h7M13 19h5"/>',
+    lane: '<path d="M3 4v16M9 4v16M15 4v16M21 4v16M3 8h8"/><rect x="10.5" y="12" width="3" height="5" rx="1"/>' };   /* D-114: the diagram's four styles */
+  function pfLayOk(L0, d) { var n = d.node, dg = !!(n && n.classList.contains("ptdiag")); return PDIAG.indexOf(L0) >= 0 ? dg : !dg && (L0 !== "lines3" || !!(n && n.classList.contains("ptlines"))); }   /* stacked is a line section's only; a style, the diagram's (D-114) */
   var PICON = { ilv: '<circle cx="5" cy="12" r="2.5"/><path d="M10 12h3M16 12h5"/>', lv: '<path d="M3 12h5M12 12h9"/>', iv: '<circle cx="5" cy="12" r="2.5"/><path d="M11 12h10"/>', v: '<path d="M3 12h18"/>' };
   function pfLay0(q) { return PTLN.b === q || PTLN.c === q || PTLN.g === q ? "above" : "beside"; }
   function pfLook(k, v) { var T = XS.pt[k + ":" + v]; T = T && typeof T === "object" ? T : {};   /* what was remembered, each value checked: a key no section has is ignored where it is drawn */
@@ -294,7 +299,7 @@
       if (C.contains("exptsec")) { secs.push(n); last = n; return; }
       if (last && C.contains("ptsec")) last.appendChild(n); });   /* a caption under a table ("and n more") stays with it */
     return secs; }
-  function pfRowsOf(s) { var g = {}, ks = []; [].forEach.call(s.children, function (r) { if (!r.classList.contains("rcrow")) return; var q = r.getAttribute("data-row") || "row"; if (!g[q]) { g[q] = []; ks.push(q); } g[q].push(r); }); return { g: g, ks: ks }; }
+  function pfRowsOf(s) { var g = {}, ks = []; [].forEach.call(s.classList.contains("ptdiag") ? s.querySelectorAll(".rcrow") : s.children, function (r) {   /* D-114: a diagram's nodes sit in its zones */ if (!r.classList.contains("rcrow")) return; var q = r.getAttribute("data-row") || "row"; if (!g[q]) { g[q] = []; ks.push(q); } g[q].push(r); }); return { g: g, ks: ks }; }
   function pfRowName(q, rs) { if (PF.ctl.rows[q]) return PF.ctl.rows[q]; var t = rs.map(function (r) { var x = r.querySelector(".k"); return x ? x.textContent.trim() : ""; });
     return t[0] && t.every(function (x) { return x === t[0]; }) ? t[0] : PF.r[q] || q; }
   function pfTailor(b, k, v) { var T = pfLook(k, v), secs = pfUnits(b), by = {}, nat = [], D = { k: k, v: v, secs: [], name: T.name };
@@ -303,7 +308,7 @@
         d = { key: q, name: s.getAttribute("data-pn") || q, kind: R.ks.length ? "rows" : s.classList.contains("ptlines") ? "lines" : s.classList.contains("pttab") ? "tab" : "other", off: off, rows: [], seq: s.hasAttribute("data-seq"),   /* D-115: before · checks · gives are rows now */
           lay0: s.getAttribute("data-lay0") || pfLay0(q), node: s };   /* D-107: seq — its rows keep the order they are drawn in (a way's steps); lay0 — the section's own first layout */
       d.lay = T.lay[q] && !(T.lay[q] === "cells" && d.kind === "lines") && pfLayOk(T.lay[q], d) ? T.lay[q] : d.lay0;
-      if (R.ks.length) { var rs0 = [].filter.call(s.children, function (x) { return x.classList.contains("rcrow"); }), at = rs0[rs0.length - 1].nextSibling, roff = T.roff[q] || [];
+      if (R.ks.length) { var rs0 = [].filter.call(s.children, function (x) { return x.classList.contains("rcrow"); }), at = rs0.length ? rs0[rs0.length - 1].nextSibling : null, roff = T.roff[q] || [];
         pfMerge(R.ks, T.rows[q] || []).forEach(function (rq) { var rs = R.g[rq], ro = roff.indexOf(rq) >= 0, f0 = rs[0].getAttribute("data-pf0") || PFORMS[0], f = T.form[q + "/" + rq] || f0, ic = rs[0].querySelector(".rci svg");
           d.rows.push({ key: rq, name: pfRowName(rq, rs), icon: ic ? ic.cloneNode(true) : null, off: ro, form: f, form0: f0, nodes: rs });
           rs.forEach(function (r) { if (d.seq) { if (ro) r.remove(); else r.setAttribute("data-pf", f); return; } r.remove(); if (!ro) { r.setAttribute("data-pf", f); s.insertBefore(r, at); } }); }); }
@@ -314,7 +319,7 @@
     var ob = f && f.querySelector(".ptbody"), st = ob ? ob.scrollTop : 0, cs = c ? c.scrollTop : 0;   /* D-111, his: "the portrait always goes back to the top section every time I make that change" — a change keeps both where they were scrolled */
     if (f) f.replaceWith(nf); if (c) { var nc = pfCtl(k, blk, nf); c.replaceWith(nc); nc.scrollTop = cs; } var nb = nf.querySelector(".ptbody"); if (nb && st) nb.scrollTop = st; }
   function pfPut(k, v, blk, f) { var T = pfLook(k, v); f(T); XS.pt[k + ":" + v] = T; xSave(); pfRe(k, blk); }
-  function pfSecIco(d, z) { return xSvg(d.kind === "lines" || (d.node && d.node.classList.contains("ptlines")) ? "journey" : d.kind === "tab" ? "model" : d.kind === "rows" ? "doc" : "info", z || 13, "currentColor"); }
+  function pfSecIco(d, z) { return xSvg(d.node && d.node.classList.contains("ptdiag") ? "target" : d.kind === "lines" || (d.node && d.node.classList.contains("ptlines")) ? "journey" : d.kind === "tab" ? "model" : d.kind === "rows" ? "doc" : "info", z || 13, "currentColor"); }
   function pfChipB(cls, icon, name, key, vars, data) { var A = XW.act[key], obj = fill(A.obj, vars), b = el("button", "expc " + cls); b.type = "button"; b.setAttribute("aria-label", A.verb + " " + obj);
     b.setAttribute("data-tip", "exctl"); b.setAttribute("data-verb", A.verb); b.setAttribute("data-obj", obj); if (icon) b.appendChild(icon); b.appendChild(el("span", null, name)); b.draggable = true;
     b.addEventListener("dragstart", function (e) { try { e.dataTransfer.setData("text/plain", data); e.dataTransfer.effectAllowed = "move"; } catch (x) {} b.classList.add("dragging"); });
@@ -382,7 +387,7 @@
     var sb = el("div", "ptsbin"); sb.appendChild(el("span", "dzl", C.tray)); sb.appendChild(sbin); po.appendChild(list); po.appendChild(sb);
     /* SHOW: what each drawn row shows — its icon, its label, its value, or less */
     var ps = pane("show"), anyR = false;
-    D.secs.forEach(function (d) { var rs = d.rows.filter(function (x) { return !x.off; }); if (d.off || !rs.length) return; anyR = true; ps.appendChild(el("h5", "exsh2 ptsh", d.name));
+    D.secs.forEach(function (d) { var rs = d.rows.filter(function (x) { return !x.off; }); if (d.off || !rs.length || d.node.classList.contains("ptdiag")) return; anyR = true;   /* D-114: a node's look is its style's */ ps.appendChild(el("h5", "exsh2 ptsh", d.name));
       rs.forEach(function (rw) { var r = el("div", "expr"), h = el("span", "exprn"), o = el("div", "opts exforms"); r.setAttribute("data-ps", d.key); r.setAttribute("data-row", rw.key);
         if (rw.icon) h.appendChild(rw.icon.cloneNode(true)); h.appendChild(el("span", null, rw.name)); r.appendChild(h); o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", rw.name);
         PFORMS.forEach(function (fm) { var b = xAct("opt exo exi", PICON[fm], "ptForm", { name: rw.name, v: C.forms[fm].name }, function () { pfPut(k, v, blk, function (T) { T.form[d.key + "/" + rw.key] = fm; }); });
@@ -394,7 +399,7 @@
     D.secs.forEach(function (d) { if (d.off || !(d.kind === "lines" || d.rows.some(function (x) { return !x.off; }))) return; anyL = true;
       var r = el("div", "expr"), h = el("span", "exprn"), o = el("div", "opts exforms"); r.setAttribute("data-ps", d.key); h.appendChild(pfSecIco(d)); h.appendChild(el("span", null, d.name)); r.appendChild(h);
       o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", d.name);
-      (d.kind === "lines" ? PLAYS.slice(0, 2) : PLAYS).filter(function (L0) { return pfLayOk(L0, d); }).forEach(function (L0) { var b = xAct("opt exo exi", PLICO[L0] || (L0 === "cells" ? XICON.lay.wrap : XICON.card[L0 === "beside" ? "cols" : "rows"]), "ptLay", { name: d.name, v: C.lays[L0].name }, function () { pfPut(k, v, blk, function (T) { T.lay[d.key] = L0; }); });
+      (d.kind === "lines" ? PLAYS.slice(0, 2) : PLAYS).filter(function (L0) { return pfLayOk(L0, d); }).forEach(function (L0) { var b = xAct("opt exo exi", PLICO[L0] || (L0 === "cells" ? XICON.lay.wrap : XICON.card[L0 === "beside" ? "cols" : "rows"]), PDIAG.indexOf(L0) >= 0 ? "ptSty" : "ptLay", { name: d.name, v: C.lays[L0].name }, function () { pfPut(k, v, blk, function (T) { T.lay[d.key] = L0; }); });
         b.setAttribute("role", "radio"); b.setAttribute("data-play", d.key); b.setAttribute("data-v", L0); b.setAttribute("aria-checked", d.lay === L0 ? "true" : "false"); if (d.lay0 === L0) b.setAttribute("data-pick", "true"); o.appendChild(b); });
       r.appendChild(o); pl.appendChild(r); });
     if (!anyL) pl.appendChild(el("p", "exhint", C.noLay));
@@ -422,7 +427,7 @@
     table: { entity: ["part", "ent"], model: ["items", "model"], channel: ["head", "rw"] },
     schema: { channel: ["head", "dir"], entity: ["part", "ent"], file: ["items", "via"] },
     fn: { role: ["head", "role"], level: ["items", "via"], file: ["items", "file"], size: ["part", "count"], commits: ["part", "commit"] },
-    end: { status: ["head", "status"], meaning: ["head", "status"], ways: ["part", "count"], stage: ["part", "stage"], where: ["items", "via"], how: ["items", "how"], check: ["part", "check"], code: ["part", "code"], form: ["part", "form"], decl: ["part", "decl"],
+    end: { status: ["head", "status"], meaning: ["head", "status"], dgEnd: ["head", "status"], ways: ["part", "count"], stage: ["part", "stage"], where: ["items", "via"], how: ["items", "how"], check: ["part", "check"], code: ["part", "code"], form: ["part", "form"], decl: ["part", "decl"],
       "ln-ans": ["head", "status"], "ln-ansBare": ["head", "status"], "ln-x-declared": ["part", "decl"], "ln-x-undeclared": ["part", "decl"], "ln-chk": ["part", "check"], "ln-code": ["part", "code"],
       "ln-xcatch": ["items", "how"], "ln-by": ["items", "how"], "ln-inCall": ["items", "how"], "ln-ret": ["items", "via"] },   /* D-115: a line that states a part's very fact is that part; the rest are their own (a wrong part would light a wrong mark) */
     test: { name: ["part", "name"], file: ["items", "file"], state: ["head", "state"], role: ["part", "role"], asserts: ["part", "asserts"], sends: ["part", "sends"] },
@@ -480,11 +485,12 @@
     var T = function (x) { return x ? x.textContent.replace(/\s+/g, " ").trim() : ""; }, sn = sec ? (sec.getAttribute("data-pn") || "").trim() : "", fn = n.querySelector(".fn");
     var fp = PF.fp || {}, lk = n.getAttribute("data-lk"), ln = lk == null ? null : (fp.ln || {})[lk] || (fp.lnsec || {})[(sec && sec.getAttribute("data-ps") || "").replace(/-\d+$/, "")];   /* D-115: a line's own, else its section's */
     var pl = (fp[k] || {})[q] || ln || ((XW.parts[k] || {})[n.getAttribute("data-prp")] || {}).plain; pfAdd(Sh, pl); pfAdd(Sh, T(lab));   /* nor what the card's own line and name say */
-    var M = pfMore(S0.part, Sh);
+    var M = pfMore(S0.part, Sh), dw = n.getAttribute("data-dgw"), dl = dw && !pfSaid(Sh, dw) ? cdLine("dgw", "doc", dw) : null;   /* D-114: a diagram node cuts its words; the whole is its card's */
+    if (dl) while (M[0].length + M[1].length >= PFMORE) (M[1].length ? M[1] : M[0]).pop();
     var g = n.querySelector(".rci svg") || n.querySelector(".c-f svg") || (n.tagName.toLowerCase() === "svg" ? null : n.querySelector("svg")) || M[3];
     var F = { name: T(lab) || M[2] || T(fn) || T(n).slice(0, 60) || W.unknown, kind: sn && sn.length <= 24 ? sn : XW.kinds[k].name, ident: [], chips: [], count: null, marks: [], joins: [], facts: M[1], foot: null, countIcon: "layers" };
     F.glyph = g ? g.cloneNode(true) : cdSvg("doc", null, 16); F.glyph.setAttribute("width", 16); F.glyph.setAttribute("height", 16);
-    if (pl) F.ident.push(cdLine("plain", "info", pl));
+    if (pl) F.ident.push(cdLine("plain", "info", pl)); if (dl) F.ident.push(dl);
     F.ident = F.ident.concat(M[0]); return F; };
   /* ══ D-107 · A VIEW'S SQUARE HOVERS A CARD (his: "The hover format for the buttons that allow us to change the different views in the portrait section should be the same as
      the hover format we have for everything else inside the sections" · "any text … If it's related to any of the options in place, it should be on the hover, not there
