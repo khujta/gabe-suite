@@ -384,7 +384,8 @@
   /* ══ D-105 · A HOVER FOR EVERY FIELD OF THE PORTRAIT (his: "On the portrait section, we also should have hovers, just like we have in the element. I'm also going to
      choose which hover to keep" · "the hovers there should be by field, including the label … whatever we hover on in the stage, in the label section or in the content
      section, we should hover over the same information for the stage"). A field — a row, a table's line, a cell of the shape, a segment of the wheel, a key — is ONE hover
-     target, its label and its value alike (data-tip="pfreg"; nothing inside it hovers on its own). A field that draws a part of the element hovers the card that part gives
+     target, its label and its value alike (data-tip="pfreg"; nothing inside it hovers on its own). CHANGED 2026-10-13 (D-108): the card is the FIELD's own (CDSPEC.ptfld below), never
+     the element's; the rest of this note is what D-105 drew. A field that draws a part of the element hovered the card that part gives
      on the block (PFMAP: a row's key → its region and part; a line, a cell or a segment → the mark of the strip at its index; a pattern's row → its chip) — the block's own
      card while the element's switch for that part is off, as the stage's is by default (D-093), its part's card once he turns it on; a field the
      block has no part for hovers a card of its own — its glyph, its value in full, its label (pfOwnCard). The PARTS tab gives each section and each row a hover switch, on
@@ -398,7 +399,6 @@
     gate: { role: ["head", "role"], where: ["items", "fn"], file: ["items", "via"], cond: ["part", "cond"], gives: ["part", "effect"], level: ["items", "level"] },
     hook: { role: ["head", "role"], fkind: ["part", "fkind"], file: ["items", "file"], send: ["items", "sends"], react: ["items", "marks"] },
     inf: { kind: ["part", "ikind"], lives: ["head", "life"], set: ["items", "set"], by: ["items", "set"], read: ["items", "marks"] } };
-  Object.keys(CDREG).forEach(function (q) { CDREG[q].pfown = pfOwnCard; });   /* the card of a field the block has no part for, under every kind */
   /* where a field's line sits in the element's strip: a column (the table's own, then the model's), a test's step; -1 = no mark */
   function pfMarkAt(k, c, n) { if (n.hasAttribute("data-col")) { var nm = n.getAttribute("data-col"), cs = (c.cols || []).map(function (f) { return f[0]; });
       if (k === "table") cs = cs.concat((c.more || []).map(function (f) { return Array.isArray(f) ? f[0] : f; })); return cs.indexOf(nm); }
@@ -417,19 +417,44 @@
   /* his switches: a section off takes every hover in it away, a row off its own lines' */
   function pfHovOff(D, T) { var strip = function (n) { [n].concat([].slice.call(n.querySelectorAll('[data-tip="pfreg"]'))).forEach(function (x) { if (x.getAttribute("data-tip") === "pfreg") { x.removeAttribute("data-tip"); x.setAttribute("data-phoff", ""); } }); };
     D.secs.forEach(function (d) { d.hov = T.hov[d.key] !== 0; d.rows.forEach(function (rw) { rw.hov = T.hov[d.key + "/" + rw.key] !== 0; if (!rw.hov) rw.nodes.forEach(strip); }); if (!d.hov) strip(d.node); }); }
-  function pfOwnCard(S0) { var n = S0.pn, F = cdBase(S0), k = S0.bk, T = function (x) { return x ? cdOneLine(x.textContent) : ""; };
-    var g = n && (n.querySelector(".rci svg") || n.querySelector(".c-f svg") || n.querySelector("svg")), lab = n && n.querySelector(":scope > .k"), sec = n && n.closest(".exptsec");
-    F.glyph = g ? g.cloneNode(true) : cdSvg("doc", null, 16); F.glyph.setAttribute("width", 16); F.glyph.setAttribute("height", 16);
-    F.name = !n ? W.unknown : n.classList.contains("rcrow") ? [].map.call((n.querySelector(":scope > .v") || {}).childNodes || [], T).filter(Boolean).join(" · ") : n.classList.contains("fld") ? [].map.call(n.children, function (x) { return [].map.call(x.childNodes, T).filter(Boolean).join(" "); }).filter(Boolean).join(" · ") : T(n);
-    var kl = T(lab), sh = function (s) { return s && s.length <= 24 ? s : ""; }, sn = sh(sec && sec.getAttribute("data-pn")) || XW.kinds[k].name;
-    if (kl.length > 24) { if (F.name) F.ident.push(cdLine("own", null, F.name)); F.name = kl; F.kind = sn; return F; }   /* a label too long for one (a refused body's field path) is what the row is about: its name, the value its line */
-    F.name = F.name || W.unknown; F.kind = kl || sn; F.nameCode = n.getAttribute("data-row") === "doc"; return F; }
-  /* the hovered field's card: the element the portrait draws (its frame names it), the region and part the field draws */
+  /* ══ D-108 · A FIELD HOVERS ITS OWN CARD (his: "the hovers that we do in the portrait should be only for the fields that we are hovering over, not showing everything in
+     the hover. That's not the idea at all … in the portrait, we are seeing what we show when we hover over the element in the card. We don't want to repeat the same
+     information again. We just want to give a little bit more context about any field that we can hover over"): the house card of the FIELD, never the element's — its glyph
+     and its name (its label; a line's or a mark's own name), its section in the head's corner, one line of what the field tells about the element (PF.fp, else the part's own
+     sentence), then at most PFMORE lines of its part's card that the portrait does not already show (pfSaid: the line whole in the portrait's words, or every word of it
+     there). The field's value is never said again: the portrait shows it. ══ */
+  var PFTOK = /[\s·:,;()\[\]"“”‘’→←\/]+/, PFSTOP = { line: 1, the: 1, a: 1, an: 1, of: 1, "in": 1, by: 1, at: 1, to: 1, and: 1, is: 1, it: 1, its: 1, on: 1, or: 1 }, PFMORE = 3;
+  function pfShown(f) { var r = ((f && f.querySelector(".ptbody")) || f || document.body).cloneNode(true), n, a = [], Sh = { all: "", tok: {} };
+    [].forEach.call(r.querySelectorAll("wbr"), function (x) { x.remove(); }); r.normalize();   /* a name the page breaks at its wrap points reads as one word again */
+    var tw = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); while ((n = tw.nextNode())) pfAdd(Sh, n.nodeValue); return Sh; }
+  function pfAdd(Sh, s) { s = String(s || "").replace(/\s+/g, " ").trim().toLowerCase(); if (!s) return; Sh.all += " · " + s; s.split(PFTOK).forEach(function (x) { if (x) Sh.tok[x] = 1; }); }
+  function pfSaid(Sh, s) { s = String(s || "").replace(/\s+/g, " ").trim().toLowerCase(); if (s.length < 2 || Sh.all.indexOf(s) >= 0) return true;
+    var t = s.split(PFTOK).filter(function (x) { return x && !PFSTOP[x]; }); return !t.length || t.every(function (x) { return Sh.tok[x]; }); }
+  function pfFieldKey(n) { if (n.classList.contains("rcrow")) { var q = n.getAttribute("data-row") || "row"; return q.indexOf("pat-") === 0 ? "pat" : q; }
+    if (n.classList.contains("fld")) { var t = n.closest(".rctab"); return "fld:" + ((t && t.getAttribute("data-tk")) || "steps"); } return n.classList.contains("krow") ? "key" : "mark"; }
+  /* what the field's part says on its own card, less what the portrait already shows: [lines, rows, the part's own name, its glyph] */
+  function pfMore(S1, Sh) { if (!S1) return [[], [], null, null]; var d = el("div"); d.innerHTML = card(S1.ck, S1); var r = d.firstElementChild, id = [], fx = [];
+    var T = function (x) { var c = x.cloneNode(true), tw, t, a = []; [].forEach.call(c.querySelectorAll("wbr"), function (w) { w.remove(); }); c.normalize(); tw = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+        while ((t = tw.nextNode())) a.push(t.nodeValue); return a.join(" ").replace(/\s+/g, " ").trim(); }, keep = function (y) { return !y.classList.contains("cdi") && T(y); };   /* a label and its value are two words, never one */
+    var take = function (x) { if (id.length + fx.length >= PFMORE || x.hidden || !T(x)) return;
+      if (x.classList.contains("cdr")) { [].slice.call(x.children).forEach(function (y) { if (keep(y) && pfSaid(Sh, T(y))) y.remove(); }); if (![].some.call(x.children, keep)) return; }   /* a row of pills keeps the pills the portrait lacks */
+      else if (pfSaid(Sh, T(x))) return;
+      (x.classList.contains("cdl") ? id : fx).push(x); };
+    if (r) [].slice.call(r.children).forEach(function (x) { if (x.matches(".cdh, .cdsep, .cdfoot")) return; if (x.matches(".cdl, .cdr, .cdw")) take(x); else [].slice.call(x.children).forEach(take); });
+    var nm = r && r.querySelector(".cdh b"), g = r && r.querySelector(".cdh .cdg svg"); return [id, fx, nm ? T(nm) : null, g]; }
   function pfRegion(t) { var f = t.closest(".expf"); if (!f) return null; var k = f.getAttribute("data-pt"), id = f.getAttribute("data-ptid"), ep = f.getAttribute("data-ptep"), r = BYID[ep],
       e = ((r && r.ex[k]) || []).filter(function (x) { return x[0] === id; })[0], rp = t.getAttribute("data-prp"); if (!e) return null;
-    if (rp !== "pfown" && !(XS.col[k].look.hov || {})[rp]) return cdBlockOf(t, k, id, ep, null);   /* the element's part gives the block's card while its switch is off: its field does too */
-    var S0 = cdRegionOf(k, { k: k, id: id, role: e[1], ep: ep, o: e[2] }, t.getAttribute("data-preg"), rp, +t.getAttribute("data-pri") || 0, null); if (S0) S0.pn = t;
-    return S0 || cdBlockOf(t, k, id, ep, null); }   /* a part whose region draws no card of its own (an ending's how) gives the block's, on the block and here */
+    var S1 = rp === "pfown" ? null : cdRegionOf(k, { k: k, id: id, role: e[1], ep: ep, o: e[2] }, t.getAttribute("data-preg"), rp, +t.getAttribute("data-pri") || 0, null);   /* the part it draws, whatever the element's own switch says: the switch is the element's card's */
+    return { t: t, ik: null, key: null, ck: "ptfld", bk: k, c: null, it: null, X: {}, P: { name: "", kind: "", b: [], c: [], g: [], n: "" }, foot: null, bench: true, pn: t, part: S1 }; }
+  CDSPEC.ptfld = function (S0) { var n = S0.pn, k = S0.bk, Sh = pfShown(n.closest(".expf")), q = pfFieldKey(n), sec = n.closest(".rctab, .exptsec"), lab = n.querySelector(":scope > .k");
+    var T = function (x) { return x ? x.textContent.replace(/\s+/g, " ").trim() : ""; }, sn = sec ? (sec.getAttribute("data-pn") || "").trim() : "", fn = n.querySelector(".fn");
+    var fp = PF.fp || {}, pl = (fp[k] || {})[q] || ((XW.parts[k] || {})[n.getAttribute("data-prp")] || {}).plain; pfAdd(Sh, pl); pfAdd(Sh, T(lab));   /* nor what the card's own line and name say */
+    var M = pfMore(S0.part, Sh);
+    var g = n.querySelector(".rci svg") || n.querySelector(".c-f svg") || (n.tagName.toLowerCase() === "svg" ? null : n.querySelector("svg")) || M[3];
+    var F = { name: T(lab) || M[2] || T(fn) || T(n).slice(0, 60) || W.unknown, kind: sn && sn.length <= 24 ? sn : XW.kinds[k].name, ident: [], chips: [], count: null, marks: [], joins: [], facts: M[1], foot: null, countIcon: "layers" };
+    F.glyph = g ? g.cloneNode(true) : cdSvg("doc", null, 16); F.glyph.setAttribute("width", 16); F.glyph.setAttribute("height", 16);
+    if (pl) F.ident.push(cdLine("plain", "info", pl));
+    F.ident = F.ident.concat(M[0]); return F; };
   /* ══ D-107 · A VIEW'S SQUARE HOVERS A CARD (his: "The hover format for the buttons that allow us to change the different views in the portrait section should be the same as
      the hover format we have for everything else inside the sections" · "any text … If it's related to any of the options in place, it should be on the hover, not there
      occupying vital space on the way section"): the house card — the view's glyph and its name as he picked it, what it draws in one line, where it is drawn from (the lab's own,

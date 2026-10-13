@@ -1785,3 +1785,33 @@ rules as rows; the gate, hook and in-flight value cards carry the sentence their
 · Proof draw in rows, their words whole, all 16010 fields one card each (Way 8689 · Answer 5456 · Proof 1865; 5990 steps give their mark's
 card), none breaking a rule of the card, every one with sections to tailor, every square's card whole. Full probe 1069 passed · 0 failed. Build +
 `--check` current.
+
+## D-108 — A portrait's field hovers its own card: what the field tells, then only what the portrait does not already show
+Date: 2026-10-13 · Input: his message after D-107 (dictated).
+Decision, his: "Another thing: especially in the portrait section, the hovers that we do in the portrait should be only for the fields that
+we are hovering over, not showing everything in the hover. That's not the idea at all. The idea is that we show only relevant information
+here because, in the portrait, we are seeing what we show when we hover over the element in the card. We don't want to repeat the same
+information again. We just want to give a little bit more context about any field that we can hover over in top of"
+Read as: "the hovers that we do in the portrait" = the cards a portrait's fields give (D-105); "showing everything" = the element's whole
+card (the stage, the how, the check, a test's name, a gate's condition gave it) and part cards that repeat the field's value; "in top of"
+(cut off) = on top of what the portrait already shows.
+Consequence: (1) Every field of every portrait hovers one card, the FIELD's own, never the element's: the field's glyph and its name (its
+label; a line's or a mark's own name, a column's name), its section in the head's corner, one line of what the field tells about the
+element. (2) Under that line, at most three lines from the card its part gives on the element (a column's family and its rules, a test
+step's file and helper, a gate's role in a sentence, a value's lifetime explained), only the ones whose words the portrait does not already
+show. A line all of whose words stand in the portrait, or in the card's own line, is left out; a row of pills keeps only the pills the
+portrait lacks. (3) The field's value is never said again: the portrait shows it. (4) The element's own hover switch (D-093) decides the
+element's card only; the portrait's field keeps its own card either way. His per-row hover switch in the parts tab (D-105) still takes a
+field's card away. (5) One line per field kind, written for every field the portraits draw (an ending's four views, the table, schema,
+function, test, gate, hook and in-flight value), in the words file beside the portrait's other words.
+Chosen alone (his to correct, by seeing): the cap of three lines; the one-line sentences; "the portrait already shows it" judged by its words
+(each word of the line somewhere in the portrait); the section's name in the head's corner.
+Proof: by real hovers on POST /cooking/sessions: the stage, by its label or its value, gives one card, the stage's own ("stage", where in
+the request it leaves), never the element's stage card; the where the same; the answer's media its own card, its value never said; the
+element's stage switch changes the element's card only; a table's column its own card (its name, one line, two lines its mark adds); post_complete's
+observer row one card by label or value, never the chip's. On POST /setup/complete's 200: way 1's step its own card, never its mark's
+whole card; the answer's status its own, never the element's; a test's row its own. Swept: all 23982 fields of the D-099 portraits and
+all 16010 of Way · Answer · Proof, each one card and each the field's own, none breaking a rule of the card; each card with its one line,
+none with more than three lines past it, not one of those a line the portrait already shows. Every field of every element on every
+endpoint (9615 element views) has its line. The look: nine fields hovered by a real mouse on DELETE /pantry/items/{item_id}. Full probe
+1070 passed · 0 failed. Build + `--check` current.
