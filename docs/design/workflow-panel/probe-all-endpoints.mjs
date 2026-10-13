@@ -4105,7 +4105,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
     const pe = await p.evaluate(() => { const q = document.querySelector('#exact .expf'), row = (l) => { const r = [...q.querySelectorAll('.exptsec[data-ps="facts"] .rcrow')].filter((x) => x.querySelector('.k').textContent === l)[0]; return r ? r.querySelector('.v').textContent : null; };
       return { head: q.querySelector('.expfhd').innerText.replace(/\s+/g, ' '), secs: [...q.querySelectorAll('.exptsec')].map((s) => s.getAttribute('data-ps')), how: row(window.__allep.data.words.ex.portrait.f.how), where: row(window.__allep.data.words.ex.portrait.f.where),
         ways: q.querySelectorAll('.exptsec[data-ps="ways"] .exptway').length, here: [...q.querySelectorAll('.exptsec[data-ps="ways"] .exptway')].map((w) => w.querySelectorAll('.sq.exhere').length),
-        lines: [...q.querySelectorAll('.exptsec.ptlines .io > i')].map((i) => getComputedStyle(i).display + ':' + i.textContent),   /* CHANGED D-100: a section each */ left: [...q.querySelectorAll('.exptway .sqs')].map((x) => Math.round(x.getBoundingClientRect().left - x.closest('.exptway').getBoundingClientRect().left)) }; });
+        lines: [...q.querySelectorAll('.exptsec.ptlines > .ptsec')].map((i) => getComputedStyle(i).display + ':' + i.textContent),   /* CHANGED D-100: a section each · CHANGED D-115: the section's own name, its rows the portrait's */ left: [...q.querySelectorAll('.exptway .sqs')].map((x) => Math.round(x.getBoundingClientRect().left - x.closest('.exptway').getBoundingClientRect().left)) }; });
     ok(pe.head.includes('401') && JSON.stringify(pe.secs) === JSON.stringify(['facts', 'before', 'checks', 'gives', 'answer', 'ways', 'tests']) && pe.how === CW.face.how.catch.replace('{name}', 'InvalidTokenError') && /context\.py:\d+$/.test(pe.where || '')
        && pe.ways === inv[1] && pe.here.every((n) => n === 1) && pe.lines.length === 3 && pe.lines.every((x) => !x.startsWith('inline')) && pe.left.every((x) => x < 40),
       'D-098 · D-099 · the ending\'s Exit on DELETE /me\'s 401 invalid token: what it is (where · "' + pe.how + '") → before · checks · gives, drawn as the card draws them → the answer it sends → ' + pe.ways + ' way, its own mark ringed, the strip at its number → the tests that prove it', pe);
@@ -4146,7 +4146,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
         bin: c ? [...c.querySelectorAll('.ptsoff .expc')].map((x) => x.getAttribute('data-ps')) : [], picks: c ? [...c.querySelectorAll('[data-pick]')].map((b) => (b.getAttribute('data-pform') || b.getAttribute('data-play')) + ':' + b.getAttribute('data-v') + ':' + getComputedStyle(b).borderTopStyle) : [],
         where: (() => { const r = sec('facts') && sec('facts').querySelector('.rcrow[data-row="where"]'); if (!r) return null; const k = r.querySelector('.k'), v = r.querySelector('.v'), i = r.querySelector('.rci');
           return { pf: r.getAttribute('data-pf'), k: getComputedStyle(k).display, i: getComputedStyle(i).display, under: Math.round(v.getBoundingClientRect().top - k.getBoundingClientRect().bottom) }; })(),
-        before: (() => { const s = sec('before'); if (!s) return null; const i = s.querySelector('.io > i'), w = s.querySelector('.io > .cdw'); return { under: Math.round(w.getBoundingClientRect().top - i.getBoundingClientRect().bottom), left: Math.round(w.getBoundingClientRect().left - i.getBoundingClientRect().left) }; })(),
+        before: (() => { const s = sec('before'); if (!s) return null; const i = s.querySelector(':scope > .ptsec'), w = s.querySelector(':scope > .rcrow');   /* CHANGED D-115: a line is a portrait row */ return { under: Math.round(w.getBoundingClientRect().top - i.getBoundingClientRect().bottom), left: Math.round(w.getBoundingClientRect().left - i.getBoundingClientRect().left) }; })(),
         line: c ? c.querySelector('.exptline').textContent : null, key: Object.keys(window.__allepEx.state.pt) }; });
     const q0 = await pq();
     const lay0 = Object.fromEntries(q0.secs.map((q) => [q, ['before', 'checks', 'gives'].includes(q) ? 'above' : 'beside']));
@@ -4163,6 +4163,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
     ok(q2.where.pf === 'v' && q2.where.k === 'none' && q2.where.i === 'none', 'D-100 · show by a real click: the where row as its value alone — no icon, no label', q2.where);
     /* ORDER by real drags: the answer above what it is; where into its section's not drawn; the tests into the sections' not drawn */
     await p.click('#exact .expctl .exptab[data-ptab="order"]'); await p.waitForTimeout(80);
+    await p.$eval('#exact .expctl .ptsrow[data-ps="facts"]', (e) => window.scrollBy(0, e.getBoundingClientRect().top - 200)); await p.waitForTimeout(60);   /* CHANGED D-115: before · checks · gives list their lines, the list is taller — its top in view under the page's pinned header (about 140px), as he would scroll it */
     await p.dragAndDrop('#exact .expctl .ptsc[data-ps="answer"]', '#exact .expctl .ptsrow[data-ps="facts"]', { targetPosition: { x: 8, y: 4 } }); await p.waitForTimeout(150);
     await p.dragAndDrop('#exact .expctl .ptsrow[data-ps="facts"] .ptrc[data-row="where"]', '#exact .expctl .ptsrow[data-ps="facts"] .ptroff'); await p.waitForTimeout(150);
     await p.dragAndDrop('#exact .expctl .ptsc[data-ps="tests"]', '#exact .expctl .ptsoff'); await p.waitForTimeout(150); const q3 = await pq();
@@ -4571,6 +4572,53 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       ok(h1.skin === 'lab' && h1.rad === '12px' && !/SF Pro Text/.test(h1.font) && h1.w === 440 && h1.h === 560 && kc.ck === 'knob' && tl.rad === '10px' && (tl.blur === 'none' || !tl.blur) && h2 === 'lab' && /"skin":"lab"/.test(h1.store || ''),
         'D-110 · his: "a toggle button that allows us to see the before and after" — "' + PFK.skin.opts.lab.name + '" puts back the lab\'s frame (12px) and card (10px, no blur), the same 440 × 560, and a reload keeps it', { h1, tl, h2 });
       ok(!errs.length, 'D-109 · D-110 · D-111 · the moves raised no error', errs.slice(0, 3)); }
+    /* ══ D-115 · D-116 · his: "I'm missing some hovers in the gives section" · "what the difference is between the gives section and the answer it sends … I am wondering, for
+       example, if these gives might go in answers or not. We might have the test section, the test that proves it, might go in Proof" — by real hovers and clicks: before · checks ·
+       gives drawn as the portrait's own rows, each its name and one hover, his hover switch on each, nothing capped; what only gives knew moves to Answer (the message the caller
+       reads, a streamed answer, a header worked out as it answers, the screens that read it) and to Proof (a test that fits). Endings picked from the frozen feed ══ */
+    { const LN = PF.ln, FPL = PF.fp.ln, F = '#exact .expf ', PP = '#exact .expctl .extp[data-ptp="parts"] ';
+      const PK = { bcg: 'DELETE /cooking/sessions/{session_id}/photos/{slot}|x:18e726cdeb', val: 'DELETE /cooking/sessions/{session_id}/photos/{slot}|x:367d26cce1', fit: 'DELETE /pantry/items/{item_id}|x:743d7326de', sr: 'GET /me|x:9fd81887a2', stream: 'GET /recipe-creation/gustify/stream|r:eb15b92dfc' };
+      const go = async (id, view) => { await p.evaluate((ep) => window.__allep.pick(ep), id.split('|')[0]); await p.waitForTimeout(400); await tailor('end');
+        await p.evaluate((id) => window.__allepEx.pick('end', id), id); await p.waitForTimeout(200); if (view) { await p.click(F + '.ptv[data-pv="' + view + '"]'); await p.waitForTimeout(200); } };
+      const cardOf = async (sel) => { await p.mouse.move(5, 5); await p.waitForFunction(() => document.getElementById('tip').getAttribute('data-show') !== 'true', null, { timeout: 1500 }).catch(() => {});
+        const h = await p.$(sel + ' >> visible=true'); if (!h) return { miss: sel }; await h.scrollIntoViewIfNeeded(); await h.hover(); await p.waitForTimeout(220);
+        return p.evaluate(() => { const t = document.getElementById('tip'), c = t.querySelector('.cdc'); if (t.getAttribute('data-show') !== 'true' || !c) return null; const T = (x) => x ? x.textContent.replace(/\s+/g, ' ').trim() : '';
+          return { ck: c.getAttribute('data-card'), name: T(c.querySelector('.cdh b')), corner: T(c.querySelector('.cdh .cdv')), plain: [...c.querySelectorAll('.cdl[data-ln="plain"] .cdt')].map(T), issues: +c.getAttribute('data-card-issues') }; }); };
+      const rowsOf = () => p.evaluate((F) => { const f = document.querySelector(F), T = (x) => x ? x.textContent.replace(/\s+/g, ' ').trim() : '';
+        return { card: f.querySelectorAll('.cdw, .io, .cdmore, .cdd').length, secs: [...f.querySelectorAll('.ptbody > .exptsec')].map((s) => s.getAttribute('data-ps')),
+          ln: [...f.querySelectorAll('.exptsec.ptlines > .rcrow')].map((r) => ({ ps: r.closest('.exptsec').getAttribute('data-ps'), row: r.getAttribute('data-row'), lk: r.getAttribute('data-lk'), tip: r.getAttribute('data-tip'), k: T(r.querySelector('.k')), v: T(r.querySelector('.v')) })),
+          rows: Object.fromEntries([...f.querySelectorAll('.ptbody .rcrow[data-row]')].map((r) => [r.getAttribute('data-row'), T(r.querySelector('.v'))])),
+          tests: [...f.querySelectorAll('.exptsec[data-ps="tests"] > .rcrow')].map((r) => T(r.querySelector('.v'))), scr: [...f.querySelectorAll('.exptsec[data-ps="screens"] > .rcrow')].map((r) => r.getAttribute('data-row') + '=' + T(r.querySelector('.k'))) }; }, F);
+      await open(PAGE); await go(PK.bcg); const r0 = await rowsOf();
+      const named = r0.ln.filter((r) => r.tip === 'pfreg' && r.k === (LN[r.lk] || LN['@s']) && r.v.length > 0);
+      ok(!r0.card && r0.ln.length >= 5 && named.length === r0.ln.length && ['before', 'checks', 'gives'].every((q) => r0.ln.some((r) => r.ps === q)),
+        'D-115 · his: "I\'m missing some hovers in the gives section" — before · checks · gives are the portrait\'s own rows now, no card markup left (' + r0.card + '): all ' + r0.ln.length + ' lines a row each, named (' + [...new Set(r0.ln.map((r) => r.k))].join(' · ') + ') and one hover each', r0.ln);
+      const ga = await cardOf(F + '.exptsec[data-ps="gives"] .rcrow[data-row="ln-ans"] > .v'), gk = await cardOf(F + '.exptsec[data-ps="gives"] .rcrow[data-row="ln-ans"] > .rci'), gpn = await p.$eval(F + '.exptsec[data-ps="gives"]', (s) => s.getAttribute('data-pn'));
+      const bc = await cardOf(F + '.exptsec[data-ps="before"] > .rcrow'), blk = r0.ln.filter((r) => r.ps === 'before')[0];
+      ok(ga && ga.ck === 'ptfld' && ga.name === LN.ans && ga.corner === gpn && JSON.stringify(ga.plain) === JSON.stringify([FPL.ans]) && !ga.issues && JSON.stringify(gk) === JSON.stringify(ga)
+         && bc && bc.ck === 'ptfld' && bc.name === LN[blk.lk] && JSON.stringify(bc.plain) === JSON.stringify([FPL[blk.lk] || PF.fp.lnsec.before]) && !bc.issues,
+        'D-115 · a gives line hovers its own card by its icon or its value (a line is drawn icon and value; its name rides the card): "' + (ga || {}).name + '" in "' + gpn + '" — "' + FPL.ans + '"; a before line the same ("' + (bc || {}).name + '")', { ga, bc });
+      await p.click('#exact .expctl .exptab[data-ptab="parts"]'); await p.waitForTimeout(120);
+      const pr = await p.$$eval(PP + '.exptr.ptprow', (rs) => rs.map((r) => r.getAttribute('data-ps') + '/' + r.getAttribute('data-row')));
+      const HS = PP + '.exptr.ptprow[data-ps="gives"][data-row="ln-ans"] .exphov'; await p.click(HS); await p.waitForTimeout(200); const off = await cardOf(F + '.exptsec[data-ps="gives"] .rcrow[data-row="ln-ans"] > .v');
+      await p.click(HS); await p.waitForTimeout(200); const back = await cardOf(F + '.exptsec[data-ps="gives"] .rcrow[data-row="ln-ans"] > .v');
+      ok(r0.ln.every((r) => pr.includes(r.ps + '/' + r.row)) && off === null && JSON.stringify(back) === JSON.stringify(ga),
+        'D-115 · the parts tab lists every line by its name, each with its eye and its hover switch: the gives "' + LN.ans + '" switch takes its card off, again puts it back', { pr: pr.filter((x) => /\/ln-/.test(x)), off, back });
+      await go(PK.stream); const r1 = await rowsOf(), g1 = r1.ln.filter((r) => r.ps === 'gives');
+      await p.click('#exact .expctl .exptab[data-ptab="layout"]'); await p.click('#exact .expctl [data-play="gives"][data-v="beside"]'); await p.waitForTimeout(200);
+      const bs = await p.$eval(F + '.exptsec[data-ps="gives"]', (s) => { const h = s.querySelector(':scope > .ptsec').getBoundingClientRect(), w = s.querySelector(':scope > .rcrow').getBoundingClientRect(); return { lay: s.getAttribute('data-lay'), left: Math.round(w.left - h.left), under: Math.round(w.top - h.bottom) }; });
+      ok(g1.length > 6 && g1.some((r) => r.lk === '@s') && bs.lay === 'beside' && bs.left > 20 && bs.under < 0,
+        'D-115 · nothing capped: the stream\'s gives draws all ' + g1.length + ' lines (the card stops at three), a note among them; laid beside by a real click, the name sits ' + bs.left + 'px left of its rows', { g: g1.map((r) => r.k + ' = ' + r.v.slice(0, 40)), bs });
+      await go(PK.val, 'answer'); const r2 = await rowsOf(), mc = await cardOf(F + '.rcrow[data-row="message"] > .v');
+      ok(r2.rows.message && r2.rows.message !== r2.rows.meaning && mc && mc.ck === 'ptfld' && JSON.stringify(mc.plain) === JSON.stringify([PF.fp.end.message]) && r2.scr.length === 1 && r2.scr[0] === 'ln-noScreen=' + LN.noScreen,
+        'D-116 · Answer gains what only gives said: the message the caller reads ("' + r2.rows.message + '", the head shows "' + r2.rows.meaning + '"), its own card; and screens that read it — "' + LN.noScreen + '"', { rows: r2.rows, scr: r2.scr, mc });
+      await go(PK.sr, 'answer'); const r3 = await rowsOf();
+      await go(PK.stream, 'answer'); const r4 = await rowsOf();
+      ok(r3.scr.some((x) => x === 'ln-screenReads=' + LN.screenReads) && r4.rows.stream === PF.ans.streamV && (r4.rows.headers || '').includes(PF.ans.run),
+        'D-116 · GET /me\'s answer names the screen that reads it ("' + LN.screenReads + '"); the stream\'s says "' + PF.ans.stream + ' ' + PF.ans.streamV + '" and its headers "' + PF.ans.run + '"', { scr: r3.scr, stream: r4.rows.stream, headers: (r4.rows.headers || '').slice(0, 90) });
+      await go(PK.fit, 'proof'); const r5 = await rowsOf();
+      ok(r5.tests.length > 0 && r5.tests.some((t) => t.includes(PF.proof.fits)), 'D-116 · Proof marks a test that fits this ending: "' + PF.proof.fits + '" on ' + r5.tests.filter((t) => t.includes(PF.proof.fits)).length + ' of ' + r5.tests.length, r5.tests);
+      ok(!errs.length, 'D-115 · D-116 · the moves raised no error', errs.slice(0, 3)); }
     ok(!errs.length, 'D-098 · D-099 · the clicks raised no error', errs.slice(0, 3)); }
   await labp.close(); }
 }

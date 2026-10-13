@@ -145,9 +145,14 @@
 #sec-ex .expf .exptsec[data-lay="above"] > .rcrow > .k { width: auto; flex: 1 1 auto; }
 #sec-ex .expf .exptsec[data-lay="above"] > .rcrow[data-pf="ilv"] > .v, #sec-ex .expf .exptsec[data-lay="above"] > .rcrow[data-pf="lv"] > .v { flex: 1 0 100%; }
 #sec-ex .expf .exptsec[data-lay="above"] > .rcrow[data-pf="ilv"] > .v { padding-left: 26px; box-sizing: border-box; }
-#sec-ex .expf .exptsec.ptlines[data-lay="above"] .cdd .io { grid-template-columns: minmax(0, 1fr); }
-#sec-ex .expf .exptsec.ptlines[data-lay="above"] .cdd .io > i { grid-row: auto; padding-top: 0; margin-bottom: 3px; }
-#sec-ex .expf .exptsec.ptlines[data-lay="above"] .cdd .io > .cdw, #sec-ex .expf .exptsec.ptlines[data-lay="above"] .cdd .io > .cdmore { grid-column: 1; grid-row: auto; }
+/* D-115: a line of before · checks · gives is a row — the card's face (its words in the card's type, its glyph at the top of a line that wraps); name beside puts the section's
+   name in a column left of its rows, as the card's part names sit left of their lines */
+#sec-ex .expf .rcrow.ptln { align-items: flex-start; font: 500 12px/1.45 var(--cd-ui); }
+#sec-ex .expf .rcrow.ptln > .rci { min-height: 17px; }
+#sec-ex .expf .rcrow.ptln > .v { gap: 3px 6px; }
+#sec-ex .expf .exptsec.ptlines[data-lay="beside"] { display: grid; grid-template-columns: 66px minmax(0, 1fr); column-gap: 8px; align-items: start; }
+#sec-ex .expf .exptsec.ptlines[data-lay="beside"] > .ptsec { grid-column: 1; grid-row: 1 / span 60; margin: 6px 0 0; }
+#sec-ex .expf .exptsec.ptlines[data-lay="beside"] > .rcrow { grid-column: 2; }
 /* the column right of the portrait: three tabs (order · show · layout), then back to the default and copy */
 .exaptc { flex: 0 1 360px; min-width: 280px; display: flex; flex-direction: column; }
 .expctl { display: flex; flex-direction: column; gap: 6px; }

@@ -1866,3 +1866,42 @@ section every time I make that change, instead of staying in its current positio
 reset when we change those."
 Consequence: the portrait's redraw keeps its scroll and its controls' scroll, for a change in its own controls and for the row's look.
 Proof: scrolled to 240px, a form changed in SHOW keeps 240px, the look switched keeps 240px. Full probe 1077 passed · 1 failed — the failure a stale pin (the row's head gained the look and the lights, each with its pick), re-pinned and passing alone. Build + `--check` current.
+
+## D-115 — Before · checks · gives are drawn as the portrait's own rows: each line its name and its own hover, nothing capped
+Date: 2026-10-13 · Input: his message after D-111 (dictated, with his configuration for the ending's portrait).
+Decision, his: "I'm missing some hovers in the gifts section."
+Read as: "gifts" = gives (dictated); "hovers" = a card per line, as every other field of the portrait has (D-105, D-108).
+Consequence: (1) Before · checks · gives were the element card's line markup carried into the portrait, so their lines had no hover of their
+own. Now each line is a portrait row: the line's icon, its value (chips, pills, code and place as the card draws them), its name, and one
+hover. (2) Each line kind has a name (84, for the ending, gate, hook and in-flight value: "answers", "in the contract", "raised inside",
+"caught as", "computed header", "read by" …) and a one-line card sentence (34 for the ending's and the screens' lines; any other line takes
+its section's sentence). The card is the field's own (D-108): name, section in the corner, the sentence, at most three lines the portrait
+does not show. (3) Each line is listed in the parts tab with its eye, its hover switch and its order (D-100, D-105); a line is drawn icon
+and value by default, its name in SHOW. (4) The portrait draws every line, in lines mode always: the element card's caps (one before, two
+checks, three gives, six in all) and its sentence mode stay on the element. (5) Laid beside, a line section's name takes a column on the left.
+Chosen alone (his to correct, by seeing): the names and sentences; icon and value as the default form.
+Proof: by real hovers and clicks: on DELETE /cooking/sessions/{session_id}/photos/{slot}'s 401, all 7 lines are rows, each named and
+hovering, no card markup left in the portrait; the gives "answers" line hovers its own card by its icon or its value ("answers", in "gives",
+"The status the caller gets back, with the words it carries."), a before line its own; the parts tab lists every line, and the "answers" hover
+switch takes its card off and puts it back; GET /recipe-creation/gustify/stream's gives draws all 8 lines, a note among them, and laid beside
+its name sits 74px left of its rows. The older D-099/D-100 pins re-pinned to the new rows. Full probe 1085 passed · 1 failed — the failure a stale drag (the ORDER list now lists every line, so its drop point sat under the page's pinned header), re-pinned and D-100 passing alone, 9 · 0. Build + `--check` current.
+
+## D-116 — What only gives said moves to Answer and Proof: the message the caller reads, a streamed answer, a header worked out as it answers, the screens that read it, a test that fits
+Date: 2026-10-13 · Input: the same message.
+Decision, his: "I am also wondering what the difference is between the gifts section and the answer it sends … I am hiding some sections,
+mainly because we already have other sections dedicated to those … in the answer, we have everything related to the answer sent. I am
+wondering, for example, if these gifts might go in answers or not. We might have the test section, the test that proves it, might go in
+Improve."
+Read as: "Improve" = Proof (dictated); "the answer" = the Answer view; his Exit hides the answer it sends, the ways and the tests because
+Answer, Way and Proof show them.
+Consequence: (1) Gives and the answer it sends are the same handover: gives says it in sentences, the answer section in rows. About seven in
+ten gives lines repeat the head, the "in the contract" row or the Answer and Proof views. (2) The facts only gives showed now stand in
+Answer and Proof. Answer: a "message" row when the caller's words differ from the head's (83 endings, 57 of them "a list of what is wrong,
+per field" where the head shows the code); "sent as: a stream, in parts as it is made" on the streamed answer; a header worked out as it
+answers says so ("Cache-Control, worked out as it answers"); a section "screens that read it" (the screen that reads it, a screen without a
+branch for it, or no screen code). Proof: a test that fits this ending without naming it carries a "fits" chip. (3) Gives stays in Exit,
+drawn: his to hide by its eye now that nothing is only there.
+Chosen alone (his to correct, by seeing): the message row only where it differs; the screens as their own section of Answer.
+Proof: by real clicks: the 422 on DELETE /cooking/sessions/{session_id}/photos/{slot} shows its message beside the head's meaning, with its own
+card, and "no screen code reads it"; GET /me's 401 names the screen that reads it; the stream's answer says it is sent as a stream and its
+headers are worked out as it answers; DELETE /pantry/items/{item_id}'s ending marks its one test "fits". Full probe 1085 passed · 1 failed — the failure a stale drag (the ORDER list now lists every line, so its drop point sat under the page's pinned header), re-pinned and D-100 passing alone, 9 · 0. Build + `--check` current.

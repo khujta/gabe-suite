@@ -45,11 +45,23 @@
   function pfIco(name, z, col) { return xSvg(name, z, col); }
   function pfFile(c) { return c.at || c.file || null; }
   function pfFk(to) { var s = el("span", "fkx fko");   /* not "out": the page's kit owns .out (an output box 7em tall) */ s.appendChild(xSvg("key", 12, EX.col.kind.external)); s.appendChild(xWrap(el("span"), "→ " + (to || PF.keys.another))); return s; }
-  function pfLines(b, S0) { var d = S0 && S0.P ? cdDetail(S0.P) : null; if (!d || d.hidden) return;
-    var io = [].filter.call(d.children, function (x) { return x.classList.contains("io") && !x.hidden; });
-    if (!io.length) { pfSec(b, "lines", PF.sec.lines).appendChild(d); return; }   /* the hovers drawn as one sentence (BY MOMENT's option): one section, as before */
-    io.forEach(function (g) { var p = g.getAttribute("data-part"), s = el("div", "exptsec ptlines"), w = el("div", "cdd"); s.setAttribute("data-ps", PTLN[p] || p); s.setAttribute("data-pn", XIO.parts[p] || p);
-      w.appendChild(g); s.appendChild(w); b.appendChild(s); }); }   /* D-100: before · checks · gives, each a section of its own — its name is the card's own, beside or above its lines */
+  /* ══ D-115 · A LINE OF BEFORE · CHECKS · GIVES IS A ROW OF THE PORTRAIT (his: "I'm missing some hovers in the gives section"). D-100 moved the card's lines in as the card's own
+     markup, which no hover, eye or light reached (D-105 had left them out; its sweeps counted rows only). Each line is now a row like any other: the line's glyph, its words, its
+     place at the right — form icon · value, so it reads as it did — keyed by the line's own key (ln-…), so the lines of one key share an eye, a hover switch and one card that names
+     them (PF.ln) and says in one line what they tell (PF.fp.ln, else the section's). Every line is drawn: the card's "+N more" is the hover's economy, not the portrait's. ══ */
+  function pfLnKey(k) { return "ln-" + (k === "@s" ? "sent" : String(k).replace(/^@/, "").replace(/[^\w-]/g, "-")); }
+  function pfLnRow(s, r, p, key, label) { var k = r.getAttribute("data-k") || "@s", l = r.querySelector(".cdwl"), m = r.querySelector(".cdwm"), t = r.querySelector(".cdwt"), v = [], LN = PF.ln || {};
+    var ic = l && l.firstChild && l.firstChild.classList && l.firstChild.classList.contains("cdwi") ? l.firstChild.querySelector("svg") : null;
+    if (l && !ic) [].slice.call(l.childNodes).forEach(function (x) { v.push(x); });   /* a status, a function or an R/W that leads the card's line: the row's first value, its glyph the line's kind */
+    if (m) [].slice.call(m.childNodes).forEach(function (x) { v.push(x); }); if (t) v.push(xWrap(el("span", "pfat"), t.textContent));
+    var row = pfRow(s, key || pfLnKey(k), ic || xSvg(CDLEAD[k] || (p === "g" ? "up" : p === "c" ? "target" : "link"), 14, "var(--muted)"), v.length ? v : [r.getAttribute("data-line") || ""], label != null ? label : LN[k] || LN["@s"]);
+    if (row) { row.classList.add("ptln"); row.setAttribute("data-lk", k); row.setAttribute("data-pf0", "iv"); } return row; }
+  function pfLnRows(P, p) { var sv = CDSEEN, rs; CDSEEN = [];   /* the card drops a place its own head holds — the portrait keeps every line's */
+    rs = P.L && P.L[p] ? cdRowsFor(P.L[p], p) : (P[p] || []).map(function (s0) { return cdRowOf({ k: "@s", s: s0 }, p); }); CDSEEN = sv; return rs; }
+  function pfLines(b, S0) { var P = S0 && S0.P; if (!P) return;
+    ["b", "c", "g"].forEach(function (p) { if (!(P[p] || []).length) return; var rs = pfLnRows(P, p); if (!rs.length) return;
+      var s = pfSec(b, PTLN[p], XIO.parts[p]); s.classList.add("ptlines"); rs.forEach(function (r) { pfLnRow(s, r, p); }); }); }   /* D-100: before · checks · gives, each a section of its own */
+  function pfHdrs(c) { return (c.hd || []).map(function (q) { return q[0] + (q[1] && q[1] !== "…" ? ": " + q[1] : q[1] === "…" ? ", " + PF.ans.run : ""); }).join(" · ") || PW.noHdr; }   /* D-116: a value worked out as it answers says so */
   function pfEnding(ep, x) { var ec = EX.cat[ep + "|" + x]; return ec ? [cdStatusPill(ec.st), xWrap(el("span", "pfw"), xEndWords(ec))] : null; }
 
   /* ── the TABLE (the lab's four: Record · Shape · Wheel · Keys) ── */
@@ -138,7 +150,7 @@
     pfLines(b, S0);
     var s3 = pfSec(b, "answer", PW.sec.answer); pfRow(s3, "media", "doc", c.media, F.media); pfRow(s3, "model", "model", c.model, F.model); pfRow(s3, "fields", "schema", (c.fl || []).join(" · "), F.fields);
     pfRow(s3, "body", "doc", (c.body || []).join(" · "), F.body);
-    pfRow(s3, "headers", "info", (c.hd || []).map(function (q) { return q[0] + (q[1] && q[1] !== "…" ? ": " + q[1] : ""); }).join(" · ") || PW.noHdr, F.headers);
+    pfRow(s3, "headers", "info", pfHdrs(c), F.headers);
     if ((c.cases || []).length) { var s4 = pfSec(b, "rules", PW.sec.rules, c.cases.length); c.cases.forEach(function (q) { pfRow(s4, "rule", "schema", [q[1], q[2]].filter(Boolean).join(" · "), q[0]); }); }
     var s5 = pfSec(b, "ways", PW.sec.ways, c.paths.length), wr = xLookOn(el("div", "exw exptw"), L);
     c.paths.forEach(function (pid, i) { var r = el("div", "exptway"); r.appendChild(el("span", "exptl", String(i + 1))); r.appendChild(xStrip("end", Object.assign({}, c, { paths: [pid] }), it, L)); wr.appendChild(r); }); s5.appendChild(wr);
@@ -173,15 +185,25 @@
       x.forEach(function (q, j) { var w = xWay(c, q), at = pfPlace(xT(q[4])), v = [pfStepWhat(c, it, q) || W.unknown]; if (at) v.push(el("span", "pfat", at));
         var r = pfRow(s2, w.mk.replace("way-", ""), xSvg(w.sym, 14, w.col), v, fill(R.way[w.mk], { "switch": T["switch"], check: T.check, fork: T.fork }));
         if (r && i === 0) r.setAttribute("data-mark", String(j)); }); }); }   /* the first way is the strip's: its steps hover their marks' cards (D-105) */
-  function pfEndAnswer(b, c, it, S0, L) { b.classList.add("ptrec"); pfEndHd(b, c, it, L); var F = PW.f, Y = PF.ans, sw = cdStatusWords(c.st);
-    var s1 = pfSec(b, "means", Y.means); pfRow(s1, "status", "bubble", sw.name, Y.status); pfRow(s1, "meaning", "info", sw.plain, Y.meaning); pfRow(s1, "form", "doc", xAform(c), F.form);
+  /* ══ D-116 · WHAT GIVES SAYS THAT NO VIEW DID (his: "I am wondering … if these gives might go in answers or not. We might have the test section, the test that proves it, might go
+     in Proof"). Gives is the answer said in sentences: seven lines in ten repeat the head, the contract row, the Answer's rows or the Proof. What it alone said moves to its view —
+     the message where the head shows only the code, the answer sent as a stream, a header worked out as it answers, the screens that read it (the Answer); a test that only fits
+     (the Proof, on that test's row). Gives stays in the Overview, his to hide by its eye. ══ */
+  function pfGL(S0, k) { return ((S0 && S0.P && S0.P.L && S0.P.L.g) || []).filter(function (l) { return l.k === k; }); }
+  function pfSame(a, b) { var n = function (s) { return String(s || "").replace(/\s+/g, " ").trim().toLowerCase(); }; return n(b).indexOf(n(a)) >= 0; }
+  function pfEndAnswer(b, c, it, S0, L) { b.classList.add("ptrec"); pfEndHd(b, c, it, L); var F = PW.f, Y = PF.ans, sw = cdStatusWords(c.st), msg = pfGL(S0, "ans").map(function (l) { return l.t.v; })[0];
+    var s1 = pfSec(b, "means", Y.means); pfRow(s1, "status", "bubble", sw.name, Y.status); pfRow(s1, "meaning", "info", sw.plain, Y.meaning);
+    if (msg && !pfSame(msg, xEndWords(c))) pfRow(s1, "message", "bubble", String(msg), Y.message);   /* the head shows the code (a pydantic type, an f-string): the words the caller reads */
+    pfRow(s1, "form", "doc", xAform(c), F.form);
     pfRow(s1, "decl", "info", pfChip.apply(null, xDecl(c)), F.decl); pfRow(s1, "model", "model", c.model, F.model);
     var fl = (c.fl || []).concat((c.body || []).filter(function (q) { return (c.fl || []).indexOf(q) < 0; })), s2 = pfSec(b, "body", Y.body, fl.length || null); s2.setAttribute("data-lay0", "cells");   /* the body's fields side by side, as the lab's shape draws a table's */
     fl.forEach(function (q) { pfRow(s2, "field", xSvg("schema", 14, xKindCol("end", c)), q, Y.field).setAttribute("data-pf0", "iv"); });   /* a field's label would only say "field": its first form is its icon and its name */
     if (!fl.length) s2.appendChild(el("p", "exhint", Y.noBody));
-    var s3 = pfSec(b, "beside", Y.beside); pfRow(s3, "media", "doc", c.media, F.media);
-    pfRow(s3, "headers", "info", (c.hd || []).map(function (q) { return q[0] + (q[1] && q[1] !== "…" ? ": " + q[1] : ""); }).join(" · ") || PW.noHdr, F.headers);
-    if ((c.cases || []).length) { var s4 = pfSec(b, "rules", PW.sec.rules, c.cases.length); c.cases.forEach(function (q) { pfRow(s4, "rule", "schema", [q[1], q[2]].filter(Boolean).join(" · "), q[0]); }); } }   /* as Exit draws them */
+    var s3 = pfSec(b, "beside", Y.beside); pfRow(s3, "media", "doc", c.media, F.media); if (pfGL(S0, "x.stream").length) pfRow(s3, "stream", "wave", Y.streamV, Y.stream);
+    pfRow(s3, "headers", "info", pfHdrs(c), F.headers);
+    if ((c.cases || []).length) { var s4 = pfSec(b, "rules", PW.sec.rules, c.cases.length); c.cases.forEach(function (q) { pfRow(s4, "rule", "schema", [q[1], q[2]].filter(Boolean).join(" · "), q[0]); }); }   /* as Exit draws them */
+    var sr = S0 && S0.P ? pfLnRows(S0.P, "g").filter(function (r) { return /^(screenReads|screenRest|noScreen)$/.test(r.getAttribute("data-k")); }) : [];
+    if (sr.length) { var s5 = pfSec(b, "screens", Y.screens); sr.forEach(function (r) { pfLnRow(s5, r, "g"); }); } }   /* the receiving end of the answer: gives' screen lines, as rows of their own */
   function pfEndProof(b, c, it, S0, L) { b.classList.add("ptrec"); pfEndHd(b, c, it, L); var Y = PF.proof, ids = (c.tests || []).filter(function (q, i, a) { return a.indexOf(q) === i; }), st = {}, fs = {}, co = {};
     var Q = ids.map(function (cid) { return EX.cat["case:" + cid] || { cid: cid }; }), col = function (q) { return q.state ? (q.state === "pass" ? EX.col.opc.read : "#d64545") : "var(--muted)"; };
     var sts = function (q) { var o = {}; (q.calls || []).forEach(function (x) { if (x[1] === c.ep) (x[6] || []).forEach(function (m) { o[m] = 1; }); }); return Object.keys(o); };   /* the statuses its requests to this endpoint check */
@@ -190,8 +212,9 @@
     pfRow(s1, "tests", "test", ids.length ? String(ids.length) : PW.noTest, Y.tests); if (np) pfRow(s1, "npass", xSvg("test", 14, EX.col.opc.read), String(np), Y.pass); if (nf) pfRow(s1, "nfail", xSvg("test", 14, "#d64545"), String(nf), Y.fail);
     pfRow(s1, "statuses", "bubble", Object.keys(st).map(function (m) { return cdStatusPill(+m); }), Y.statuses); pfRow(s1, "files", "file", Object.keys(fs).join(" · "), Y.files); pfRow(s1, "corpus", "info", Object.keys(co).join(" · "), Y.corpus);
     if (!ids.length) return;
-    var s2 = pfSec(b, "tests", PW.sec.tests, ids.length);
-    Q.forEach(function (q) { var v = [q.n || q.cid].concat(sts(q).map(function (m) { return cdStatusPill(+m); })); if (q.file) v.push(el("span", "pfat", pfPlace(q.file) + (q.line != null ? ":" + q.line : "")));
+    var s2 = pfSec(b, "tests", PW.sec.tests, ids.length), xid = it.id.slice(c.ep.length + 1), fit = {};
+    (((BYID[c.ep] || {}).ex || {}).test || []).forEach(function (e) { var tc = EX.cat[e[0]] || {}; ((e[2] || {}).ends || []).forEach(function (q) { if (q[0] === xid && q[1] === "amb") fit[tc.cid || String(e[0]).replace(/^case:/, "")] = 1; }); });   /* D-116: its status is one other endings share */
+    Q.forEach(function (q) { var v = [q.n || q.cid].concat(sts(q).map(function (m) { return cdStatusPill(+m); })); if (fit[q.cid]) v.push(pfChip(Y.fits, "#94a3b8")); if (q.file) v.push(el("span", "pfat", pfPlace(q.file) + (q.line != null ? ":" + q.line : "")));
       pfRow(s2, q.state === "pass" ? "tpass" : q.state ? "tfail" : "tnone", xSvg("test", 14, col(q)), v, q.cid); }); }   /* keyed by its state (apart from a way's "pass" step): an eye hides every test that passes */
 
   /* ── the TEST (the command panel's Case) ── */
@@ -273,7 +296,7 @@
   function pfTailor(b, k, v) { var T = pfLook(k, v), secs = pfUnits(b), by = {}, nat = [], D = { k: k, v: v, secs: [], name: T.name };
     secs.forEach(function (s) { var q0 = s.getAttribute("data-ps"), q = q0, n = 2; while (by[q]) q = q0 + "-" + n++; s.setAttribute("data-ps", q); by[q] = s; nat.push(q); });
     pfMerge(nat, T.order).forEach(function (q) { var s = by[q], R = pfRowsOf(s), off = T.off.indexOf(q) >= 0,
-        d = { key: q, name: s.getAttribute("data-pn") || q, kind: s.classList.contains("ptlines") ? "lines" : s.classList.contains("pttab") ? "tab" : R.ks.length ? "rows" : "other", off: off, rows: [], seq: s.hasAttribute("data-seq"),
+        d = { key: q, name: s.getAttribute("data-pn") || q, kind: R.ks.length ? "rows" : s.classList.contains("ptlines") ? "lines" : s.classList.contains("pttab") ? "tab" : "other", off: off, rows: [], seq: s.hasAttribute("data-seq"),   /* D-115: before · checks · gives are rows now */
           lay0: s.getAttribute("data-lay0") || pfLay0(q), node: s };   /* D-107: seq — its rows keep the order they are drawn in (a way's steps); lay0 — the section's own first layout */
       d.lay = T.lay[q] && !(T.lay[q] === "cells" && d.kind === "lines") ? T.lay[q] : d.lay0;
       if (R.ks.length) { var rs0 = [].filter.call(s.children, function (x) { return x.classList.contains("rcrow"); }), at = rs0[rs0.length - 1].nextSibling, roff = T.roff[q] || [];
@@ -287,7 +310,7 @@
     var ob = f && f.querySelector(".ptbody"), st = ob ? ob.scrollTop : 0, cs = c ? c.scrollTop : 0;   /* D-111, his: "the portrait always goes back to the top section every time I make that change" — a change keeps both where they were scrolled */
     if (f) f.replaceWith(nf); if (c) { var nc = pfCtl(k, blk, nf); c.replaceWith(nc); nc.scrollTop = cs; } var nb = nf.querySelector(".ptbody"); if (nb && st) nb.scrollTop = st; }
   function pfPut(k, v, blk, f) { var T = pfLook(k, v); f(T); XS.pt[k + ":" + v] = T; xSave(); pfRe(k, blk); }
-  function pfSecIco(d, z) { return xSvg(d.kind === "lines" ? "journey" : d.kind === "tab" ? "model" : d.kind === "rows" ? "doc" : "info", z || 13, "currentColor"); }
+  function pfSecIco(d, z) { return xSvg(d.kind === "lines" || (d.node && d.node.classList.contains("ptlines")) ? "journey" : d.kind === "tab" ? "model" : d.kind === "rows" ? "doc" : "info", z || 13, "currentColor"); }
   function pfChipB(cls, icon, name, key, vars, data) { var A = XW.act[key], obj = fill(A.obj, vars), b = el("button", "expc " + cls); b.type = "button"; b.setAttribute("aria-label", A.verb + " " + obj);
     b.setAttribute("data-tip", "exctl"); b.setAttribute("data-verb", A.verb); b.setAttribute("data-obj", obj); if (icon) b.appendChild(icon); b.appendChild(el("span", null, name)); b.draggable = true;
     b.addEventListener("dragstart", function (e) { try { e.dataTransfer.setData("text/plain", data); e.dataTransfer.effectAllowed = "move"; } catch (x) {} b.classList.add("dragging"); });
@@ -395,7 +418,9 @@
     table: { entity: ["part", "ent"], model: ["items", "model"], channel: ["head", "rw"] },
     schema: { channel: ["head", "dir"], entity: ["part", "ent"], file: ["items", "via"] },
     fn: { role: ["head", "role"], level: ["items", "via"], file: ["items", "file"], size: ["part", "count"], commits: ["part", "commit"] },
-    end: { status: ["head", "status"], meaning: ["head", "status"], ways: ["part", "count"], stage: ["part", "stage"], where: ["items", "via"], how: ["items", "how"], check: ["part", "check"], code: ["part", "code"], form: ["part", "form"], decl: ["part", "decl"] },
+    end: { status: ["head", "status"], meaning: ["head", "status"], ways: ["part", "count"], stage: ["part", "stage"], where: ["items", "via"], how: ["items", "how"], check: ["part", "check"], code: ["part", "code"], form: ["part", "form"], decl: ["part", "decl"],
+      "ln-ans": ["head", "status"], "ln-ansBare": ["head", "status"], "ln-x-declared": ["part", "decl"], "ln-x-undeclared": ["part", "decl"], "ln-chk": ["part", "check"], "ln-code": ["part", "code"],
+      "ln-xcatch": ["items", "how"], "ln-by": ["items", "how"], "ln-inCall": ["items", "how"], "ln-ret": ["items", "via"] },   /* D-115: a line that states a part's very fact is that part; the rest are their own (a wrong part would light a wrong mark) */
     test: { name: ["part", "name"], file: ["items", "file"], state: ["head", "state"], role: ["part", "role"], asserts: ["part", "asserts"], sends: ["part", "sends"] },
     gate: { role: ["head", "role"], where: ["items", "fn"], file: ["items", "via"], cond: ["part", "cond"], gives: ["part", "effect"], level: ["items", "level"] },
     hook: { role: ["head", "role"], fkind: ["part", "fkind"], file: ["items", "file"], send: ["items", "sends"], react: ["items", "marks"] },
@@ -449,7 +474,8 @@
     return { t: t, ik: null, key: null, ck: "ptfld", bk: k, c: null, it: null, X: {}, P: { name: "", kind: "", b: [], c: [], g: [], n: "" }, foot: null, bench: true, pn: t, part: S1 }; }
   CDSPEC.ptfld = function (S0) { var n = S0.pn, k = S0.bk, Sh = pfShown(n.closest(".expf")), q = pfFieldKey(n), sec = n.closest(".rctab, .exptsec"), lab = n.querySelector(":scope > .k");
     var T = function (x) { return x ? x.textContent.replace(/\s+/g, " ").trim() : ""; }, sn = sec ? (sec.getAttribute("data-pn") || "").trim() : "", fn = n.querySelector(".fn");
-    var fp = PF.fp || {}, pl = (fp[k] || {})[q] || ((XW.parts[k] || {})[n.getAttribute("data-prp")] || {}).plain; pfAdd(Sh, pl); pfAdd(Sh, T(lab));   /* nor what the card's own line and name say */
+    var fp = PF.fp || {}, lk = n.getAttribute("data-lk"), ln = lk == null ? null : (fp.ln || {})[lk] || (fp.lnsec || {})[(sec && sec.getAttribute("data-ps") || "").replace(/-\d+$/, "")];   /* D-115: a line's own, else its section's */
+    var pl = (fp[k] || {})[q] || ln || ((XW.parts[k] || {})[n.getAttribute("data-prp")] || {}).plain; pfAdd(Sh, pl); pfAdd(Sh, T(lab));   /* nor what the card's own line and name say */
     var M = pfMore(S0.part, Sh);
     var g = n.querySelector(".rci svg") || n.querySelector(".c-f svg") || (n.tagName.toLowerCase() === "svg" ? null : n.querySelector("svg")) || M[3];
     var F = { name: T(lab) || M[2] || T(fn) || T(n).slice(0, 60) || W.unknown, kind: sn && sn.length <= 24 ? sn : XW.kinds[k].name, ident: [], chips: [], count: null, marks: [], joins: [], facts: M[1], foot: null, countIcon: "layers" };
