@@ -284,7 +284,8 @@
     return D; }
   /* the frame and its controls drawn again together, after a view or a control changed */
   function pfRe(k, blk, f0) { var f = f0 || document.querySelector("#exact .expf"), ar = f && f.closest(".exabody"), c = ar ? ar.querySelector(".expctl") : null, nf = pfFrame(k, blk);
-    if (f) f.replaceWith(nf); if (c) c.replaceWith(pfCtl(k, blk, nf)); }
+    var ob = f && f.querySelector(".ptbody"), st = ob ? ob.scrollTop : 0, cs = c ? c.scrollTop : 0;   /* D-111, his: "the portrait always goes back to the top section every time I make that change" — a change keeps both where they were scrolled */
+    if (f) f.replaceWith(nf); if (c) { var nc = pfCtl(k, blk, nf); c.replaceWith(nc); nc.scrollTop = cs; } var nb = nf.querySelector(".ptbody"); if (nb && st) nb.scrollTop = st; }
   function pfPut(k, v, blk, f) { var T = pfLook(k, v); f(T); XS.pt[k + ":" + v] = T; xSave(); pfRe(k, blk); }
   function pfSecIco(d, z) { return xSvg(d.kind === "lines" ? "journey" : d.kind === "tab" ? "model" : d.kind === "rows" ? "doc" : "info", z || 13, "currentColor"); }
   function pfChipB(cls, icon, name, key, vars, data) { var A = XW.act[key], obj = fill(A.obj, vars), b = el("button", "expc " + cls); b.type = "button"; b.setAttribute("aria-label", A.verb + " " + obj);

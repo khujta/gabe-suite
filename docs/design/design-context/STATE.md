@@ -1,7 +1,7 @@
 # Where loop 1 stands
 
 One page, rewritten (never appended) whenever the position moves. Read it before `method.md` (the method) and
-`decisions.md` (every ruling, D-001 … D-108). Updated 2026-10-13 · on `graft-adoption`, **committed
+`decisions.md` (every ruling, D-001 … D-111). Updated 2026-10-13 · on `graft-adoption`, **committed
 locally, not pushed** (his rule: "All this work can remain local for now. Just committed.").
 
 ## In plain words
@@ -46,13 +46,21 @@ data and said so; each view its own controls (full probe 1064 passed · 0 failed
 hovers the house card and the frame's notes moved onto it; Way · Answer · Proof drawn in rows, so parts · show · layout reach every one (a third
 layout, in cells); each view's name his to pick (full probe 1069 passed · 0 failed; 16010 fields swept, each one card) · D-108 a portrait's field hovers its own card,
 never the element's: its name, one line of what it tells, then at most three lines its part adds that the portrait does not already show; the value never said again
-(full probe 1070 passed · 0 failed; 23982 fields swept, each its own card). Before any push: `git log
+(full probe 1070 passed · 0 failed; 23982 fields swept, each its own card) · D-109 every control of the tailoring row hovers a card of what it does, what it is now and
+what it changes, and while pointed at (or reached by the keyboard) rings itself and what it changes — in the portrait, on the element (clone and column), in the other side's
+controls; his pick in the row's head: ring it, fade the rest (my pick) · ring it · the control alone · D-110 the hover cards and the portrait get an after look in Apple's style
+(the system font, a translucent card, grouped insets, hairlines; no Apple skill exists here, so Apple's guidelines), the lab's look one click away in the row's head ("the look":
+before · after, my pick after) · D-111 a change in the portrait's controls keeps the portrait where it was scrolled (full probe 1077 passed · 1 failed — the failure a stale pin (the row's head gained the look and the lights, each with its pick), re-pinned and passing alone). Before any push: `git log
 origin/graft-adoption..HEAD` for a foreign commit (the branch is shared).
 Disk (D-086): C: is at 160 GB free (2026-10-08, after he cleared space; it had fallen to 28) — his step 1 capped the restore points (15.3 → 3 GB used, max 15 GB; they were the cause);
 step 2, the WSL disk compact (~150 GB stranded), still waits in `C:\Users\Gabe\disk-fix\` and needs every WSL session closed.
 Testing cadence (2026-10-05, his ask): per ask a build + `--check` + one targeted look; the full page probe (~12 min) once per round of asks,
 before the round's commit; the doctor only before a push that carries suite code. `~/.local/bin/heavy` runs every browser job.
-Next: from him — his read of D-108 by seeing it (the field cards: the one line, the three-line cap, what counts as already shown); his read of D-107 (the squares' cards, Way's summary and steps, the cells layout, the names offered); whether the controls' hint paragraphs move onto a hover too; which portrait hovers he keeps (D-105's switches); his read of D-104 (the pattern chips, their cards, the factory line; then whether Big-O comes next); his read of D-103 (the four sections, the two parts tabs, the value on hover), of D-102 (the icon chips) and of D-101 (the corners + paler mark); then his read of D-100's card line 3 and the portrait controls, and of the tailoring area (D-099) — which views, which rows, the two options; each kind's bench copy line when he is happy with it → it becomes that kind's ruled default.
+Next, mine (queued 2026-10-13 from his message, in this order): D-112 a two-column layout option for every portrait section, "what it is" first ·
+D-113 a Before row as three lines — ⚠ + the function's name + its line in the file, then its code, then the `if` as a code snippet · D-114 a small diagram in the Overview
+(Exit) view: the ending in the middle, its ways, paths and everything linked, several styles to pick from. His "remove the parts in the portrait, so I will probably work
+with that" read as: he trims sections himself with the eyes; nothing built for it. His config of the ending's portrait so far is in his message of 2026-10-13 (Exit named Overview; what it is beside, its rows icon · value; before, checks, gives above; the answer it sends beside).
+Next from him — his read of D-109 and D-110 by seeing them (the cards' lines, the lights and their default, the after look); his read of D-108 by seeing it (the field cards: the one line, the three-line cap, what counts as already shown); his read of D-107 (the squares' cards, Way's summary and steps, the cells layout, the names offered); whether the controls' hint paragraphs move onto a hover too; which portrait hovers he keeps (D-105's switches); his read of D-104 (the pattern chips, their cards, the factory line; then whether Big-O comes next); his read of D-103 (the four sections, the two parts tabs, the value on hover), of D-102 (the icon chips) and of D-101 (the corners + paler mark); then his read of D-100's card line 3 and the portrait controls, and of the tailoring area (D-099) — which views, which rows, the two options; each kind's bench copy line when he is happy with it → it becomes that kind's ruled default.
 Round 1 is ruled (D-081, D-084, D-085). D-085 ("land it", "use recommended approach", "go"): Security = marks, after-a-decision = stop there
 (`9a9bb86`); the doubled rate limit middleware as an option, merged (my pick, dashed) or apart (`1790c87`, probe 776/0); L-33 traced + the
 hover emitter designed + P2.1/P3.2 redrafted (`8b7917d`, `legibility/drafts/hover-and-corpus/`).

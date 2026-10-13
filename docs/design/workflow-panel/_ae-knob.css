@@ -1,0 +1,79 @@
+/* ══ D-109 · WHAT A CONTROL CHANGES, LIT (_ae-knob.js): the control under the pointer or the keyboard is ringed (.km); what it changes is ringed where it is drawn (.kt) —
+   in the portrait, on the element (the tailoring row's and its column's), in the other side's controls; with the option "ring it, fade the rest" (my pick) the rest of the
+   portrait and of the element fades (.kd). The previews of a name (#expv, D-103) copy nodes while they are lit, so every rule here stays inside the row and the grid. ══ */
+:root { --klit: #d97706; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --klit: #ffd60a; } }
+:root[data-theme="dark"] { --klit: #ffd60a; }
+#sec-ex .expf { --klit: #ffd60a; }   /* the portrait is a dark panel in the light theme too */
+#sec-ex .km { outline: 2px solid var(--klit); outline-offset: 2px; }
+:is(#exact, #exgrid) .kt { outline: 2px solid var(--klit) !important; outline-offset: 1px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--klit) 24%, transparent) !important; }
+:is(#exact, #exgrid) svg .kt { outline: none !important; box-shadow: none !important; stroke: var(--klit); stroke-width: 2.5px; }
+html[data-lit="dim"] :is(#exact, #exgrid) .kd { opacity: .28 !important; transition: opacity .12s ease; }   /* over every part's own opacity (a mark's .72, a word's 1) */
+/* a control's card: its facts carry their own rule, so the renderer's separator is not drawn (two rules would stack) */
+.tip.cd .cdc[data-card="knob"] > .cdsep { display: none; }
+
+/* ══ D-110 · THE AFTER LOOK — Apple's Human Interface Guidelines on the hover cards and the portrait (html[data-skin="apple"]; "before" is the lab's, D-088 · D-099).
+   The system font for words, SF Mono for code; a translucent material behind the card; rows grouped in rounded insets on a near-black ground; hairline separators,
+   inset past a row's icon; secondary labels at 60% white. The geometry the lab ruled stays: the portrait 440 × 560, its head 38px, a view's square 26 × 24, 12px the floor
+   of every text. A chip's box stays the bench's (D-088: the card's pill takes the chip box set on the bench). The controls keep their look. ══ */
+html[data-skin="apple"] { --ap-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --ap-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; --ap-ink: rgba(255, 255, 255, .94); --ap-2: rgba(235, 235, 245, .62); --ap-3: rgba(235, 235, 245, .32);
+  --ap-sep: rgba(84, 84, 88, .55); --ap-fill: rgba(118, 118, 128, .24); --ap-fill2: rgba(118, 118, 128, .14); --ap-g0: #111113; --ap-g1: #1c1c1e; --ap-g2: #2c2c2e; --ap-blue: #0a84ff; }
+/* the card: a popover of thick material */
+html[data-skin="apple"] .tip.cd { --cd-panel: rgba(36, 36, 38, .92); --cd-ink: var(--ap-ink); --cd-muted: var(--ap-2); --cd-line: var(--ap-sep); --cd-edge: var(--ap-3); --cd-chip: var(--ap-g2);
+  --cd-ui: var(--ap-ui); --cd-mono: var(--ap-mono); background: var(--cd-panel); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  border: .5px solid rgba(255, 255, 255, .14); border-radius: 14px; padding: 12px 14px; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .36), 0 2px 8px rgba(0, 0, 0, .2);
+  font: 400 12px/1.4 var(--ap-ui); }
+html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdh b { font: 600 14px/1.25 var(--ap-ui); letter-spacing: -.01em; }
+html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdh .cdv { padding: 3px 8px; border-radius: 999px; background: var(--ap-fill); color: var(--ap-2); font: 600 12px/1 var(--ap-ui); text-transform: none; letter-spacing: 0; }
+html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) :is(.cdl, .cdr) { font: 400 12px/1.4 var(--ap-ui); }
+html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdt { color: var(--ap-ink); }
+html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdi { color: var(--ap-2); }
+html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) :is(.cdlt, .cdwt, .cdcode) { font-family: var(--ap-mono); color: var(--ap-2); }
+html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdsep { border-top: .5px solid var(--ap-sep); margin: 10px 0 2px; }
+html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdw { font: 400 12px/1.45 var(--ap-ui); }
+html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdwn { font: 600 12px/1.3 var(--ap-ui); }
+html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdd .io > i { font: 600 12px/1.45 var(--ap-ui); letter-spacing: .02em; color: var(--ap-2); }
+html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdfp { border-radius: 999px; font-family: var(--ap-ui); }
+html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdch { border-radius: 8px; border-color: transparent; background: var(--ap-fill2); }
+html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdfoot { border-top: .5px solid var(--ap-sep); color: var(--ap-3); font: 400 12px/1.4 var(--ap-ui); }
+html[data-skin="apple"] .tip.cd .cdd { margin-top: 10px; padding: 7px 10px 8px; border: 0; border-radius: 10px; background: var(--ap-fill2); }
+html[data-skin="apple"] .tip.cd .cdd > .cdl:first-child, html[data-skin="apple"] .tip.cd .cdd > .io:first-child { margin-top: 0; }
+/* the portrait: a grouped list — the record's sections as rounded insets on a near-black ground, under a translucent bar */
+html[data-skin="apple"] #sec-ex .expf { --panel: var(--ap-g0); --card: var(--ap-g1); --ink: var(--ap-ink); --ink-soft: rgba(235, 235, 245, .8); --muted: var(--ap-2); --line: var(--ap-sep); --rule: var(--ap-sep);
+  --raised: var(--ap-g2); --chip-bg: var(--ap-g2); --ground: #000; --nav-bg: rgba(28, 28, 30, .88); --accent: var(--ap-blue);
+  --cd-panel: var(--ap-g1); --cd-ink: var(--ap-ink); --cd-muted: var(--ap-2); --cd-line: var(--ap-sep); --cd-chip: var(--ap-g2); --cd-ui: var(--ap-ui); --cd-mono: var(--ap-ui); --font-mono: var(--ap-ui);
+  border: .5px solid rgba(255, 255, 255, .12); border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .22), 0 1px 3px rgba(0, 0, 0, .18); font: 400 12px/1.4 var(--ap-ui); }
+html[data-skin="apple"] #sec-ex .expfhd { border-bottom: .5px solid var(--ap-sep); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  font: 600 13px/1.2 var(--ap-ui); letter-spacing: -.01em; text-transform: none; }
+html[data-skin="apple"] #sec-ex .expfhd .ptsub { font-weight: 400; color: var(--ap-2); }
+html[data-skin="apple"] #sec-ex .expfv { gap: 0; padding: 2px; border-radius: 8px; background: var(--ap-fill); }   /* the views as a segmented control */
+html[data-skin="apple"] #sec-ex .expf .ptv { border: 0; border-radius: 6px; background: transparent; color: var(--ap-2); }
+html[data-skin="apple"] #sec-ex .expf .ptv:hover { color: var(--ap-ink); background: var(--ap-fill2); }
+html[data-skin="apple"] #sec-ex .expf .ptv.on { color: #fff; background: #636366; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+html[data-skin="apple"] #sec-ex .expf .ptbody { padding: 10px 12px 14px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .24) transparent; }
+html[data-skin="apple"] #sec-ex .expf .ptsec { margin: 14px 4px 6px; font: 600 12px/1.3 var(--ap-ui); letter-spacing: .02em; color: var(--ap-2); }
+html[data-skin="apple"] #sec-ex .expf .exptsec { margin-top: 10px; padding: 0 12px 2px; border-radius: 12px; background: var(--ap-g1); }
+html[data-skin="apple"] #sec-ex .expf .exptsec > .ptsec { margin: 0 -12px; padding: 9px 12px 6px; }
+html[data-skin="apple"] #sec-ex .expf .ptrec .rchd { padding: 4px 2px 10px; }
+html[data-skin="apple"] #sec-ex .expf .ptrec .rchd b { font: 600 16px/1.25 var(--ap-ui); letter-spacing: -.01em; }
+html[data-skin="apple"] #sec-ex .expf .ptrec .rchd .cdv { padding: 3px 8px; border-radius: 999px; background: var(--ap-fill); color: var(--ap-2); font: 600 12px/1 var(--ap-ui); text-transform: none; letter-spacing: 0; }
+html[data-skin="apple"] #sec-ex .expf .rcrow { border-top: 0; padding: 7px 0; font: 400 12px/1.4 var(--ap-ui);
+  background: linear-gradient(var(--ap-sep), var(--ap-sep)) 26px 0 / calc(100% - 26px) .5px no-repeat; }   /* the separator starts past the row's icon */
+html[data-skin="apple"] #sec-ex .expf .exptsec > .ptsec + .rcrow, html[data-skin="apple"] #sec-ex .expf .ptrec > .rchd + .rcrow { background: none; }
+html[data-skin="apple"] #sec-ex .expf .rcrow .k { font-weight: 400; color: var(--ap-2); }
+html[data-skin="apple"] #sec-ex .expf .rcrow .v { color: var(--ap-ink); }
+html[data-skin="apple"] #sec-ex .expf :is(.rcrow[data-row="file"] .v, .pfat, .rcrow[data-row="where"] .v) { font-family: var(--ap-mono); }
+html[data-skin="apple"] #sec-ex .expf .rci { color: var(--ap-2); }
+html[data-skin="apple"] #sec-ex .expf .rcchip { border-radius: 999px; padding: 3px 9px; font-family: var(--ap-ui); font-weight: 600;
+  background: color-mix(in srgb, var(--rwc, var(--muted)) 26%, transparent); color: color-mix(in srgb, var(--rwc, var(--muted)) 70%, white); }
+html[data-skin="apple"] #sec-ex .expf .exw.flds.rctab { margin-top: 10px; padding: 4px 0; border-bottom: 0; border-radius: 12px; background: var(--ap-g1); }
+html[data-skin="apple"] #sec-ex .expf .exptsec .exw.flds.rctab { margin: 2px -12px 0; border-radius: 0 0 12px 12px; background: transparent; }
+html[data-skin="apple"] #sec-ex .expf .rctab .rcth { padding-top: 6px; font: 600 12px/1.3 var(--ap-ui); text-transform: none; color: var(--ap-2); }
+html[data-skin="apple"] #sec-ex .expf .rctab .fld { border-top: 0; background: linear-gradient(var(--ap-sep), var(--ap-sep)) 8px 0 / calc(100% - 8px) .5px no-repeat; }
+html[data-skin="apple"] #sec-ex .expf .rctab .fld:hover { background-color: var(--ap-fill2); }
+html[data-skin="apple"] #sec-ex .expf .rctab .rcfp { border-radius: 999px; font-family: var(--ap-ui); }
+html[data-skin="apple"] #sec-ex .expf .rctab .fld :is(.fn, .c-k) { font-family: var(--ap-ui); }
+html[data-skin="apple"] #sec-ex .expf .rctab .fld .ft { font-family: var(--ap-mono); }
+html[data-skin="apple"] #sec-ex .expf .shcell { border-radius: 8px; border-color: transparent; }
+html[data-skin="apple"] #sec-ex .expf .shdrum b, html[data-skin="apple"] #sec-ex .expf .whub b { font-family: var(--ap-ui); font-weight: 600; }

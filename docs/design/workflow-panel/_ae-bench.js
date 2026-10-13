@@ -36,7 +36,7 @@
     var H = EX.look[k].hov || {}; L.hov = Object.assign({}, H, L.hov || {}); Object.keys(L.hov).forEach(function (p) { if (!(p in H)) delete L.hov[p]; }); return L; }
   XK.forEach(function (k) { xFix(k, XS.col[k].look); });
   function xSave() { try { var o = { lv: XLV, lay: XS.lay, follow: XS.follow, tab: XS.tab, active: XS.active, col: {}, at: XS.at, box: XS.box, pv: XS.pv, pt: XS.pt, ptab: XS.ptab }; XK.forEach(function (k) { var st = XS.col[k]; o.col[k] = { scope: st.scope, role: st.role, id: st.id, look: st.look, width: st.width }; });
-    window.localStorage.setItem(XKEY, JSON.stringify(o)); } catch (e) {} }
+    window.localStorage.setItem(XKEY, JSON.stringify(o)); } catch (e) {} knSave(); }   /* D-110: the look and the lights on their own key (_ae-knob.js) */
   /* L-36 · the controls' icons (24px, drawn by the same rule as BY MOMENT's option squares): the columns' layouts, follow or stay, the
      elements shown, the steps, the element's widths (D-087: the default and three narrower), copy, back to the default */
   var XICON = { lay: { row: '<rect x="3" y="7" width="5" height="10" rx="1"/><rect x="10" y="7" width="5" height="10" rx="1"/><rect x="17" y="7" width="4" height="10" rx="1"/>',
@@ -779,9 +779,9 @@
      again, its name a dropdown; the controls under it (or, as an option, right of the portrait); beside the element, the portrait in the lab's frame */
   function xActRow(k) { var R = XW.row, PF = XW.pf, gr = $("exgrid"), row = $("exact"); XCLONE = null;
     if (!row) { row = el("div", "exact"); row.id = "exact"; gr.parentNode.insertBefore(row, gr.nextSibling); }
-    row.textContent = ""; row.setAttribute("data-k", k); row.setAttribute("data-at", XS.at);
+    var ob0 = row.getAttribute("data-k") === k ? row.querySelector(".expf .ptbody") : null, sk0 = ob0 ? ob0.scrollTop : 0; row.textContent = ""; row.setAttribute("data-k", k); row.setAttribute("data-at", XS.at); knMark();   /* D-111: a redraw keeps the portrait where it was scrolled */
     var hd = el("div", "exahd"), t = el("h3"); t.appendChild(xIco(XICON.tailor, 16)); t.appendChild(el("span", null, R.title)); hd.appendChild(t);
-    [["at", XS.at], ["box", XS.box]].forEach(function (g) { var Rg = PF[g[0]], grp = el("div", "mgrp"), o = el("div", "opts exaopt"); grp.appendChild(el("span", "rl", Rg.label));
+    [["at", XS.at], ["box", XS.box], ["skin", XS.skin], ["lit", XS.lit]].forEach(function (g) { var Rg = PF[g[0]], grp = el("div", "mgrp"), o = el("div", "opts exaopt"); grp.appendChild(el("span", "rl", Rg.label));
       o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", Rg.label);
       Object.keys(Rg.opts).forEach(function (v) { o.appendChild(xOptBtn(g[0], v, Rg, g[1], function (nv) { XS[g[0]] = nv; xSave(); xActRow(XS.active); }, XICON[g[0]][v])); });
       grp.appendChild(o); hd.appendChild(grp); });
@@ -793,7 +793,7 @@
     var fr = window.__allepPort ? window.__allepPort.frame(k, XCLONE && XCLONE.blk) : null; pc.appendChild(fr || el("p", "exhint", R.noEl)); if (fr) pcc.appendChild(window.__allepPort.ctl(k, XCLONE && XCLONE.blk, fr));
     if (XS.at === "sides") { body.appendChild(ctl); body.appendChild(lc); body.appendChild(pc); body.appendChild(pcc); }   /* D-102: the card's controls | the element, narrower | the portrait | the portrait's controls */
     else if (XS.at === "under") { lc.appendChild(ctl); body.appendChild(lc); body.appendChild(pc); body.appendChild(pcc); } else { body.appendChild(lc); body.appendChild(pc); body.appendChild(pcc); body.appendChild(ctl); }
-    row.appendChild(body); }
+    row.appendChild(body); var ob1 = sk0 ? row.querySelector(".expf .ptbody") : null; if (ob1) ob1.scrollTop = sk0; }
   /* the element lit anywhere (D-041): its kind's column shows it, when the column holds it and the option says follow */
   function exFollow() { if (XS.follow !== "on" || !S.el) return; var hit = false;
     XK.forEach(function (k) { var st = XS.col[k], it = xList0(k).filter(function (x) { return x.id === S.el || (EX.cat[x.id] || {}).key === S.el; })[0];

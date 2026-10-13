@@ -580,9 +580,9 @@
     root.setAttribute("data-card", ck); if (S0.ik) root.setAttribute("data-ik", S0.ik); if (S0.c) root.setAttribute("data-bound", S0.bk); if (S0.bench) root.setAttribute("data-bench", S0.bk);
     var lk = S0.bk && XS.col[S0.bk] ? XS.col[S0.bk].look : null; root.setAttribute("data-lay", (lk && lk.card) || XW.cardLay.pick);   /* D-095: the kind's card layout, my pick when the card speaks for no bench kind */
     if (S0.region) { root.setAttribute("data-reg", S0.region); root.setAttribute("data-rp", S0.rp); root.setAttribute("data-ri", String(S0.ri || 0)); }   /* D-089: the region this card speaks for */
-    var nb = xWrap(el("b"), F.name); if (F.nameCol) nb.style.color = F.nameCol; if (F.nameCode) nb.setAttribute("data-code", "");   /* D-105: a docstring quoted is the code's words, not the page's */
+    var nb = xWrap(el("b"), F.name); if (F.nameCol) nb.style.color = F.nameCol; if (F.nameCode) nb.setAttribute("data-code", ""); if (F.page) nb.setAttribute("data-page", "");   /* D-105: a docstring quoted is the code's words, not the page's */
     g.appendChild(F.glyph); h.appendChild(g); h.appendChild(nb);
-    if (F.kind) { var v = el("span", "cdv", F.kind); v.setAttribute("data-shared", "1"); h.appendChild(v); } root.appendChild(h);
+    if (F.kind) { var v = el("span", "cdv", F.kind); v.setAttribute("data-shared", "1"); if (F.page) v.setAttribute("data-page", ""); h.appendChild(v); } root.appendChild(h);
     F.ident.forEach(function (l) { root.appendChild(l); });
     F.chips = F.chips.filter(function (c) { return String(c.textContent).toLowerCase() !== String(F.kind).toLowerCase(); });   /* a pill that only repeats the kind at the right of the head says nothing new */
     var sep = el("div", "cdsep"); root.appendChild(sep);
@@ -601,9 +601,9 @@
   /* D-098 → D-099 · the portrait (what the endpoint lab opens on a click) moved to _ae-port.js: the lab's frame and its record per kind, inlined after this file */
   /* the hover handler's one door: a card for what is hovered, or null (the page's other hovers stay as they are) */
   function cardFor(t) { var k = t.getAttribute("data-tip"), S0 = null;
-    try { S0 = k === "mochip" ? cdChip(t) : k === "modxn" ? cdNode(t) : k === "exblk" ? cdBlock(t) : k === "exreg" ? cdRegion(t) : k === "pfreg" ? pfRegion(t) : k === "expv" ? pfViewSubject(t) : k === "mojy" ? cdJourney(t) : k === "moilf" ? cdLane(t) : null; } catch (e) { CDLOG.push({ ck: "error", ik: k, name: t.textContent.slice(0, 40), issues: ["error: " + e.message] }); if (window.console) console.warn("card:", e); return null; }
+    try { S0 = k === "mochip" ? cdChip(t) : k === "modxn" ? cdNode(t) : k === "exblk" ? cdBlock(t) : k === "exreg" ? cdRegion(t) : k === "pfreg" ? pfRegion(t) : k === "expv" ? pfViewSubject(t) : k === "mojy" ? cdJourney(t) : k === "moilf" ? cdLane(t) : KNTIP[k] && t.closest("#sec-ex") ? knSubject(t) : null; } catch (e) { CDLOG.push({ ck: "error", ik: k, name: t.textContent.slice(0, 40), issues: ["error: " + e.message] }); if (window.console) console.warn("card:", e); return null; }
     return S0 ? card(S0.ck, S0) : null; }
   function hoverFor(t) { var h = cardFor(t); tip.classList.toggle("cd", !!h); return h || tipFor(t); }
-  window.__allepCard = { make: card, spec: CDSPEC, subject: function (t) { var k = t.getAttribute("data-tip"); return k === "mochip" ? cdChip(t) : k === "modxn" ? cdNode(t) : k === "exblk" ? cdBlock(t) : k === "exreg" ? cdRegion(t) : k === "pfreg" ? pfRegion(t) : k === "expv" ? pfViewSubject(t) : k === "mojy" ? cdJourney(t) : k === "moilf" ? cdLane(t) : null; },
+  window.__allepCard = { make: card, spec: CDSPEC, subject: function (t) { var k = t.getAttribute("data-tip"); return k === "mochip" ? cdChip(t) : k === "modxn" ? cdNode(t) : k === "exblk" ? cdBlock(t) : k === "exreg" ? cdRegion(t) : k === "pfreg" ? pfRegion(t) : k === "expv" ? pfViewSubject(t) : k === "mojy" ? cdJourney(t) : k === "moilf" ? cdLane(t) : KNTIP[k] && t.closest("#sec-ex") ? knSubject(t) : null; },
     region: cdRegionOf, providers: CDREG,
     guard: cdGuard, log: CDLOG, kinds: CDIK, words: CDW, stop: CDSTOP };

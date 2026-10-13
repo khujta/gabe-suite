@@ -148,9 +148,12 @@ p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.t
    into bands, Data effects is a small map per moment, and a table wider than its box opens fitted (R-11). The sections that prove the TABLE'S
    STRUCTURE (its moments, stages, cells, widths) were written against the looks before the ruling, so open(file) still opens on those: chips for
    Data effects, names whole, fit narrowing the rest, fit off. open(file, 'default') opens on the page's own defaults; section 33 proves the ruled ones. */
+/* CHANGED 2026-10-13 (D-109 · D-110): the page opens on the after look (Apple style) with a control's lights on. The sections written before them measure the lab's
+   popover (D-088) and count no rings, so open(file) and open(file, 'default') open on the before look with the lights off; open(file, 'fresh') opens on all the page's own picks. */
 const open = async (file, look) => { await p.goto('file://' + file); await p.waitForFunction('window.__allep && window.__allep.ready', { timeout: 20000 });
-  await p.evaluate((dflt) => { try { for (const k of Object.keys(localStorage)) if (/^gabe:allep/.test(k)) localStorage.removeItem(k);
-    if (!dflt) { localStorage.setItem('gabe:allep:moments:v3', JSON.stringify({ dfx: 'chips', wid: 'names', fit: 'min' })); localStorage.setItem('gabe:allep:moments:cols:v2', JSON.stringify({ fit: false })); } } catch (e) {} }, look === 'default');
+  await p.evaluate((L) => { try { for (const k of Object.keys(localStorage)) if (/^gabe:allep/.test(k)) localStorage.removeItem(k);
+    if (!L.dflt) { localStorage.setItem('gabe:allep:moments:v3', JSON.stringify({ dfx: 'chips', wid: 'names', fit: 'min' })); localStorage.setItem('gabe:allep:moments:cols:v2', JSON.stringify({ fit: false })); }
+    if (!L.fresh) localStorage.setItem('gabe:allep:knob:v1', JSON.stringify({ skin: 'lab', lit: 'off' })); } catch (e) {} }, { dflt: look === 'default' || look === 'fresh', fresh: look === 'fresh' });
   await p.reload(); await p.waitForFunction('window.__allep && window.__allep.ready', { timeout: 20000 }); };
 const pick = async (rail, v) => { await p.click(`.opt[data-rail="${rail}"][data-v="${v}"]`); await p.waitForTimeout(40); };
 const drawn = () => p.evaluate(() => [...document.querySelectorAll('#board tr.row[data-ep], #board .card[data-ep]')].map((e) => e.getAttribute('data-ep')));
@@ -4093,7 +4096,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
     const o0 = await op(); await p.click('#exact .exahd [data-xopt="at"][data-v="right"]'); await p.waitForTimeout(150); const o1 = await op();
     await p.click('#exact .exahd [data-xopt="at"][data-v="under"]'); await p.click('#exact .exahd [data-xopt="box"][data-v="grow"]'); await p.waitForTimeout(150); const o2 = await op();
     await p.click('#exact .exahd [data-xopt="box"][data-v="lab"]'); await p.waitForTimeout(120);
-    ok(o0.at === 'sides' && !o0.under && o0.order === 'exactl exaleft exapt exaptc' && o0.lw <= 280 && o0.box === 'lab' && o0.h === 560 && o0.scrolls && JSON.stringify(o0.picks.sort()) === '["at:sides","box:lab"]' && o1.at === 'right' && !o1.under && o1.last === 'exactl' && o2.at === 'under' && o2.under && o2.box === 'grow' && o2.h > 560 && !o2.scrolls,
+    ok(o0.at === 'sides' && !o0.under && o0.order === 'exactl exaleft exapt exaptc' && o0.lw <= 280 && o0.box === 'lab' && o0.h === 560 && o0.scrolls && JSON.stringify(o0.picks.sort()) === '["at:sides","box:lab","lit:dim","skin:apple"]'   /* CHANGED 2026-10-13 (D-109 · D-110): the row's head gains the look and the lights, each with its pick */ && o1.at === 'right' && !o1.under && o1.last === 'exactl' && o2.at === 'under' && o2.under && o2.box === 'grow' && o2.h > 560 && !o2.scrolls,
       'D-099 · CHANGED D-102 · where the controls sit: his both sides by default — the card\'s controls, the element ' + o0.lw + 'px wide, the portrait, the portrait\'s controls; or right of the portrait (real click: the controls become the area\'s last column), or under the element; the lab\'s box 440 × 560 that scrolls, or as tall as its record (' + tall[0] + ', ' + tall[1] + ' fields: ' + o2.h + 'px, nothing scrolls)', { tall, o0, o1, o2 });
     /* the ending's portrait, DELETE /me's 401 invalid token: its sections in order, its "how" in words, one strip per way with the ending's own mark */
     await open(PAGE); await p.evaluate((ep) => window.__allep.pick(ep), 'DELETE /me'); await p.waitForTimeout(450); await tailor('end');
@@ -4505,6 +4508,69 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       ok(sv6.every((v) => S6[v].n === s6.ends && !S6[v].wrong && !S6[v].nbad && S6[v].tagged === S6[v].fields && S6[v].cards === S6[v].tagged && S6[v].fld === S6[v].cards && !S6[v].nosubj && !S6[v].nIssue && !S6[v].err.length && !S6[v].tok.length
            && !S6[v].noSec && !S6[v].tabs && S6[v].sq === s6.ends && !S6[v].sqBad.length) && S6.way.marks > 0 && S6.proof.own > 0,
         'D-106 · D-107 · D-108 · swept: all ' + s6.ends + ' endings in each of Way · Answer · Proof draw in rows, their words whole, each field one card and its own (' + sv6.map((v) => PFW.v[v].name + ' ' + S6[v].fields).join(' · ') + ' fields; ' + S6.way.marks + ' steps give their mark\'s card), none breaking a rule of the card, every one with sections to tailor, and every square\'s card whole', sv6.map((v) => [v, S6[v].n, S6[v].fields, S6[v].bad, S6[v].issues, S6[v].err, S6[v].tok, S6[v].sqBad, S6[v].noSec, S6[v].wrong])); }
+    /* ══ D-109 · D-110 · D-111 — his: "When we hover over an option, we see what that option is about … whether it is the button to hide it, the label, the button to
+       change the hover, or the order section" · "Whenever we are pondering modifying something, I want to immediately see the control that I am navigating over and what it is
+       going to affect" — in the portrait, on the element, in the other side's controls · (D-110) "have a toggle button that allows us to see the before and after" · (D-111) "the
+       portrait always goes back to the top section every time I make that change" — by real pointer moves on an ending's tailoring row, the page on its own picks ══ */
+    { const KW = D.words.ex.knob, PFK = D.words.ex.pf, CK = '#exact .exctl ', CP = '#exact .expctl ', HD = '#exact .exahd ';
+      const kn = async (sel) => { await p.mouse.move(5, 5); await p.waitForTimeout(140); const h = await p.$(sel + ' >> visible=true'); if (!h) return { miss: sel };
+        await h.scrollIntoViewIfNeeded(); await h.hover(); await p.waitForTimeout(260);
+        return p.evaluate(() => { const t = document.getElementById('tip'), c = t.querySelector('.cdc'), v = document.getElementById('expv'), on = t.getAttribute('data-show') === 'true', tr = t.getBoundingClientRect(),
+          vr = v && !v.hidden ? v.getBoundingClientRect() : null;
+          return { show: on, ck: c && c.getAttribute('data-card'), iss: c ? +c.getAttribute('data-card-issues') : -1, name: c && c.querySelector('.cdh b') ? c.querySelector('.cdh b').textContent.trim() : '',
+            does: c ? c.querySelectorAll('.cdl[data-ln="does"]').length : 0, aff: c ? [...c.querySelectorAll('.cdl[data-ln^="aff-"]')].map((x) => x.getAttribute('data-ln')) : [],
+            toks: c ? (c.textContent.match(/\{[a-z]\w*\}|undefined|\bNaN\b|\[object/g) || []) : [], km: document.querySelectorAll('.km').length,
+            pt: document.querySelectorAll('#exact .expf .kt').length, el: document.querySelectorAll('#exact .kt:not(.expf .kt):not(.exctl .kt):not(.expctl .kt), #exgrid .kt').length,
+            ctl: document.querySelectorAll('#exact :is(.exctl, .expctl) .kt').length, kd: document.querySelectorAll('.kd').length,
+            over: !!(on && vr && vr.width && vr.left < tr.right && tr.left < vr.right && vr.top < tr.bottom && tr.top < vr.bottom) }; }); };
+      const tab = async (side, t) => { await p.click(side === 'pt' ? CP + '.exptab[data-ptab="' + t + '"]' : CK + '.extab[data-tab="' + t + '"]'); await p.waitForTimeout(120); };
+      const html = () => p.evaluate(() => { const h = document.documentElement, f = document.querySelector('#exact .expf'), r = f.getBoundingClientRect(), cs = getComputedStyle(f);
+        return { skin: h.getAttribute('data-skin'), lit: h.getAttribute('data-lit'), w: Math.round(r.width), h: Math.round(r.height), font: cs.fontFamily, rad: cs.borderTopLeftRadius, store: localStorage.getItem('gabe:allep:knob:v1') }; });
+      await open(PAGE, 'fresh'); await p.evaluate((ep) => window.__allep.pick(ep), 'DELETE /pantry/items/{item_id}'); await p.waitForTimeout(400); await tailor('end'); await p.waitForTimeout(250);
+      await p.evaluate(() => { window.__allepCard.log.length = 0; }); const h0 = await html();
+      ok(h0.skin === PFK.skin.pick && h0.skin === 'apple' && h0.lit === PFK.lit.pick && h0.lit === 'dim' && h0.w === 440 && h0.h === 560 && /SF Pro Text/.test(h0.font) && h0.rad === '16px',
+        'D-110 · the page opens on the after look ("' + PFK.skin.opts.apple.name + '": the system font, a 16px frame) with the lights on ("' + PFK.lit.opts.dim.name + '"); the portrait keeps the lab\'s 440 × 560', h0);
+      /* every kind of control he named, on both sides, and the row's own, the column's and the bench's */
+      const T = [['pt', 'parts', CP + '.extp[data-ptp="parts"] .expon', 'unit'], ['pt', 'parts', CP + '.extp[data-ptp="parts"] .exptr[data-ps] .exprn', 'unit'], ['pt', 'parts', CP + '.extp[data-ptp="parts"] .exphov', 'unit'],
+        ['pt', 'order', CP + '.ptsc', 'unit'], ['pt', 'order', CP + '.ptrc', 'unit'], ['pt', 'show', CP + '.extp[data-ptp="show"] .expr .opt[data-v="v"]', 'unit'], ['pt', 'show', CP + '.extp[data-ptp="show"] .expr .exprn', 'unit'],
+        ['pt', 'layout', CP + '.extp[data-ptp="layout"] .expr .opt', 'unit'], ['pt', 'layout', CP + '.exptreset', 'frame'], ['pt', 'layout', CP + '.exptab[data-ptab="order"]', 'tab'],
+        ['el', 'parts', CK + '.expon', 'part'], ['el', 'parts', CK + '.exptr .exprn', 'part'], ['el', 'parts', CK + '.exhov', 'part'], ['el', 'parts', CK + 'select', 'part'],
+        ['el', 'order', CK + '.expc[data-part]', 'part'], ['el', 'show', CK + '.opt[role="radio"]', 'part'], ['el', 'format', CK + '.opt[role="radio"]', 'part'], ['el', 'format', CK + '.exrg', 'part'],
+        ['el', 'format', CK + '.exreset', 'part'], ['el', 'format', CK + '.extab[data-tab="hover"]', 'tab'],
+        ['-', null, HD + '.mgrp:has(.opt[data-v="apple"]) .opt[data-v="lab"]', 'card'], ['-', null, HD + '.mgrp:has(.opt[data-v="ring"]) .opt[data-v="ring"]', 'card'],
+        ['-', null, '#exgrid .excol[data-k="table"] .exsel select', 'col'], ['-', null, '#exbar .opt', 'card']];
+      const R = []; let cur = null;
+      for (const [side, t, sel, want] of T) { if (t && cur !== side + t) { await tab(side, t); cur = side + t; } const r = await kn(sel); r.sel = sel; r.want = want; R.push(r); }
+      const lit = (r) => r.want === 'unit' ? r.pt >= 1 && r.el >= 1 && r.ctl >= 1 && r.kd > 0 : r.want === 'part' ? r.el >= 1 && r.kd >= 0 : r.want === 'frame' ? r.pt >= 1 : r.want === 'col' ? r.el >= 1 : true;
+      const bad = R.filter((r) => r.miss || !r.show || r.ck !== 'knob' || r.iss || !r.name || !r.does || r.toks.length || r.km !== 1 || !lit(r) || r.over);
+      ok(!bad.length && (await p.evaluate(() => window.__allepCard.log.length)) === 0,
+        'D-109 · his: "When we hover over an option, we see what that option is about" — all ' + R.length + ' controls tried (the eye, the label, the hover switch, an order chip, a form, a layout, a select, a range, a tab, back-to-first; the row\'s look and lights, a column\'s pick, the bench\'s) open one card each: what it does, what it is now, what it changes; the control ringed, a portrait unit lighting ' + R[5].pt + ' portrait row · ' + R[5].el + ' element part · ' + R[5].ctl + ' control on the other side and fading ' + R[5].kd + ' more',
+        bad.map((r) => [r.sel.replace(/#exact /g, ''), r.miss ? 'MISS' : [r.show, r.ck, r.iss, r.name, r.does, r.toks, r.km, r.pt, r.el, r.ctl, r.kd, r.over]]));
+      /* an element part lights its field in the portrait; a portrait row lights its part on the element and the grid's */
+      await tab('el', 'parts'); const sg = await kn(CK + '.exptr[data-part="stage"] .exprn'); await tab('pt', 'show'); const sf = await kn(CP + '.extp[data-ptp="show"] .expr[data-row="stage"] .opt[data-v="iv"]');
+      const where = await p.evaluate(() => ({ pt: [...document.querySelectorAll('#exact .expf .kt')].map((n) => n.getAttribute('data-prp') || n.getAttribute('data-row') || n.className), el: [...document.querySelectorAll('#exact .kt[data-part], #exgrid .kt[data-part]')].map((n) => n.getAttribute('data-part')) }));
+      ok(sg.pt >= 1 && sg.ctl >= 1 && sf.el >= 1 && sf.ctl >= 1 && where.el.every((x) => x === 'stage') && where.el.length >= 1,
+        'D-109 · the stage seen from either side: its element row lights the portrait\'s stage row (' + sg.pt + ') and its control there (' + sg.ctl + '); the portrait\'s stage form lights the element\'s stage (' + where.el.length + ', the clone and the grid) and the element\'s stage control', { sg, sf, where });
+      /* the three lights, then back */
+      const LT = {}; for (const v of ['ring', 'off', 'dim']) { await p.mouse.move(5, 5); await p.click(HD + '.mgrp:has(.opt[data-v="ring"]) .opt[data-v="' + v + '"]'); await p.waitForTimeout(150); LT[v] = await kn(CP + '.extp[data-ptp="show"] .expr[data-row="stage"] .opt[data-v="v"]'); LT[v].lit = (await html()).lit; }
+      ok(LT.ring.lit === 'ring' && LT.ring.pt >= 1 && LT.ring.el >= 1 && LT.ring.kd === 0 && LT.off.lit === 'off' && LT.off.pt + LT.off.el + LT.off.ctl === 0 && LT.off.km === 1 && LT.dim.kd > 0 && LT.dim.pt >= 1,
+        'D-109 · what a control lights is his to pick: "' + PFK.lit.opts.ring.name + '" rings without fading, "' + PFK.lit.opts.off.name + '" rings the control only, "' + PFK.lit.opts.dim.name + '" (my pick) fades ' + LT.dim.kd + ' more', LT);
+      /* the keyboard: a control reached by Tab rings and opens its card the same */
+      await p.mouse.move(5, 5); await p.waitForTimeout(150); await p.keyboard.press('Shift'); await p.$eval(CP + '.extp[data-ptp="show"] .expr[data-row="stage"] .opt[data-v="v"]', (e) => e.focus()); await p.waitForTimeout(200);
+      const kb = await p.evaluate(() => { const t = document.getElementById('tip'), c = t.querySelector('.cdc'); return { show: t.getAttribute('data-show') === 'true', ck: c && c.getAttribute('data-card'), km: document.querySelectorAll('.km').length, pt: document.querySelectorAll('#exact .expf .kt').length }; });
+      ok(kb.show && kb.ck === 'knob' && kb.km === 1 && kb.pt >= 1, 'D-109 · a control reached from the keyboard rings, lights and opens the same card', kb);
+      await p.$eval(CP + '.extp[data-ptp="show"] .expr[data-row="stage"] .opt[data-v="v"]', (e) => e.blur()); await p.waitForTimeout(150);
+      /* D-111: a change in SHOW (and the look's own redraw) keeps the portrait where it was scrolled */
+      const sc0 = await p.$eval('#exact .expf .ptbody', (e) => { e.scrollTop = 240; return e.scrollTop; }); await p.click(CP + '.extp[data-ptp="show"] .expr[data-row="where"] .opt[aria-checked="false"]'); await p.waitForTimeout(250);
+      const sc1 = await p.$eval('#exact .expf .ptbody', (e) => e.scrollTop); await p.mouse.move(5, 5); await p.click(HD + '.mgrp:has(.opt[data-v="apple"]) .opt[data-v="lab"]'); await p.waitForTimeout(300);
+      const sc2 = await p.$eval('#exact .expf .ptbody', (e) => e.scrollTop), h1 = await html();
+      ok(sc0 > 100 && sc1 === sc0 && sc2 === sc0, 'D-111 · his: "the portrait always goes back to the top section every time I make that change" — scrolled to ' + sc0 + 'px, a form changed in SHOW keeps ' + sc1 + 'px, the look switched keeps ' + sc2 + 'px', { sc0, sc1, sc2 });
+      /* D-110: the toggle — before is the lab's popover and frame, kept across a reload */
+      const kc = await kn(CP + '.extp[data-ptp="show"] .expr[data-row="stage"] .opt[data-v="v"]'), tl = await p.evaluate(() => { const s = getComputedStyle(document.getElementById('tip')); return { rad: s.borderTopLeftRadius, blur: s.backdropFilter, font: s.fontFamily }; });
+      await p.reload(); await p.waitForFunction('window.__allep && window.__allep.ready', { timeout: 20000 }); const h2 = await p.evaluate(() => document.documentElement.getAttribute('data-skin'));
+      ok(h1.skin === 'lab' && h1.rad === '12px' && !/SF Pro Text/.test(h1.font) && h1.w === 440 && h1.h === 560 && kc.ck === 'knob' && tl.rad === '10px' && (tl.blur === 'none' || !tl.blur) && h2 === 'lab' && /"skin":"lab"/.test(h1.store || ''),
+        'D-110 · his: "a toggle button that allows us to see the before and after" — "' + PFK.skin.opts.lab.name + '" puts back the lab\'s frame (12px) and card (10px, no blur), the same 440 × 560, and a reload keeps it', { h1, tl, h2 });
+      ok(!errs.length, 'D-109 · D-110 · D-111 · the moves raised no error', errs.slice(0, 3)); }
     ok(!errs.length, 'D-098 · D-099 · the clicks raised no error', errs.slice(0, 3)); }
   await labp.close(); }
 }

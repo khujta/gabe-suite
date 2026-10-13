@@ -1815,3 +1815,54 @@ all 16010 of Way · Answer · Proof, each one card and each the field's own, non
 none with more than three lines past it, not one of those a line the portrait already shows. Every field of every element on every
 endpoint (9615 element views) has its line. The look: nine fields hovered by a real mouse on DELETE /pantry/items/{item_id}. Full probe
 1070 passed · 0 failed. Build + `--check` current.
+
+## D-109 — Every control says what it is when pointed at, and lights what it changes: in the portrait, on the element, in the other side's controls
+Date: 2026-10-13 · Input: his message after D-108 (dictated, with a picture of the 401 · INVALID TOKEN portrait).
+Decision, his: "In the portrait itself, look at the fields and, for example, the parts. This should apply to everything, to all the options
+that we can tune. When we hover over an option, we see what that option is about. For whatever part of the hovering we are doing, whether it
+is the button to hide it, the label, the button to change the hover, or the order section, just hovering over the element that we want to
+move or, when we are hovering over the options for a given element, showing it. Whenever we are going to modify something, we should
+highlight it in the portrait, in the element itself, and in the other section of the configuration. Whenever we are pondering modifying
+something, I want to immediately see the control that I am navigating over and what it is going to affect."
+Read as: "all the options that we can tune" = every control of the tailoring row (both sides' tabs, eyes, labels, hover switches, order
+chips, forms, layouts, selects, ranges, back-to-first and copy), the row's own options, a column's picks and the bench's; "the other section
+of the configuration" = the other side's controls (the element's for a portrait control, the portrait's for an element control);
+"highlight" = a ring.
+Consequence: (1) Every such control hovers one card of the house (D-088): its name and where it sits in the head's corner (portrait · show,
+element · parts …), one line of what it does, one of what it is now (drawn or not, the form or size now, "1 of 7 sections", the pick mark),
+then what it changes (the portrait's section or row, the element's parts, the whole portrait or element). (2) While the pointer or the
+keyboard rests on a control, the control is ringed and what it changes is ringed where it is drawn: the portrait's section or row, the
+element's part on the clone and in its column, the matching control on the other side (a row the open tab has no control for lights its
+section's). (3) What a control lights is his to pick, in the row's head: ring it, fade the rest (my pick, the rest at 28%) · ring it · the
+control alone. (4) The card moves clear of a part's preview (D-103) when both are open.
+Chosen alone (his to correct, by seeing): the amber ring (yellow on the dark portrait); the fade to 28%; the card's lines; the default.
+Proof: by real pointer moves on DELETE /pantry/items/{item_id}'s 429 ending, the page on its own picks: 24 controls (the portrait's eye,
+label, hover switch, section and row chips, a form, a row's label in SHOW, a layout, back-to-first, a tab; the element's eye, label, hover
+switch, select, order chip, a form, a format option, a range, back-to-first, a tab; the row's look and lights, a column's pick, the bench's)
+each open one card, none breaking a rule of the card, the renderer's log empty; a portrait row's form rings that row, the element's stage
+on the clone and in its column, and the element's stage control, and fades 33 more; the element's stage row rings the portrait's stage
+row and its control there; the three lights do what they say; a control reached by the keyboard the same. The older probe sections open
+on the before look with the lights off. Full probe 1077 passed · 1 failed — the failure a stale pin (the row's head gained the look and the lights, each with its pick), re-pinned and passing alone. Build + `--check` current.
+
+## D-110 — The hover cards and the portrait get an after look in Apple's style, beside the lab's on a toggle
+Date: 2026-10-13 · Input: the same message.
+Decision, his: "For these components for the cars and the portrait, let's use the Apple design skill and have a toggle button that allows
+us to see the before and after."
+Read as: "cars" = cards (dictated); "the Apple design skill" — no such skill is on this machine, so the after look follows Apple's Human
+Interface Guidelines; "these components" = the hover cards and the portrait (the controls keep their look).
+Consequence: (1) A toggle, "the look", in the tailoring row's head: before (the lab's) · after · Apple style (my pick). (2) After: the system
+font (SF Pro on a Mac, Segoe UI on Windows) and SF Mono for code; the card a dark translucent material with a blur, 14px corners, its
+section block a rounded inset; the portrait a grouped list — its sections rounded insets on a near-black ground, hairline separators inset
+past a row's icon, labels not in capitals, the view squares a segmented control, a 16px frame. (3) Kept: the frame's 440 × 560, the head's
+38px, a square's 26 × 24, 12px the floor of every text, a chip's box as the bench sets it (D-088). (4) Remembered per browser.
+Chosen alone (his to correct, by seeing): after as the default; every value of the after look.
+Proof: the page opens on the after look (the SF Pro stack, a 16px frame, 440 × 560); "before" puts back the lab's frame (12px) and card
+(10px, no blur), the same 440 × 560, and a reload keeps it. Full probe 1077 passed · 1 failed — the failure a stale pin (the row's head gained the look and the lights, each with its pick), re-pinned and passing alone. Build + `--check` current.
+
+## D-111 — A change in the portrait's controls keeps the portrait where it was scrolled
+Date: 2026-10-13 · Input: his message after D-109/D-110 were asked (pasted).
+Decision, his: "In the show section on the portrait, when I unset it and change the media section, the portrait always goes back to the top
+section every time I make that change, instead of staying in its current position. We should fix that so the portrait position doesn't
+reset when we change those."
+Consequence: the portrait's redraw keeps its scroll and its controls' scroll, for a change in its own controls and for the row's look.
+Proof: scrolled to 240px, a form changed in SHOW keeps 240px, the look switched keeps 240px. Full probe 1077 passed · 1 failed — the failure a stale pin (the row's head gained the look and the lights, each with its pick), re-pinned and passing alone. Build + `--check` current.
