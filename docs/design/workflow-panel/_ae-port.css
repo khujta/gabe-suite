@@ -54,8 +54,6 @@
   grid-template-columns: minmax(min-content, max-content) minmax(min-content, 1fr) minmax(min-content, max-content); column-gap: 10px;
   border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
 #sec-ex .expf .exptsec .exw.flds.rctab { margin-top: 2px; }
-#sec-ex .expf .exw.flds.rctab.rcbench { grid-template-columns: minmax(min-content, max-content) minmax(0, 1fr) minmax(0, 11em); }   /* D-106: a way's step and a test's line — the middle column is the reading, the file at most 11em */
-#sec-ex .expf .rctab.rcbench .fld .c-k .pfk { color: var(--ink); }
 #sec-ex .expf .rctab .rcth, #sec-ex .expf .rctab .fld { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; gap: normal; }
 #sec-ex .expf .rctab .rcth { padding: 0 8px 6px; font: 700 12px/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0; color: var(--muted); white-space: nowrap; }
 #sec-ex .expf .rctab .rcth .c-f { display: inline-flex; align-items: center; gap: 7px; }
@@ -165,3 +163,15 @@
 .expctl .exprn svg { display: block; width: 13px; height: 13px; flex: none; }
 .expctl .ptsh { margin: 6px 0 0; font-size: 12px; font-weight: 650; color: var(--muted); }
 .expctl .exptline[hidden] { display: none; }
+/* D-107: a way's steps (the kind of step on as few lines as it can), each way's caption, a file at a row's right, the third layout — each row a cell — and the view's name */
+#sec-ex .expf .exptsec.ptsteps .rcrow .k { width: 116px; }
+#sec-ex .expf .ptwayhd { margin: 10px 0 2px; font: 700 12px/1.3 var(--font-mono); color: var(--muted); }
+#sec-ex .expf .exptsec > .ptsec + .ptwayhd { margin-top: 4px; }
+#sec-ex .expf .rcrow .v .pfat { margin-left: auto; color: var(--muted); }
+#sec-ex .expf .exptsec[data-lay="cells"] { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 4px; align-content: start; }
+#sec-ex .expf .exptsec[data-lay="cells"] > :not(.rcrow) { grid-column: 1 / -1; }
+#sec-ex .expf .exptsec[data-lay="cells"] > .rcrow { border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 4px; padding: 3px 6px; min-width: 0; flex-wrap: wrap; row-gap: 2px; }
+#sec-ex .expf .exptsec[data-lay="cells"] > .rcrow > .k { width: auto; flex: 1 1 auto; min-width: 0; }
+#sec-ex .expf .exptsec[data-lay="cells"] > .rcrow[data-pf="ilv"] > .v, #sec-ex .expf .exptsec[data-lay="cells"] > .rcrow[data-pf="lv"] > .v { flex: 1 0 100%; }   /* a cell is narrow: its value under its name, never squeezed beside it */
+#sec-ex .expctl .ptname { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+#sec-ex .expctl .ptname .exprn { font: 700 12px/1.3 var(--font-mono); color: var(--muted); }

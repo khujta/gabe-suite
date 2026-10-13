@@ -1743,3 +1743,45 @@ mark's card, the status row the element's status card, a test's line a card of i
 Swept: all 728 endings in each of Way · Answer · Proof draw, their words whole, all 12133 fields one card each (Way 6269 · Answer 5456 ·
 Proof 408; 5990 way lines give their mark's card), none breaking a rule of the card; the one ending no way reaches and the 544 no test proves
 have nothing to tailor on that view. Full probe 1064 passed · 0 failed. Build + `--check` current.
+
+## D-107 — A view's square hovers the house card, the frame's notes move onto it, Way · Answer · Proof are drawn in rows, each view's name is an option
+Date: 2026-10-12 · Input: his message after D-106 (dictated).
+Decision, his: "The hover format for the buttons that allow us to change the different views in the portrait section should be the same as
+the hover format we have for everything else inside the sections. … when I go to the way section in the portrait, I get a text at the top
+that says, "The left draws an ending one-way exit. This view is drawn from the bench owns data." Beside it, what is that, and what is it
+related to? I don't know. If it's related to any of the options in place, it should be on the hover, not there occupying vital space on the
+way section. The way section: the portrait is drawn for the way section is too poor. I don't see any new fields to show or layout that we
+can use. It's super static. Each one of the portrait sections should have equivalent configurable parts, as we have for the fifth section,
+the one that says "exit". By the way, "exit" would be the correct name. Maybe another name might be better to understand, or "exit" is okay.
+That could be an option too. About what names to put in each one of the sections of the portrait."
+Read as: "the buttons that allow us to change the different views" = the frame's view squares (Exit · Way · Answer · Proof); "the hover
+format … inside the sections" = the house card every portrait field hovers (D-105); "The left draws" = "The lab draws" (D-106's frame note);
+"the fifth section, the one that says exit" = the first view, Exit; "That could be an option too" = each view's name, his to pick.
+Consequence: (1) Each view square hovers the house card: the view's glyph and name, "a way of drawing it", what the view draws in one line,
+where it is drawn from (the lab's own; the bench's facts, for him to judge; or, for the gate, the hook and the in-flight value, the lab's
+record pattern), then the sections it draws for this element as he has tailored them, each with its count. (2) The frame holds no note:
+D-106's bench line and D-099's approximation line both move onto the square's card. (3) WAY is rows: about the ways (how many reach it,
+steps per way, the steps every way shares, the check, where it ends), then the ways, a caption per way ("way 1 · 16 steps") and a row per
+step in the order a request meets it. Each step is keyed by its kind (switch · check it passes · check that stops it · call · fork · the way
+out): an eye hides every call or every passing check, the show tab picks each kind's form, the layout tab puts the ways beside, above or in
+cells. The steps keep their order: his order moves sections, never a step. The first way's steps still hover their marks' cards.
+(4) ANSWER is rows: what it means, the body (a row per field, first drawn as icon and name, in cells), beside the body, and the rules that
+refuse it, a row each as Exit draws them. (5) PROOF is rows: about the proof (tests, passing, failing, the statuses they check, test files,
+corpus), then a row per test keyed by its state, so an eye hides every passing test. (6) A third layout, in cells: each row a cell, the
+cells side by side across the portrait's width, a cell's value under its name. Sections of rows get it; sections of lines do not.
+(7) Each view's name is a dropdown above the tabs ("this view's name"). The frame, the square, its card and the copy line follow it; a
+reload keeps it; my pick again forgets it.
+Chosen alone (his to correct, by seeing): the names offered (Exit · Record · Overview; Way · Path · Steps; Answer · Reply · Response;
+Proof · Tests · Evidence), the first my pick; what each summary holds; the body in cells, its fields as icon and name; the card's section
+lines with counts; cells as the third layout.
+Not moved (the same principle, still open): the controls' hint paragraph above each tab's pane ("Every section of the portrait …").
+Proof: the fourteen D-106 · D-107 checks alone 14/14, by real clicks on POST /setup/complete's 200 (three ways of 16 · 18 · 20 steps, 15 of
+16 shared, eight tests, six body fields): four squares, no frame note, each square's card its name, kind, line, source and sections; Way's
+summary and its 54 steps in the chain's order, the first way's 16 carrying their marks; Answer's six body rows in cells; Proof's eight rows;
+every view with rows to show, sections to lay out and a name to pick; an eye hides the 27 passing checks and the rest keep their order, the
+calls drawn as their value, the ways in cells, and the copy line says so; each view's look kept through a reload; Way's reset; the name
+"Steps" on the frame, the square, its card and the copy line, kept by a reload, forgotten by my pick; each row one hover; the 422's seven
+rules as rows; the gate, hook and in-flight value cards carry the sentence their frame held. Swept: all 728 endings in each of Way · Answer
+· Proof draw in rows, their words whole, all 16010 fields one card each (Way 8689 · Answer 5456 · Proof 1865; 5990 steps give their mark's
+card), none breaking a rule of the card, every one with sections to tailor, every square's card whole. Full probe 1069 passed · 0 failed. Build +
+`--check` current.
