@@ -23,13 +23,23 @@
 #sec-ex .expf .ptdiag .rcrow.dgc > .v { flex-direction: column; align-items: center; gap: 3px; }
 #sec-ex .expf .ptdiag .rcrow.dgc .cdv { font: 700 12px/1 var(--font-mono); letter-spacing: .04em; color: var(--muted); }
 
+/* D-118 · a kind his eye took away leaves nothing hollow: a zone, a run or a caption with nothing left is not drawn (dgSettle); the outline's last drawn line ends the trunk; LAYOUT's glyphs, one for each kind, pressed = drawn */
+#sec-ex .expf .ptdiag .dgcv .dgx { display: none; }
+#sec-ex .expf .dgcv[data-dgm="outline"] > .dgol.dglast::before { bottom: auto; height: 15px; }
+#sec-ex .expctl .ptdgk { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: start; gap: 6px; padding: 2px 4px; }
+#sec-ex .expctl .ptdgl { display: flex; flex-wrap: wrap; gap: 3px; justify-content: flex-start; }
+#sec-ex .expctl .ptdgk .opt { width: 26px; height: 26px; border-radius: 6px; }
+#sec-ex .expctl .ptdgk .opt svg { width: 15px; height: 15px; }
+#sec-ex .expctl .ptdgb[aria-pressed="false"] { opacity: .4; border-style: dashed; }
+#sec-ex .expctl .ptdgb[data-row="dgPass"] svg { opacity: .55; }
+
 /* FLOW — the ways in at the left, the ending in the middle, what it hands out at the right, who relies on it under that */
-#sec-ex .expf .dgcv[data-dgm="flow"] { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.4fr); column-gap: 18px; row-gap: 12px; }
-#sec-ex .expf .dgcv[data-dgm="flow"] > [data-z="in"] { grid-column: 1; grid-row: 1 / span 2; flex-direction: column; align-items: stretch; gap: 7px; }
+#sec-ex .expf .dgcv[data-dgm="flow"] { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.4fr); grid-template-areas: "in mid out" "in mid rd"; column-gap: 18px; row-gap: 12px; }
+#sec-ex .expf .dgcv[data-dgm="flow"] > [data-z="in"] { grid-area: in; flex-direction: column; align-items: stretch; gap: 7px; }
 #sec-ex .expf .dgcv[data-dgm="flow"] > [data-z="in"] > .rcrow { align-self: flex-start; }
-#sec-ex .expf .dgcv[data-dgm="flow"] > [data-z="mid"] { grid-column: 2; grid-row: 1 / span 2; }
-#sec-ex .expf .dgcv[data-dgm="flow"] > [data-z="out"] { grid-column: 3; grid-row: 1; flex-direction: column; align-items: flex-start; }
-#sec-ex .expf .dgcv[data-dgm="flow"] > [data-z="rd"] { grid-column: 3; grid-row: 2; }
+#sec-ex .expf .dgcv[data-dgm="flow"] > [data-z="mid"] { grid-area: mid; }
+#sec-ex .expf .dgcv[data-dgm="flow"] > [data-z="out"] { grid-area: out; flex-direction: column; align-items: flex-start; }
+#sec-ex .expf .dgcv[data-dgm="flow"] > [data-z="rd"] { grid-area: rd; }
 
 /* HUB — every kind of thing tied to the ending in a slot of its own around it */
 #sec-ex .expf .dgcv[data-dgm="hub"] { grid-template-columns: minmax(0, 1fr) minmax(min-content, .8fr) minmax(0, 1.25fr); grid-template-areas: "ca ck wh" "wy en an" "ts ts sc"; gap: 18px 22px; }
@@ -69,3 +79,43 @@
 #sec-ex .expf .dgcv[data-dgm="lane"] > [data-z="trk"] { grid-row: 2; flex-wrap: nowrap; justify-content: flex-end; }
 #sec-ex .expf .dgcv[data-dgm="lane"] > [data-z="trk"]::before { content: ""; flex: 1 1 auto; min-width: 12px; border-top: 1.5px solid var(--dg-c); }
 #sec-ex .expf .dgcv[data-dgm="lane"] > [data-z="ft"] { grid-row: 4; grid-column: 1 / -1; padding-top: 6px; border-top: 1px dashed var(--line); }
+#sec-ex .expf .dgcv[data-dgm="lane"]:has(> [data-z="trk"].dgx) > .dgbp { grid-row: 2; }   /* D-118: the track taken out gives up its row */
+#sec-ex .expf .dgcv[data-dgm="lane"]:has(> [data-z="trk"].dgx) > [data-z="ft"] { grid-row: 3; }
+/* ══ D-119 · three more styles, each read DOWN a narrow portrait (about 390px wide, the diagram 360px tall at most): TOP TO BOTTOM · SPINE · RAIL. Tokens only, so the lab look and the Apple look both draw them ══ */
+/* the three: the ending as a small row (its pill and its stage side by side; the rail's rows name the stage, so there it is the pill alone), and a zone his eye emptied gives its space back */
+#sec-ex .expf .dgcv:is([data-dgm="down"], [data-dgm="spine"], [data-dgm="rail"]) .rcrow.dgc { flex-direction: row; padding: 4px 9px; gap: 7px; border-radius: 8px; }
+#sec-ex .expf .dgcv:is([data-dgm="down"], [data-dgm="spine"], [data-dgm="rail"]) .rcrow.dgc > .v { flex-direction: row; align-items: center; gap: 7px; }
+#sec-ex .expf .dgcv[data-dgm="rail"] .rcrow.dgc .cdv { display: none; }
+#sec-ex .expf .dgcv:is([data-dgm="down"], [data-dgm="spine"], [data-dgm="rail"]) .dgz:not(:has(.rcrow)) { display: none; }
+
+/* TOP TO BOTTOM — the ways in, the ending, what it hands out, who relies on it, each under the last; what relates (raised by) hangs off the right margin in a dashed bracket */
+#sec-ex .expf .exptsec.ptdiag > .dgcv[data-dgm="down"] { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-right: 12px; }   /* the margin the bracket runs in */
+#sec-ex .expf .dgcv[data-dgm="down"] > .dgz { justify-content: center; max-width: 100%; }
+#sec-ex .expf .dgcv[data-dgm="down"] > [data-z="in"] { flex-wrap: nowrap; align-items: flex-end; width: 100%; }   /* up to three ways side by side, each its own run of marks */
+#sec-ex .expf .dgcv[data-dgm="down"] > [data-z="in"] > .dgrun { flex: 0 1 auto; justify-content: center; }
+#sec-ex .expf .dgcv[data-dgm="down"] > [data-z="in"] > :is(.rcrow, .dgmore) { align-self: center; }
+
+/* SPINE — the ending at the top, a line down from it: what comes in meets the line from the left, what it hands out leaves it to the right */
+#sec-ex .expf .exptsec.ptdiag > .dgcv[data-dgm="spine"] { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#sec-ex .expf .dgcv[data-dgm="spine"] > .dgsp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 34px; width: 100%; align-items: start; }   /* the gap holds the two trunks */
+#sec-ex .expf .dgcv[data-dgm="spine"] .dgcol { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+#sec-ex .expf .dgcv[data-dgm="spine"] .dgcol.dgcl { align-items: flex-end; }
+#sec-ex .expf .dgcv[data-dgm="spine"] .dgcol.dgcr { align-items: flex-start; }
+#sec-ex .expf .dgcv[data-dgm="spine"] .dgcol > .dgz { max-width: 100%; }
+#sec-ex .expf .dgcv[data-dgm="spine"] .dgcl > .dgz, #sec-ex .expf .dgcv[data-dgm="spine"] .dgcl .dgrun { justify-content: flex-end; }   /* the left hugs the line */
+#sec-ex .expf .dgcv[data-dgm="spine"] .dgcr > [data-z="an"] { flex-direction: column; align-items: flex-start; }   /* a chip a line: a stub for each */
+#sec-ex .expf .dgcv[data-dgm="spine"] .rcrow.dgn > .v { overflow-wrap: anywhere; }   /* a long word breaks in a narrow column, never leaves it */
+
+/* RAIL — a track down the left through the stages the request passes, the endpoint's other endings in theirs, this one lit, its answer under it */
+#sec-ex .expf .exptsec.ptdiag > .dgcv[data-dgm="rail"] { grid-template-columns: 14px 68px minmax(0, 1fr); column-gap: 8px; row-gap: 6px; }
+#sec-ex .expf .dgcv[data-dgm="rail"] > .dgz { justify-content: flex-start; }
+#sec-ex .expf .dgcv[data-dgm="rail"] > [data-z="hd"] { margin-bottom: 6px; }
+#sec-ex .expf .dgcv[data-dgm="rail"] > [data-z="an"] { margin-top: 10px; }   /* room for the ending's arrow down to its answer */
+#sec-ex .expf .dgcv[data-dgm="rail"] > [data-z="rd"] { margin-top: 8px; }
+#sec-ex .expf .dgcv[data-dgm="rail"] > .dgrl { justify-self: center; position: relative; z-index: 1; box-sizing: border-box; width: 9px; height: 9px; border: 1.5px solid var(--dg-c); border-radius: 50%; background: var(--panel, transparent); }
+#sec-ex .expf .dgcv[data-dgm="rail"] > .dgrl.on { background: var(--dg-c); }
+#sec-ex .expf .exptsec.ptdiag > .dgcv[data-dgm="rail"]:not(:has(> .dgrh:not(.dgx))) { grid-template-columns: 14px 0 minmax(0, 1fr); column-gap: 4px; }   /* the stages' names taken out: their column gives its width back */
+#sec-ex .expf .dgcv[data-dgm="rail"] .rcrow:is(.dgst, .dgsib) > .rci { display: none; }
+#sec-ex .expf .dgcv[data-dgm="rail"] .rcrow.dgst > .v { color: var(--muted); font-size: 12px; letter-spacing: 0; white-space: nowrap; }
+#sec-ex .expf .dgcv[data-dgm="rail"] > .dgrh.on .rcrow.dgst > .v { color: inherit; font-weight: 700; }
+#sec-ex .expf .dgcv[data-dgm="rail"] > .dgrp.on { padding: 2px 4px; border-radius: 6px; background: color-mix(in srgb, var(--dg-c) 14%, transparent); }

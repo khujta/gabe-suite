@@ -33,8 +33,10 @@
 /* RECORD — the lab's .ptrec: a head (glyph · name), rows (an icon · a label · the value), sections, tables whose rows share one grid */
 #sec-ex .expf .ptrec .rchd { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px; padding: 2px 0 9px; }
 #sec-ex .expf .ptrec .rchd b { font: 800 15px/1.25 var(--font-mono); color: var(--ink); word-break: break-all; }
-#sec-ex .expf .ptrec .rchd.pfexit b { flex: 1 1 12ch; word-break: normal; overflow-wrap: anywhere; }
-#sec-ex .expf .ptrec .rchd .cdv { margin-left: auto; font: 700 12px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
+#sec-ex .expf .ptrec .rchd.ptvt b { word-break: normal; overflow-wrap: anywhere; }   /* D-117: the view's title, one short line */
+#sec-ex .expfhd .cdpill { flex: none; border-radius: 999px; padding: 3px 9px; letter-spacing: 0; }
+#sec-ex .expfhd .ptsg { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--muted); font-weight: 700; letter-spacing: .04em; }   /* D-117: the stage, muted, led by the journey's icon */
+#sec-ex .expfhd .ptsg svg { display: block; }   /* D-117: the return code is a pill in the head (the card sheet's pill is square); the status colour stays inline */
 #sec-ex .expf .rci { display: inline-flex; align-items: center; justify-content: center; width: 18px; flex: none; }
 #sec-ex .expf .rci svg { display: block; }
 #sec-ex .expf .rcrow { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid color-mix(in srgb, var(--line) 50%, transparent); font: 600 12px/1.4 var(--font-mono); }

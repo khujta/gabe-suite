@@ -13,8 +13,10 @@
   var PF = XW.pf, PW = XW.portrait;
   function pfFrame(k, blk) { var box = el("div", "expf"), S0 = blk ? cdBlock(blk) : null, c = S0 && S0.c, it = S0 && S0.it, vs = PTV[k] || ["record"], v = vs.indexOf(XS.pv[k]) >= 0 ? XS.pv[k] : vs[0];
     box.setAttribute("data-pt", k); box.setAttribute("data-src", PTLAB[k] ? "lab" : "approx"); box.setAttribute("data-box", XS.box); box.setAttribute("data-pv", v);
-    var hd = el("div", "expfhd"), ic = el("span", "pti"); ic.appendChild(xSvg(xColIco(k), 14, c ? "var(--accent)" : xKindCol(k, { kd: "success" }))); hd.appendChild(ic);
-    hd.appendChild(xWrap(el("b", "expft"), c ? pfSubject(k, c) : XW.kinds[k].name)); hd.appendChild(el("span", "ptsub", pfVName(k, v)));
+    var hd = el("div", "expfhd");
+    if (k === "end" && c) pfEndHead(hd, c, it, XS.col[k].look);   /* D-117, his: the return code as a pill, then the ending's own icon, its words and its stage; the view's name is the body's first line, so the head holds no kind icon and no view name */
+    else { var ic = el("span", "pti"); ic.appendChild(xSvg(xColIco(k), 14, c ? "var(--accent)" : xKindCol(k, { kd: "success" }))); hd.appendChild(ic);
+      hd.appendChild(xWrap(el("b", "expft"), c ? pfSubject(k, c) : XW.kinds[k].name)); hd.appendChild(el("span", "ptsub", pfVName(k, v))); }
     var nav = el("nav", "expfv"); vs.forEach(function (q) { var b = el("button", "ptv" + (q === v ? " on" : "")); b.type = "button"; b.setAttribute("data-pv", q); b.setAttribute("aria-pressed", q === v ? "true" : "false");
       b.setAttribute("aria-label", pfVName(k, q)); b.setAttribute("data-tip", "expv");   /* D-107: its hover a card (CDSPEC.ptview) */ b.appendChild(xSvg(PF.v[q].icon, 14, "currentColor"));
       b.addEventListener("click", function () { XS.pv[k] = q; xSave(); pfRe(k, blk, box); }); nav.appendChild(b); });   /* D-100: the controls follow the view, each view its own */
@@ -25,7 +27,10 @@
     box.setAttribute("data-state", "drawn"); box.setAttribute("data-ptid", it.id); box.setAttribute("data-ptep", it.ep);
     PFV[k][v](b0, c, it, S0, XS.col[k].look); pfHovTag(b0, k, c, it); box._pt = pfTailor(b0, k, v); pfHovOff(box._pt, pfLook(k, v)); return box; }   /* D-105: each field one hover */
   function pfVName(k, v) { return pfLook(k, v).name || PF.v[v].name; }   /* D-107: the view's name as he picked it, else my pick */
-  function pfSubject(k, c) { return k === "end" ? c.st + " · " + xEndWords(c) : k === "test" ? c.cid : c.n; }
+  function pfSubject(k, c) { return k === "test" ? c.cid : c.n; }
+  /* D-117, his: "leave space at the top for the return code with the background color and the icon that comes next" — an ending's head is its code as a pill, its own glyph (alert · target · schema · shield · external, coloured by the look), its words, then its stage led by the journey's icon; icons separate, no dot. The view's name is the body's first line (pfEndHd) */
+  function pfEndHead(hd, c, it, L) { var g = XPART.end("icon", c, it, L, 16), ic = el("span", "pti pte"); hd.appendChild(cdStatusPill(c.st)); if (g && g.firstChild) ic.appendChild(g.firstChild); hd.appendChild(ic); hd.appendChild(xWrap(el("b", "expft"), xEndWords(c)));
+    if (c.sg) { var sg = el("span", "ptsg"); sg.appendChild(xSvg("journey", 13, "currentColor")); sg.appendChild(el("span", null, c.sg)); hd.appendChild(sg); } }
 
   /* ── the record's pieces, the lab's classes: the head (glyph · name), a row (its icon · its label · its value), a section, a table with named columns ── */
   function pfHd(b, icon, name, extra) { var h = el("div", "rchd"), i = el("span", "rci"); if (icon) i.appendChild(icon); h.appendChild(i); h.appendChild(xWrap(el("b"), name));
@@ -143,8 +148,8 @@
     pfPatSec(b, "fn", c, it); }   /* D-104 */
 
   /* ── the ENDING (the command panel's Exit — D-098's sections, now in the frame's record) ── */
-  function pfExit(b, c, it, S0, L) { b.classList.add("ptrec"); var F = PW.f, g = XPART.end("icon", c, it, L, 18);
-    pfHd(b, g ? g.firstChild : null, xEndWords(c), [cdStatusPill(c.st), el("span", "cdv", c.sg)]).classList.add("pfexit");
+  function pfExit(b, c, it, S0, L) { b.classList.add("ptrec"); var F = PW.f;
+    pfEndHd(b, "exit");
     pfDiagram(b, c, it, S0, L);   /* D-114: drawn first, his to move */
     var s1 = pfSec(b, "facts", PW.sec.facts);
     pfRow(s1, "stage", "journey", c.sg, F.stage); pfRow(s1, "where", "file", c.at, F.where); pfRow(s1, "how", "link", c.via ? xHow(c.via) : null, F.how); pfRow(s1, "check", "shield", c.pred, F.check);
@@ -167,7 +172,7 @@
      ends), then the ways, a row per step in the order a request meets it (the section keeps that order: his order moves sections, never a step), each step keyed by its kind, so an
      eye hides every call, or every check that passes; ANSWER — what it means, the body (a row per field, in cells), beside the body, the rules that refuse it; PROOF — about the proof
      (how many tests, passing, failing, the statuses they check, their files, the corpus), then a row per test keyed by its state. ══ */
-  function pfEndHd(b, c, it, L) { var g = XPART.end("icon", c, it, L, 18); pfHd(b, g ? g.firstChild : null, xEndWords(c), [cdStatusPill(c.st), el("span", "cdv", c.sg)]).classList.add("pfexit"); }
+  function pfEndHd(b, v) { var h = pfHd(b, xSvg(PF.v[v].icon, 18, "var(--accent)"), pfVName("end", v)); h.classList.add("ptvt"); h.setAttribute("role", "heading"); h.setAttribute("aria-level", "4"); }   /* D-117, his: the first line is the title of the section he is on — Overview · Ways · Answers · Tests — through the same name machinery as the squares (D-107); never a hover row, never a field */
   function pfPlace(at) { return at ? String(at).split("/").pop() : null; }   /* a file by its name and line, at the row's right */
   function pfWayCh(c, pid) { var P = BYID[c.ep].ex.paths[pid]; return (P ? P.ch : []).filter(function (q) { return q[0] !== "step"; }); }   /* the strip's own reading (xWayList), for any way */
   function pfStepWhat(c, it, q) { var t = q[0], R = XW.region;
@@ -176,7 +181,7 @@
     if (t === "branch") return cdOneLine(xT(q[1])) + " · " + (q[2] ? R.taken : R.notTaken);
     if (t === "switch") return fill(XW.face.sw[xT(q[1])] || "{v}", { v: xT(q[5]) || W.unknown });
     return c.st + " · " + c.sg; }
-  function pfEndWay(b, c, it, S0, L) { b.classList.add("ptrec"); pfEndHd(b, c, it, L); var R = XW.region, T = W.terms.gate, Y = PF.way, F = PW.f, ch = c.paths.map(function (pid) { return pfWayCh(c, pid); }), n = ch.map(function (x) { return x.length; });
+  function pfEndWay(b, c, it, S0, L) { b.classList.add("ptrec"); pfEndHd(b, "way"); var R = XW.region, T = W.terms.gate, Y = PF.way, F = PW.f, ch = c.paths.map(function (pid) { return pfWayCh(c, pid); }), n = ch.map(function (x) { return x.length; });
     var s1 = pfSec(b, "sum", Y.sum); pfRow(s1, "ways", "journey", String(ch.length), Y.ways); pfRow(s1, "steps", "layers", n.join(" · "), Y.steps);
     if (ch.length > 1) { var sg = function (q) { return JSON.stringify(q); }, all = ch[0].filter(function (q) { var x0 = sg(q); return ch.every(function (x) { return x.some(function (y) { return sg(y) === x0; }); }); }).length;
       pfRow(s1, "common", "link", fill(Y.commonV, { n: all, m: Math.min.apply(null, n) }), Y.common); }   /* the steps every way meets: what is left is where the ways part */
@@ -193,7 +198,7 @@
      (the Proof, on that test's row). Gives stays in the Overview, his to hide by its eye. ══ */
   function pfGL(S0, k) { return ((S0 && S0.P && S0.P.L && S0.P.L.g) || []).filter(function (l) { return l.k === k; }); }
   function pfSame(a, b) { var n = function (s) { return String(s || "").replace(/\s+/g, " ").trim().toLowerCase(); }; return n(b).indexOf(n(a)) >= 0; }
-  function pfEndAnswer(b, c, it, S0, L) { b.classList.add("ptrec"); pfEndHd(b, c, it, L); var F = PW.f, Y = PF.ans, sw = cdStatusWords(c.st), msg = pfGL(S0, "ans").map(function (l) { return l.t.v; })[0];
+  function pfEndAnswer(b, c, it, S0, L) { b.classList.add("ptrec"); pfEndHd(b, "answer"); var F = PW.f, Y = PF.ans, sw = cdStatusWords(c.st), msg = pfGL(S0, "ans").map(function (l) { return l.t.v; })[0];
     var s1 = pfSec(b, "means", Y.means); pfRow(s1, "status", "bubble", sw.name, Y.status); pfRow(s1, "meaning", "info", sw.plain, Y.meaning);
     if (msg && !pfSame(msg, xEndWords(c))) pfRow(s1, "message", "bubble", String(msg), Y.message);   /* the head shows the code (a pydantic type, an f-string): the words the caller reads */
     pfRow(s1, "form", "doc", xAform(c), F.form);
@@ -206,7 +211,7 @@
     if ((c.cases || []).length) { var s4 = pfSec(b, "rules", PW.sec.rules, c.cases.length); c.cases.forEach(function (q) { pfRow(s4, "rule", "schema", [q[1], q[2]].filter(Boolean).join(" · "), q[0]); }); }   /* as Exit draws them */
     var sr = S0 && S0.P ? pfLnRows(S0.P, "g").filter(function (r) { return /^(screenReads|screenRest|noScreen)$/.test(r.getAttribute("data-k")); }) : [];
     if (sr.length) { var s5 = pfSec(b, "screens", Y.screens); sr.forEach(function (r) { pfLnRow(s5, r, "g"); }); } }   /* the receiving end of the answer: gives' screen lines, as rows of their own */
-  function pfEndProof(b, c, it, S0, L) { b.classList.add("ptrec"); pfEndHd(b, c, it, L); var Y = PF.proof, ids = (c.tests || []).filter(function (q, i, a) { return a.indexOf(q) === i; }), st = {}, fs = {}, co = {};
+  function pfEndProof(b, c, it, S0, L) { b.classList.add("ptrec"); pfEndHd(b, "proof"); var Y = PF.proof, ids = (c.tests || []).filter(function (q, i, a) { return a.indexOf(q) === i; }), st = {}, fs = {}, co = {};
     var Q = ids.map(function (cid) { return EX.cat["case:" + cid] || { cid: cid }; }), col = function (q) { return q.state ? (q.state === "pass" ? EX.col.opc.read : "#d64545") : "var(--muted)"; };
     var sts = function (q) { var o = {}; (q.calls || []).forEach(function (x) { if (x[1] === c.ep) (x[6] || []).forEach(function (m) { o[m] = 1; }); }); return Object.keys(o); };   /* the statuses its requests to this endpoint check */
     Q.forEach(function (q) { sts(q).forEach(function (m) { st[m] = 1; }); if (q.file) fs[pfPlace(q.file)] = 1; if (q.corpus) co[q.corpus] = 1; });
@@ -274,13 +279,16 @@
      The record is taken apart after it is drawn, the same way for every kind: its sections (.exptsec), its top rows (one section, "its facts"), each top table (a section of
      its own); rows under one key (a rule, a send) move as one. Kept per kind and per way of drawing it: the sections' order and which are drawn, each section's rows the same
      way, what each row shows, and where each section puts its names. My picks, dashed: every row as the lab draws it, names beside — before, checks and gives above (D-095) ══ */
-  var PTLN = { b: "before", c: "checks", g: "gives" }, PTABS = ["parts", "order", "show", "layout"], PFORMS = ["ilv", "lv", "iv", "v"], PDIAG = ["flow", "hub", "outline", "lane"], PLAYS = ["beside", "above", "cells", "col2", "col2a", "lines3"].concat(PDIAG);   /* D-107: cells — each row a cell, side by side · D-112: col2 · col2a — the rows split into a left and a right column, names beside or above · D-113: lines3 — a line on three */
+  var PTLN = { b: "before", c: "checks", g: "gives" }, PTABS = ["parts", "order", "show", "layout"], PFORMS = ["ilv", "lv", "iv", "v"], PDIAG = ["flow", "hub", "outline", "lane", "down", "spine", "rail"], PLAYS = ["beside", "above", "cells", "col2", "col2a", "lines3"].concat(PDIAG);   /* D-107: cells — each row a cell, side by side · D-112: col2 · col2a — the rows split into a left and a right column, names beside or above · D-113: lines3 — a line on three */
   var PLICO = { col2: '<path d="M3 7h2M7 7h4M3 12h2M7 12h4M3 17h2M7 17h4M13 7h2M17 7h4M13 12h2M17 12h4M13 17h2M17 17h4"/>', col2a: '<path d="M3 6h5M3 9h8M3 14h5M3 17h8M13 6h5M13 9h8M13 14h5M13 17h8"/>',
     lines3: '<path d="M3 5h3M8 5h6M17 5h4M3 11h12"/><rect x="3" y="15" width="18" height="6" rx="1.2"/>',
     flow: '<path d="M3 8h1M6 8h1M9 8h1M3 16h1M6 16h1M9 16h1M11 8c2 0 2 4 4 4M11 16c2 0 2-4 4-4"/><rect x="15" y="9" width="6" height="6" rx="1.5"/>',
     hub: '<rect x="9" y="9" width="6" height="6" rx="1.5"/><path d="M12 9V5M12 15v4M9 12H5M15 12h4"/><path d="M10 3h4M10 21h4M3 10v4M21 10v4"/>',
     outline: '<path d="M4 4h6M6 4v15M6 9h4M6 14h4M6 19h4M13 9h7M13 14h7M13 19h5"/>',
-    lane: '<path d="M3 4v16M9 4v16M15 4v16M21 4v16M3 8h8"/><rect x="10.5" y="12" width="3" height="5" rx="1"/>' };   /* D-114: the diagram's four styles */
+    lane: '<path d="M3 4v16M9 4v16M15 4v16M21 4v16M3 8h8"/><rect x="10.5" y="12" width="3" height="5" rx="1"/>',
+    down: '<path d="M7 4h1M11 4h1M16 4h1M7.5 6.5c0 3 4.5 2 4.5 5M16.5 6.5c0 3-4.5 2-4.5 5"/><rect x="9" y="11.5" width="6" height="4" rx="1.2"/><path d="M12 15.5v3m-1.8-1.6 1.8 1.8 1.8-1.8M9 21h1M12 21h1M15 21h1"/>',
+    spine: '<rect x="9" y="3" width="6" height="4" rx="1.2"/><path d="M12 7v14M3 12h9M3 17h9M12 10h9M12 15h9M12 20h9"/>',
+    rail: '<path d="M5 6v11"/><circle cx="5" cy="5" r="1.5"/><circle cx="5" cy="11" r="1.5"/><circle cx="5" cy="17" r="1.5"/><path d="M9 5h6M9 11h8"/><rect x="9" y="14.5" width="6" height="5" rx="1.2"/><path d="M12 19.5v2"/>' };   /* D-114: the diagram's four styles · D-119: top to bottom, spine, rail */
   function pfLayOk(L0, d) { var n = d.node, dg = !!(n && n.classList.contains("ptdiag")); return PDIAG.indexOf(L0) >= 0 ? dg : !dg && (L0 !== "lines3" || !!(n && n.classList.contains("ptlines"))); }   /* stacked is a line section's only; a style, the diagram's (D-114) */
   var PICON = { ilv: '<circle cx="5" cy="12" r="2.5"/><path d="M10 12h3M16 12h5"/>', lv: '<path d="M3 12h5M12 12h9"/>', iv: '<circle cx="5" cy="12" r="2.5"/><path d="M11 12h10"/>', v: '<path d="M3 12h18"/>' };
   function pfLay0(q) { return PTLN.b === q || PTLN.c === q || PTLN.g === q ? "above" : "beside"; }
@@ -299,7 +307,7 @@
       if (C.contains("exptsec")) { secs.push(n); last = n; return; }
       if (last && C.contains("ptsec")) last.appendChild(n); });   /* a caption under a table ("and n more") stays with it */
     return secs; }
-  function pfRowsOf(s) { var g = {}, ks = []; [].forEach.call(s.classList.contains("ptdiag") ? s.querySelectorAll(".rcrow") : s.children, function (r) {   /* D-114: a diagram's nodes sit in its zones */ if (!r.classList.contains("rcrow")) return; var q = r.getAttribute("data-row") || "row"; if (!g[q]) { g[q] = []; ks.push(q); } g[q].push(r); }); return { g: g, ks: ks }; }
+  function pfRowsOf(s) { var dg = s.classList.contains("ptdiag"), g = {}, ks = []; [].forEach.call(dg ? s.querySelectorAll(".rcrow:not(.dgc)") : s.children, function (r) {   /* D-114: a diagram's nodes sit in its zones */ if (!r.classList.contains("rcrow")) return; var q = (dg && r.getAttribute("data-dgk")) || r.getAttribute("data-row") || "row"; if (!g[q]) { g[q] = []; ks.push(q); } g[q].push(r); }); if (dg) ks = dgOrder(ks); return { g: g, ks: ks }; }   /* D-118: a diagram's rows are its KINDS (data-dgk), in one fixed order in every style */
   function pfRowName(q, rs) { if (PF.ctl.rows[q]) return PF.ctl.rows[q]; var t = rs.map(function (r) { var x = r.querySelector(".k"); return x ? x.textContent.trim() : ""; });
     return t[0] && t.every(function (x) { return x === t[0]; }) ? t[0] : PF.r[q] || q; }
   function pfTailor(b, k, v) { var T = pfLook(k, v), secs = pfUnits(b), by = {}, nat = [], D = { k: k, v: v, secs: [], name: T.name };
@@ -310,9 +318,9 @@
       d.lay = T.lay[q] && !(T.lay[q] === "cells" && d.kind === "lines") && pfLayOk(T.lay[q], d) ? T.lay[q] : d.lay0;
       if (R.ks.length) { var rs0 = [].filter.call(s.children, function (x) { return x.classList.contains("rcrow"); }), at = rs0.length ? rs0[rs0.length - 1].nextSibling : null, roff = T.roff[q] || [];
         pfMerge(R.ks, T.rows[q] || []).forEach(function (rq) { var rs = R.g[rq], ro = roff.indexOf(rq) >= 0, f0 = rs[0].getAttribute("data-pf0") || PFORMS[0], f = T.form[q + "/" + rq] || f0, ic = rs[0].querySelector(".rci svg");
-          d.rows.push({ key: rq, name: pfRowName(rq, rs), icon: ic ? ic.cloneNode(true) : null, off: ro, form: f, form0: f0, nodes: rs });
+          d.rows.push({ key: rq, name: pfRowName(rq, rs), icon: (s.classList.contains("ptdiag") && dgIcon(rq)) || (ic ? ic.cloneNode(true) : null), off: ro, form: f, form0: f0, nodes: rs });
           rs.forEach(function (r) { if (d.seq) { if (ro) r.remove(); else r.setAttribute("data-pf", f); return; } r.remove(); if (!ro) { r.setAttribute("data-pf", f); s.insertBefore(r, at); } }); }); }
-      s.setAttribute("data-lay", d.lay); D.secs.push(d); if (off) s.remove(); else b.appendChild(s); });
+      s.setAttribute("data-lay", d.lay); if (s.classList.contains("ptdiag")) [].forEach.call(s.querySelectorAll(".dgcv"), dgSettle); D.secs.push(d); if (off) s.remove(); else b.appendChild(s); });
     return D; }
   /* the frame and its controls drawn again together, after a view or a control changed */
   function pfRe(k, blk, f0) { var f = f0 || document.querySelector("#exact .expf"), ar = f && f.closest(".exabody"), c = ar ? ar.querySelector(".expctl") : null, nf = pfFrame(k, blk);
@@ -396,12 +404,12 @@
     if (!anyR) ps.appendChild(el("p", "exhint", C.noRows));
     /* LAYOUT: per section that names its rows or its lines, the names beside or above */
     var pl = pane("layout"), anyL = false;
-    D.secs.forEach(function (d) { if (d.off || !(d.kind === "lines" || d.rows.some(function (x) { return !x.off; }))) return; anyL = true;
+    D.secs.forEach(function (d) { if (d.off || !(d.kind === "lines" || d.node.classList.contains("ptdiag") || d.rows.some(function (x) { return !x.off; }))) return; anyL = true;   /* D-118: the diagram keeps its row (and its glyphs) with every kind taken out */
       var r = el("div", "expr"), h = el("span", "exprn"), o = el("div", "opts exforms"); r.setAttribute("data-ps", d.key); h.appendChild(pfSecIco(d)); h.appendChild(el("span", null, d.name)); r.appendChild(h);
       o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", d.name);
       (d.kind === "lines" ? PLAYS.slice(0, 2) : PLAYS).filter(function (L0) { return pfLayOk(L0, d); }).forEach(function (L0) { var b = xAct("opt exo exi", PLICO[L0] || (L0 === "cells" ? XICON.lay.wrap : XICON.card[L0 === "beside" ? "cols" : "rows"]), PDIAG.indexOf(L0) >= 0 ? "ptSty" : "ptLay", { name: d.name, v: C.lays[L0].name }, function () { pfPut(k, v, blk, function (T) { T.lay[d.key] = L0; }); });
         b.setAttribute("role", "radio"); b.setAttribute("data-play", d.key); b.setAttribute("data-v", L0); b.setAttribute("aria-checked", d.lay === L0 ? "true" : "false"); if (d.lay0 === L0) b.setAttribute("data-pick", "true"); o.appendChild(b); });
-      r.appendChild(o); pl.appendChild(r); });
+      r.appendChild(o); pl.appendChild(r); if (d.node.classList.contains("ptdiag")) pl.appendChild(dgShow(d, k, v, blk)); });
     if (!anyL) pl.appendChild(el("p", "exhint", C.noLay));
     show();
     var cp = el("div", "excp"), code = el("code", "exptline", pfCopy(k, v, D)), said = el("span", "said"); code.hidden = true;   /* the line is not shown — the button copies it whole (L-36); its own class names, so nothing reading the card's controls finds these */
@@ -459,7 +467,8 @@
      sentence), then at most PFMORE lines of its part's card that the portrait does not already show (pfSaid: the line whole in the portrait's words, or every word of it
      there). The field's value is never said again: the portrait shows it. ══ */
   var PFTOK = /[\s·:,;()\[\]"“”‘’→←\/]+/, PFSTOP = { line: 1, the: 1, a: 1, an: 1, of: 1, "in": 1, by: 1, at: 1, to: 1, and: 1, is: 1, it: 1, its: 1, on: 1, or: 1 }, PFMORE = 3;
-  function pfShown(f) { var r = ((f && f.querySelector(".ptbody")) || f || document.body).cloneNode(true), n, a = [], Sh = { all: "", tok: {} };
+  function pfShown(f) { var r = ((f && f.querySelector(".ptbody")) || f || document.body).cloneNode(true), hh = f && f.getAttribute("data-pt") === "end" && f.querySelector(".expfhd"), n, a = [], Sh = { all: "", tok: {} };
+    if (hh) { var w = el("div"); w.appendChild(hh.cloneNode(true)); w.appendChild(r); r = w; }   /* D-117: an ending's code and words now sit in the head, still text the portrait shows, so a card never repeats them */
     [].forEach.call(r.querySelectorAll("wbr"), function (x) { x.remove(); }); r.normalize();   /* a name the page breaks at its wrap points reads as one word again */
     var tw = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); while ((n = tw.nextNode())) pfAdd(Sh, n.nodeValue); return Sh; }
   function pfAdd(Sh, s) { s = String(s || "").replace(/\s+/g, " ").trim().toLowerCase(); if (!s) return; Sh.all += " · " + s; s.split(PFTOK).forEach(function (x) { if (x) Sh.tok[x] = 1; }); }

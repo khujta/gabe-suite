@@ -1965,3 +1965,72 @@ and the edges are drawn again; lanes lights ANSWER and puts the endpoint's 7 oth
 "this ending", another ending's pill hovers its whole name. Swept across all 728 endings in hub, outline and lanes (7963 · 9685 · 16526
 nodes): every node a hover, none outside its canvas, no token left unfilled; the tallest diagram 253px in flow, 326 in hub, 339 in outline,
 309 in lanes. D-112's LAYOUT pin re-pinned: every section but the diagram gets the columns. Full probe 1101 passed · 0 failed. Build + `--check` current.
+
+## D-117 — An ending's head is the ending: its code as a pill, its own icon, its words, its stage; the body's first line names the view
+Date: 2026-10-13 · Input: his message after D-114 (pasted, dictated, with a picture of the head "◎ 500 · UNCAUGHT  Exit" over the row
+"⚠ uncaught [500] UNCAUGHT").
+Decision, his: "the title is redundant. The first line we show in the portrait and the title itself are redundant. The first line should be
+the title of the current section we are on. The titles will be: Overview, Ways, Answers, Tests. That way, we can leave space at the top for
+the return code with the background color and the icon that comes next. On Error, we have this red icon. On Narrow to Success, we have this
+green icon … Narrow Validation has a schema thing there, and that should be in the title next to the return code, with the background color
+for the return code in a pill format. That way, we can remove the middle dot separator, and we will separate things using the icons
+themselves."
+Read as: "Narrow to Success" = a success ending (the green icon), "Narrow Validation" = a validation ending (the schema icon), dictated;
+the stage stays in the head, after the words, led by an icon instead of the dot.
+Consequence: (1) An ending's head is its code as a round pill in its status colour, then its own icon (the ending's glyph, coloured by
+the look), then its words, then its stage led by the journey's icon; no kind icon, no view name, no dot. (2) The body's first line is the
+view's name with the view's icon: Overview · Ways · Answers · Tests by default; the names he had (Exit, Way, Answer, Proof, and the rest)
+stay options in the view's name control (D-107). (3) The old first row (icon · words · code · stage) is gone from every view, its facts
+now the head. (4) Lighting the view's name in the controls (D-109) lights that first line. (5) A field's card that names its frame copies
+the head too, so its lines still match what is drawn. The other kinds' heads (table, schema, function, test) are unchanged.
+Chosen alone (his to correct, by seeing): the stage's place (after the words) and its icon (the journey's); the pill's roundness.
+Proof: by real clicks on POST /setup/complete's 200, on each of the four views: the head is pill → icon → words → stage, no view
+name, no dot after the code, the pill round (radius ≥ 12px) in its status colour; the body's first child is the one title row, naming the
+view (Overview · Ways · Answers · Tests); no old first row left. Seen on four endings in both looks: 422 "pydantic error type" INPUT,
+429 EDGE (its long words wrap to three lines in the head), two 200s ANSWER. Full probe 1109 passed · 0 failed on the build before the review's two fixes; after them the diagram blocks 17 passed · 0 failed, the sweep of 728 endings in six styles among them. Build + `--check` current.
+
+## D-118 — What the diagram draws is his to choose, a kind at a time: a glyph for each kind under the diagram's styles
+Date: 2026-10-13 · Input: the same message.
+Decision, his: "Include options to remove fields from the diagram. For example, I might not want to show context that by line 99 there, or
+I might not want to show other elements inside the diagrams."
+Read as: "context that by line 99" = the "where" node (the file and line the ending is raised at), dictated; "fields" = the diagram's
+nodes, a kind at a time.
+Consequence: (1) LAYOUT draws a row "what it shows" under the diagram's styles: a glyph for each kind of node the diagram holds, pressed =
+drawn; a click takes the kind out of the diagram in every style, a second click puts it back. (2) The diagram's PARTS rows are the same
+kinds in the same order (raised by, check, where, stage, ways, passed checks, other endings, status, media, fields, headers, declared,
+tests, screens), so the glyph and the PARTS eye are one switch, each showing the other. (3) A kind taken out takes its edges with it and
+leaves nothing hollow: a zone, a run, a "+N more" or a line name with nothing left is not drawn, a grid closes its emptied rows and
+columns, the outline's trunk ends at its last drawn line, the rail's track runs on to the next stage still drawn. (4) It stays out when
+the style changes and after a reload, and the copy line says it. The ending itself is no kind: every edge needs it. (5) The row
+lists the kinds the drawn style holds: rail draws no "where", so its row has no glyph for it; spine, hub and outline do.
+Chosen alone (his to correct, by seeing): the kinds and their order; the ways' steps one kind, the tests one kind.
+Proof: on POST /_e2e/seed in flow, LAYOUT draws six glyphs (the ways in, checks it passes, status, media, declared, tests), the same
+kinds in the same order as the PARTS rows; a click on status takes it out (58 → 57 nodes, 7 → 6 edges), the PARTS eye reads not drawn,
+the copy line says "not drawn status", a second click puts all back; every kind taken out, in each of the seven styles, leaves only the
+ending (no edge, no hollow zone, no "+N more"), flow and hub closing their grid on it; the tests taken out in flow stay out in hub and
+after a reload; the outline's trunk ends at its last drawn line; in his default look the mouse on a glyph lights its nodes alone in the
+diagram. In rail, the stage names taken out close their column, a stage with nothing left gives up its dot and the track runs on. A read-only review (three lenses,
+a skeptic each) confirmed two defects, both fixed: rail kept the rows and gutters of emptied stages (the ending 36px under the way in,
+now 12px), and a long way's "+N more" went with its steps alone (now it stays while its passed checks are drawn: POST
+/cooking/sessions, 17 of them); the probe check for both fired on the build before the fix and passes after. Lanes gives up its track's
+row the same way.
+
+## D-119 — Three more diagram styles that read down a narrow portrait: top to bottom, spine, rail
+Date: 2026-10-13 · Input: the same message.
+Decision, his: "about the diagrams, I would like more examples and more layouts for the diagram, including one that goes from the top to
+the bottom. Maybe include two more options that might accommodate better on this layout."
+Read as: "more examples" = more styles to compare side by side (not more endings to flip through); "this layout" = the portrait, about
+390px wide.
+Consequence: LAYOUT offers the diagram seven styles, the three new after the four, flow still the default. TOP TO BOTTOM: the ways in,
+then the ending, then what it hands out, then who relies on it, each under the last; what relates (raised by) hangs off the right margin,
+dashed. SPINE: the ending at the top, a line down from it; what comes in meets it from the left, what it hands out leaves it to the
+right. RAIL: a track down the left through the stages the request passes before this ending, the endpoint's other endings in theirs,
+this one lit, its answer under it. Each follows the edge law (D-114) and his kinds (D-118).
+Chosen alone (his to correct, by seeing): the three styles and their order; top to bottom is my pick of the three, flow stays the
+default.
+Proof: LAYOUT offers the diagram its seven styles (flow · hub · outline · lanes · top to bottom · spine · rail), flow my pick and
+no other section any of them; by real clicks on five endings, each style's every node a hover of its own card, inside the canvas, words
+never under 12px. On POST /_e2e/seed: top to bottom draws 3 runs and 5 edges; spine 6 edges to and from its line; rail the stages down
+to ANSWER, lit, the track through them. Swept across all 728 endings: 11699 nodes in top to bottom, 12215 in spine, 17209 in rail, every
+node a hover, none outside its canvas, none taller than 360px, no token unfilled. Seen at about 390px in both looks: the tallest of the
+three 267px (spine, DELETE /me's 429).

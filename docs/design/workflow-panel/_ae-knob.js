@@ -42,7 +42,7 @@
   /* a unit of the portrait's controls: a section ("sec") or one of its rows ("sec/row") */
   function knUnit(t) { var c = t.closest(".ptrc"); if (c) { var z = c.closest("[data-ps]"); return z ? z.getAttribute("data-ps") + "/" + c.getAttribute("data-row") : null; }
     var s = t.closest(".ptsc"); if (s) return s.getAttribute("data-ps");
-    var r = t.closest(".exptr[data-ps], .expr[data-ps]"); return r ? r.getAttribute("data-ps") + (r.hasAttribute("data-row") ? "/" + r.getAttribute("data-row") : "") : null; }
+    var r = t.closest(".exptr[data-ps], .expr[data-ps], .ptdgb[data-ps], .ptdgk[data-ps]"); return r ? r.getAttribute("data-ps") + (r.hasAttribute("data-row") ? "/" + r.getAttribute("data-row") : "") : null; }
   /* the element's parts a unit draws (the fields' data-prp, D-105): a mark by its place in the strip */
   function knPrp(nodes) { var o = []; nodes.forEach(function (n) { [n].concat([].slice.call(n.querySelectorAll("[data-prp]"))).forEach(function (x) { var p = x.getAttribute("data-prp"); if (!p || p === "pfown") return;
       var q = p === "marks" ? "marks:" + (x.getAttribute("data-pri") || 0) : p; if (o.indexOf(q) < 0) o.push(q); }); }); return o; }
@@ -82,8 +82,8 @@
     var f = inRow && row.querySelector(".expf"), body = f && f.querySelector(".ptbody");
     if (body && T.side === "el") T.P.forEach(function (p) { if (p !== "*") [].forEach.call(body.querySelectorAll('[data-prp="' + (p.indexOf("marks") === 0 ? "marks" : p) + '"]'), put); });
     else if (body) T.R.forEach(function (u) { if (u === "*") return put(body); var q = u.split("/"), s = body.querySelector('.exptsec[data-ps="' + q[0] + '"]'); if (!s) return;
-      if (q.length < 2) put(s); else [].forEach.call(s.querySelectorAll(':scope > .rcrow[data-row="' + q[1] + '"]'), put); });
-    if (T.head && f) put(f.querySelector(".expfhd .ptsub"));
+      if (q.length < 2) put(s); else [].forEach.call(s.querySelectorAll(s.classList.contains("ptdiag") ? '.rcrow[data-dgk="' + q[1] + '"]' : ':scope > .rcrow[data-row="' + q[1] + '"]'), put); });   /* D-118: a diagram's nodes sit in its zones, found by kind */
+    if (T.head && f) put(f.querySelector(".ptbody > .ptvt, .expfhd .ptsub"));   /* D-117: an ending's name is its body's first line, every other kind's still the head's */
     var oc = inRow && (T.side === "pt" ? row.querySelector(".exctl") : T.side === "el" ? row.querySelector(".expctl") : null);   /* the other side's controls */
     if (oc && T.side === "pt") T.P.forEach(function (p) { [].forEach.call(oc.querySelectorAll('.extp:not([hidden]) [data-part="' + (p.indexOf("marks") === 0 ? "marks" : p) + '"]'), put); });
     if (oc && T.side === "el") T.R.forEach(function (u) { knCtlRows(oc, u).forEach(put); });

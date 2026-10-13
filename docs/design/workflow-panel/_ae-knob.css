@@ -57,7 +57,6 @@ html[data-skin="apple"] #sec-ex .expf .exptsec { margin-top: 10px; padding: 0 12
 html[data-skin="apple"] #sec-ex .expf .exptsec > .ptsec { margin: 0 -12px; padding: 9px 12px 6px; }
 html[data-skin="apple"] #sec-ex .expf .ptrec .rchd { padding: 4px 2px 10px; }
 html[data-skin="apple"] #sec-ex .expf .ptrec .rchd b { font: 600 16px/1.25 var(--ap-ui); letter-spacing: -.01em; }
-html[data-skin="apple"] #sec-ex .expf .ptrec .rchd .cdv { padding: 3px 8px; border-radius: 999px; background: var(--ap-fill); color: var(--ap-2); font: 600 12px/1 var(--ap-ui); text-transform: none; letter-spacing: 0; }
 html[data-skin="apple"] #sec-ex .expf .rcrow { border-top: 0; padding: 7px 0; font: 400 12px/1.4 var(--ap-ui);
   background: linear-gradient(var(--ap-sep), var(--ap-sep)) 26px 0 / calc(100% - 26px) .5px no-repeat; }   /* the separator starts past the row's icon */
 html[data-skin="apple"] #sec-ex .expf .exptsec > .ptsec + .rcrow, html[data-skin="apple"] #sec-ex .expf .ptrec > .rchd + .rcrow { background: none; }
