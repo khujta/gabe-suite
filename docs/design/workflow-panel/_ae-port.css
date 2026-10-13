@@ -182,3 +182,22 @@
 #sec-ex .expctl .ptname .exprn { font: 700 12px/1.3 var(--font-mono); color: var(--muted); }
 /* D-108: a field's card with nothing past its own line ends on that line, not on an empty rule */
 .tip.cd .cdc[data-card="ptfld"] > .cdsep:last-child { display: none; }
+/* ══ D-112 · COLUMNS, his: "a two-column layout … in all the sections" — a section's rows split into a left and a right column, read left to right; its name
+   and anything not a row span both. Names beside: a row's name keeps a narrow column of its own; names above: on a line over its value. ══ */
+#sec-ex .expf .exptsec:is([data-lay="col2"], [data-lay="col2a"]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; align-content: start; }
+#sec-ex .expf .exptsec:is([data-lay="col2"], [data-lay="col2a"]) > :not(.rcrow) { grid-column: 1 / -1; }
+#sec-ex .expf .exptsec:is([data-lay="col2"], [data-lay="col2a"]) > .rcrow { min-width: 0; }
+#sec-ex .expf .exptsec[data-lay="col2"] > .rcrow > .k { width: 54px; }
+#sec-ex .expf .exptsec[data-lay="col2a"] > .rcrow { flex-wrap: wrap; row-gap: 2px; }
+#sec-ex .expf .exptsec[data-lay="col2a"] > .rcrow > .k { width: auto; flex: 1 1 auto; }
+#sec-ex .expf .exptsec[data-lay="col2a"] > .rcrow:is([data-pf="ilv"], [data-pf="lv"]) > .v { flex: 1 0 100%; }
+/* ══ D-113 · THREE LINES, his: "the first line has the warning sign, the function name … and the line number in the file; the code itself on the second line; the if
+   statement on the next row, as a code snippet if possible" — a line section laid on three: the line's chips and its place, then what it says, then its code. A raise's
+   line shows its message second and its if, whole, as code third; the inline "if" and condition step aside. ══ */
+#sec-ex .expf .rcrow.ptln :is(.pfmsg, .pfif) { display: none; }
+#sec-ex .expf .exptsec[data-lay="lines3"] > .rcrow.ptln > .v { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 3px; }
+#sec-ex .expf .exptsec[data-lay="lines3"] > .rcrow.ptln > .v > .pfat { margin-left: 0; order: 1; }
+#sec-ex .expf .exptsec[data-lay="lines3"] > .rcrow.ptln > .v > :is(.cdq, .pfmsg) { display: block; flex: 1 0 100%; order: 2; }
+#sec-ex .expf .exptsec[data-lay="lines3"] > .rcrow.ptln > .v > :is(.cdcode, .pfif) { display: block; flex: 1 0 100%; order: 3; box-sizing: border-box; padding: 3px 7px; border-radius: 5px;
+  background: color-mix(in srgb, var(--line) 38%, transparent); font: 500 12px/1.45 var(--ap-mono, var(--cd-mono)); white-space: pre-wrap; overflow-wrap: anywhere; }
+#sec-ex .expf .exptsec[data-lay="lines3"] > .rcrow.ptln[data-lk="causeIf"] > .v > :is(.cdwd, .cdcode) { display: none; }

@@ -1905,3 +1905,35 @@ Chosen alone (his to correct, by seeing): the message row only where it differs;
 Proof: by real clicks: the 422 on DELETE /cooking/sessions/{session_id}/photos/{slot} shows its message beside the head's meaning, with its own
 card, and "no screen code reads it"; GET /me's 401 names the screen that reads it; the stream's answer says it is sent as a stream and its
 headers are worked out as it answers; DELETE /pantry/items/{item_id}'s ending marks its one test "fits". Full probe 1085 passed · 1 failed — the failure a stale drag (the ORDER list now lists every line, so its drop point sat under the page's pinned header), re-pinned and D-100 passing alone, 9 · 0. Build + `--check` current.
+
+## D-112 — Every portrait section can lay its rows in two columns, names beside or above
+Date: 2026-10-13 · Input: his message after D-109/D-110 were asked (pasted; queued behind D-111, built after D-115/D-116).
+Decision, his: "We can change the layout for the initial fields. I would like two-column layout options available in the section where it
+is, and in all the sections."
+Read as: "the initial fields" = what it is (stage, where, how, answer form, in the contract); "in all the sections" = every section of every
+view that LAYOUT reaches.
+Consequence: (1) LAYOUT gains two options for every section: "columns, names beside" and "columns, names above". The section's rows split
+into a left and a right column, read left to right; the section's name, and anything not a row, spans both. (2) Beside keeps a narrow name
+column inside each row; above puts the name on a line over its value. (3) Before · checks · gives get them too, their lines split the same
+way. (4) Kept per kind and view, said in the copy line.
+Chosen alone (his to correct, by seeing): two equal columns, a 14px gap; the names' width when beside.
+Proof: by real clicks on DELETE /cooking/sessions/{session_id}/photos/{slot}'s 401: LAYOUT offers both on every section; what it is in two
+columns, 5 rows left then right, each under half the section's 414px, names beside their values, then above them; gives in two columns; a
+reload keeps them and the copy line says them. Full probe 1092 passed · 0 failed. Build + `--check` current.
+
+## D-113 — A line section can stack each line: a raise's function and place, then its message, then its if as code
+Date: 2026-10-13 · Input: the same message.
+Decision, his: "In the Before section where we have the functions, I would like to also have the option to have the first line with the
+warning sign, the name of the function as it is today, and the line number in the file. The code itself that is mentioned should be in the
+second section. The if statement should go into the next row, and if possible, I would like to put it as a code snippet."
+Read as: "the option" = a layout beside the others; "the code itself that is mentioned" = what the raise says (its message, which the feed
+holds and the line did not draw), so the second line does not repeat the third; "the if statement" = the condition the raise sits inside,
+whole, as code. BREAKS IF he meant the full raise statement (the feed does not hold it).
+Consequence: (1) Before · checks · gives gain a third layout, "stacked". (2) A raise's line on it: line one, the warning sign, the function's
+chip and its place (verifier.py:89) beside it; line two, its message in quotes; line three, `if <condition>:` in a code block, in the code
+font in both looks. The inline "if" and condition step aside. (3) Any other line stacked puts its quotes and its code each on a line of its
+own under its chips. (4) The message and the if are not drawn in the other layouts.
+Chosen alone (his to correct, by seeing): the name "stacked"; the message as the middle line; the code block's look.
+Proof: by real clicks on the same ending: before stacked, each of its two raises on three lines — "_get_firebase_app" with verifier.py:89 ·
+"GUSTIFY_FIREBASE_PROJECT_ID is not set" · `if _firebase_app is None and not settings.firebase_project_id:` in a monospace font; by default
+neither the message nor the if is seen; gives stacked takes the section's width a line. Full probe 1092 passed · 0 failed. Build + `--check` current.

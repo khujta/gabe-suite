@@ -4619,6 +4619,34 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       await go(PK.fit, 'proof'); const r5 = await rowsOf();
       ok(r5.tests.length > 0 && r5.tests.some((t) => t.includes(PF.proof.fits)), 'D-116 · Proof marks a test that fits this ending: "' + PF.proof.fits + '" on ' + r5.tests.filter((t) => t.includes(PF.proof.fits)).length + ' of ' + r5.tests.length, r5.tests);
       ok(!errs.length, 'D-115 · D-116 · the moves raised no error', errs.slice(0, 3)); }
+    /* ══ D-112 · D-113 · his: "a two-column layout option … for the initial fields … and for all the sections" · "in the Before section, the first line has the warning sign,
+       the function name as today, and the line number in the file; the code itself on the second line; the if statement on the next row, as a code snippet if possible" — by real
+       clicks in LAYOUT: two columns (names beside · names above) on every section; a line section stacked: a raise's function and place, its message, its if as code ══ */
+    { const LY = PF.ctl.lays, F = '#exact .expf ', BCG = 'DELETE /cooking/sessions/{session_id}/photos/{slot}|x:18e726cdeb';
+      const lay = async (sec, v) => { await p.click('#exact .expctl .exptab[data-ptab="layout"]'); await p.waitForTimeout(100); await p.click('#exact .expctl [data-play="' + sec + '"][data-v="' + v + '"]'); await p.waitForTimeout(220); };
+      const geo = (sec) => p.evaluate((sec) => { const s = document.querySelector('#exact .expf .exptsec[data-ps="' + sec + '"]'), rs = [...s.querySelectorAll(':scope > .rcrow')].map((r) => { const b = r.getBoundingClientRect(), k = r.querySelector('.k').getBoundingClientRect(), v = r.querySelector('.v').getBoundingClientRect();
+        return { l: Math.round(b.left), t: Math.round(b.top), w: Math.round(b.width), kv: Math.round(v.top - k.bottom), kshow: getComputedStyle(r.querySelector('.k')).display !== 'none' }; }); return { lay: s.getAttribute('data-lay'), disp: getComputedStyle(s).display, w: Math.round(s.getBoundingClientRect().width), rs }; }, sec);
+      const stk = () => p.evaluate(() => [...document.querySelectorAll('#exact .expf .exptsec[data-ps="before"] > .rcrow[data-lk="causeIf"]')].map((r) => { const v = r.querySelector('.v'), T = (s) => { const n = v.querySelector(':scope > ' + s); return n && getComputedStyle(n).display !== 'none' ? { t: Math.round(n.getBoundingClientRect().top), x: n.textContent, ff: getComputedStyle(n).fontFamily } : null; };
+        return { chip: T('.cdch'), at: T('.pfat'), msg: T('.pfmsg'), cif: T('.pfif'), inl: [...v.querySelectorAll(':scope > .cdcode, :scope > .cdwd')].filter((n) => getComputedStyle(n).display !== 'none').length }; }));
+      await open(PAGE); await p.evaluate((ep) => window.__allep.pick(ep), BCG.split('|')[0]); await p.waitForTimeout(400); await tailor('end'); await p.evaluate((id) => window.__allepEx.pick('end', id), BCG); await p.waitForTimeout(200);
+      const s0 = await stk(); await p.click('#exact .expctl .exptab[data-ptab="layout"]'); await p.waitForTimeout(100);
+      const offer = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#exact .expctl .extp[data-ptp="layout"] .expr')].map((r) => [r.getAttribute('data-ps'), [...r.querySelectorAll('[data-play]')].map((b) => b.getAttribute('data-v'))])));
+      const LN3 = ['before', 'checks', 'gives'];
+      ok(Object.keys(offer).length >= 5 && Object.entries(offer).every(([q, vs]) => vs.includes('col2') && vs.includes('col2a') && vs.includes('lines3') === LN3.includes(q)) && s0.length === 2 && s0.every((r) => !r.msg && !r.cif && r.inl === 2),
+        'D-112 · D-113 · LAYOUT offers every section two columns, "' + LY.col2.name + '" and "' + LY.col2a.name + '"; before · checks · gives also "' + LY.lines3.name + '"; by default a raise\'s message and its if stay unseen', { offer, s0 });
+      await lay('facts', 'col2'); const g1 = await geo('facts'); await lay('facts', 'col2a'); const g2 = await geo('facts');
+      const two = (g) => g.disp === 'grid' && new Set(g.rs.map((r) => r.l)).size === 2 && g.rs[0].t === g.rs[1].t && g.rs.every((r) => r.w < g.w / 2 + 4);
+      ok(g1.lay === 'col2' && two(g1) && g1.rs.filter((r) => r.kshow).every((r) => r.kv < 0) && g2.lay === 'col2a' && two(g2) && g2.rs.filter((r) => r.kshow).every((r) => r.kv >= 0),
+        'D-112 · what it is in two columns by a real click: ' + g1.rs.length + ' rows, left then right, each under half the section\'s ' + g1.w + 'px; names beside their values, then above them', { g1, g2 });
+      await lay('before', 'lines3'); const s1 = await stk();
+      ok(s1.length === 2 && s1.every((r) => r.chip && r.at && Math.abs(r.at.t - r.chip.t) <= 8 && r.msg && r.msg.t > r.chip.t + 8 && r.cif && r.cif.t > r.msg.t && /^if .+:$/.test(r.cif.x) && /mono/i.test(r.cif.ff) && r.inl === 0),
+        'D-113 · before stacked by a real click: each raise on three lines — "' + s1[0].chip.x + '" and its place ' + s1[0].at.x + ' · its message ' + s1[0].msg.x + ' · "' + s1[0].cif.x + '" as code', s1);
+      await lay('gives', 'col2'); const g3 = await geo('gives'); await lay('gives', 'lines3'); const g4 = await geo('gives');
+      ok(two(g3) && g4.lay === 'lines3' && g4.rs.every((r) => r.w > g4.w * 0.8), 'D-112 · D-113 · a line section in two columns, or stacked a line to the section\'s width', { g3: g3.rs.length, g4: g4.rs.map((r) => r.w) });
+      await p.reload(); await p.waitForFunction('window.__allep && window.__allep.ready', { timeout: 20000 }); await p.evaluate((ep) => window.__allep.pick(ep), BCG.split('|')[0]); await p.waitForTimeout(400); await tailor('end'); await p.evaluate((id) => window.__allepEx.pick('end', id), BCG); await p.waitForTimeout(200);
+      const kept = await p.evaluate(() => ['facts', 'before', 'gives'].map((q) => document.querySelector('#exact .expf .exptsec[data-ps="' + q + '"]').getAttribute('data-lay'))), line = await p.evaluate(() => (document.querySelector('#exact .exptline') || {}).textContent || '');
+      ok(JSON.stringify(kept) === '["col2a","lines3","lines3"]' && line.includes(LY.lines3.name) && line.includes(LY.col2a.name), 'D-112 · D-113 · a reload keeps them, and the copy line says them ("' + LY.col2a.name + '", "' + LY.lines3.name + '")', { kept, line: line.slice(0, 200) });
+      ok(!errs.length, 'D-112 · D-113 · the clicks raised no error', errs.slice(0, 3)); }
     ok(!errs.length, 'D-098 · D-099 · the clicks raised no error', errs.slice(0, 3)); }
   await labp.close(); }
 }
