@@ -4266,7 +4266,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       await p.mouse.move(5, 5); await p.waitForTimeout(80); const gone = await p.evaluate(() => { const b = document.getElementById('expv'); return !b || (b.hidden && !b.children.length); });
       ok(g.shown && JSON.stringify(g.parts) === '["icon"]' && g.svg === 1 && !g.inArea && st.shown && JSON.stringify(st.parts) === '["status"]' && st.txt === stW && ck.shown && JSON.stringify(ck.parts) === '["check"]' && ck.txt.length > 3 && gone,
         'D-103 · the card\'s parts: pointing at glyph shows the glyph alone, at status "' + st.txt + '" alone (as the card draws it), at check — not drawn — the check this element would draw; leaving empties it', { g, st, ck, gone });
-      const lst = () => p.evaluate((P) => [...document.querySelectorAll(P + '.exptr')].map((r) => r.getAttribute('data-ps') + '/' + (r.getAttribute('data-row') || '')), P);
+      const lst = () => p.evaluate((P) => [...document.querySelectorAll(P + '.exptr:not(.exphd)')].map((r) =>   /* CHANGED 2026-10-12 (D-105): the tab gains the element's head row, which is no section */ r.getAttribute('data-ps') + '/' + (r.getAttribute('data-row') || '')), P);
       const fr = () => p.evaluate(() => [...document.querySelectorAll('#exact .expf .ptbody > .exptsec')].map((s) => s.getAttribute('data-ps') + ':' + s.querySelectorAll(':scope > .rcrow').length));
       const L0 = await lst(), F0 = await fr(), sk = L0.filter((x) => x.endsWith('/')).map((x) => x.slice(0, -1)), mid = sk[2], rw = L0.find((x) => !x.endsWith('/')).split('/');
       const sp = await pv(P + '.exptr[data-ps="' + sk[0] + '"]:not([data-row]) .exprn'), rp = await pv(P + '.exptr[data-ps="' + rw[0] + '"][data-row="' + rw[1] + '"] .exprn');
@@ -4324,6 +4324,11 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       const mv = await p.$eval(F + '.rcrow[data-row="media"] > .v', (n) => n.textContent.trim()), mk = await p.$eval(F + '.rcrow[data-row="media"] > .k', (n) => n.textContent.trim()), mt = await tipOf(F + '.rcrow[data-row="media"] > .v');
       ok(mt && mt.includes(mv) && mt.toLowerCase().includes(mk.toLowerCase()) && mt !== bSt,
         'D-105 · a field the element draws no part for (the answer\'s media) hovers a card of its own: its value "' + mv + '" and its label', mt);
+      const lay = await p.evaluate((PP) => { const rs = [...document.querySelectorAll(PP + '.exptr:not(.exphd)')], hd = document.querySelector(PP + '.exptr.exphd');
+        return { n: rs.length, tall: Math.round(Math.max(...rs.map((r) => r.getBoundingClientRect().height))), nameW: Math.round(Math.min(...rs.map((r) => r.querySelector('.exprn').getBoundingClientRect().width))),
+          first: rs.every((r) => r.firstElementChild.classList.contains('expon')), last: rs.every((r) => r.lastElementChild.classList.contains('exphov')), hd: hd ? [...hd.querySelectorAll('.exphi')].map((x) => x.getAttribute('title')) : null }; }, PP);
+      ok(lay.n > 10 && lay.tall <= 40 && lay.nameW >= 100 && lay.first && lay.last && JSON.stringify(lay.hd) === JSON.stringify([D.words.ex.ctl.pcol.on, PFC.hovCol]),
+        'D-105 · his: "the layout is awful for the parts now in the portrait section" — the portrait\'s parts tab is laid out as the element\'s parts table: a head row (' + (lay.hd || []).join(' · ') + ', each its icon), then per section and row its eye, its name (' + lay.nameW + ' px at the narrowest), its hover switch last; no row taller than ' + lay.tall + ' px', lay);
       const HS = PP + '.exptr[data-row="stage"] .exphov', h0 = await pressed(HS); await p.click(HS); await p.waitForTimeout(200);
       const h1 = await pressed(HS), off = await tipOf(F + '.rcrow[data-row="stage"] > .v'), offK = await tipOf(F + '.rcrow[data-row="stage"] > .k'), ln1 = await line(), stillW = await tipOf(F + '.rcrow[data-row="where"] > .v');
       await p.click(HS); await p.waitForTimeout(200); const h2 = await pressed(HS), back = await tipOf(F + '.rcrow[data-row="stage"] > .v'), ln2 = await line();

@@ -40,7 +40,7 @@ a PARTS tab on the portrait's controls too, and in both a part's name shows that
 on cooking-complete five of six show; the factory (get_verifier) has no block — the function lists stop at the first dependency — so it shows as a line on the strategy cards;
 Big-O deferred until he has seen this (full probe 1047 passed · 0 failed) · D-105 a hover for every field of the portrait: label and value one target, the card its element's
 part gives (the stage's, as the bench opens, the ending's own card; its D-093 switch on, the stage's card, on both), a card of its own for a field the element draws no part for;
-his hover switch per section and row in the portrait's parts tab, on by default (full probe 1054 passed · 0 failed; 23982 fields swept, each one card). Before any push: `git log
+his hover switch per section and row in the portrait's parts tab, on by default, the tab laid out as the element's parts table (full probe 1055 passed · 0 failed; 23982 fields swept, each one card). Before any push: `git log
 origin/graft-adoption..HEAD` for a foreign commit (the branch is shared).
 Disk (D-086): C: is at 160 GB free (2026-10-08, after he cleared space; it had fallen to 28) — his step 1 capped the restore points (15.3 → 3 GB used, max 15 GB; they were the cause);
 step 2, the WSL disk compact (~150 GB stranded), still waits in `C:\Users\Gabe\disk-fix\` and needs every WSL session closed.

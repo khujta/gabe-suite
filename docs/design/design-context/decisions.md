@@ -1702,3 +1702,11 @@ off takes the card off both and the copy line says so, on puts it back; the elem
 element and on the portrait alike; a table's field line its mark's card; post_complete's observer row its chip's card; and the sweep
 below). Swept on 2805 portraits (every ending, the first five of each other kind on every endpoint): all 23982 fields hover, each one card,
 none breaking a rule of the card, none leaving a token unfilled. Build + `--check` current.
+Corrected the same day, his: "Let's check the layout that we use … the layout is awful for the parts now in the portrait section. Let's
+make sure that we are using a comfortable layout that can actually be read across the different sections." Read as: the portrait's parts
+tab (his screenshot did not come through; mine showed each name broken one letter per line — the new switch took the name's column of a
+two-column grid, the column was 3425 px tall). Now it is laid out as the element's parts table beside it, so the two read the same: a head
+row (drawn · hover card, each its icon, its word on hover), then per section and row its eye, its name, its hover switch last; a section's
+name set apart from its rows (bold, a rule above), its rows indented. 3425 → 853 px on the ending. The order, show and layout tabs were
+already readable and are unchanged. Proof: full probe 1055 passed · 0 failed (one more D-105 check: on the ending's parts tab no row is
+taller than 40 px, no name narrower than 100 px, every row its eye first and its hover switch last, the head row's two icons named).

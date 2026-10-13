@@ -2957,7 +2957,7 @@
                    "v": { "name": "value", "plain": "The value alone." } },
         "lays": { "beside": { "name": "name beside", "plain": "A name in a column at the left, what it names beside it." },
                   "above": { "name": "name above", "plain": "A name on a line of its own, what it names under it, the portrait's full width." } },
-        "copy": "the portrait", "hov": "no hover card on" } },
+        "copy": "the portrait", "hov": "no hover card on", "hovCol": "hover card" } },
     "here": { "_about": "D-096, his: \"some icons … the last ending, the gate 401 refusal, has a border that is thicker than the other ones … That's something similar to the encoding that we do in tables for the keys that are required and the ones that are optional.\" D-101, his: \"we have different encodings, but none is good enough because they are doing too many things at the same time. Look at the endpoint lab … a combination of grades, things that are optional, with some edge marks in the corners for the things that are required.\" So two controls, each changing one thing: the item's own mark is SHAPED (the lab's corners, or a ring), the other marks are TONED (the lab's optional stop). My picks: corners at both ends, the others paler (dashed).",
       "title": "this item's mark",
       "plain": "How the strip marks this item's own place among the others: a shape on its own mark, a tone on the others — each set on its own.",

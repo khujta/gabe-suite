@@ -261,19 +261,21 @@
     var pane = function (t) { var d = el("div", "extp"); d.setAttribute("role", "tabpanel"); d.setAttribute("data-ptp", t); d.appendChild(el("p", "exhint", C.tab[t].plain)); box.appendChild(d); return d; };
     var keys = function (L, drawn) { return L.filter(function (x) { return !!x.off !== drawn; }).map(function (x) { return x.key; }); };
     /* PARTS (D-103): every section and its rows in the order the portrait draws them, each an eye; hiding keeps the row in place (D-102), its name shows its value */
-    var pp = pane("parts"), tb = el("div", "exptbl ptptbl"), sk = D.secs.map(function (x) { return x.key; });
+    var pp = pane("parts"), tb = el("div", "exptbl ptptbl"), sk = D.secs.map(function (x) { return x.key; }), hd = el("div", "exptr exphd");
+    [[XW.ctl.pcol.on, XICON.eye.on], ["", null], [C.hovCol, XICON.hov]].forEach(function (q) { var c = el("span", q[1] ? "exphi" : null, q[1] ? null : q[0]);   /* the element's parts table: a button's column headed by its icon, its word on hover */
+      if (q[1]) { c.appendChild(xIco(q[1], 14)); c.setAttribute("title", q[0]); c.setAttribute("aria-label", q[0]); } hd.appendChild(c); }); tb.appendChild(hd);
     /* D-105: the hover switch — on, the fields hover their card; off, nothing */
     var hv = function (key, name, on) { var b = xAct("opt exo exi exhov exphov", XICON.hov, on ? "ptHovOff" : "ptHovOn", { name: name }, function () { pfPut(k, v, blk, function (T) { if (on) T.hov[key] = 0; else delete T.hov[key]; }); });
       b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("data-phov", key); return b; };
     D.secs.forEach(function (d) { var r = el("div", "exptr" + (d.off ? " exptoff" : "")), h = el("span", "exprn"); r.setAttribute("data-ps", d.key);
       var e = xAct("opt exo exi expon", d.off ? XICON.eye.off : XICON.eye.on, d.off ? "ptShow" : "ptHide", { name: d.name }, function () {
         pfPut(k, v, blk, function (T) { T.order = sk.slice(); T.off = d.off ? T.off.filter(function (q) { return q !== d.key; }) : T.off.concat([d.key]); }); });
-      e.setAttribute("aria-pressed", d.off ? "false" : "true"); r.appendChild(e); r.appendChild(hv(d.key, d.name, d.hov)); h.appendChild(pfSecIco(d)); h.appendChild(el("span", null, d.name)); r.appendChild(h);
+      e.setAttribute("aria-pressed", d.off ? "false" : "true"); r.appendChild(e); h.appendChild(pfSecIco(d)); h.appendChild(el("span", null, d.name)); r.appendChild(h); r.appendChild(hv(d.key, d.name, d.hov));
       xPv(h, function () { return pfPvNode(f, d); }); tb.appendChild(r);
       d.rows.forEach(function (rw) { var rr = el("div", "exptr ptprow" + (rw.off || d.off ? " exptoff" : "")), h2 = el("span", "exprn"); rr.setAttribute("data-ps", d.key); rr.setAttribute("data-row", rw.key);
         var e2 = xAct("opt exo exi expon", rw.off ? XICON.eye.off : XICON.eye.on, rw.off ? "ptShow" : "ptHide", { name: rw.name }, function () {
           pfPut(k, v, blk, function (T) { var o = T.roff[d.key] || []; T.rows[d.key] = d.rows.map(function (x) { return x.key; }); T.roff[d.key] = rw.off ? o.filter(function (q) { return q !== rw.key; }) : o.concat([rw.key]); }); });
-        e2.setAttribute("aria-pressed", rw.off ? "false" : "true"); rr.appendChild(e2); rr.appendChild(hv(d.key + "/" + rw.key, rw.name, rw.hov)); if (rw.icon) h2.appendChild(rw.icon.cloneNode(true)); h2.appendChild(el("span", null, rw.name)); rr.appendChild(h2);
+        e2.setAttribute("aria-pressed", rw.off ? "false" : "true"); rr.appendChild(e2); if (rw.icon) h2.appendChild(rw.icon.cloneNode(true)); h2.appendChild(el("span", null, rw.name)); rr.appendChild(h2); rr.appendChild(hv(d.key + "/" + rw.key, rw.name, rw.hov));
         xPv(h2, function () { return pfPvNode(f, d, rw); }); tb.appendChild(rr); }); });
     pp.appendChild(tb);
     /* ORDER: the sections top to bottom, each with its rows; drag a section onto another (above or below its middle), a row along its own section; either into not drawn */
