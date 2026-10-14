@@ -1,0 +1,44 @@
+/* ══ D-120 · THE MACHINE (_ae-mach.js): the endpoint drawn in perspective, the ending its stop. Faces shaded by which way they face, every colour a token, so the lab look and the Apple look
+   both draw it; the stage that ends the request in its status colour (--dg-c), the request in blue, the stages it never reaches pale ══ */
+#sec-ex .expf .exptsec.ptdiag > .dgcv[data-dgm="machine"] { --mc-req: var(--ap-blue, #6b9bff); --mc-edge: color-mix(in srgb, var(--ink) 34%, var(--panel, #182136));
+  display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+#sec-ex .expf .dgcv[data-dgm="machine"] > [data-z="en"] { justify-content: center; }
+#sec-ex .expf .dgcv[data-dgm="machine"] > [data-z="en"][data-al="l"] { justify-content: flex-start; }
+#sec-ex .expf .dgcv[data-dgm="machine"] > [data-z="en"][data-al="r"] { justify-content: flex-end; }
+#sec-ex .expf .dgcv[data-dgm="machine"] .rcrow.dgc { flex-direction: row; padding: 4px 9px; gap: 7px; border-radius: 8px; }
+#sec-ex .expf .dgcv[data-dgm="machine"] .rcrow.dgc > .v { flex-direction: row; align-items: center; gap: 7px; }
+#sec-ex .expf .dgcv[data-dgm="machine"] > .mcst { position: relative; align-self: center; width: 100%; max-width: 390px; margin-top: -2px; }   /* drawn at its own size: a wider portrait centres it, never grows it taller */
+#sec-ex .expf .mcst > svg.mciso { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 0; pointer-events: none; }
+#sec-ex .expf .mcst > .dgz.mcz { position: absolute; z-index: 1; width: 64px; transform: translateX(-50%); flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; }
+#sec-ex .expf .mcst > .dgz.mcz.mcup { width: 124px; transform: translate(-50%, -100%); }   /* the pit's name and its pill on one line */
+#sec-ex .expf .mcst > .mcz.mcup .rcrow.dgst { flex: 0 0 auto; }
+#sec-ex .expf .mcst > .mcz.mcup .rcrow.dgst > .v { padding: 0 3px; border-radius: 3px; background: var(--card, var(--panel, transparent)); }   /* the pointer down to the handler passes behind it, on the section's own colour */
+#sec-ex .expf .mcst > .mcz .rcrow.dgst { flex: 1 0 100%; justify-content: center; }
+#sec-ex .expf .mcst > .mcz .rcrow:is(.dgst, .dgsib) > .rci { display: none; }
+#sec-ex .expf .mcst > .mcz .rcrow.dgst > .v { color: var(--muted); font-size: 12px; letter-spacing: 0; white-space: nowrap; }
+#sec-ex .expf .mcst > .mcz.on .rcrow.dgst > .v { color: var(--dg-c); font-weight: 700; }
+#sec-ex .expf .mcst > .mcz .rcrow.dgsib .cdpill { padding: 1px 2px; font-size: 12px; line-height: 15px; border-radius: 4px; }   /* two to a line under a stage */
+#sec-ex .expf .mcst > .mcz .dgmore { flex: 1 0 100%; text-align: center; line-height: 15px; }
+#sec-ex .expf .dgcv[data-dgm="machine"] > [data-z="ft"] { padding-top: 5px; border-top: 1px dashed var(--line); }
+
+/* the solids: a top, a front, a right side, an edge */
+#sec-ex .expf .mciso .mcs path { stroke: var(--mc-edge); stroke-width: .8; stroke-linejoin: round; }
+#sec-ex .expf .mciso .mct { fill: color-mix(in srgb, var(--ink) 14%, var(--panel, #182136)); }
+#sec-ex .expf .mciso .mcf { fill: color-mix(in srgb, var(--ink) 7%, var(--panel, #182136)); }
+#sec-ex .expf .mciso .mcr { fill: color-mix(in srgb, #000 24%, var(--panel, #182136)); }
+#sec-ex .expf .mciso .mcbelt .mct { fill: color-mix(in srgb, var(--ink) 8%, var(--panel, #182136)); }
+#sec-ex .expf .mciso .mcbay path { stroke-dasharray: 3 2; }
+#sec-ex .expf .mciso .mcon path { stroke: var(--dg-c); stroke-width: 1.1; }
+#sec-ex .expf .mciso .mcon .mct { fill: color-mix(in srgb, var(--dg-c) 34%, var(--panel, #182136)); }
+#sec-ex .expf .mciso .mcon .mcf { fill: color-mix(in srgb, var(--dg-c) 18%, var(--panel, #182136)); }
+#sec-ex .expf .mciso .mcon .mcr { fill: color-mix(in srgb, var(--dg-c) 10%, color-mix(in srgb, #000 24%, var(--panel, #182136))); }
+#sec-ex .expf .mciso .mcoff { opacity: .3; }
+#sec-ex .expf .mciso .mcreq path { stroke: none; }
+#sec-ex .expf .mciso .mcreq .mct { fill: var(--mc-req); }
+#sec-ex .expf .mciso .mcreq .mcf { fill: color-mix(in srgb, var(--mc-req) 62%, #000); }
+/* the lines: the way in (blue, the request rides it), the answer back to the caller (the status colour, an arrow), the pit's chute, the ending's pointer */
+#sec-ex .expf .mciso .mcthr { fill: none; stroke: var(--mc-req); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#sec-ex .expf .mciso .mcans { fill: none; stroke: var(--dg-c); stroke-width: 1.5; stroke-linecap: round; }
+#sec-ex .expf .mciso .mcarr { fill: var(--dg-c); }
+#sec-ex .expf .mciso .mcch { fill: none; stroke: var(--mc-edge); stroke-width: 1; stroke-dasharray: 3 3; }
+#sec-ex .expf .mciso .mcld { fill: none; stroke: var(--dg-c); stroke-width: 1; stroke-dasharray: 2 3; }

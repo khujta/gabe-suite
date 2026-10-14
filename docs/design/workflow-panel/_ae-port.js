@@ -279,7 +279,7 @@
      The record is taken apart after it is drawn, the same way for every kind: its sections (.exptsec), its top rows (one section, "its facts"), each top table (a section of
      its own); rows under one key (a rule, a send) move as one. Kept per kind and per way of drawing it: the sections' order and which are drawn, each section's rows the same
      way, what each row shows, and where each section puts its names. My picks, dashed: every row as the lab draws it, names beside — before, checks and gives above (D-095) ══ */
-  var PTLN = { b: "before", c: "checks", g: "gives" }, PTABS = ["parts", "order", "show", "layout"], PFORMS = ["ilv", "lv", "iv", "v"], PDIAG = ["flow", "hub", "outline", "lane", "down", "spine", "rail"], PLAYS = ["beside", "above", "cells", "col2", "col2a", "lines3"].concat(PDIAG);   /* D-107: cells — each row a cell, side by side · D-112: col2 · col2a — the rows split into a left and a right column, names beside or above · D-113: lines3 — a line on three */
+  var PTLN = { b: "before", c: "checks", g: "gives" }, PTABS = ["parts", "order", "show", "layout"], PFORMS = ["ilv", "lv", "iv", "v"], PDIAG = ["flow", "hub", "outline", "lane", "down", "spine", "rail", "machine"], PLAYS = ["beside", "above", "cells", "col2", "col2a", "lines3"].concat(PDIAG);   /* D-107: cells — each row a cell, side by side · D-112: col2 · col2a — the rows split into a left and a right column, names beside or above · D-113: lines3 — a line on three */
   var PLICO = { col2: '<path d="M3 7h2M7 7h4M3 12h2M7 12h4M3 17h2M7 17h4M13 7h2M17 7h4M13 12h2M17 12h4M13 17h2M17 17h4"/>', col2a: '<path d="M3 6h5M3 9h8M3 14h5M3 17h8M13 6h5M13 9h8M13 14h5M13 17h8"/>',
     lines3: '<path d="M3 5h3M8 5h6M17 5h4M3 11h12"/><rect x="3" y="15" width="18" height="6" rx="1.2"/>',
     flow: '<path d="M3 8h1M6 8h1M9 8h1M3 16h1M6 16h1M9 16h1M11 8c2 0 2 4 4 4M11 16c2 0 2-4 4-4"/><rect x="15" y="9" width="6" height="6" rx="1.5"/>',
@@ -288,7 +288,8 @@
     lane: '<path d="M3 4v16M9 4v16M15 4v16M21 4v16M3 8h8"/><rect x="10.5" y="12" width="3" height="5" rx="1"/>',
     down: '<path d="M7 4h1M11 4h1M16 4h1M7.5 6.5c0 3 4.5 2 4.5 5M16.5 6.5c0 3-4.5 2-4.5 5"/><rect x="9" y="11.5" width="6" height="4" rx="1.2"/><path d="M12 15.5v3m-1.8-1.6 1.8 1.8 1.8-1.8M9 21h1M12 21h1M15 21h1"/>',
     spine: '<rect x="9" y="3" width="6" height="4" rx="1.2"/><path d="M12 7v14M3 12h9M3 17h9M12 10h9M12 15h9M12 20h9"/>',
-    rail: '<path d="M5 6v11"/><circle cx="5" cy="5" r="1.5"/><circle cx="5" cy="11" r="1.5"/><circle cx="5" cy="17" r="1.5"/><path d="M9 5h6M9 11h8"/><rect x="9" y="14.5" width="6" height="5" rx="1.2"/><path d="M12 19.5v2"/>' };   /* D-114: the diagram's four styles · D-119: top to bottom, spine, rail */
+    rail: '<path d="M5 6v11"/><circle cx="5" cy="5" r="1.5"/><circle cx="5" cy="11" r="1.5"/><circle cx="5" cy="17" r="1.5"/><path d="M9 5h6M9 11h8"/><rect x="9" y="14.5" width="6" height="5" rx="1.2"/><path d="M12 19.5v2"/>',
+    machine: '<path d="M2 15l6-3 6 3-6 3zM8 12V7l3-1.5M14 15v-3l4-2 4 2-4 2-4-2M18 14v3.5"/><circle cx="5" cy="13.5" r=".9"/>' };   /* D-114: the diagram's four styles · D-119: top to bottom, spine, rail · D-120: machine */
   function pfLayOk(L0, d) { var n = d.node, dg = !!(n && n.classList.contains("ptdiag")); return PDIAG.indexOf(L0) >= 0 ? dg : !dg && (L0 !== "lines3" || !!(n && n.classList.contains("ptlines"))); }   /* stacked is a line section's only; a style, the diagram's (D-114) */
   var PICON = { ilv: '<circle cx="5" cy="12" r="2.5"/><path d="M10 12h3M16 12h5"/>', lv: '<path d="M3 12h5M12 12h9"/>', iv: '<circle cx="5" cy="12" r="2.5"/><path d="M11 12h10"/>', v: '<path d="M3 12h18"/>' };
   function pfLay0(q) { return PTLN.b === q || PTLN.c === q || PTLN.g === q ? "above" : "beside"; }

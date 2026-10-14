@@ -14,8 +14,8 @@
     no: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/>', now: '<circle cx="12" cy="12" r="4"/>', size: '<path d="M3 19l5-14 5 14M5 14h6"/><path d="M15 19l3-8 3 8M16 16h4"/>',
     marks: '<rect x="3" y="9" width="5" height="6" rx="1"/><rect x="10" y="9" width="5" height="6" rx="1"/><rect x="17" y="9" width="4" height="6" rx="1"/>' };
   var KNDIM = { blk: "[data-part], .sqs > *", body: ".exptsec, .rcrow, .rctab, .fld, .shcell, .wseg, .krow" };
-  /* D-110: the look (before · after) and what a control lights, remembered per viewer on a key of their own */
-  XICON.skin = { lab: '<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9h16"/><path d="M8 13h8M8 16h5"/>', apple: '<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8 11h8" stroke-width="2.6"/><path d="M8 15h5"/>' };
+  /* D-110: the look (before · after) · D-121: the lab's look grouped · and what a control lights, remembered per viewer on a key of their own */
+  XICON.skin = { lab: '<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9h16"/><path d="M8 13h8M8 16h5"/>', grp: '<rect x="3" y="3" width="18" height="18" rx="1" opacity=".45"/><rect x="6" y="6" width="12" height="5" rx="1"/><rect x="6" y="13" width="12" height="5" rx="1"/>', apple: '<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8 11h8" stroke-width="2.6"/><path d="M8 15h5"/>' };
   XICON.lit = { dim: '<rect x="3" y="3" width="18" height="18" rx="2" opacity=".35"/><rect x="7" y="9" width="10" height="6" rx="1.5"/><path d="M12 2v2M12 20v2"/>',
     ring: '<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="9" width="10" height="6" rx="1.5"/>', off: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M4 20L20 4"/>' };
   (function () { var o = null; try { o = JSON.parse(window.localStorage.getItem(KNKEY) || "null"); } catch (e) {}

@@ -73,6 +73,14 @@ html[data-skin="apple"] #sec-ex .expf .rctab .fld { border-top: 0; background: l
 html[data-skin="apple"] #sec-ex .expf .rctab .fld:hover { background-color: var(--ap-fill2); }
 html[data-skin="apple"] #sec-ex .expf .rctab .rcfp { border-radius: 999px; font-family: var(--ap-ui); }
 html[data-skin="apple"] #sec-ex .expf .rctab .fld :is(.fn, .c-k) { font-family: var(--ap-ui); }
+/* ══ D-121 · THE LAB'S LOOK, GROUPED (his: "We are not using the Apple view style in the end, but I would like to extract a couple of things from there … they are using background
+   colors that highlight the content in each section. That allows every section to be grouped better visually instead of having a plain, huge section"). The lab's frame, font,
+   mono heads and near-square corners stay; the record sits on the lab's darkest ground and each section on a card of the panel colour, a hairline edge, its head inside it ══ */
+html[data-skin="grp"] #sec-ex .expf .ptbody { background: var(--ground); }
+html[data-skin="grp"] #sec-ex .expf .exptsec { margin-top: 8px; padding: 0 10px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+html[data-skin="grp"] #sec-ex .expf .exptsec > .ptsec { margin: 0 -10px 2px; padding: 8px 10px 3px; }
+html[data-skin="grp"] #sec-ex .expf .exw.flds.rctab { margin-top: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+html[data-skin="grp"] #sec-ex .expf .exptsec .exw.flds.rctab { margin: 2px -10px -6px; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 6px 6px; background: transparent; }
 html[data-skin="apple"] #sec-ex .expf .rctab .fld .ft { font-family: var(--ap-mono); }
 html[data-skin="apple"] #sec-ex .expf .shcell { border-radius: 8px; border-color: transparent; }
 html[data-skin="apple"] #sec-ex .expf .shdrum b, html[data-skin="apple"] #sec-ex .expf .whub b { font-family: var(--ap-ui); font-weight: 600; }

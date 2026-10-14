@@ -4096,7 +4096,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
     const o0 = await op(); await p.click('#exact .exahd [data-xopt="at"][data-v="right"]'); await p.waitForTimeout(150); const o1 = await op();
     await p.click('#exact .exahd [data-xopt="at"][data-v="under"]'); await p.click('#exact .exahd [data-xopt="box"][data-v="grow"]'); await p.waitForTimeout(150); const o2 = await op();
     await p.click('#exact .exahd [data-xopt="box"][data-v="lab"]'); await p.waitForTimeout(120);
-    ok(o0.at === 'sides' && !o0.under && o0.order === 'exactl exaleft exapt exaptc' && o0.lw <= 280 && o0.box === 'lab' && o0.h === 560 && o0.scrolls && JSON.stringify(o0.picks.sort()) === '["at:sides","box:lab","lit:dim","skin:apple"]'   /* CHANGED 2026-10-13 (D-109 · D-110): the row's head gains the look and the lights, each with its pick */ && o1.at === 'right' && !o1.under && o1.last === 'exactl' && o2.at === 'under' && o2.under && o2.box === 'grow' && o2.h > 560 && !o2.scrolls,
+    ok(o0.at === 'sides' && !o0.under && o0.order === 'exactl exaleft exapt exaptc' && o0.lw <= 280 && o0.box === 'lab' && o0.h === 560 && o0.scrolls && JSON.stringify(o0.picks.sort()) === '["at:sides","box:lab","lit:dim","skin:grp"]'   /* CHANGED 2026-10-13 (D-109 · D-110): the row's head gains the look and the lights, each with its pick · CHANGED 2026-10-14 (D-121): the look's pick is the lab's, grouped */ && o1.at === 'right' && !o1.under && o1.last === 'exactl' && o2.at === 'under' && o2.under && o2.box === 'grow' && o2.h > 560 && !o2.scrolls,
       'D-099 · CHANGED D-102 · where the controls sit: his both sides by default — the card\'s controls, the element ' + o0.lw + 'px wide, the portrait, the portrait\'s controls; or right of the portrait (real click: the controls become the area\'s last column), or under the element; the lab\'s box 440 × 560 that scrolls, or as tall as its record (' + tall[0] + ', ' + tall[1] + ' fields: ' + o2.h + 'px, nothing scrolls)', { tall, o0, o1, o2 });
     /* the ending's portrait, DELETE /me's 401 invalid token: its sections in order, its "how" in words, one strip per way with the ending's own mark */
     await open(PAGE); await p.evaluate((ep) => window.__allep.pick(ep), 'DELETE /me'); await p.waitForTimeout(450); await tailor('end');
@@ -4530,11 +4530,13 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
             over: !!(on && vr && vr.width && vr.left < tr.right && tr.left < vr.right && vr.top < tr.bottom && tr.top < vr.bottom) }; }); };
       const tab = async (side, t) => { await p.click(side === 'pt' ? CP + '.exptab[data-ptab="' + t + '"]' : CK + '.extab[data-tab="' + t + '"]'); await p.waitForTimeout(120); };
       const html = () => p.evaluate(() => { const h = document.documentElement, f = document.querySelector('#exact .expf'), r = f.getBoundingClientRect(), cs = getComputedStyle(f);
-        return { skin: h.getAttribute('data-skin'), lit: h.getAttribute('data-lit'), w: Math.round(r.width), h: Math.round(r.height), font: cs.fontFamily, rad: cs.borderTopLeftRadius, store: localStorage.getItem('gabe:allep:knob:v1') }; });
+        return { skin: h.getAttribute('data-skin'), lit: h.getAttribute('data-lit'), w: Math.round(r.width), h: Math.round(r.height), font: cs.fontFamily, rad: cs.borderTopLeftRadius, store: localStorage.getItem('gabe:allep:knob:v1'),
+          secs: [...new Set([...f.querySelectorAll('.exptsec')].filter((x) => x.offsetParent).map((x) => { const c = getComputedStyle(x); return c.backgroundColor + ' ' + c.borderTopLeftRadius; }))], body: getComputedStyle(f.querySelector('.ptbody')).backgroundColor }; });   /* D-121: each section's card, the ground under them */
       await open(PAGE, 'fresh'); await p.evaluate((ep) => window.__allep.pick(ep), 'DELETE /pantry/items/{item_id}'); await p.waitForTimeout(400); await tailor('end'); await p.waitForTimeout(250);
       await p.evaluate(() => { window.__allepCard.log.length = 0; }); const h0 = await html();
-      ok(h0.skin === PFK.skin.pick && h0.skin === 'apple' && h0.lit === PFK.lit.pick && h0.lit === 'dim' && h0.w === 440 && h0.h === 560 && /SF Pro Text/.test(h0.font) && h0.rad === '16px',
-        'D-110 · the page opens on the after look ("' + PFK.skin.opts.apple.name + '": the system font, a 16px frame) with the lights on ("' + PFK.lit.opts.dim.name + '"); the portrait keeps the lab\'s 440 × 560', h0);
+      ok(h0.skin === PFK.skin.pick && h0.skin === 'grp' && h0.lit === PFK.lit.pick && h0.lit === 'dim' && h0.w === 440 && h0.h === 560 && !/SF Pro Text/.test(h0.font) && h0.rad === '12px'
+          && JSON.stringify(h0.secs) === '["rgb(24, 33, 54) 6px"]' && h0.body === 'rgb(12, 19, 34)',
+        'D-110 · CHANGED D-121 · his: "We are not using the Apple view style in the end … background colors that highlight the content in each section" — the page opens on "' + PFK.skin.opts.grp.name + '": the lab\'s font and 12px frame, the record on the lab\'s darkest ground, every section on a card of the panel colour (6px), with the lights on ("' + PFK.lit.opts.dim.name + '"); the portrait keeps the lab\'s 440 × 560', h0);
       /* every kind of control he named, on both sides, and the row's own, the column's and the bench's */
       const T = [['pt', 'parts', CP + '.extp[data-ptp="parts"] .expon', 'unit'], ['pt', 'parts', CP + '.extp[data-ptp="parts"] .exptr[data-ps] .exprn', 'unit'], ['pt', 'parts', CP + '.extp[data-ptp="parts"] .exphov', 'unit'],
         ['pt', 'order', CP + '.ptsc', 'unit'], ['pt', 'order', CP + '.ptrc', 'unit'], ['pt', 'show', CP + '.extp[data-ptp="show"] .expr .opt[data-v="v"]', 'unit'], ['pt', 'show', CP + '.extp[data-ptp="show"] .expr .exprn', 'unit'],
@@ -4573,8 +4575,14 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       /* D-110: the toggle — before is the lab's popover and frame, kept across a reload */
       const kc = await kn(CP + '.extp[data-ptp="show"] .expr[data-row="stage"] .opt[data-v="v"]'), tl = await p.evaluate(() => { const s = getComputedStyle(document.getElementById('tip')); return { rad: s.borderTopLeftRadius, blur: s.backdropFilter, font: s.fontFamily }; });
       await p.reload(); await p.waitForFunction('window.__allep && window.__allep.ready', { timeout: 20000 }); const h2 = await p.evaluate(() => document.documentElement.getAttribute('data-skin'));
-      ok(h1.skin === 'lab' && h1.rad === '12px' && !/SF Pro Text/.test(h1.font) && h1.w === 440 && h1.h === 560 && kc.ck === 'knob' && tl.rad === '10px' && (tl.blur === 'none' || !tl.blur) && h2 === 'lab' && /"skin":"lab"/.test(h1.store || ''),
-        'D-110 · his: "a toggle button that allows us to see the before and after" — "' + PFK.skin.opts.lab.name + '" puts back the lab\'s frame (12px) and card (10px, no blur), the same 440 × 560, and a reload keeps it', { h1, tl, h2 });
+      ok(h1.skin === 'lab' && h1.rad === '12px' && !/SF Pro Text/.test(h1.font) && h1.w === 440 && h1.h === 560 && kc.ck === 'knob' && tl.rad === '10px' && (tl.blur === 'none' || !tl.blur) && h2 === 'lab' && /"skin":"lab"/.test(h1.store || '')
+          && JSON.stringify(h1.secs) === '["rgba(0, 0, 0, 0) 0px"]',
+        'D-110 · his: "a toggle button that allows us to see the before and after" — "' + PFK.skin.opts.lab.name + '" puts back the lab\'s frame (12px), its sections flat on the panel, and card (10px, no blur), the same 440 × 560, and a reload keeps it', { h1, tl, h2 });
+      /* D-121: the Apple look stays one click away, its sections its own rounded insets */
+      await p.evaluate((ep) => window.__allep.pick(ep), 'DELETE /pantry/items/{item_id}'); await p.waitForTimeout(400); await tailor('end'); await p.waitForTimeout(250);
+      await p.mouse.move(5, 5); await p.click(HD + '.mgrp:has(.opt[data-v="apple"]) .opt[data-v="apple"]'); await p.waitForTimeout(300); const h3 = await html();
+      ok(h3.skin === 'apple' && /SF Pro Text/.test(h3.font) && h3.rad === '16px' && JSON.stringify(h3.secs) === '["rgb(28, 28, 30) 12px"]',
+        'D-121 · "' + PFK.skin.opts.apple.name + '" stays one click away: the system font, a 16px frame, its sections rounded insets (12px)', h3);
       ok(!errs.length, 'D-109 · D-110 · D-111 · the moves raised no error', errs.slice(0, 3)); }
     /* ══ D-115 · D-116 · his: "I'm missing some hovers in the gives section" · "what the difference is between the gives section and the answer it sends … I am wondering, for
        example, if these gives might go in answers or not. We might have the test section, the test that proves it, might go in Proof" — by real hovers and clicks: before · checks ·
@@ -4655,7 +4663,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
        everything linked to this ending. I would like different options for the diagram to be included in the overview section" — the Overview draws a diagram first, its style his
        in LAYOUT (flow, my pick · hub · outline · lanes). By real clicks on five endings that stretch it (the most ways, no test, a success, no way, the most tests), each node one
        card; then every ending swept in each of the other three styles (the page's own sweep above draws them all in flow) ══ */
-    { const LY = PF.ctl.lays, DG = PF.dg, ST = ['flow', 'hub', 'outline', 'lane', 'down', 'spine', 'rail'], CAP = 360;
+    { const LY = PF.ctl.lays, DG = PF.dg, ST = ['flow', 'hub', 'outline', 'lane', 'down', 'spine', 'rail', 'machine'], CAP = 360;
       await open(PAGE);
       const pk = await p.evaluate(() => { const C = window.__allep.data.ex.cat, E = Object.keys(C).filter((i) => C[i].k === 'end'), u = (a) => [...new Set(a || [])], f = (fn) => E.filter((i) => fn(C[i])).sort((a, b) => fn(C[b]) - fn(C[a]))[0] || null;
         return { multi: f((c) => c.paths.length > 1 && c.paths.length), bare: f((c) => c.kd !== 'success' && c.paths.length === 1 && !u(c.tests).length), ok: f((c) => c.kd === 'success' && c.paths.length >= 1), none: f((c) => !c.paths.length), many: f((c) => u(c.tests).length > 8 && u(c.tests).length) }; });
@@ -4671,14 +4679,17 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
           none: ns.filter((x) => x.classList.contains('dgnone')).map((x) => x.getAttribute('data-row')), more: [...s.querySelectorAll('.dgmore')].map((x) => x.textContent), lit: [...cv.querySelectorAll('.dgz.on')].map((x) => x.getAttribute('data-z')),
           sib: ns.filter((x) => x.classList.contains('dgsib')).length, z0: (cv.querySelector('.dgz') || {}).getAttribute?.('data-z'),
           ghost: ns.filter((x) => !x.offsetParent).length, hollow: [...cv.querySelectorAll('.dgz')].filter((z) => z.offsetParent && !z.querySelector('.rcrow') && !z.matches('.dgbh, .dgbp')).length,
-          caps: [...cv.querySelectorAll('.dgmore, .dgcap, .dgri')].filter((x) => x.offsetParent).length, areas: cv.style.gridTemplateAreas.replace(/\s+/g, ' ') }; });   /* D-118: a node in a hidden zone · a drawn zone with no node · a drawn caption · the grid areas set by dgGrid */
+          caps: [...cv.querySelectorAll('.dgmore, .dgcap, .dgri')].filter((x) => x.offsetParent).length, areas: cv.style.gridTemplateAreas.replace(/\s+/g, ' '),
+          hit: (() => { const rs = ns.filter((x) => x.offsetParent && cv.contains(x)).map((x) => [x, x.getBoundingClientRect()]); let k = 0; for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const [x, a] = rs[i], [y, c] = rs[j]; if (!x.contains(y) && !y.contains(x) && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) k++; } return k; })(),
+          mc: cv.getAttribute('data-dgm') !== 'machine' ? null : { g: [...cv.querySelectorAll('svg.mciso g[data-s]')].map((g) => [+g.getAttribute('data-s'), g.classList.contains('mcon'), g.classList.contains('mcoff')]), req: cv.querySelectorAll('svg.mciso g.mcreq').length,
+            bay: cv.querySelectorAll('svg.mciso g.mcbay').length, ans: cv.querySelectorAll('svg.mciso path.mcans').length, arr: cv.querySelectorAll('svg.mciso path.mcarr').length, thr: cv.querySelectorAll('svg.mciso path.mcthr').length, ld: cv.querySelectorAll('svg.mciso path.mcld').length } }; });   /* D-118: a node in a hidden zone · a drawn zone with no node · a drawn caption · the grid areas set by dgGrid · D-120: two nodes over each other · the machine's solids by stage */
       const dg = async () => { await p.waitForFunction(() => { const cv = document.querySelector('#exact .expf .exptsec[data-ps="diagram"] .dgcv'); return !cv || cv.hasAttribute('data-dgd'); }, null, { timeout: 5000 }).catch(() => null); return dg0(); };   /* the canvas says when its edges are drawn: a fixed wait loses that race on a loaded machine */
       const cards = () => p.evaluate(() => { const CD = window.__allepCard, o = { n: 0, fld: 0, plain: 0, big: 0, dgw: 0, err: [] };
         document.querySelectorAll('#exact .expf .exptsec[data-ps="diagram"] .rcrow').forEach((f) => { let S0, h; try { S0 = CD.subject(f); h = CD.make(S0.ck, S0); } catch (e) { o.err.push(e.message); return; }
           const d = document.createElement('div'); d.innerHTML = h; const ls = d.firstElementChild ? [...d.firstElementChild.querySelectorAll('.cdl, .cdr, .cdw')].filter((x) => !x.closest('[hidden]')) : [];
           o.n++; if (S0.ck === 'ptfld') o.fld++; if (ls.filter((x) => x.getAttribute('data-ln') === 'plain').length === 1) o.plain++; if (ls.length > 4) o.big++; if (ls.some((x) => x.getAttribute('data-ln') === 'dgw')) o.dgw++; });
         return o; });
-      const sound = (g, c) => g && g.n > 0 && g.tagged === g.n && !g.out && !g.empty && !g.ghost && !g.hollow && g.minFs >= 12 && g.h <= CAP && g.centre === 1 && c.n === g.n && c.fld === c.n && c.plain === c.n && !c.big && !c.err.length;
+      const sound = (g, c) => g && g.n > 0 && g.tagged === g.n && !g.out && !g.empty && !g.ghost && !g.hollow && !g.hit && g.minFs >= 12 && g.h <= CAP && g.centre === 1 && c.n === g.n && c.fld === c.n && c.plain === c.n && !c.big && !c.err.length;
       await go(pk.multi); await tab('layout');
       const offer = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#exact .expctl .extp[data-ptp="layout"] .expr')].map((r) => [r.getAttribute('data-ps'), [...r.querySelectorAll('[data-play]')].map((b) => [b.getAttribute('data-v'), b.getAttribute('data-pick') === 'true'])])));
       const g0 = await dg(), c0 = await cards();
@@ -4690,8 +4701,8 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
         'D-114 · flow on ' + pk.multi.split('|')[0] + ' (' + W1.ways + ' ways): a run of the strip\'s own marks per way (' + g0.marks + ' marks, the first way\'s ' + g0.mk0 + ' its marks\' cards), into the ending, out to what it hands out — ' + g0.edges + ' edges, ' + g0.arrows + ' with an arrow; ' + g0.n + ' nodes, each one card', { g0, c0 });
       const seen = {};
       for (const v of ST) { for (const [nm, id] of Object.entries(pk)) { if (!id) continue; await go(id); if (v !== (await dg()).st) await sty(v); const g = await dg(), c = await cards(); seen[v + ':' + nm] = { g, c }; } }
-      const bad = Object.entries(seen).filter(([, x]) => !sound(x.g, x.c)).map(([q, x]) => [q, x.g && { n: x.g.n, tg: x.g.tagged, out: x.g.out, empty: x.g.empty, fs: x.g.minFs, h: x.g.h, c: x.g.centre }, x.c]);
-      ok(Object.keys(seen).length === 5 * ST.length && !bad.length, 'D-114 · each style by a real click on each of the five endings: every node a hover of its own card (one line of what it tells), inside the canvas, words never under 12px, the diagram never taller than ' + CAP + 'px (tallest ' + Math.max(...Object.values(seen).map((x) => x.g.h)) + ')', bad.slice(0, 3));
+      const bad = Object.entries(seen).filter(([, x]) => !sound(x.g, x.c)).map(([q, x]) => [q, x.g && { n: x.g.n, tg: x.g.tagged, out: x.g.out, empty: x.g.empty, hit: x.g.hit, fs: x.g.minFs, h: x.g.h, c: x.g.centre }, x.c]);
+      ok(Object.keys(seen).length === 5 * ST.length && !bad.length, 'D-114 · each style by a real click on each of the five endings: every node a hover of its own card (one line of what it tells), inside the canvas, none over another, words never under 12px, the diagram never taller than ' + CAP + 'px (tallest ' + Math.max(...Object.values(seen).map((x) => x.g.h)) + ')', bad.slice(0, 3));
       const S = (q) => seen[q].g;
       ok(S('flow:bare').none.includes('tests') && S('hub:bare').none.includes('tests') && !S('flow:ok').keys.includes('screens') && !S('lane:ok').keys.includes('screens') && S('flow:none').none.includes('ways') && S('outline:none').none.includes('ways')
           && S('flow:many').dots === 8 && S('flow:many').more.some((x) => /^\+\d+ /.test(x)) && S('hub:multi').edges >= 3 && S('outline:multi').z0 === 'root' && !S('outline:multi').edges,
@@ -4703,6 +4714,19 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       const R1 = S('rail:multi'), D1 = S('down:multi'), P1 = S('spine:multi');
       ok(JSON.stringify(R1.lit) === JSON.stringify(['h' + bi, 'p' + bi]) && R1.keys.includes('lane') && R1.edges >= bi + 1 && D1.edges >= D1.runs + 1 && D1.runs === g0.runs && P1.edges >= 3 && P1.keys.includes('steps') && P1.keys.includes('where'),
         'D-119 · ' + LY.down.name + ': the ways, the ending, what it hands out, each under the last (' + D1.runs + ' runs, ' + D1.edges + ' edges); ' + LY.spine.name + ': ' + P1.edges + ' edges to and from its line; ' + LY.rail.name + ': the stages down to this ending\'s own (' + ln.sg + '), lit, the track through them (' + R1.edges + ' edges)', { R1: [R1.lit, R1.edges, R1.keys], D1: [D1.runs, D1.edges], P1: [P1.edges, P1.keys] });
+      /* ══ D-120 · his: "check this file … we use Anatomy, a tool that creates this kind of visualization. I would like to see if we can create this kind of visualization for the portrait section on
+         the overview as a replacement or something to the side in the elements for the diagram section" — the machine: the endpoint drawn in perspective, the ending its stop. By the same real clicks
+         on the five endings: the stage that ends it lit and its name lit, the stages after it pale, the request one puck where it stopped, the way in, the answer arcing back with its arrow, one
+         pointer down from the ending, the pit drawn exactly when the endpoint has an uncaught ending ══ */
+      { const SG = ['EDGE', 'GATE', 'INPUT', 'HANDLER', 'ANSWER', 'UNCAUGHT'];
+        const M = await p.evaluate((pk) => { const C = window.__allep.data.ex.cat; return Object.fromEntries(Object.entries(pk).filter(([, id]) => id).map(([nm, id]) => [nm, { sg: C[id].sg,
+          unc: Object.keys(C).filter((i) => i !== id && C[i].k === 'end' && C[i].ep === C[id].ep && C[i].sg === 'UNCAUGHT').length }])); }, pk);
+        const mb = Object.entries(M).filter(([nm, d]) => { const g = S('machine:' + nm), m = g && g.mc, bi = SG.indexOf(d.sg), ls = bi === 5 ? 3 : Math.min(bi, 4);
+          return !(m && bi >= 0 && JSON.stringify(g.lit) === JSON.stringify(['s' + bi]) && g.keys.includes('lane') && m.g.some(([q]) => q === bi) && m.g.every(([q, on, off]) => on === (q === bi) && off === (q > ls && q < 5))
+            && m.req === 1 && m.thr === 1 && m.ans === 1 && m.arr === 1 && m.ld === 1 && m.bay === (bi === 5 || d.unc > 0 ? 1 : 0)); });
+        ok(Object.keys(M).length === 5 && !mb.length,
+          'D-120 · ' + LY.machine.name + ' on the five endings (' + Object.values(M).map((d) => d.sg).join(' · ') + '): the stage that ends each lit and its name lit, the stages after it pale, the request one puck where it stopped, the way in, the answer arcing back with its arrow, one pointer down from the ending; the pit drawn exactly when the endpoint has an uncaught ending',
+          mb.map(([nm]) => [nm, M[nm], S('machine:' + nm) && S('machine:' + nm).lit, S('machine:' + nm) && S('machine:' + nm).mc])); }
       /* an eye takes a kind of node away, its edges with it; a reload keeps it; the copy line names the style */
       await go(pk.multi); await sty('flow'); await tab('parts'); const e0 = await dg();
       const eye = '#exact .expctl .extp[data-ptp="parts"] .exptr.ptprow[data-ps="diagram"][data-row="dgPass"] .expon';   /* D-118: the passed checks are the kind dgPass; the nodes keep their key "pass" */ await p.$eval(eye, (e) => window.scrollBy(0, e.getBoundingClientRect().top - 260)); await p.click(eye); await p.waitForTimeout(350);
@@ -4735,7 +4759,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
         /* every kind out, in every style: only the ending is left, no edge, no hollow zone, no caption, the grid closed on the ending, the glyphs still there to put them back */
         const H = {}; for (const v of ST) { await reset(); await go(pk.multi); await sty(v); await hideAll(); await p.waitForTimeout(350); H[v] = { g: await dg(), l: await lg() }; }
         const hb = ST.filter((v) => { const x = H[v]; return !(x.g.n === 1 && x.g.centre === 1 && !x.g.edges && !x.g.hollow && !x.g.caps && !x.g.ghost && !x.g.out && x.g.st === v && x.l.length >= 6 && x.l.every((q) => q[1] === 'false')); });
-        ok(!hb.length && H.flow.g.areas === '"mid"' && H.hub.g.areas === '"en"' && ['outline', 'lane', 'down', 'spine', 'rail'].every((v) => H[v].g.areas === ''),
+        ok(!hb.length && H.flow.g.areas === '"mid"' && H.hub.g.areas === '"en"' && ['outline', 'lane', 'down', 'spine', 'rail', 'machine'].every((v) => H[v].g.areas === ''),
           'D-118 · every kind taken out, in each of the ' + ST.length + ' styles: only the ending is left (no edge, no zone with nothing in it, no "+N more", no index number), the flow and the hub close their grid on it ("' + H.flow.g.areas + '" · "' + H.hub.g.areas + '"), and the glyphs stay to put them back', { hb, H: ST.map((v) => [v, H[v].g.n, H[v].g.edges, H[v].g.hollow, H[v].g.caps, H[v].g.areas]) });
         /* a kind stays out when the style changes, and after a reload; the glyph reads not drawn in the new style */
         await reset(); await go(pk.multi); await sty('flow'); const t0 = await cnt('dgTests'); await click(chip('dgTests')); const t1 = await cnt('dgTests'); await sty('hub'); const t2 = await cnt('dgTests'), l2 = (await lg()).find((x) => x[0] === 'dgTests');
@@ -4769,14 +4793,15 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
         'D-114 · the mouse on the ending in the middle: its card, "' + DG.r.dgEnd + '", "' + PF.fp.end.dgEnd.slice(0, 40) + '…"; on another ending\'s pill in lanes, its card says that ending whole ("' + ((h2 && (h2.lines.find((l) => l[0] === 'dgw') || [])[1]) || '?').slice(0, 40) + '")', { h1, h2 });
       /* every ending in hub, outline and lanes: the same rules, no token left unfilled */
       const sw = {}; for (const v of ST.slice(1)) { await go(pk.multi); await sty(v);
-        sw[v] = await p.evaluate(async (v) => { const C = window.__allep.data.ex.cat, X = window.__allepEx, eps = [...new Set(Object.keys(C).filter((i) => C[i].k === 'end').map((i) => i.split('|')[0]))], o = { n: 0, st: 0, tag: 0, out: 0, hmax: 0, tok: [], nodes: 0 }, RX = /[{}]|undefined|\bnull\b|NaN|\[object/;
+        sw[v] = await p.evaluate(async (v) => { const C = window.__allep.data.ex.cat, X = window.__allepEx, eps = [...new Set(Object.keys(C).filter((i) => C[i].k === 'end').map((i) => i.split('|')[0]))], o = { n: 0, st: 0, tag: 0, out: 0, hit: 0, hmax: 0, tok: [], nodes: 0 }, RX = /[{}]|undefined|\bnull\b|NaN|\[object/;
           for (const ep of eps) { window.__allep.pick(ep); await new Promise((r) => setTimeout(r, 15)); for (const it of X.items('end')) { X.pick('end', it.id); o.n++; const s = document.querySelector('#exact .expf .exptsec[data-ps="diagram"]'); if (!s) continue;
             const cv = s.querySelector('.dgcv'), R = cv.getBoundingClientRect(), ns = [...s.querySelectorAll('.rcrow')]; if (cv.getAttribute('data-dgm') === v) o.st++; o.nodes += ns.length;
+            const rs = ns.filter((x) => x.offsetParent).map((x) => [x, x.getBoundingClientRect()]); for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const [x, a] = rs[i], [y, c] = rs[j]; if (!x.contains(y) && !y.contains(x) && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) o.hit++; }
             if (ns.length && ns.every((x) => x.getAttribute('data-tip') === 'pfreg')) o.tag++; o.out += ns.filter((x) => { const b = x.getBoundingClientRect(); return b.width && (b.left < R.left - 1 || b.right > R.right + 1); }).length; o.hmax = Math.max(o.hmax, Math.round(R.height));
             const t = s.innerText; if (RX.test(t) && o.tok.length < 3) { const own = JSON.stringify(C[it.id]); const m = t.match(RX)[0]; if (!own.includes(m)) o.tok.push(it.id + ' ' + m); } } }
           return o; }, v); }
-      ok(ST.slice(1).every((v) => sw[v].n >= 700 && sw[v].st === sw[v].n && sw[v].tag === sw[v].n && !sw[v].out && sw[v].hmax <= CAP && !sw[v].tok.length),
-        'D-114 · swept: all ' + sw.hub.n + ' endings in every style after ' + LY.flow.name + ' — ' + ST.slice(1).map((v) => sw[v].nodes + ' nodes in ' + LY[v].name).join(', ') + ' — every node a hover, none outside its canvas, none taller than ' + CAP + 'px (' + ST.slice(1).map((v) => sw[v].hmax).join(' · ') + '), no token unfilled', sw);
+      ok(ST.slice(1).every((v) => sw[v].n >= 700 && sw[v].st === sw[v].n && sw[v].tag === sw[v].n && !sw[v].out && !sw[v].hit && sw[v].hmax <= CAP && !sw[v].tok.length),
+        'D-114 · swept: all ' + sw.hub.n + ' endings in every style after ' + LY.flow.name + ' — ' + ST.slice(1).map((v) => sw[v].nodes + ' nodes in ' + LY[v].name).join(', ') + ' — every node a hover, none outside its canvas, none over another, none taller than ' + CAP + 'px (' + ST.slice(1).map((v) => sw[v].hmax).join(' · ') + '), no token unfilled', sw);
       ok(!errs.length, 'D-114 · the clicks raised no error', errs.slice(0, 3)); }
     ok(!errs.length, 'D-098 · D-099 · the clicks raised no error', errs.slice(0, 3)); }
   await labp.close(); }

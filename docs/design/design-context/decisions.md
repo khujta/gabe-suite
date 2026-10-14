@@ -2034,3 +2034,53 @@ never under 12px. On POST /_e2e/seed: top to bottom draws 3 runs and 5 edges; sp
 to ANSWER, lit, the track through them. Swept across all 728 endings: 11699 nodes in top to bottom, 12215 in spine, 17209 in rail, every
 node a hover, none outside its canvas, none taller than 360px, no token unfilled. Seen at about 390px in both looks: the tallest of the
 three 267px (spine, DELETE /me's 429).
+
+## D-120 — The machine: the endpoint drawn in perspective, the ending its stop
+Date: 2026-10-14 · Input: his message of 2026-10-14.
+Decision, his: "check this file, which is an HTML file that we are creating for Archie … We use Anatomy, a tool that creates this kind
+of visualization. I would like to see if we can create this kind of visualization for the portrait section on the overview as a
+replacement or something to the side in the elements for the diagram section."
+Read as: "this file" = Archie's `docs/gabe/design/ui-reorg/blocks/explainers.html` (read only; Archie is another project). An eighth
+diagram style, picked in LAYOUT, that REPLACES the flat drawing — not one beside it: the portrait is about 390px wide and the diagram
+stays under 360px, so a second drawing has no room.
+Consequence: LAYOUT offers the diagram eight styles, "machine" last, flow still the default. The endpoint is a small machine seen
+from above at an angle: the caller at the left, a belt through five stations (EDGE a door, GATE a barrier, INPUT a hood, HANDLER a
+turntable, ANSWER the out tray) and a pit behind the handler for UNCAUGHT. The request, a blue puck, rides the belt to the stage that
+ends it; that stage lit in the ending's status colour, the stages after it pale, the answer arcing back to the caller with an arrow.
+Its words are the portrait's rows like every style's: each stage's name under it with the endpoint's other endings there (four a
+stage, then "+N more"), the pit's name and its pill on one line over it; the ending above its stage, a dotted pointer down to it; what
+comes in at the top; what it hands out and who proves it below. His kinds (D-118) take its nodes out like any style's.
+The projection is our own few lines (`_ae-mach.js`, `mcP`), not Anatomy's kit: the permission check refused to bring a third-party
+file into this repo. The kit is MIT, pure SVG math (wheresryan22/anatomy @ dbf697a); swapping it in is one function's change if he
+allows it.
+Chosen alone (his to correct, by seeing): the camera (76° around, 27° up); the shapes of the stations; the colours (the request blue,
+the stop its status colour, the rest grey); the pit's name and pill on one line, so the drawing never steps down under an ending drawn
+on the right; the drawing at its own 390px, centred in a wider portrait (the first full probe caught it grown to 367px at 414 wide).
+Not built: motion (Archie's riding dots), a second camera, the ending's check and place on the machine (left to the facts, as rail and
+lanes leave them).
+Proof: full probe 1111 passed · 0 failed. Swept across all 728 endings in the machine: the tallest 357px, none outside its canvas, no stage column spilling
+below the drawing. A new rule for every style, two nodes never over each other: 0 overlaps across 728 endings in each of the eight
+styles (the machine's first build had one: the pit's column under the ending drawn on the right). Seen at about 390px in both looks on
+one ending per stage.
+
+## D-121 — The lab's look, grouped: each portrait section on a card of its own
+Date: 2026-10-14 · Input: his message of 2026-10-14, with a picture of the Apple look's portrait.
+Decision, his: "We are not using the Apple view style in the end, but I would like to extract a couple of things from there. As you
+can see, for example, they are using background colors that highlight the content in each section. That allows every section to be
+grouped better visually instead of having a plain, huge section. I would like to do something like that, if possible, in our style."
+Read as: "not using it in the end" = the Apple look stops being a candidate for the default; its code stays, one click away (removing
+it is a separate small change, his to call). "a couple of things" = he named one, the section backgrounds; the others are his to name.
+"in our style" = the lab's font, mono heads and near-square corners kept; only the grouping taken.
+Consequence: the look offers three: lab, lab grouped, Apple style; lab grouped is the pick. D-110's names ("before", "after · Apple
+style") read as one pair, so with a third look they become "lab" and "Apple style". In lab grouped the record lies on the lab's darkest
+ground and each portrait section (the diagram, what it is, before, checks, gives, the answer it sends) sits on a card of the lab's
+panel colour, a line around it, 6px corners (Apple's are 12), 8px between cards. A section holding a table keeps the table inside its
+card, a line above it. The plain lab look is unchanged.
+Chosen alone (his to correct, by seeing): the two names changed; the card colour (the lab's own panel, not a new one), the darker ground under the cards, the
+6px corners, the 8px gap; lab grouped made the pick.
+Not built: Apple's other parts (its font, its blue, its rounded heads); the Apple look's removal.
+Proof: full probe 1112 passed · 0 failed. On GET /recipes's invalid token (401): a fresh page opens in lab grouped, each section a card rgb(24, 33, 54) at
+6px over rgb(12, 19, 34); plain lab has no card; Apple's cards rgb(28, 28, 30) at 12px. Seen in all three looks on that ending.
+By real clicks (the board's GET /recipes → the ending's tailor square → the head's "the look"): lab, then lab, grouped, the page
+following each; the machine on a grouped card, its pit's name on the card's own colour. The rename came after the full probe; the
+walk and the build check ran after it.
