@@ -2084,3 +2084,41 @@ Proof: full probe 1112 passed · 0 failed. On GET /recipes's invalid token (401)
 By real clicks (the board's GET /recipes → the ending's tailor square → the head's "the look"): lab, then lab, grouped, the page
 following each; the machine on a grouped card, its pit's name on the card's own colour. The rename came after the full probe; the
 walk and the build check ran after it.
+
+## D-122 — A cell's name on one line
+Date: 2026-10-15 · Input: his message of 2026-10-15, with a picture of an ending's Ways view (his config: about the ways in cells).
+Decision, his: "About the ways that reset, can we compress that a little bit because it's using two lines, and I would like to use it in
+just one line, as you can see in the image?"
+Read as: "the ways that reset" = the cell "ways that reach it" (dictated). "Compress" = the cell takes the room its name needs; the name
+is never wrapped and never cut. The rule belongs to the in-cells layout, so every section laid out in cells gets it.
+Consequence: in cells, a cell is at least as wide as its icon and its name on one line, and the line's room is shared out among the
+cells on it; a cell that does not fit goes to the next line and takes its width. On his 401: "ways that reach it" and "steps per way"
+side by side, "where" under them, its path on one line.
+Chosen alone (his to correct, by seeing): a name widens its cell rather than being cut with "…"; the narrowest cell stays 124px, as
+before.
+Proof: full probe 1113 passed · 1 failed — the failure the new D-123 check's own (it read the look's empty `"wg":null` as a stored pick); fixed, the D-122 · D-123 block run alone 2 passed · 0 failed. On his 401 and on POST /setup/complete, about the ways in cells by a real click: every cell's
+icon and name on one line (the longest, "steps every way shares"), none overflowing.
+
+## D-123 — The ways and their steps: each step once, the ways that take it beside it
+Date: 2026-10-15 · Input: the same message.
+Decision, his: "The relationship between the ways and the steps: are the steps related to the ways in some way? If so, we might need
+another column to say which way corresponds to which steps, or are they something completely separate? If they are related, we need to
+find an example where we have more than one way."
+Read as: related — a way IS its steps: the steps a request meets, in order, on one route to the ending. 713 of the 728 endings have one
+way; 14 have more (12 two, 2 three) and one has none. The view put a caption over each way and drew every step again under it, so
+POST /setup/complete's 200 (ways of 16, 18 and 20 steps, 15 shared) drew 54 rows.
+Consequence: where an ending has more than one way, LAYOUT gains "the ways drawn" under the ways' own layout, with three drawings. EACH
+STEP ONCE, ITS WAYS BESIDE (my pick; his column): every step once, in the order a request meets it, a number per way in its own slot,
+muted where every way takes the step, lit where the ways part (54 rows become 22, 7 lit). A LIST PER WAY: D-107's, kept. TOGETHER, THEN
+APART: the 12 steps every way takes before they part, once, then each way from there (30 rows). A step's card says which ways take it.
+One way draws as before, in all three.
+Chosen alone (his to correct, by seeing): the three drawings and my pick; numbers in slots, not colours; muted where shared, lit where
+they part; the column at the row's left; where two ways part, the earlier way's steps first; the control only where there is more than
+one way.
+Not built: naming a way by what parts it (POST /setup/complete's three are a replay, a setup already completed, and everything else)
+instead of a number; the diagram (D-114) still draws way 1 only.
+Proof: full probe 1113 passed · 1 failed — the failure the new D-123 check's own (it read the look's empty `"wg":null` as a stored pick); fixed, the D-122 · D-123 block run alone 2 passed · 0 failed. Measured by real clicks on POST /setup/complete's 200 (22 rows · 54 · 30) and GET
+/recipe-creation/gustify/stream's 422 (ways of 5 and 8: 8 rows, 3 lit, the three steps only way 2 takes); each way's steps, read back
+from each drawing, are the same in all three. By real clicks from a fresh page: the board's POST /setup/complete → the ending
+column's list, "200 · reply of 6 fields" → its tailor square → the portrait's Ways square → LAYOUT → "the ways drawn", my pick pressed.
+

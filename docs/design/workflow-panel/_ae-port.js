@@ -181,17 +181,50 @@
     if (t === "branch") return cdOneLine(xT(q[1])) + " · " + (q[2] ? R.taken : R.notTaken);
     if (t === "switch") return fill(XW.face.sw[xT(q[1])] || "{v}", { v: xT(q[5]) || W.unknown });
     return c.st + " · " + c.sg; }
+  /* ══ D-123 · HOW AN ENDING'S WAYS ARE DRAWN (his: "are the steps related to the ways in some way? If so, we might need another column to say which way corresponds to which
+     steps"). A way IS its steps, in the order a request meets them; 14 endings in 728 have more than one, and the ways share most steps (POST /setup/complete: 16 · 18 · 20, 15 shared).
+     Three drawings, his to pick in LAYOUT, my pick first: each step once with the ways that take it in a column beside it (the shared steps muted, where the ways part lit) ·
+     a list per way, every step again under each (D-107's) · the steps every way takes before they part once, then each way from there. One way draws as a list in all three. ══ */
+  var PWG = ["col", "list", "fork"];
+  var PWGICO = { col: '<circle cx="3.5" cy="6" r="1.1"/><circle cx="7" cy="6" r="1.1"/><circle cx="7" cy="12" r="1.1"/><circle cx="3.5" cy="18" r="1.1"/><circle cx="7" cy="18" r="1.1"/><path d="M11 6h10M11 12h10M11 18h10"/>',
+    list: '<path d="M3 4h6M5 7h15M5 10h15M3 14h6M5 17h15M5 20h15"/>', fork: '<path d="M12 3v8M12 11c0 3-6 3-6 6v4M12 11c0 3 6 3 6 6v4"/>' };
+  function pfWg(n) { return n > 1 ? pfLook("end", "way").wg || PWG[0] : "list"; }
+  /* the ways merged into one order: each step once, with the ways that take it (each way's steps stay in their order; where two ways part, the earlier way's steps first) */
+  function pfWayMerge(ch) { var sg = function (q) { return JSON.stringify(q); }, M = (ch[0] || []).map(function (q, j) { return { q: q, s: sg(q), w: [0], j: j }; });
+    for (var i = 1; i < ch.length; i++) { var X = ch[i].map(sg), m = M.length, n = X.length, T = [], a, e;
+      for (a = 0; a <= m; a++) { T.push([]); for (e = 0; e <= n; e++) T[a].push(0); }
+      for (a = m - 1; a >= 0; a--) for (e = n - 1; e >= 0; e--) T[a][e] = M[a].s === X[e] ? T[a + 1][e + 1] + 1 : Math.max(T[a + 1][e], T[a][e + 1]);
+      var out = []; a = 0; e = 0;
+      while (a < m || e < n) { if (a < m && e < n && M[a].s === X[e]) { M[a].w.push(i); out.push(M[a]); a++; e++; }
+        else if (a < m && (e >= n || T[a + 1][e] >= T[a][e + 1])) out.push(M[a++]);
+        else { out.push({ q: ch[i][e], s: X[e], w: [i], j: -1 }); e++; } }
+      M = out; }
+    return M; }
   function pfEndWay(b, c, it, S0, L) { b.classList.add("ptrec"); pfEndHd(b, "way"); var R = XW.region, T = W.terms.gate, Y = PF.way, F = PW.f, ch = c.paths.map(function (pid) { return pfWayCh(c, pid); }), n = ch.map(function (x) { return x.length; });
     var s1 = pfSec(b, "sum", Y.sum); pfRow(s1, "ways", "journey", String(ch.length), Y.ways); pfRow(s1, "steps", "layers", n.join(" · "), Y.steps);
     if (ch.length > 1) { var sg = function (q) { return JSON.stringify(q); }, all = ch[0].filter(function (q) { var x0 = sg(q); return ch.every(function (x) { return x.some(function (y) { return sg(y) === x0; }); }); }).length;
       pfRow(s1, "common", "link", fill(Y.commonV, { n: all, m: Math.min.apply(null, n) }), Y.common); }   /* the steps every way meets: what is left is where the ways part */
     pfRow(s1, "check", "shield", c.pred, F.check); pfRow(s1, "where", "file", c.at, F.where);
-    var s2 = pfSec(b, "ways", Y.sec, ch.length || null); s2.classList.add("ptsteps"); s2.setAttribute("data-seq", "");
+    var s2 = pfSec(b, "ways", Y.sec, ch.length || null), wg = pfWg(ch.length); s2.classList.add("ptsteps"); s2.setAttribute("data-seq", ""); s2.setAttribute("data-nw", String(ch.length)); s2.setAttribute("data-wg", pfLook("end", "way").wg || PWG[0]);
     if (!ch.length) s2.appendChild(el("p", "exhint", Y.none));
-    ch.forEach(function (x, i) { s2.appendChild(el("div", "ptwayhd", fill(Y.name, { i: i + 1, n: x.length })));
-      x.forEach(function (q, j) { var w = xWay(c, q), at = pfPlace(xT(q[4])), v = [pfStepWhat(c, it, q) || W.unknown]; if (at) v.push(el("span", "pfat", at));
-        var r = pfRow(s2, w.mk.replace("way-", ""), xSvg(w.sym, 14, w.col), v, fill(R.way[w.mk], { "switch": T["switch"], check: T.check, fork: T.fork }));
-        if (r && i === 0) r.setAttribute("data-mark", String(j)); }); }); }   /* the first way is the strip's: its steps hover their marks' cards (D-105) */
+    var hd = function (t, o) { s2.appendChild(el("div", "ptwayhd", fill(t, o))); };
+    var step = function (q, mk, wn) { var w = xWay(c, q), at = pfPlace(xT(q[4])), v = [pfStepWhat(c, it, q) || W.unknown]; if (at) v.push(el("span", "pfat", at));
+      var r = pfRow(s2, w.mk.replace("way-", ""), xSvg(w.sym, 14, w.col), v, fill(R.way[w.mk], { "switch": T["switch"], check: T.check, fork: T.fork }));
+      if (r && mk >= 0) r.setAttribute("data-mark", String(mk));   /* the first way is the strip's: its steps hover their marks' cards (D-105) */
+      if (r && wn) r.insertBefore(wn, r.firstChild); };
+    if (wg === "col") { var M = pfWayMerge(ch); hd(Y.colHd, { n: M.length, m: ch.length });
+      M.forEach(function (x) { var wn = el("span", "ptwn" + (x.w.length === ch.length ? " all" : "")); wn.setAttribute("aria-label", fill(Y.colOn, { w: x.w.map(function (i) { return i + 1; }).join(" · ") }));
+        ch.forEach(function (q, i) { wn.appendChild(el("b", x.w.indexOf(i) >= 0 ? null : "no", String(i + 1))); }); step(x.q, x.j, wn); }); }
+    else if (wg === "fork") { var P = 0; while (P < n[0] && ch.every(function (x) { return x.length > P && sg(x[P]) === sg(ch[0][P]); })) P++;
+      if (P) { hd(Y.together, { n: P }); ch[0].slice(0, P).forEach(function (q, j) { step(q, j); }); }
+      ch.forEach(function (x, i) { hd(!P ? Y.name : x.length > P ? Y.apart : Y.apart0, { i: i + 1, n: x.length - P }); x.slice(P).forEach(function (q, j) { step(q, i ? -1 : P + j); }); }); }
+    else ch.forEach(function (x, i) { hd(Y.name, { i: i + 1, n: x.length }); x.forEach(function (q, j) { step(q, i ? -1 : j); }); }); }
+  /* LAYOUT, under the ways' own layout, when an ending has more than one way: how they are drawn (D-123) */
+  function pfWgRow(d, k, v, blk) { var C = PF.ctl.wg, r = el("div", "ptdgk ptwgk"), h = el("span", "exprn"), o = el("div", "opts exforms ptdgl"), cur = d.node.getAttribute("data-wg");
+    r.setAttribute("data-ps", d.key); h.appendChild(xIco(PWGICO.col, 14)); h.appendChild(el("span", null, C.label)); r.appendChild(h); o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", C.label);
+    PWG.forEach(function (g) { var b = xAct("opt exo exi", PWGICO[g], "ptWg", { name: d.name, v: C.opts[g].name }, function () { pfPut(k, v, blk, function (T) { if (g === PWG[0]) delete T.wg; else T.wg = g; }); });
+      b.setAttribute("role", "radio"); b.setAttribute("data-pwg", d.key); b.setAttribute("data-v", g); b.setAttribute("aria-checked", cur === g ? "true" : "false"); if (g === PWG[0]) b.setAttribute("data-pick", "true"); o.appendChild(b); });
+    r.appendChild(o); return r; }
   /* ══ D-116 · WHAT GIVES SAYS THAT NO VIEW DID (his: "I am wondering … if these gives might go in answers or not. We might have the test section, the test that proves it, might go
      in Proof"). Gives is the answer said in sentences: seven lines in ten repeat the head, the contract row, the Answer's rows or the Proof. What it alone said moves to its view —
      the message where the head shows only the code, the answer sent as a stream, a header worked out as it answers, the screens that read it (the Answer); a test that only fits
@@ -297,7 +330,7 @@
     var A = function (x) { return Array.isArray(x) ? x.filter(function (q) { return typeof q === "string"; }) : []; },
       O = function (x, f) { var o = {}; if (x && typeof x === "object" && !Array.isArray(x)) Object.keys(x).forEach(function (q) { var y = f(x[q]); if (y != null) o[q] = y; }); return o; },
       In = function (L) { return function (x) { return L.indexOf(x) >= 0 ? x : null; }; };
-    return { order: A(T.order), off: A(T.off), rows: O(T.rows, A), roff: O(T.roff, A), form: O(T.form, In(PFORMS)), lay: O(T.lay, In(PLAYS)), hov: O(T.hov, function (x) { return x === 0 ? 0 : null; }), name: ((PF.names || {})[v] || []).indexOf(T.name) > 0 ? T.name : null }; }
+    return { order: A(T.order), off: A(T.off), rows: O(T.rows, A), roff: O(T.roff, A), form: O(T.form, In(PFORMS)), lay: O(T.lay, In(PLAYS)), hov: O(T.hov, function (x) { return x === 0 ? 0 : null; }), wg: PWG.indexOf(T.wg) > 0 ? T.wg : null, name: ((PF.names || {})[v] || []).indexOf(T.name) > 0 ? T.name : null }; }
   /* the remembered order over what this element has: a section or a row he has not placed keeps its place after the one it followed */
   function pfMerge(nat, saved) { var out = saved.filter(function (q, i) { return nat.indexOf(q) >= 0 && saved.indexOf(q) === i; });
     nat.forEach(function (q, i) { if (out.indexOf(q) >= 0) return; var j = i - 1; while (j >= 0 && out.indexOf(nat[j]) < 0) j--; out.splice(j < 0 ? 0 : out.indexOf(nat[j]) + 1, 0, q); }); return out; }
@@ -338,7 +371,7 @@
   function pfAt(z, e, skip) { return [].filter.call(z.querySelectorAll(".expc"), function (c) { if (c.getAttribute("data-row") === skip) return false; var r = c.getBoundingClientRect(); return e.clientX > r.left + r.width / 2 || e.clientY > r.bottom; }).length; }
   function pfCopy(k, v, D) { var C = PF.ctl, mine = JSON.stringify(XS.pt[k + ":" + v] || {}) !== "{}", on = D.secs.filter(function (d) { return !d.off; }), off = D.secs.filter(function (d) { return d.off; });
     return XW.copy.where + " · " + C.copy + " · " + XW.kinds[k].name + " · " + PF.v[v].name + (D.name ? " " + C.named + " " + D.name : "") + " · " + C.secs + " " + on.map(function (d) { var rs = d.rows.filter(function (x) { return !x.off; }), ro = d.rows.filter(function (x) { return x.off; });
-        return d.name + (d.kind === "lines" || rs.length ? " (" + C.lays[d.lay].name + ")" : "") + (rs.length ? ": " + rs.map(function (x) { return x.name + (x.form !== x.form0 ? " as " + C.forms[x.form].name : ""); }).join(", ") : "")
+        return d.name + (d.kind === "lines" || rs.length ? " (" + C.lays[d.lay].name + (d.node && d.node.hasAttribute("data-wg") ? ", " + C.wg.opts[d.node.getAttribute("data-wg")].name : "") + ")" : "") + (rs.length ? ": " + rs.map(function (x) { return x.name + (x.form !== x.form0 ? " as " + C.forms[x.form].name : ""); }).join(", ") : "")
           + (ro.length ? "; " + C.tray + " " + ro.map(function (x) { return x.name; }).join(", ") : ""); }).join(" → ")
       + " · " + C.tray + " " + (off.map(function (d) { return d.name; }).join(", ") || "—")
       + (function () { var h = []; D.secs.forEach(function (d) { if (d.hov === false) h.push(d.name); d.rows.forEach(function (x) { if (x.hov === false) h.push(x.name); }); }); return h.length ? " · " + C.hov + " " + h.join(", ") : ""; })()
@@ -410,7 +443,7 @@
       o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", d.name);
       (d.kind === "lines" ? PLAYS.slice(0, 2) : PLAYS).filter(function (L0) { return pfLayOk(L0, d); }).forEach(function (L0) { var b = xAct("opt exo exi", PLICO[L0] || (L0 === "cells" ? XICON.lay.wrap : XICON.card[L0 === "beside" ? "cols" : "rows"]), PDIAG.indexOf(L0) >= 0 ? "ptSty" : "ptLay", { name: d.name, v: C.lays[L0].name }, function () { pfPut(k, v, blk, function (T) { T.lay[d.key] = L0; }); });
         b.setAttribute("role", "radio"); b.setAttribute("data-play", d.key); b.setAttribute("data-v", L0); b.setAttribute("aria-checked", d.lay === L0 ? "true" : "false"); if (d.lay0 === L0) b.setAttribute("data-pick", "true"); o.appendChild(b); });
-      r.appendChild(o); pl.appendChild(r); if (d.node.classList.contains("ptdiag")) pl.appendChild(dgShow(d, k, v, blk)); });
+      r.appendChild(o); pl.appendChild(r); if (d.node.classList.contains("ptdiag")) pl.appendChild(dgShow(d, k, v, blk)); if (+d.node.getAttribute("data-nw") > 1) pl.appendChild(pfWgRow(d, k, v, blk)); });
     if (!anyL) pl.appendChild(el("p", "exhint", C.noLay));
     show();
     var cp = el("div", "excp"), code = el("code", "exptline", pfCopy(k, v, D)), said = el("span", "said"); code.hidden = true;   /* the line is not shown — the button copies it whole (L-36); its own class names, so nothing reading the card's controls finds these */
@@ -496,11 +529,12 @@
     var fp = PF.fp || {}, lk = n.getAttribute("data-lk"), ln = lk == null ? null : (fp.ln || {})[lk] || (fp.lnsec || {})[(sec && sec.getAttribute("data-ps") || "").replace(/-\d+$/, "")];   /* D-115: a line's own, else its section's */
     var pl = (fp[k] || {})[q] || ln || ((XW.parts[k] || {})[n.getAttribute("data-prp")] || {}).plain; pfAdd(Sh, pl); pfAdd(Sh, T(lab));   /* nor what the card's own line and name say */
     var M = pfMore(S0.part, Sh), dw = n.getAttribute("data-dgw"), dl = dw && !pfSaid(Sh, dw) ? cdLine("dgw", "doc", dw) : null;   /* D-114: a diagram node cuts its words; the whole is its card's */
-    if (dl) while (M[0].length + M[1].length >= PFMORE) (M[1].length ? M[1] : M[0]).pop();
+    var wn = n.querySelector(":scope > .ptwn"), wl = wn ? cdLine("ways", "journey", wn.getAttribute("aria-label")) : null;   /* D-123: a step drawn once says which ways take it */
+    while ((dl ? 1 : 0) + (wl ? 1 : 0) + M[0].length + M[1].length > PFMORE && M[0].length + M[1].length) (M[1].length ? M[1] : M[0]).pop();
     var g = n.querySelector(".rci svg") || n.querySelector(".c-f svg") || (n.tagName.toLowerCase() === "svg" ? null : n.querySelector("svg")) || M[3];
     var F = { name: T(lab) || M[2] || T(fn) || T(n).slice(0, 60) || W.unknown, kind: sn && sn.length <= 24 ? sn : XW.kinds[k].name, ident: [], chips: [], count: null, marks: [], joins: [], facts: M[1], foot: null, countIcon: "layers" };
     F.glyph = g ? g.cloneNode(true) : cdSvg("doc", null, 16); F.glyph.setAttribute("width", 16); F.glyph.setAttribute("height", 16);
-    if (pl) F.ident.push(cdLine("plain", "info", pl)); if (dl) F.ident.push(dl);
+    if (pl) F.ident.push(cdLine("plain", "info", pl)); if (dl) F.ident.push(dl); if (wl) F.ident.push(wl);
     F.ident = F.ident.concat(M[0]); return F; };
   /* ══ D-107 · A VIEW'S SQUARE HOVERS A CARD (his: "The hover format for the buttons that allow us to change the different views in the portrait section should be the same as
      the hover format we have for everything else inside the sections" · "any text … If it's related to any of the options in place, it should be on the hover, not there

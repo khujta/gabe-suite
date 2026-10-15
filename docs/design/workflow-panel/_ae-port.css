@@ -175,11 +175,20 @@
 #sec-ex .expf .ptwayhd { margin: 10px 0 2px; font: 700 12px/1.3 var(--font-mono); color: var(--muted); }
 #sec-ex .expf .exptsec > .ptsec + .ptwayhd { margin-top: 4px; }
 #sec-ex .expf .rcrow .v .pfat { margin-left: auto; color: var(--muted); }
-#sec-ex .expf .exptsec[data-lay="cells"] { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 4px; align-content: start; }
-#sec-ex .expf .exptsec[data-lay="cells"] > :not(.rcrow) { grid-column: 1 / -1; }
-#sec-ex .expf .exptsec[data-lay="cells"] > .rcrow { border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 4px; padding: 3px 6px; min-width: 0; flex-wrap: wrap; row-gap: 2px; }
-#sec-ex .expf .exptsec[data-lay="cells"] > .rcrow > .k { width: auto; flex: 1 1 auto; min-width: 0; }
-#sec-ex .expf .exptsec[data-lay="cells"] > .rcrow[data-pf="ilv"] > .v, #sec-ex .expf .exptsec[data-lay="cells"] > .rcrow[data-pf="lv"] > .v { flex: 1 0 100%; }   /* a cell is narrow: its value under its name, never squeezed beside it */
+/* D-122: a cell's name on one line (his: "can we compress that a little bit because it's using two lines, and I would like to use it in just one line"): a cell is at least as wide
+   as its icon and its name, the line's room shared out; a cell that does not fit goes to the next line, where it takes the width */
+#sec-ex .expf .exptsec[data-lay="cells"] { display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
+#sec-ex .expf .exptsec[data-lay="cells"] > :not(.rcrow) { flex: 1 0 100%; }
+#sec-ex .expf .exptsec[data-lay="cells"] > .rcrow { flex: 1 1 124px; display: grid; grid-template-columns: auto 1fr; align-items: center; align-content: start; column-gap: 8px; row-gap: 2px;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 4px; padding: 3px 6px; box-sizing: border-box; }
+#sec-ex .expf .exptsec[data-lay="cells"] > .rcrow > .k { width: auto; white-space: nowrap; }
+#sec-ex .expf .exptsec[data-lay="cells"] > .rcrow:not([data-pf="iv"]) > .v, #sec-ex .expf .exptsec[data-lay="cells"] > .rcrow > .ptwn { grid-column: 1 / -1; }   /* a cell is narrow: its value under its name, never squeezed beside it */
+/* D-123: beside each step, the ways that take it — a number each, in its own place down the column; muted where every way takes the step, lit where the ways part */
+#sec-ex .expf .ptwn { display: inline-flex; flex: none; gap: 2px; }
+#sec-ex .expf .ptwn > b { min-width: 15px; padding: 0 2px; box-sizing: border-box; border-radius: 3px; text-align: center; font: 700 12px/16px var(--font-mono); color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+#sec-ex .expf .ptwn.all > b { color: var(--muted); background: none; }
+#sec-ex .expf .ptwn > b.no { visibility: hidden; }
+#sec-ex .expctl .ptwgk { margin-top: 2px; }
 #sec-ex .expctl .ptname { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
 #sec-ex .expctl .ptname .exprn { font: 700 12px/1.3 var(--font-mono); color: var(--muted); }
 /* D-108: a field's card with nothing past its own line ends on that line, not on an empty rule */
