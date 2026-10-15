@@ -2122,3 +2122,33 @@ Proof: full probe 1113 passed · 1 failed — the failure the new D-123 check's 
 from each drawing, are the same in all three. By real clicks from a fresh page: the board's POST /setup/complete → the ending
 column's list, "200 · reply of 6 fields" → its tailor square → the portrait's Ways square → LAYOUT → "the ways drawn", my pick pressed.
 
+
+## D-124 — The ways as lanes: a lane per way, its steps as icons
+Date: 2026-10-15 · Input: his message of 2026-10-15, on D-123's drawings.
+Decision, his: "This dynamic layout for endpoints that have more than one way into them is not ideal. Could we also find a
+representation like when we show the different steps, where we group them and transpose them only as icons with color in a different
+dimension? We show them as rows instead of columns, and we can clearly see the routing between the different ways or paths of the
+endpoints."
+Read as: "like when we show the different steps" = the element's strip of marks, each step one coloured icon. "Transpose … rows instead
+of columns" = each way a row running left to right, its steps along it, the words of each step moved to its hover. "Group them" = the
+steps the ways take together drawn once, over the rows of those ways. "The routing" = where the rows run together, part and rejoin
+must show at a glance.
+Consequence: a fourth drawing, A LANE PER WAY, ITS STEPS AS ICONS, becomes my pick in "the ways drawn" (D-123's three stay, one click
+away). Each way is a lane, its number at its left; each step is the strip's own icon in its kind's colour (a check that passes pale, as
+the strip draws it), once, in the order a request meets it. A run of steps the same ways take is ONE box spanning those ways' lanes; a
+lane's line runs behind, from its first box to its last. On POST /setup/complete's 200: 22 steps in six boxes — 12 all three ways take,
+then way 1's replay fork, 2 steps ways 2 and 3 share, way 2's fork, way 3's three, then 3 all take again. A step's card says its words
+and which ways take it (way 1's steps keep their marks' cards, D-105, which say the step). Each kind's eye reaches the lanes (the passing
+checks hidden leave 9 of 22); a step's form and the names' layout are the other drawings', so SHOW and LAYOUT leave them out while the
+lanes are drawn.
+Chosen alone (his to correct, by seeing): the lanes made my pick; the box per run, not a connector per step; boxes the ways take apart
+lit in the accent, shared ones plain; the lane number as a chip, with no hover of its own; the icons shrink to fit (the feed's longest,
+relief-accept's 25 · 25, at 11px) rather than wrap; the caption "{n} steps · a lane per way".
+Not built: a lane named by what parts it instead of a number; the diagram (D-114) drawing every way.
+Proof: full probe 1116 passed · 0 failed (the run before stopped on an older hover check that looked for way 1's step as a row of its
+own; re-pinned to find it in a box, the portrait checks alone 16 passed · 0 failed, then the full run). The D-124 check, made to fail
+twice on purpose (the lines cut one box short; the boxes one lane short), fails both times. Measured by real clicks on POST
+/setup/complete's 200 (3 lanes, 22 steps, 6 boxes, 4 lit; the icons 12px) and on relief-accept's 200 (25 · 25 steps, 26 drawn once,
+11px), both inside the portrait; each way read back from the lanes gives the same steps, in the same order, as the column, the list and
+the fork. By real clicks from a fresh page: the board's POST /setup/complete → the ending column's list, "200 · reply of 6 fields" → its
+tailor square → the portrait's Ways square — the lanes drawn on opening → LAYOUT → "the ways drawn", the lanes pressed and my pick.

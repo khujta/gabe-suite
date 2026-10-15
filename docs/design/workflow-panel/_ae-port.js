@@ -183,10 +183,10 @@
     return c.st + " · " + c.sg; }
   /* ══ D-123 · HOW AN ENDING'S WAYS ARE DRAWN (his: "are the steps related to the ways in some way? If so, we might need another column to say which way corresponds to which
      steps"). A way IS its steps, in the order a request meets them; 14 endings in 728 have more than one, and the ways share most steps (POST /setup/complete: 16 · 18 · 20, 15 shared).
-     Three drawings, his to pick in LAYOUT, my pick first: each step once with the ways that take it in a column beside it (the shared steps muted, where the ways part lit) ·
+     Three drawings (D-124 adds the lanes, now my pick), his to pick in LAYOUT: each step once with the ways that take it in a column beside it (the shared steps muted, where the ways part lit) ·
      a list per way, every step again under each (D-107's) · the steps every way takes before they part once, then each way from there. One way draws as a list in all three. ══ */
-  var PWG = ["col", "list", "fork"];
-  var PWGICO = { col: '<circle cx="3.5" cy="6" r="1.1"/><circle cx="7" cy="6" r="1.1"/><circle cx="7" cy="12" r="1.1"/><circle cx="3.5" cy="18" r="1.1"/><circle cx="7" cy="18" r="1.1"/><path d="M11 6h10M11 12h10M11 18h10"/>',
+  var PWG = ["route", "col", "list", "fork"];
+  var PWGICO = { route: '<path d="M2 6h20M2 12h20M2 18h20"/><rect x="5" y="3.5" width="5" height="17" rx="1.5"/><rect x="14" y="9.5" width="5" height="11" rx="1.5"/>', col: '<circle cx="3.5" cy="6" r="1.1"/><circle cx="7" cy="6" r="1.1"/><circle cx="7" cy="12" r="1.1"/><circle cx="3.5" cy="18" r="1.1"/><circle cx="7" cy="18" r="1.1"/><path d="M11 6h10M11 12h10M11 18h10"/>',
     list: '<path d="M3 4h6M5 7h15M5 10h15M3 14h6M5 17h15M5 20h15"/>', fork: '<path d="M12 3v8M12 11c0 3-6 3-6 6v4M12 11c0 3 6 3 6 6v4"/>' };
   function pfWg(n) { return n > 1 ? pfLook("end", "way").wg || PWG[0] : "list"; }
   /* the ways merged into one order: each step once, with the ways that take it (each way's steps stay in their order; where two ways part, the earlier way's steps first) */
@@ -212,16 +212,38 @@
       var r = pfRow(s2, w.mk.replace("way-", ""), xSvg(w.sym, 14, w.col), v, fill(R.way[w.mk], { "switch": T["switch"], check: T.check, fork: T.fork }));
       if (r && mk >= 0) r.setAttribute("data-mark", String(mk));   /* the first way is the strip's: its steps hover their marks' cards (D-105) */
       if (r && wn) r.insertBefore(wn, r.firstChild); };
-    if (wg === "col") { var M = pfWayMerge(ch); hd(Y.colHd, { n: M.length, m: ch.length });
+    if (wg === "route") pfWayLanes(s2, c, it, ch, hd);
+    else if (wg === "col") { var M = pfWayMerge(ch); hd(Y.colHd, { n: M.length, m: ch.length });
       M.forEach(function (x) { var wn = el("span", "ptwn" + (x.w.length === ch.length ? " all" : "")); wn.setAttribute("aria-label", fill(Y.colOn, { w: x.w.map(function (i) { return i + 1; }).join(" · ") }));
         ch.forEach(function (q, i) { wn.appendChild(el("b", x.w.indexOf(i) >= 0 ? null : "no", String(i + 1))); }); step(x.q, x.j, wn); }); }
     else if (wg === "fork") { var P = 0; while (P < n[0] && ch.every(function (x) { return x.length > P && sg(x[P]) === sg(ch[0][P]); })) P++;
       if (P) { hd(Y.together, { n: P }); ch[0].slice(0, P).forEach(function (q, j) { step(q, j); }); }
       ch.forEach(function (x, i) { hd(!P ? Y.name : x.length > P ? Y.apart : Y.apart0, { i: i + 1, n: x.length - P }); x.slice(P).forEach(function (q, j) { step(q, i ? -1 : P + j); }); }); }
     else ch.forEach(function (x, i) { hd(Y.name, { i: i + 1, n: x.length }); x.forEach(function (q, j) { step(q, i ? -1 : j); }); }); }
+  /* ══ D-124 · THE WAYS AS LANES (his: "Could we also find a representation like when we show the different steps, where we group them and transpose them only as icons with
+     color in a different dimension? We show them as rows instead of columns, and we can clearly see the routing between the different ways"): a lane per way, its steps as the
+     strip's icons in their colours (a check that passes pale, as the strip draws it), in the merged order; a run of steps the same ways take is ONE box across their lanes, so the
+     ways run together, part and rejoin where the boxes do. A lane's line runs from its first box to its last, behind the others. A step's words are its card's (data-dgw). ══ */
+  function pfWayLanes(s2, c, it, ch, hd) { var R = XW.region, T = W.terms.gate, Y = PF.way, M = pfWayMerge(ch), rt = el("div", "ptrt"), lw = el("span", "ptrtw"), runs = [], a = {}, z = {};
+    hd(Y.rtHd, { m: ch.length, n: M.length }); rt.style.setProperty("--rt-n", String(ch.length));
+    ch.forEach(function (x, i) { var bw = el("b", null, String(i + 1)); bw.setAttribute("aria-label", fill(Y.rtWay, { i: i + 1, n: x.length })); lw.appendChild(bw); }); rt.appendChild(lw);
+    M.forEach(function (x) { var key = x.w.join(","), L = runs[runs.length - 1]; if (L && L.key === key) L.xs.push(x); else runs.push({ key: key, w: x.w, xs: [x] }); });
+    runs.forEach(function (u, ri) { u.w.forEach(function (i) { if (a[i] == null) a[i] = ri; z[i] = ri; }); });
+    runs.forEach(function (u, ri) { var sg = el("div", "ptrts"), bks = [];
+      ch.forEach(function (x, i) { if (a[i] == null || ri < a[i] || ri > z[i]) return; var ln = el("i", "ptrtl"); ln.style.setProperty("--r", String(i)); ln.setAttribute("data-e", (ri === a[i] ? "s " : "") + (ri === z[i] ? "e" : "")); sg.appendChild(ln); });
+      u.w.forEach(function (i) { var L = bks[bks.length - 1]; if (L && L[1] === i - 1) L[1] = i; else bks.push([i, i]); });   /* the lanes a box spans; ways that are not side by side get a box each */
+      bks.forEach(function (bk, bi) { var g = el("div", "ptrtg" + (u.w.length === ch.length ? " all" : "")); g.style.gridRow = (bk[0] + 1) + " / " + (bk[1] + 2);
+        u.xs.forEach(function (x) { var w = xWay(c, x.q), at = pfPlace(xT(x.q[4])), wd = pfStepWhat(c, it, x.q) || W.unknown, lb = fill(R.way[w.mk], { "switch": T["switch"], check: T.check, fork: T.fork });
+          var r = el("div", "rcrow ptrn" + (/expass/.test(w.cls) ? " expass" : "")), i0 = el("span", "rci"); r.setAttribute("data-row", w.mk.replace("way-", "")); r.setAttribute("data-pfn", lb);
+          if (x.j < 0 || bi) r.setAttribute("data-dgw", wd + (at ? " · " + at : "")); r.setAttribute("data-wn", fill(Y.colOn, { w: x.w.map(function (i) { return i + 1; }).join(" · ") })); r.setAttribute("role", "img"); r.setAttribute("aria-label", lb + ": " + wd);
+          if (x.j >= 0 && !bi) r.setAttribute("data-mark", String(x.j));   /* the first way is the strip's: its steps hover their marks' cards (D-105), which say the step; a step only the other ways take says its own words */
+          i0.appendChild(xSvg(w.sym, 12, w.col)); r.appendChild(i0); g.appendChild(r); });
+        sg.appendChild(g); });
+      rt.appendChild(sg); });
+    s2.appendChild(rt); }
   /* LAYOUT, under the ways' own layout, when an ending has more than one way: how they are drawn (D-123) */
   function pfWgRow(d, k, v, blk) { var C = PF.ctl.wg, r = el("div", "ptdgk ptwgk"), h = el("span", "exprn"), o = el("div", "opts exforms ptdgl"), cur = d.node.getAttribute("data-wg");
-    r.setAttribute("data-ps", d.key); h.appendChild(xIco(PWGICO.col, 14)); h.appendChild(el("span", null, C.label)); r.appendChild(h); o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", C.label);
+    r.setAttribute("data-ps", d.key); h.appendChild(xIco(PWGICO[PWG[0]], 14)); h.appendChild(el("span", null, C.label)); r.appendChild(h); o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", C.label);
     PWG.forEach(function (g) { var b = xAct("opt exo exi", PWGICO[g], "ptWg", { name: d.name, v: C.opts[g].name }, function () { pfPut(k, v, blk, function (T) { if (g === PWG[0]) delete T.wg; else T.wg = g; }); });
       b.setAttribute("role", "radio"); b.setAttribute("data-pwg", d.key); b.setAttribute("data-v", g); b.setAttribute("aria-checked", cur === g ? "true" : "false"); if (g === PWG[0]) b.setAttribute("data-pick", "true"); o.appendChild(b); });
     r.appendChild(o); return r; }
@@ -341,7 +363,7 @@
       if (C.contains("exptsec")) { secs.push(n); last = n; return; }
       if (last && C.contains("ptsec")) last.appendChild(n); });   /* a caption under a table ("and n more") stays with it */
     return secs; }
-  function pfRowsOf(s) { var dg = s.classList.contains("ptdiag"), g = {}, ks = []; [].forEach.call(dg ? s.querySelectorAll(".rcrow:not(.dgc)") : s.children, function (r) {   /* D-114: a diagram's nodes sit in its zones */ if (!r.classList.contains("rcrow")) return; var q = (dg && r.getAttribute("data-dgk")) || r.getAttribute("data-row") || "row"; if (!g[q]) { g[q] = []; ks.push(q); } g[q].push(r); }); if (dg) ks = dgOrder(ks); return { g: g, ks: ks }; }   /* D-118: a diagram's rows are its KINDS (data-dgk), in one fixed order in every style */
+  function pfRowsOf(s) { var dg = s.classList.contains("ptdiag"), g = {}, ks = []; [].forEach.call(dg ? s.querySelectorAll(".rcrow:not(.dgc)") : s.querySelector(":scope > .ptrt") ? s.querySelectorAll(".ptrn") : s.children, function (r) {   /* D-124: the lanes' steps are the ways' rows, each kind's eye theirs */   /* D-114: a diagram's nodes sit in its zones */ if (!r.classList.contains("rcrow")) return; var q = (dg && r.getAttribute("data-dgk")) || r.getAttribute("data-row") || "row"; if (!g[q]) { g[q] = []; ks.push(q); } g[q].push(r); }); if (dg) ks = dgOrder(ks); return { g: g, ks: ks }; }   /* D-118: a diagram's rows are its KINDS (data-dgk), in one fixed order in every style */
   function pfRowName(q, rs) { if (PF.ctl.rows[q]) return PF.ctl.rows[q]; var t = rs.map(function (r) { var x = r.querySelector(".k"); return x ? x.textContent.trim() : ""; });
     return t[0] && t.every(function (x) { return x === t[0]; }) ? t[0] : PF.r[q] || q; }
   function pfTailor(b, k, v) { var T = pfLook(k, v), secs = pfUnits(b), by = {}, nat = [], D = { k: k, v: v, secs: [], name: T.name };
@@ -353,7 +375,7 @@
       if (R.ks.length) { var rs0 = [].filter.call(s.children, function (x) { return x.classList.contains("rcrow"); }), at = rs0.length ? rs0[rs0.length - 1].nextSibling : null, roff = T.roff[q] || [];
         pfMerge(R.ks, T.rows[q] || []).forEach(function (rq) { var rs = R.g[rq], ro = roff.indexOf(rq) >= 0, f0 = rs[0].getAttribute("data-pf0") || PFORMS[0], f = T.form[q + "/" + rq] || f0, ic = rs[0].querySelector(".rci svg");
           d.rows.push({ key: rq, name: pfRowName(rq, rs), icon: (s.classList.contains("ptdiag") && dgIcon(rq)) || (ic ? ic.cloneNode(true) : null), off: ro, form: f, form0: f0, nodes: rs });
-          rs.forEach(function (r) { if (d.seq) { if (ro) r.remove(); else r.setAttribute("data-pf", f); return; } r.remove(); if (!ro) { r.setAttribute("data-pf", f); s.insertBefore(r, at); } }); }); }
+          rs.forEach(function (r) { if (d.seq) { if (ro) r.remove(); else if (!r.classList.contains("ptrn")) r.setAttribute("data-pf", f); return; }   /* a lane's step is its icon in every form */ r.remove(); if (!ro) { r.setAttribute("data-pf", f); s.insertBefore(r, at); } }); }); }
       s.setAttribute("data-lay", d.lay); if (s.classList.contains("ptdiag")) [].forEach.call(s.querySelectorAll(".dgcv"), dgSettle); D.secs.push(d); if (off) s.remove(); else b.appendChild(s); });
     return D; }
   /* the frame and its controls drawn again together, after a view or a control changed */
@@ -371,7 +393,8 @@
   function pfAt(z, e, skip) { return [].filter.call(z.querySelectorAll(".expc"), function (c) { if (c.getAttribute("data-row") === skip) return false; var r = c.getBoundingClientRect(); return e.clientX > r.left + r.width / 2 || e.clientY > r.bottom; }).length; }
   function pfCopy(k, v, D) { var C = PF.ctl, mine = JSON.stringify(XS.pt[k + ":" + v] || {}) !== "{}", on = D.secs.filter(function (d) { return !d.off; }), off = D.secs.filter(function (d) { return d.off; });
     return XW.copy.where + " · " + C.copy + " · " + XW.kinds[k].name + " · " + PF.v[v].name + (D.name ? " " + C.named + " " + D.name : "") + " · " + C.secs + " " + on.map(function (d) { var rs = d.rows.filter(function (x) { return !x.off; }), ro = d.rows.filter(function (x) { return x.off; });
-        return d.name + (d.kind === "lines" || rs.length ? " (" + C.lays[d.lay].name + (d.node && d.node.hasAttribute("data-wg") ? ", " + C.wg.opts[d.node.getAttribute("data-wg")].name : "") + ")" : "") + (rs.length ? ": " + rs.map(function (x) { return x.name + (x.form !== x.form0 ? " as " + C.forms[x.form].name : ""); }).join(", ") : "")
+        var wg = d.node && +d.node.getAttribute("data-nw") > 1 ? C.wg.opts[d.node.getAttribute("data-wg")].name : null, rt = d.node && d.node.querySelector(".ptrt");   /* one way is a list in every drawing; the lanes, icons with no form */
+        return d.name + (rt ? " (" + wg + ")" : d.kind === "lines" || rs.length ? " (" + C.lays[d.lay].name + (wg ? ", " + wg : "") + ")" : "") + (rs.length && !rt ? ": " + rs.map(function (x) { return x.name + (x.form !== x.form0 ? " as " + C.forms[x.form].name : ""); }).join(", ") : "")
           + (ro.length ? "; " + C.tray + " " + ro.map(function (x) { return x.name; }).join(", ") : ""); }).join(" → ")
       + " · " + C.tray + " " + (off.map(function (d) { return d.name; }).join(", ") || "—")
       + (function () { var h = []; D.secs.forEach(function (d) { if (d.hov === false) h.push(d.name); d.rows.forEach(function (x) { if (x.hov === false) h.push(x.name); }); }); return h.length ? " · " + C.hov + " " + h.join(", ") : ""; })()
@@ -429,7 +452,7 @@
     var sb = el("div", "ptsbin"); sb.appendChild(el("span", "dzl", C.tray)); sb.appendChild(sbin); po.appendChild(list); po.appendChild(sb);
     /* SHOW: what each drawn row shows — its icon, its label, its value, or less */
     var ps = pane("show"), anyR = false;
-    D.secs.forEach(function (d) { var rs = d.rows.filter(function (x) { return !x.off; }); if (d.off || !rs.length || d.node.classList.contains("ptdiag")) return; anyR = true;   /* D-114: a node's look is its style's */ ps.appendChild(el("h5", "exsh2 ptsh", d.name));
+    D.secs.forEach(function (d) { var rs = d.rows.filter(function (x) { return !x.off; }); if (d.off || !rs.length || d.node.classList.contains("ptdiag") || d.node.querySelector(".ptrt")) return; anyR = true;   /* D-114: a node's look is its style's */ ps.appendChild(el("h5", "exsh2 ptsh", d.name));
       rs.forEach(function (rw) { var r = el("div", "expr"), h = el("span", "exprn"), o = el("div", "opts exforms"); r.setAttribute("data-ps", d.key); r.setAttribute("data-row", rw.key);
         if (rw.icon) h.appendChild(rw.icon.cloneNode(true)); h.appendChild(el("span", null, rw.name)); r.appendChild(h); o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", rw.name);
         PFORMS.forEach(function (fm) { var b = xAct("opt exo exi", PICON[fm], "ptForm", { name: rw.name, v: C.forms[fm].name }, function () { pfPut(k, v, blk, function (T) { T.form[d.key + "/" + rw.key] = fm; }); });
@@ -438,7 +461,8 @@
     if (!anyR) ps.appendChild(el("p", "exhint", C.noRows));
     /* LAYOUT: per section that names its rows or its lines, the names beside or above */
     var pl = pane("layout"), anyL = false;
-    D.secs.forEach(function (d) { if (d.off || !(d.kind === "lines" || d.node.classList.contains("ptdiag") || d.rows.some(function (x) { return !x.off; }))) return; anyL = true;   /* D-118: the diagram keeps its row (and its glyphs) with every kind taken out */
+    D.secs.forEach(function (d) { var wy = +d.node.getAttribute("data-nw") > 1, nm = !d.node.querySelector(".ptrt") && (d.kind === "lines" || d.node.classList.contains("ptdiag") || d.rows.some(function (x) { return !x.off; })); if (d.off || !(nm || wy)) return; anyL = true;   /* D-118: the diagram keeps its row (and its glyphs) with every kind taken out */
+      if (!nm) { pl.appendChild(pfWgRow(d, k, v, blk)); return; }   /* D-124: the lanes' icons have no names to lay out; the switch that draws them stays */
       var r = el("div", "expr"), h = el("span", "exprn"), o = el("div", "opts exforms"); r.setAttribute("data-ps", d.key); h.appendChild(pfSecIco(d)); h.appendChild(el("span", null, d.name)); r.appendChild(h);
       o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", d.name);
       (d.kind === "lines" ? PLAYS.slice(0, 2) : PLAYS).filter(function (L0) { return pfLayOk(L0, d); }).forEach(function (L0) { var b = xAct("opt exo exi", PLICO[L0] || (L0 === "cells" ? XICON.lay.wrap : XICON.card[L0 === "beside" ? "cols" : "rows"]), PDIAG.indexOf(L0) >= 0 ? "ptSty" : "ptLay", { name: d.name, v: C.lays[L0].name }, function () { pfPut(k, v, blk, function (T) { T.lay[d.key] = L0; }); });
@@ -527,12 +551,12 @@
   CDSPEC.ptfld = function (S0) { var n = S0.pn, k = S0.bk, Sh = pfShown(n.closest(".expf")), q = pfFieldKey(n), sec = n.closest(".rctab, .exptsec"), lab = n.querySelector(":scope > .k");
     var T = function (x) { return x ? x.textContent.replace(/\s+/g, " ").trim() : ""; }, sn = sec ? (sec.getAttribute("data-pn") || "").trim() : "", fn = n.querySelector(".fn");
     var fp = PF.fp || {}, lk = n.getAttribute("data-lk"), ln = lk == null ? null : (fp.ln || {})[lk] || (fp.lnsec || {})[(sec && sec.getAttribute("data-ps") || "").replace(/-\d+$/, "")];   /* D-115: a line's own, else its section's */
-    var pl = (fp[k] || {})[q] || ln || ((XW.parts[k] || {})[n.getAttribute("data-prp")] || {}).plain; pfAdd(Sh, pl); pfAdd(Sh, T(lab));   /* nor what the card's own line and name say */
+    var pl = (fp[k] || {})[q] || ln || ((XW.parts[k] || {})[n.getAttribute("data-prp")] || {}).plain; pfAdd(Sh, pl); pfAdd(Sh, T(lab) || n.getAttribute("data-pfn"));   /* nor what the card's own line and name say */
     var M = pfMore(S0.part, Sh), dw = n.getAttribute("data-dgw"), dl = dw && !pfSaid(Sh, dw) ? cdLine("dgw", "doc", dw) : null;   /* D-114: a diagram node cuts its words; the whole is its card's */
-    var wn = n.querySelector(":scope > .ptwn"), wl = wn ? cdLine("ways", "journey", wn.getAttribute("aria-label")) : null;   /* D-123: a step drawn once says which ways take it */
+    var wn = n.querySelector(":scope > .ptwn"), wa = wn ? wn.getAttribute("aria-label") : n.getAttribute("data-wn"), wl = wa ? cdLine("ways", "journey", wa) : null;   /* D-123: a step drawn once says which ways take it (D-124: a lane's step, by its attribute) */
     while ((dl ? 1 : 0) + (wl ? 1 : 0) + M[0].length + M[1].length > PFMORE && M[0].length + M[1].length) (M[1].length ? M[1] : M[0]).pop();
     var g = n.querySelector(".rci svg") || n.querySelector(".c-f svg") || (n.tagName.toLowerCase() === "svg" ? null : n.querySelector("svg")) || M[3];
-    var F = { name: T(lab) || M[2] || T(fn) || T(n).slice(0, 60) || W.unknown, kind: sn && sn.length <= 24 ? sn : XW.kinds[k].name, ident: [], chips: [], count: null, marks: [], joins: [], facts: M[1], foot: null, countIcon: "layers" };
+    var F = { name: T(lab) || n.getAttribute("data-pfn") || M[2] || T(fn) || T(n).slice(0, 60) || W.unknown, kind: sn && sn.length <= 24 ? sn : XW.kinds[k].name, ident: [], chips: [], count: null, marks: [], joins: [], facts: M[1], foot: null, countIcon: "layers" };
     F.glyph = g ? g.cloneNode(true) : cdSvg("doc", null, 16); F.glyph.setAttribute("width", 16); F.glyph.setAttribute("height", 16);
     if (pl) F.ident.push(cdLine("plain", "info", pl)); if (dl) F.ident.push(dl); if (wl) F.ident.push(wl);
     F.ident = F.ident.concat(M[0]); return F; };
