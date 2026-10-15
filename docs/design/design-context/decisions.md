@@ -2152,3 +2152,45 @@ twice on purpose (the lines cut one box short; the boxes one lane short), fails 
 11px), both inside the portrait; each way read back from the lanes gives the same steps, in the same order, as the column, the list and
 the fork. By real clicks from a fresh page: the board's POST /setup/complete → the ending column's list, "200 · reply of 6 fields" → its
 tailor square → the portrait's Ways square — the lanes drawn on opening → LAYOUT → "the ways drawn", the lanes pressed and my pick.
+
+
+
+## D-125 — His Ways view ruled; long boxes wrap; a step's detail on a click
+Date: 2026-10-15 · Input: his message of 2026-10-15 with a screenshot of POST /cooking/sessions's 201, on D-124's lanes.
+Decision, his: "examples · the portrait · ending · Ways · sections about the ways (in cells): ways that reach it, steps per way, steps
+every way shares, where → the ways (a lane per way, its steps as icons) · not drawn — (your choice) This would be the default
+configuration for this screen. I really love the new way that we are drawing the ways. The only thing would be if we can use more rows
+in the sections where we have many icons. We have VR icons because the idea is that we can click them and, below them, show the detail
+about them: one detail at a time."
+Read as (dictated): his pasted line is the Ways view's default — the one change from mine is about the ways in cells; the lanes stay
+the pick. "More rows" = a box with many icons wraps them onto more lines instead of squeezing one line. "VR icons" = bigger icons: they
+are buttons, and a click draws that step's detail under the lanes, one at a time.
+Consequence: on a fresh page the Ways view draws about the ways in cells, and its copy line is his paste word for word, the mark now
+"(my pick)" because his look is the default. The lanes are ONE grid: a row per way, a column per box, each lane's line a grid item
+from its first box to its last, under them. Icons are 16px in a 22px button (were 12px, squeezed to 11). Each column's width is shared
+top down so the lanes stay as short as they can: each box starts on one line; while the lanes are wider than the section, a box gives
+up an icon where that costs the fewest lines; each box then evens its lines (16 steps on 2 lines of 8, not 15 and 1); width left over
+goes back to the box with the most lines. On POST /cooking/sessions's 201 (20 · 23 steps, 24 drawn once): the 16 shared on 2 lines of
+8. On POST /setup/complete's 200 (22): the 12 shared on 3 lines of 4 (the plain CSS grid gave 6 lines of 2). A box on one lane hugs its
+icons; a box across lanes stretches to hold each lane's line. A click on an icon presses it and draws its detail under the lanes: its
+kind, what it does, how it reads in the code (a check's outcome and words as written, a call's function, a fork's condition, only when
+the words do not already hold it), the file and line, and its step number on each way that takes it ("step 5 of 20 · step 5 of 23").
+Clicking another icon switches the detail; the same icon again, its ✕ or Escape closes it; Enter opens it. A step's card ends "click
+to see its detail below the lanes" ("click to close its detail" while open). The detail is not in the look: a redraw closes it.
+Chosen alone (his to correct, by seeing): the fit rule (fewest lines, evened) over the grid's even split; 16px icons in 22px buttons;
+the detail as a card under the lanes rather than a popover; its lines and their order; the caption gains "click a step for its
+detail".
+Not built (still open from D-123/D-124): a lane named by what parts it; the diagram drawing every way.
+Proof: full probe 1119 passed · 0 failed (the first run stopped at 1118 passed · 1 failed: the width sweep never re-fit, because the lab page,
+opened later in the same browser, hid the portrait's page, and a hidden page runs no resize observer or animation frame; the probe now
+brings the page to the front for the lanes; a second run lost its browser in a later sweep, under another session's load, outside the
+lanes). The portrait block alone 19 passed · 0 failed. Six breaks made on purpose each fail: the step numbers one off; the same click
+not closing; the boxes not wrapping; a box across lanes not stretching to hold their lines; the lines not evened; the open detail
+counted as the portrait's own words. Measured on a fresh page (the portrait 392px wide): POST /cooking/sessions's 201, the 16 shared on
+2 lines, then 1 · 4 on 2 · 3 on 2; POST /setup/complete's 200, the 12 shared on 3 lines; relief-accept's 200, 12 on 3 · 1 · 1 · 12 on
+2; at 280 · 320 · 360 · 392 · 414px the setup lanes take 6 · 3 · 3 · 3 · 2 lines. By real clicks from a fresh page: the board's POST
+/cooking/sessions → the ending column's list → its tailor square → the portrait's Ways square — about the ways in cells, the lanes, "24
+steps · a lane per way · click a step for its detail" → the first lit fork → its detail ("existing is not None · this way takes it ·
+services/cooking.py:130 · step 17 of 20") → the third shared step → the detail switched ("under the global limit: 120 per 60 seconds
+· else 429 Rate limit exceeded. Try again shortly. · middleware/rate_limit.py:121 · step 3 of 20 · step 3 of 23") → its ✕ → closed;
+no page errors.
