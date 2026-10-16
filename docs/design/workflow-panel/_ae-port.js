@@ -188,6 +188,8 @@
   var PWG = ["route", "col", "list", "fork"];
   var PWGICO = { route: '<path d="M2 6h20M2 12h20M2 18h20"/><rect x="5" y="3.5" width="5" height="17" rx="1.5"/><rect x="14" y="9.5" width="5" height="11" rx="1.5"/>', col: '<circle cx="3.5" cy="6" r="1.1"/><circle cx="7" cy="6" r="1.1"/><circle cx="7" cy="12" r="1.1"/><circle cx="3.5" cy="18" r="1.1"/><circle cx="7" cy="18" r="1.1"/><path d="M11 6h10M11 12h10M11 18h10"/>',
     list: '<path d="M3 4h6M5 7h15M5 10h15M3 14h6M5 17h15M5 20h15"/>', fork: '<path d="M12 3v8M12 11c0 3-6 3-6 6v4M12 11c0 3 6 3 6 6v4"/>' };
+  var POP = ["first", "end"];   /* D-126: the step whose detail the lanes open on — my pick first */
+  var POPICO = { first: '<path d="M4 4v16"/><rect x="7.5" y="8" width="7" height="8" rx="1.5"/><path d="M14.5 12H21"/>', end: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>' };
   function pfWg(n) { return n > 1 ? pfLook("end", "way").wg || PWG[0] : "list"; }
   /* the ways merged into one order: each step once, with the ways that take it (each way's steps stay in their order; where two ways part, the earlier way's steps first) */
   function pfWayMerge(ch) { var sg = function (q) { return JSON.stringify(q); }, M = (ch[0] || []).map(function (q, j) { return { q: q, s: sg(q), w: [0], j: j }; });
@@ -226,7 +228,9 @@
      ways run together, part and rejoin where the boxes do. A lane's line runs from its first box to its last, under them. A step's words are its card's (data-dgw).
      D-125 (his: "use more rows in the sections where we have many icons … we can click them and, below them, show the detail about them: one detail at a time"): ONE grid, a row
      per lane, a column per box — a box with many icons wraps them onto more lines at their full size, its lanes growing to hold it; an icon is a button, its detail drawn below the
-     lanes (what it does, how it reads in the code, where, its step number on each way that takes it), one at a time: the same icon again, its ✕ or Escape closes it. ══ */
+     lanes (what it does, how it reads in the code, where, its step number on each way that takes it), one at a time.
+     D-126 (his: "should always have something open in the ways at the bottom … the first one, or maybe the actual ending … so that space is always used"): one detail is always
+     open — the lanes open on the first step (my pick) or on the ending, his to pick in LAYOUT; a click opens another step's, nothing closes it. ══ */
   function pfWayLanes(s2, c, it, ch, hd) { var R = XW.region, T = W.terms.gate, Y = PF.way, M = pfWayMerge(ch), rt = el("div", "ptrt"), lw = el("span", "ptrtw"), runs = [], a = {}, z = {}, at = ch.map(function () { return 0; }), NX = [];
     hd(Y.rtHd, { m: ch.length, n: M.length }); rt.style.setProperty("--rt-n", String(ch.length));
     ch.forEach(function (x, i) { var bw = el("b", null, String(i + 1)); bw.style.gridRow = String(i + 1); bw.setAttribute("aria-label", fill(Y.rtWay, { i: i + 1, n: x.length })); lw.appendChild(bw); }); rt.appendChild(lw);
@@ -244,14 +248,15 @@
           i0.appendChild(xSvg(w.sym, 16, w.col)); r.appendChild(i0); g.appendChild(r); });
         sg.appendChild(g); });
       rt.appendChild(sg); });
-    var pick = function (r) { var on = r.getAttribute("aria-pressed") === "true", d0 = s2.querySelector(":scope > .ptrtd"); if (d0) d0.remove();
-      [].forEach.call(rt.querySelectorAll('.ptrn[aria-pressed="true"]'), function (y) { y.setAttribute("aria-pressed", "false"); }); tipOff(); if (on) return;
-      r.setAttribute("aria-pressed", "true"); s2.appendChild(pfWayDetail(c, it, NX[+r.getAttribute("data-rtn")], ch, function () { pick(r); r.focus(); })); };
+    var pick = function (r, q0) { if (r.getAttribute("aria-pressed") === "true") return; var d0 = s2.querySelector(":scope > .ptrtd"); if (d0) d0.remove();   /* the open step again: it stays open */
+      [].forEach.call(rt.querySelectorAll('.ptrn[aria-pressed="true"]'), function (y) { y.setAttribute("aria-pressed", "false"); }); if (!q0) tipOff();
+      r.setAttribute("aria-pressed", "true"); s2.appendChild(pfWayDetail(c, it, NX[+r.getAttribute("data-rtn")], ch)); };
     rt.addEventListener("click", function (e) { var r = e.target.closest(".ptrn"); if (r && rt.contains(r)) pick(r); });
     rt.addEventListener("keydown", function (e) { var r = e.target.closest(".ptrn"); if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(r); } });
-    s2.addEventListener("keydown", function (e) { var r = rt.querySelector('.ptrn[aria-pressed="true"]'); if (r && e.key === "Escape") { e.preventDefault(); pick(r); r.focus(); } });
     if (window.ResizeObserver) new ResizeObserver(function () { var w = rt.clientWidth; if (w && w !== rt._fw) { rt._fw = w; requestAnimationFrame(function () { pfRtFit(rt); }); } }).observe(rt);   /* the next frame, so a fit never loops the observer */
-    s2.appendChild(rt); }
+    s2.appendChild(rt);
+    var op = pfLook("end", "way").op || POP[0], ex = [].filter.call(rt.querySelectorAll(".ptrn"), function (r) { return NX[+r.getAttribute("data-rtn")].q[0] === "exit"; }), r0 = op === "end" && ex.length ? ex[ex.length - 1] : rt.querySelector(".ptrn");
+    s2.setAttribute("data-op", op); if (r0) pick(r0, true); }   /* D-126: drawn open — on the first step, or on the ending (the way out every way reaches) */
   /* D-125 · the room shared top down, the lanes kept as short as they can be: each box starts on one line; while the lanes are wider than the section, a box gives up an icon to a
      line where that costs the fewest lines (a tie, the box with more to a line); each box then evens its lines (16 steps on 2 lines of 8, never 15 and 1); and room left over goes
      back to the box with the most lines, a line at a time. The columns are set to those widths; a hidden box keeps a column of none */
@@ -269,12 +274,12 @@
     rt.style.gridTemplateColumns = "auto " + per.map(function (q) { return wd(q) + "px"; }).join(" "); }
   /* one step's detail, under the lanes: its kind, what it does, how it reads in the code (a check's outcome and its words as written, a call's function, a fork's condition),
      where it is, and its number on each way that takes it */
-  function pfWayDetail(c, it, x, ch, close) { var R = XW.region, T = W.terms.gate, Y = PF.way, q = x.q, w = xWay(c, q), lb = fill(R.way[w.mk], { "switch": T["switch"], check: T.check, fork: T.fork }), wd = pfStepWhat(c, it, q) || W.unknown;
-    var d = el("div", "ptrtd"), h = el("div", "ptrtdh"), i0 = el("span", "rci"), x0 = el("button", "ptrtdx", "✕"), pl = xT(q[4]), wy = el("div", "ptrtdy"),
+  function pfWayDetail(c, it, x, ch) { var R = XW.region, T = W.terms.gate, Y = PF.way, q = x.q, w = xWay(c, q), lb = fill(R.way[w.mk], { "switch": T["switch"], check: T.check, fork: T.fork }), wd = pfStepWhat(c, it, q) || W.unknown;
+    var d = el("div", "ptrtd"), h = el("div", "ptrtdh"), i0 = el("span", "rci"), pl = xT(q[4]), wy = el("div", "ptrtdy"),
       raw = q[0] === "gate" ? xChk(q)[1] : q[0] === "call" ? xT(q[3]) : q[0] === "branch" ? xT(q[1]) : null,
       ln = function (key, ic, t, cls) { var r = el("div", "ptrtdl" + (cls ? " " + cls : "")), i1 = el("span", "rci"); r.setAttribute("data-dl", key); i1.appendChild(xSvg(ic, 13, "var(--muted)")); r.appendChild(i1); r.appendChild(xWrap(el("span"), t)); d.appendChild(r); };
     d.setAttribute("role", "region"); d.setAttribute("aria-label", fill(Y.rtD, { what: lb })); i0.appendChild(xSvg(w.sym, 16, w.col)); h.appendChild(i0); h.appendChild(el("b", null, lb));
-    x0.type = "button"; x0.setAttribute("aria-label", Y.rtX); x0.addEventListener("click", close); h.appendChild(x0); d.appendChild(h);
+    d.appendChild(h);
     ln("what", "info", wd, "ptrtdw");
     if (q[0] === "gate") ln("then", "shield", fill(q[2] ? XW.chain.fails : XW.chain["else"], { v: xT(q[1]) || String(q[6] || "") }));
     if (raw && wd.indexOf(raw) < 0) ln("raw", "doc", fill(XW.tip.asWritten, { v: raw }), "mono");
@@ -286,6 +291,12 @@
     r.setAttribute("data-ps", d.key); h.appendChild(xIco(PWGICO[PWG[0]], 14)); h.appendChild(el("span", null, C.label)); r.appendChild(h); o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", C.label);
     PWG.forEach(function (g) { var b = xAct("opt exo exi", PWGICO[g], "ptWg", { name: d.name, v: C.opts[g].name }, function () { pfPut(k, v, blk, function (T) { if (g === PWG[0]) delete T.wg; else T.wg = g; }); });
       b.setAttribute("role", "radio"); b.setAttribute("data-pwg", d.key); b.setAttribute("data-v", g); b.setAttribute("aria-checked", cur === g ? "true" : "false"); if (g === PWG[0]) b.setAttribute("data-pick", "true"); o.appendChild(b); });
+    r.appendChild(o); return r; }
+  /* LAYOUT, under the lanes' switch while the lanes are drawn: the step whose detail they open on (D-126) */
+  function pfOpRow(d, k, v, blk) { var C = PF.ctl.op, r = el("div", "ptdgk ptwgk ptopk"), h = el("span", "exprn"), o = el("div", "opts exforms ptdgl"), cur = d.node.getAttribute("data-op");
+    r.setAttribute("data-ps", d.key); h.appendChild(xIco(POPICO[POP[0]], 14)); h.appendChild(el("span", null, C.label)); r.appendChild(h); o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", C.label);
+    POP.forEach(function (g) { var b = xAct("opt exo exi", POPICO[g], "ptOp", { v: C.opts[g].name }, function () { pfPut(k, v, blk, function (T) { if (g === POP[0]) delete T.op; else T.op = g; }); });
+      b.setAttribute("role", "radio"); b.setAttribute("data-pop", d.key); b.setAttribute("data-v", g); b.setAttribute("aria-checked", cur === g ? "true" : "false"); if (g === POP[0]) b.setAttribute("data-pick", "true"); o.appendChild(b); });
     r.appendChild(o); return r; }
   /* ══ D-116 · WHAT GIVES SAYS THAT NO VIEW DID (his: "I am wondering … if these gives might go in answers or not. We might have the test section, the test that proves it, might go
      in Proof"). Gives is the answer said in sentences: seven lines in ten repeat the head, the contract row, the Answer's rows or the Proof. What it alone said moves to its view —
@@ -392,7 +403,7 @@
     var A = function (x) { return Array.isArray(x) ? x.filter(function (q) { return typeof q === "string"; }) : []; },
       O = function (x, f) { var o = {}; if (x && typeof x === "object" && !Array.isArray(x)) Object.keys(x).forEach(function (q) { var y = f(x[q]); if (y != null) o[q] = y; }); return o; },
       In = function (L) { return function (x) { return L.indexOf(x) >= 0 ? x : null; }; };
-    return { order: A(T.order), off: A(T.off), rows: O(T.rows, A), roff: O(T.roff, A), form: O(T.form, In(PFORMS)), lay: O(T.lay, In(PLAYS)), hov: O(T.hov, function (x) { return x === 0 ? 0 : null; }), wg: PWG.indexOf(T.wg) > 0 ? T.wg : null, name: ((PF.names || {})[v] || []).indexOf(T.name) > 0 ? T.name : null }; }
+    return { order: A(T.order), off: A(T.off), rows: O(T.rows, A), roff: O(T.roff, A), form: O(T.form, In(PFORMS)), lay: O(T.lay, In(PLAYS)), hov: O(T.hov, function (x) { return x === 0 ? 0 : null; }), wg: PWG.indexOf(T.wg) > 0 ? T.wg : null, op: POP.indexOf(T.op) > 0 ? T.op : null, name: ((PF.names || {})[v] || []).indexOf(T.name) > 0 ? T.name : null }; }
   /* the remembered order over what this element has: a section or a row he has not placed keeps its place after the one it followed */
   function pfMerge(nat, saved) { var out = saved.filter(function (q, i) { return nat.indexOf(q) >= 0 && saved.indexOf(q) === i; });
     nat.forEach(function (q, i) { if (out.indexOf(q) >= 0) return; var j = i - 1; while (j >= 0 && out.indexOf(nat[j]) < 0) j--; out.splice(j < 0 ? 0 : out.indexOf(nat[j]) + 1, 0, q); }); return out; }
@@ -434,7 +445,7 @@
   function pfCopy(k, v, D) { var C = PF.ctl, mine = JSON.stringify(XS.pt[k + ":" + v] || {}) !== "{}", on = D.secs.filter(function (d) { return !d.off; }), off = D.secs.filter(function (d) { return d.off; });
     return XW.copy.where + " · " + C.copy + " · " + XW.kinds[k].name + " · " + PF.v[v].name + (D.name ? " " + C.named + " " + D.name : "") + " · " + C.secs + " " + on.map(function (d) { var rs = d.rows.filter(function (x) { return !x.off; }), ro = d.rows.filter(function (x) { return x.off; });
         var wg = d.node && +d.node.getAttribute("data-nw") > 1 ? C.wg.opts[d.node.getAttribute("data-wg")].name : null, rt = d.node && d.node.querySelector(".ptrt");   /* one way is a list in every drawing; the lanes, icons with no form */
-        return d.name + (rt ? " (" + wg + ")" : d.kind === "lines" || rs.length ? " (" + C.lays[d.lay].name + (wg ? ", " + wg : "") + ")" : "") + (rs.length && !rt ? ": " + rs.map(function (x) { return x.name + (x.form !== x.form0 ? " as " + C.forms[x.form].name : ""); }).join(", ") : "")
+        return d.name + (rt ? " (" + wg + ", " + C.op.opts[d.node.getAttribute("data-op")].copy + ")" : d.kind === "lines" || rs.length ? " (" + C.lays[d.lay].name + (wg ? ", " + wg : "") + ")" : "") + (rs.length && !rt ? ": " + rs.map(function (x) { return x.name + (x.form !== x.form0 ? " as " + C.forms[x.form].name : ""); }).join(", ") : "")
           + (ro.length ? "; " + C.tray + " " + ro.map(function (x) { return x.name; }).join(", ") : ""); }).join(" → ")
       + " · " + C.tray + " " + (off.map(function (d) { return d.name; }).join(", ") || "—")
       + (function () { var h = []; D.secs.forEach(function (d) { if (d.hov === false) h.push(d.name); d.rows.forEach(function (x) { if (x.hov === false) h.push(x.name); }); }); return h.length ? " · " + C.hov + " " + h.join(", ") : ""; })()
@@ -502,7 +513,7 @@
     /* LAYOUT: per section that names its rows or its lines, the names beside or above */
     var pl = pane("layout"), anyL = false;
     D.secs.forEach(function (d) { var wy = +d.node.getAttribute("data-nw") > 1, nm = !d.node.querySelector(".ptrt") && (d.kind === "lines" || d.node.classList.contains("ptdiag") || d.rows.some(function (x) { return !x.off; })); if (d.off || !(nm || wy)) return; anyL = true;   /* D-118: the diagram keeps its row (and its glyphs) with every kind taken out */
-      if (!nm) { pl.appendChild(pfWgRow(d, k, v, blk)); return; }   /* D-124: the lanes' icons have no names to lay out; the switch that draws them stays */
+      if (!nm) { pl.appendChild(pfWgRow(d, k, v, blk)); if (d.node.querySelector(".ptrt")) pl.appendChild(pfOpRow(d, k, v, blk)); return; }   /* D-124: the lanes' icons have no names to lay out; the switch that draws them stays */
       var r = el("div", "expr"), h = el("span", "exprn"), o = el("div", "opts exforms"); r.setAttribute("data-ps", d.key); h.appendChild(pfSecIco(d)); h.appendChild(el("span", null, d.name)); r.appendChild(h);
       o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", d.name);
       (d.kind === "lines" ? PLAYS.slice(0, 2) : PLAYS).filter(function (L0) { return pfLayOk(L0, d); }).forEach(function (L0) { var b = xAct("opt exo exi", PLICO[L0] || (L0 === "cells" ? XICON.lay.wrap : XICON.card[L0 === "beside" ? "cols" : "rows"]), PDIAG.indexOf(L0) >= 0 ? "ptSty" : "ptLay", { name: d.name, v: C.lays[L0].name }, function () { pfPut(k, v, blk, function (T) { T.lay[d.key] = L0; }); });

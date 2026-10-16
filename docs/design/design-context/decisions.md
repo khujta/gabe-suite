@@ -2194,3 +2194,20 @@ steps · a lane per way · click a step for its detail" → the first lit fork �
 services/cooking.py:130 · step 17 of 20") → the third shared step → the detail switched ("under the global limit: 120 per 60 seconds
 · else 429 Rate limit exceeded. Try again shortly. · middleware/rate_limit.py:121 · step 3 of 20 · step 3 of 23") → its ✕ → closed;
 no page errors.
+
+
+## D-126 — The ways' detail always open: on the first step, or on the ending
+Date: 2026-10-16 · Input: his message of 2026-10-15 with a screenshot of POST /cooking/sessions's 201, the lanes with a step's detail open.
+Decision, his: "By the way, this screen on the ways for the endings should always have something open in the ways at the bottom. Whatever
+it is should be the first one, or maybe the actual ending. I let you decide that, but it should always have something open. We just select
+different things in the ways, but something should always be open so that space is always used."
+Consequence: the lanes are drawn with one step's detail open, and one is always open: a click on another step opens its; the open step
+again, Escape, or anything else leaves it open (the close button is gone). "The detail opens on" in LAYOUT, under the ways drawn while the
+lanes are: the first step (my pick: the head already names the ending) or the ending — the way out every way reaches, the last exit icon.
+His pick is remembered in the look and named in the copy line: "the ways (a lane per way, its steps as icons, the first step's detail
+open)". The step's card ends "its detail is open below the lanes" while it is the open one.
+Chosen alone (his to correct, by seeing): the first step as my pick; the switch as two glyphs under the ways drawn.
+Proof: full probe 1119 passed · 0 failed; the portrait block alone 19 passed · 0 failed. The D-125 check re-pinned: drawn open on the first
+step, no close button, the same step again and Escape leave it open, every step by a real click opens its own; "the ending" opens the way
+out (step 21 on POST /setup/complete's 200, "the way out · 200 · ANSWER"), named in the copy line, "the first step" forgets it. Three
+breaks made on purpose each fail: the open step closing on a second click; nothing open when drawn; the switch ignored.
