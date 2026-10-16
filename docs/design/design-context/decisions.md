@@ -2339,3 +2339,16 @@ at login, in a dependency, in the handler, inside a call) says where the check r
 rule 5. Proof: full probe 1130 passed · 0 failed; the D-131 block alone 4 passed · 0 failed; made to break, the gate's level keeping its
 label fails the per-kind check on the gate alone, and no first forms still fails every kind. The lab draws no gate, so it is unchanged.
 
+
+
+## D-132 — Each rule beside its field on an ending's Answers
+Date: 2026-10-16 · Input: his answer to the field-rules review's F6 ("D-129's rules row as icon · value drops the field name: 'missing',
+'ge=1' with no 'query.limit'"), asked as a question with three looks drawn: field beside (my recommendation), his look kept, the field
+inside the value. He chose "Field beside".
+Consequence: on an ending's Answers, the rules that refuse the body open as icon · label · value: each rule's field (body.recipe_id,
+query.limit) is its label, beside the rule and its value (greater_than_equal · ge=1). Two rules on one field, or one rule on two fields,
+now read apart without a hover. The rest of his D-129 look stands: what it means in cells, beside the body as icon · value, Tests as he
+pasted. His copy line is unchanged, a first form being unnamed either way; icon · value stays one click away in SHOW.
+Proof: full probe 1130 passed · 0 failed; the check alone passes on the bench (POST /cooking/sessions's 422: four rules, each beside its
+field) and fails on a copy of the bench whose rules open as icon · value again. The field-rules page's third pick and its Answers row
+say the ruling (artifact 1mfUrmnmcoKdJfrZpcGTGY, v5). Re-pinned (CHANGED D-132): the D-129 check's rules, icon · value → icon · label · value.

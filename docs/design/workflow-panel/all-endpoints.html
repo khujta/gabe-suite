@@ -6810,7 +6810,7 @@ var MOTION = { on: true };   /* animations read this before scheduling work */
     if (!fl.length) s2.appendChild(el("p", "exhint", Y.noBody));
     var s3 = pfSec(b, "beside", Y.beside); pfRow(s3, "media", "doc", c.media, F.media); if (pfGL(S0, "x.stream").length) pfVoc(pfRow(s3, "stream", "wave", Y.streamV, Y.stream), "stream", "1");
     pfVoc(pfRow(s3, "headers", "info", pfHdrs(c), F.headers), "hdr", (c.hd || []).length ? null : "none"); pfIv(s3);   /* D-129: beside the body as icon · value, his look */
-    if ((c.cases || []).length) { var s4 = pfSec(b, "rules", PW.sec.rules, c.cases.length); c.cases.forEach(function (q) { pfRow(s4, "rule", "schema", [q[1], q[2]].filter(Boolean).join(" · "), q[0]); }); pfIv(s4); }   /* as Exit draws them · D-129: as icon · value, his look */
+    if ((c.cases || []).length) { var s4 = pfSec(b, "rules", PW.sec.rules, c.cases.length); c.cases.forEach(function (q) { pfRow(s4, "rule", "schema", [q[1], q[2]].filter(Boolean).join(" · "), q[0]); }); }   /* as Exit draws them · D-132: each rule beside its field, icon · label · value (his answer to the review's F6; D-129 drew them as icon · value) */
     var sr = S0 && S0.P ? pfLnRows(S0.P, "g").filter(function (r) { return /^(screenReads|screenRest|noScreen)$/.test(r.getAttribute("data-k")); }) : [];
     if (sr.length) { var s5 = pfSec(b, "screens", Y.screens); sr.forEach(function (r) { pfLnRow(s5, r, "g"); }); } }   /* the receiving end of the answer: gives' screen lines, as rows of their own */
   function pfEndProof(b, c, it, S0, L) { b.classList.add("ptrec"); pfEndHd(b, "proof"); var Y = PF.proof, ids = (c.tests || []).filter(function (q, i, a) { return a.indexOf(q) === i; }), st = {}, fs = {}, co = {};
