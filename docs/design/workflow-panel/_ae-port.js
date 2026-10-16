@@ -7,8 +7,8 @@
      approximated, said in the frame, for the three it draws none for (gate · hook · in-flight): the same record pattern over the bench's own data. Every value is the bench's
      catalogue (D.ex.cat) or the element's place on this endpoint (r.ex); the field marks wear the column's look, as the lab's portrait wears the blocks'. This file is inlined
      after _ae-card.js inside the page's script, so it draws with the bench's and the card's helpers. ══ */
-  var PTV = { table: ["record", "shape", "wheel", "keys"], schema: ["record"], fn: ["record"], end: ["exit", "way", "answer", "proof"], test: ["case"], gate: ["record"], hook: ["record"], inf: ["record"] };   /* D-106: an ending's Way · Answer · Proof beside the lab's Exit; D-107 each its name as he picks it (PF.names) */
-  var PTLABV = { end: ["exit"] };   /* the views the lab draws, where a kind has views the lab does not */
+  var PTV = { table: ["record", "shape", "wheel", "keys"], schema: ["record"], fn: ["over", "calls", "data", "decides", "record"], end: ["exit", "way", "answer", "proof"], test: ["case"], gate: ["record"], hook: ["record"], inf: ["record"] };   /* D-106: an ending's Way · Answer · Proof beside the lab's Exit; D-107 each its name as he picks it (PF.names) · D-133: a function's Overview · Calls · Data · Decides beside the lab's Record (_ae-fn.js) */
+  var PTLABV = { end: ["exit"], fn: ["record"] };   /* the views the lab draws, where a kind has views the lab does not */
   var PTLAB = { table: 1, schema: 1, fn: 1, end: 1, test: 1 };          /* the kinds the lab opens a portrait for — the other three are approximated, and the frame says so */
   var PF = XW.pf, PW = XW.portrait;
   function pfFrame(k, blk) { var box = el("div", "expf"), S0 = blk ? cdBlock(blk) : null, c = S0 && S0.c, it = S0 && S0.it, vs = PTV[k] || ["record"], v = vs.indexOf(XS.pv[k]) >= 0 ? XS.pv[k] : vs[0];
@@ -27,10 +27,10 @@
     box.setAttribute("data-state", "drawn"); box.setAttribute("data-ptid", it.id); box.setAttribute("data-ptep", it.ep);
     PFV[k][v](b0, c, it, S0, XS.col[k].look); pfHovTag(b0, k, c, it); box._pt = pfTailor(b0, k, v); pfDgSw(box._pt, blk); pfHovOff(box._pt, pfLook(k, v)); return box; }   /* D-105: each field one hover */
   /* D-130, his: "the lanes one, the top-to-bottom one, and the machine one to be available … the three buttons … in the same line … on the right side, at the end of that row" — the diagram's title row switches its style; LAYOUT still offers all eight */
-  var PDGON = ["lane", "down", "machine"];
+  var PDGON = ["lane", "down", "machine"], PDGONK = { fn: ["down", "rail", "lane"] };   /* D-133: a function's three (my pick, dashed: top to bottom, the rail down its chain, the lanes by level) */
   function pfDgSw(D, blk) { var d = D.secs.filter(function (x) { return !x.off && x.node.classList.contains("ptdiag"); })[0], h = d && d.node.querySelector(":scope > .ptsec"); if (!h) return;
     var o = el("span", "opts exforms ptdgsw"); h.classList.add("ptdghd"); h.replaceChildren(el("span", "ptdgt", h.textContent), o); o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", d.name);
-    PDGON.forEach(function (L0) { var b = xAct("opt exo exi", PLICO[L0], "ptSty", { name: d.name, v: PF.ctl.lays[L0].name }, function () { pfPut(D.k, D.v, blk, function (T) { T.lay[d.key] = L0; }); });
+    (PDGONK[D.k] || PDGON).forEach(function (L0) { var b = xAct("opt exo exi", PLICO[L0], "ptSty", { name: d.name, v: PF.ctl.lays[L0].name }, function () { pfPut(D.k, D.v, blk, function (T) { T.lay[d.key] = L0; }); });
       b.setAttribute("role", "radio"); b.setAttribute("data-pdg", L0); b.setAttribute("aria-checked", d.lay === L0 ? "true" : "false"); if (d.lay0 === L0) b.setAttribute("data-pick", "true"); o.appendChild(b); }); }
   function pfVName(k, v) { return pfLook(k, v).name || PF.v[v].name; }   /* D-107: the view's name as he picked it, else my pick */
   function pfSubject(k, c) { return k === "test" ? c.cid : c.n; }
@@ -156,16 +156,9 @@
       pfFld(t, xField([f[0], f[1], f[2], f[4] ? 0 : 1], L, c, it), f[0], mid, f[1], nb ? "nest" : "").setAttribute("data-col", f[0]); }); }
 
   /* ── the FUNCTION (the lab's Record) ── */
-  function pfFnRecord(b, c, it, S0, L) { b.classList.add("ptrec"); var o = it.o, rc = EX.col.role[c.role] || EX.col.kind["function"];
+  function pfFnRecord(b, c, it, S0, L) { b.classList.add("ptrec"); var o = it.o;
     pfVt(b, "fn", "record");
-    if (c.role) pfVoc(pfRow(b, "role", pfIco("role", 14, rc), pfChip(c.role, rc)), "fnrole", c.role);
-    pfRow(b, "entity", "entity", c.ent);
-    pfVoc(pfRow(b, "level", c.nokey ? "info" : o.h ? "target" : "link", c.nokey ? XW.face.noKey : o.h ? fill(PF.lvl0, { n: 0 }) : o.lv != null ? fill(PF.lvlN, { n: o.lv, via: o.via || PF.none }) : null), "level", c.nokey ? null : "L");   /* a function the map knows by name only says so, as its card and block do */
-    pfRow(b, "file", "file", pfFile(c));
-    pfRow(b, "size", "info", [c.lines != null ? fill(PF.lines, { n: c.lines }) : null, c.async ? PF.async : null, c.ret ? fill(PF.ret, { v: c.ret }) : null].filter(Boolean).join(" · "));
-    if (c.commits) pfVoc(pfRow(b, "commits", pfIco("key", 14, EX.col.opc.write), PF.commits), "commits", "1");
-    if ((c.raises || []).length) pfRow(b, "raises", "info", c.raises.map(function (r) { return r[0]; }).join(" · "));
-    if (c.doc) pfRow(b, "doc", "doc", c.doc);
+    fnFacts(b, c, it, true);   /* D-133: the rows the Overview draws too (_ae-fn.js) */
     if ((o.ops || []).length) { var t = pfTab(b, [PF.cols.tables, PF.cols.chan, PF.r.model], o.ops.length, L, null, "tables", PF.sec.tables);
       o.ops.forEach(function (q) { var tc = EX.cat["table:" + q[1]] || {}, rw = q[0] === "w" ? "w" : q[0] === "rw" ? "rw" : "r";
         pfFld(t, xStation("table:" + q[1], 13, tc.ec || EX.col.kind.model) || xSvg("model", 13, tc.ec || EX.col.kind.model), q[1], pfChip(rw.toUpperCase(), EX.col.rw[rw]), tc.model || null).setAttribute("data-table", q[1]); }); }
@@ -424,7 +417,7 @@
     spine: '<rect x="9" y="3" width="6" height="4" rx="1.2"/><path d="M12 7v14M3 12h9M3 17h9M12 10h9M12 15h9M12 20h9"/>',
     rail: '<path d="M5 6v11"/><circle cx="5" cy="5" r="1.5"/><circle cx="5" cy="11" r="1.5"/><circle cx="5" cy="17" r="1.5"/><path d="M9 5h6M9 11h8"/><rect x="9" y="14.5" width="6" height="5" rx="1.2"/><path d="M12 19.5v2"/>',
     machine: '<path d="M2 15l6-3 6 3-6 3zM8 12V7l3-1.5M14 15v-3l4-2 4 2-4 2-4-2M18 14v3.5"/><circle cx="5" cy="13.5" r=".9"/>' };   /* D-114: the diagram's four styles · D-119: top to bottom, spine, rail · D-120: machine */
-  function pfLayOk(L0, d) { var n = d.node, dg = !!(n && n.classList.contains("ptdiag")); return PDIAG.indexOf(L0) >= 0 ? dg : !dg && (L0 !== "lines3" || !!(n && n.classList.contains("ptlines"))); }   /* stacked is a line section's only; a style, the diagram's (D-114) */
+  function pfLayOk(L0, d) { var n = d.node, dg = !!(n && n.classList.contains("ptdiag")), ds = dg && n.getAttribute("data-dgset"); return PDIAG.indexOf(L0) >= 0 ? dg && (!ds || ds.split(" ").indexOf(L0) >= 0) : !dg && (L0 !== "lines3" || !!(n && n.classList.contains("ptlines"))); }   /* stacked is a line section's only; a style, the diagram's (D-114) — the styles its kind draws (D-133: data-dgset) */
   var PICON = { ilv: '<circle cx="5" cy="12" r="2.5"/><path d="M10 12h3M16 12h5"/>', lv: '<path d="M3 12h5M12 12h9"/>', iv: '<circle cx="5" cy="12" r="2.5"/><path d="M11 12h10"/>', v: '<path d="M3 12h18"/>', under: '<circle cx="5" cy="7" r="2.5"/><path d="M10 7h6M3 16h18"/>' };   /* D-131: icon and label on a line, the value under */
   /* D-130, his: "Overview will have two sections: just a diagram and the Before, and that's it" — a view's look before he saves one; his reset comes back to it */
   var PTDEF = { "end:exit": { off: ["facts", "checks", "gives", "answer", "rules", "ways", "tests"] } };
@@ -434,7 +427,7 @@
      My picks, dashed: a row's or a section's own drawn mark (data-pf0 · data-lay0) still comes first ══ */
   var PTPF0 = { table: { entity: "iv", model: "iv", file: "iv", channel: "iv" },
     schema: { channel: "iv", entity: "iv", body: "iv", file: "iv", shared: "iv" },
-    fn: { role: "iv", entity: "iv", level: "iv", file: "iv", size: "iv", commits: "iv", doc: "under" },
+    fn: { role: "iv", entity: "iv", level: "iv", file: "iv", size: "iv", commits: "iv", doc: "under", route: "iv", call: "iv", table: "iv", below: "iv", refuse: "iv", callst: "iv", raise: "iv" },   /* D-133: a call's, a table's, a check's label only says what its section does; a caller keeps its level */
     test: { name: "under", file: "iv", corpus: "iv", state: "iv", role: "iv" },
     gate: { role: "iv", where: "iv", file: "iv", gives: "iv", cond: "under", level: "iv" },
     hook: { role: "iv", fkind: "iv", file: "iv", send: "iv" },
@@ -585,7 +578,7 @@
   var PFMAP = {
     table: { entity: ["part", "ent"], model: ["items", "model"], channel: ["head", "rw"] },
     schema: { channel: ["head", "dir"], entity: ["part", "ent"], file: ["items", "via"] },
-    fn: { role: ["head", "role"], level: ["items", "via"], file: ["items", "file"], size: ["part", "count"], commits: ["part", "commit"] },
+    fn: { role: ["head", "role"], dgFn: ["head", "role"], level: ["items", "via"], file: ["items", "file"], size: ["part", "count"], commits: ["part", "commit"] },
     end: { status: ["head", "status"], meaning: ["head", "status"], dgEnd: ["head", "status"], ways: ["part", "count"], stage: ["part", "stage"], where: ["items", "via"], how: ["items", "how"], check: ["part", "check"], code: ["part", "code"], form: ["part", "form"], decl: ["part", "decl"],
       "ln-ans": ["head", "status"], "ln-ansBare": ["head", "status"], "ln-x-declared": ["part", "decl"], "ln-x-undeclared": ["part", "decl"], "ln-chk": ["part", "check"], "ln-code": ["part", "code"],
       "ln-xcatch": ["items", "how"], "ln-by": ["items", "how"], "ln-inCall": ["items", "how"], "ln-ret": ["items", "via"] },   /* D-115: a line that states a part's very fact is that part; the rest are their own (a wrong part would light a wrong mark) */
@@ -670,6 +663,6 @@
     F.ident.push(cdLine("plain", "info", PF.v[v].plain)); var ls = cdLine("src", "doc", src); ls.setAttribute("data-page", ""); F.ident.push(ls);
     pfViewSecs(k, v, S0.pf).forEach(function (q) { var l = cdLine("sec", pfSecIco(q[0], 14), q[0].name + (q[1] ? " · " + q[1] : "")); l.setAttribute("data-page", ""); F.ident.push(l); });
     return F; };
-  var PFV = { table: { record: pfTblRecord, shape: pfTblShape, wheel: pfTblWheel, keys: pfTblKeys }, schema: { record: pfSchRecord }, fn: { record: pfFnRecord },
+  var PFV = { table: { record: pfTblRecord, shape: pfTblShape, wheel: pfTblWheel, keys: pfTblKeys }, schema: { record: pfSchRecord }, fn: { over: fnOver, calls: fnCalls, data: fnData, decides: fnDecides, record: pfFnRecord },
     end: { exit: pfExit, way: pfEndWay, answer: pfEndAnswer, proof: pfEndProof }, test: { "case": pfCase }, gate: { record: pfGate }, hook: { record: pfHook }, inf: { record: pfInf } };
   window.__allepPort = { frame: pfFrame, ctl: pfCtl, views: PTV, lab: PTLAB, look: pfLook };

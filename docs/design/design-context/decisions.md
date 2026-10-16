@@ -2352,3 +2352,41 @@ pasted. His copy line is unchanged, a first form being unnamed either way; icon 
 Proof: full probe 1130 passed · 0 failed; the check alone passes on the bench (POST /cooking/sessions's 422: four rules, each beside its
 field) and fails on a copy of the bench whose rules open as icon · value again. The field-rules page's third pick and its Answers row
 say the ruling (artifact 1mfUrmnmcoKdJfrZpcGTGY, v5). Re-pinned (CHANGED D-132): the D-129 check's rules, icon · value → icon · label · value.
+
+
+
+## D-133 — A function's portrait in views, its Overview a diagram
+Date: 2026-10-16 · Input: his message, "Now let's move to the next one. Well, the ending is close to something that happens, like a bell, so
+we will leave the data elements to the end. We will skip the table schema for now, and we'll go straight to function. On function, when I
+selected it now, I still see many things that need to be reviewed. Among them, portrait doesn't have sections. It only has a record
+section … I selected the first function, which is post start session. Make sure that we have functions from different kinds. I think that
+we have accessor, pure, gate, and color. I don't know if there is more, but if there is, we should have examples too … at least we need
+diagrams, just like we did on the endings."
+Read as: "color" is caller (the roles are accessor · caller · pure · gate, and none); "sections" are the portrait's views. The roles'
+examples on POST /cooking/sessions: post_start_session (caller, the endpoint's own function), AuthContext.require_household (gate),
+start_session (accessor), concurrent_cook_cap_for_tier (pure), get_idempotency_key (none, called off the walk), with
+FirebaseTokenVerifier.verify three calls down, assert_recipe_allergen_safe whose raise maps to no status here, and derive_restrictions,
+which the map knows by name only.
+Consequence: a function's portrait opens on Overview, among Overview · Calls · Data · Decides · Record. Overview is a diagram with the
+function in the middle, then its facts (role, entity, level, file, size, whether it commits, doc). Above it, who calls it: the route for the endpoint's own
+function; otherwise the chain from the endpoint's own function down, rebuilt up the levels by the name each level says called; otherwise the
+one the handler's chain names. Below it, what a request travels on: its calls (each in its role's colour, with the statuses that call can end
+the request with), the tables it touches in its own body, its own refusals, what it returns. Dashed, what only relates: its file, the
+errors it raises (with the status each becomes here), the patterns it takes part in. Calls lists who calls it and what it calls; Data
+whether it commits, its own tables (each hovering its mark) and the tables its calls reach, with the functions that reach them; Decides its
+own checks (the status, the words the caller reads, the condition as written), the calls that can end the request and with what, its
+raises and where each is. Record stays the lab's. Each view is drawn in sections of rows, so PARTS, ORDER, SHOW and LAYOUT reach it.
+The diagram keeps the ending's law and zones, in seven styles: top to bottom, flow, hub, outline, spine, and lanes and rail by level of
+calls where the ending's run by stage. Lanes put the endpoint's levels side by side, each holding that level's functions as glyphs (who
+calls it ringed, what it calls full, the rest pale), the function lit in its own. The machine stays the ending's. The title row offers
+top to bottom · rail · lanes.
+Chosen alone (his to correct, by seeing): the four views and their names; top to bottom as the first style, dashed as my pick; the three on
+the title row; who calls it cut to three (the first, a count, the last) and each kind of node to six, with a count; a function returning
+None draws no return node (its facts still say it).
+Proof: full probe 1136 passed · 0 failed (the 1130 before and the D-133 block's 6); the D-133 block alone 6 passed · 0 failed on the bench, and 2 failed on a copy of it whose function portrait opens on Record again (the views, the judge's silence). The judge fires on ten reads doctored to break each rule (views, opening view, the diagram's callers and style, the callers' count, a table of its own and one through its calls, a raise, a call that can refuse, the sections' order), each time naming only the rule broken. Walked by real clicks, every view and every style of the eight functions: no page error, no node past the canvas. The first full run stopped at 3 failed. Two were the change itself: the
+function's kinds of node had been written into the ending's table, so a way's call step became "what it calls" and no longer left with the
+ways in (D-118 caught it: each kind of element now keys its diagram's rows in a table of its own); and no opening view drew whether a
+function commits (D-127's list "commits" had no field), so the Overview's facts carry it again. The third was a pin on the old markup.
+Re-pinned (CHANGED D-133): the D-099 check's views and source for a function (Overview, drawn from the bench); D-100's function look
+kept apart from the ending's (diagram · about, top to bottom · name beside); D-104's and D-105's pattern
+rows, read on Record; D-131's function check, on Overview, its patterns section checked by D-133 on Record.

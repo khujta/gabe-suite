@@ -10,7 +10,8 @@
   var DGK = { ways: "dgWays", steps: "dgWays", stop: "dgWays", call: "dgWays", branch: "dgWays", "switch": "dgWays", exit: "dgWays", pass: "dgPass", fields: "dgFields", body: "dgFields", tests: "dgTests", tpass: "dgTests", tfail: "dgTests", tnone: "dgTests" },
     DGORD = ["cause", "check", "where", "lane", "dgWays", "dgPass", "sibling", "status", "media", "dgFields", "headers", "decl", "dgTests", "screens"],   /* the order every list of kinds keeps, in every style; a kind not named here follows them */
     DGICO = { cause: "link", check: "shield", where: "file", lane: "layers", dgWays: "journey", dgPass: "shield", sibling: "target", status: "bubble", media: "doc", dgFields: "schema", headers: "info", decl: "info", dgTests: "test", screens: "up" };
-  function dgKind(q) { return DGK[q] || q; }
+  var DGKF = {};   /* D-133: a kind of element's own table of row → kind, by its diagram's data-dgfor — read instead of the ending's, so a row key the two share (a way's call, a function's call) keeps each its own kind */
+  function dgKind(q, f) { var T = f && DGKF[f]; return (T ? T[q] : DGK[q]) || (/^pat-/.test(q) ? "pat" : q); }   /* D-133: a pattern's node is keyed by its pattern (its card the pattern's), its kind one for all */
   function dgCut(s, n) { s = String(s == null ? "" : s).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).replace(/[\s·,;:]+$/, "") + "…" : s; }
   /* a node: a row of the portrait in a zone of the canvas — its icon, its name (shown in the outline, else on its card), its value cut to n */
   function dgNode(z, key, icon, value, label, n, cls, pf) { var str = typeof value === "string", cut = str ? dgCut(value, n || 26) : value, r = pfRow(z, key, icon, cut, label); if (!r) return null;
@@ -124,7 +125,7 @@
     var sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("class", "dge"); sv.setAttribute("aria-hidden", "true"); cv.appendChild(sv);
     DGF[st](cv, c, it, S0, L, dgWays(c)); dgKinds(cv); dgWatch(cv); }
   /* ── D-118 · the kinds: his eye takes a kind away (pfTailor removes its nodes); dgSettle then closes what it leaves behind, in whatever style is drawn ── */
-  function dgKinds(cv) { [].forEach.call(cv.querySelectorAll(".rcrow"), function (r) { r.setAttribute("data-dgk", dgKind(r.getAttribute("data-row") || "row")); }); }
+  function dgKinds(cv) { [].forEach.call(cv.querySelectorAll(".rcrow"), function (r) { r.setAttribute("data-dgk", dgKind(r.getAttribute("data-row") || "row", cv.getAttribute("data-dgfor"))); }); }
   function dgOrder(ks) { var o = ks.slice(); return ks.sort(function (a, b) { var x = DGORD.indexOf(a), y = DGORD.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) || o.indexOf(a) - o.indexOf(b); }); }
   function dgIcon(q) { return DGICO[q] ? xSvg(DGICO[q], 14, "currentColor") : null; }
   function dgHas(n) { return !!n.querySelector(".rcrow"); }

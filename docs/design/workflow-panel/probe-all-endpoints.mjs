@@ -4025,7 +4025,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
      By real clicks and real picks. ══ */
   { await open(PAGE); await p.evaluate((ep) => window.__allep.pick(ep), 'DELETE /me'); await p.waitForTimeout(450);
     const CW = D.words.ex, RW = CW.row, PW = CW.portrait, PF = CW.pf, KS = D.ex.kinds;
-    const PTV = { table: ['record', 'shape', 'wheel', 'keys'], schema: ['record'], fn: ['record'], end: ['exit', 'way', 'answer', 'proof'], test: ['case'], gate: ['record'], hook: ['record'], inf: ['record'] }, LAB = ['table', 'schema', 'fn', 'end', 'test'];   /* CHANGED 2026-10-12 (D-106): an ending has Way · Answer · Proof beside the lab's Exit */
+    const PTV = { table: ['record', 'shape', 'wheel', 'keys'], schema: ['record'], fn: ['over', 'calls', 'data', 'decides', 'record'], end: ['exit', 'way', 'answer', 'proof'], test: ['case'], gate: ['record'], hook: ['record'], inf: ['record'] }, LAB = ['table', 'schema', 'fn', 'end', 'test'];   /* CHANGED 2026-10-12 (D-106): an ending has Way · Answer · Proof beside the lab's Exit. CHANGED D-133: a function has Overview · Calls · Data · Decides beside the lab's Record, and opens on Overview, drawn from the bench */
     const st = () => p.evaluate(() => { const r = document.getElementById('exact'), f = r && r.querySelector('.expf'); return { k: r && r.getAttribute('data-k'), ctl: document.querySelectorAll('#sec-ex .exctl').length,
       inGrid: document.querySelectorAll('#exgrid .exctl, #exgrid .exline, #exgrid .extabs, #exgrid .excol[data-clone]').length,
       active: [...document.querySelectorAll('#exgrid .excol[data-active="true"]')].map((c) => c.getAttribute('data-k')), pressed: [...document.querySelectorAll('#exgrid .extailor[aria-pressed="true"]')].map((b) => b.closest('.excol').getAttribute('data-k')),
@@ -4070,7 +4070,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
     for (const k of KS) { await p.selectOption('#exact .exkind', k); await p.waitForTimeout(180);
       pk[k] = await p.evaluate(() => { const f = document.querySelector('#exact .expf'); return f ? { state: f.getAttribute('data-state'), src: f.getAttribute('data-src'), views: [...f.querySelectorAll('.ptv')].map((b) => b.getAttribute('data-pv')),
         on: [...f.querySelectorAll('.ptv.on')].map((b) => b.getAttribute('data-pv')), note: (f.querySelector('.expfnote') || {}).textContent || null, subj: (f.querySelector('.expft') || {}).textContent, rows: f.querySelectorAll('.rcrow, .fld').length, w: Math.round(f.getBoundingClientRect().width), h: Math.round(f.getBoundingClientRect().height) } : null; }); }
-    ok(KS.every((k) => { const q = pk[k], lab = LAB.includes(k); return q && q.state === 'drawn' && q.src === (lab ? 'lab' : 'approx') && JSON.stringify(q.views) === JSON.stringify(PTV[k]) && q.on[0] === PTV[k][0]
+    ok(KS.every((k) => { const q = pk[k], lab = LAB.includes(k); return q && q.state === 'drawn' && q.src === (k === 'fn' ? 'bench' : lab ? 'lab' : 'approx') && JSON.stringify(q.views) === JSON.stringify(PTV[k]) && q.on[0] === PTV[k][0]
          && q.note === null && q.subj && q.rows >= 2 && q.w === 440 && q.h === 560; }),
       'D-099 · every kind\'s portrait is drawn in the lab\'s frame, 440 × 560, on ' + FULL + ' (the first endpoint with all ' + KS.length + ' kinds): ' + LAB.map((k) => CW.kinds[k].name + ' ' + PTV[k].map((v) => PF.v[v].name).join('/')).join(' · ') + ' as the lab draws them; ' + KS.filter((k) => !LAB.includes(k)).map((k) => CW.kinds[k].name).join(' · ') + ' approximated, and their square\'s card says so (CHANGED 2026-10-12, D-107: the frame carries no note — his: "not there occupying vital space")', pk);
     /* the table's four views, by real clicks on the frame's squares; the view is kept through a reload */
@@ -4183,7 +4183,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
     const fnq = await p.evaluate(() => { const f = document.querySelector('#exact .expf'); return { secs: [...f.querySelectorAll('.ptbody > .exptsec')].map((s) => s.getAttribute('data-ps')), lay: [...f.querySelectorAll('.ptbody > .exptsec')].map((s) => s.getAttribute('data-lay')), order: [...document.querySelectorAll('#exact .expctl .ptsrow')].map((r) => r.getAttribute('data-ps')) }; });
     await p.selectOption('#exact .exkind', 'end'); await p.waitForTimeout(200); await p.evaluate((id) => window.__allepEx.pick('end', id), inv[0]); await p.waitForTimeout(150);
     await p.click('#exact .expctl .exptreset'); await p.waitForTimeout(150); const q5 = await pq();
-    ok(JSON.stringify(q4.secs) === JSON.stringify(q3.secs) && q4.lay.facts === 'above' && fnq.secs[0] === 'about' && fnq.lay[0] === 'beside' && JSON.stringify(fnq.order) === JSON.stringify(fnq.secs)
+    ok(JSON.stringify(q4.secs) === JSON.stringify(q3.secs) && q4.lay.facts === 'above' && JSON.stringify(fnq.secs) === '["diagram","about"]' && JSON.stringify(fnq.lay) === '["down","beside"]' && JSON.stringify(fnq.order) === JSON.stringify(fnq.secs)   /* CHANGED D-133: a function opens on its Overview, its diagram in its own first style, never the ending's */
        && JSON.stringify(q5.secs) === '["diagram","before"]' && q5.lay.diagram === 'machine' && q5.lay.before === 'lines3' && q5.where === null && !q5.key.length,   /* CHANGED D-130: the default is his Overview, not the probe's saved look */
       'D-100 · CHANGED D-130 · a reload keeps the ending\'s portrait as he left it; the function\'s keeps its own (' + fnq.secs.join(' · ') + '); back to the default by a real click puts his Overview back (' + q5.secs.join(' · ') + ')', { q4: q4.secs, fnq, q5: q5.secs, lay5: q5.lay });
     /* every kind on the first endpoint with all eight kinds: its record taken apart the same way — sections the controls list in the portrait's order; a table's wheel has none to order, and says so */
@@ -4314,7 +4314,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       await sel('inf', 'session'); const i0 = await chipsOf('inf'); await sel('inf', '_global'); const i1 = await chipsOf('inf'); await sel('inf', 'rate_limit_active'); const i2 = await chipsOf('inf');
       ok(i0 && i0[0].t === nm('di', 'opened') && i1 && i1[0].t === nm('singleton', 'copy') && i2 === null,
         'D-104 · the in-flight session draws "' + (i0 || [{}])[0].t + '", the rate limiter\'s store "' + (i1 || [{}])[0].t + '", and a value in no pattern draws no part', { i0, i1, i2 });
-      await sel('fn', 'post_complete'); await tailor('fn');
+      await sel('fn', 'post_complete'); await tailor('fn'); await p.click('#exact .expf .ptv[data-pv="record"]'); await p.waitForTimeout(150);   /* CHANGED D-133: a function opens on Overview; its patterns section is Record's */
       const pf = await p.evaluate(() => { const s = document.querySelector('#exact .expf .exptsec[data-ps="pat"]'); return s ? { h: s.querySelector('.ptsec').textContent, rows: [...s.querySelectorAll('[data-pat]')].filter((r) => r.classList.contains('rcrow')).map((r) => r.getAttribute('data-pat')), txt: s.innerText.replace(/\s+/g, ' ') } : null; });
       ok(pf && pf.h.startsWith(D.words.ex.pf.sec.pat) && JSON.stringify(pf.rows) === JSON.stringify(['mvc', 'observer']) && pf.txt.includes('on_cooked_meal_created (services/skills.py)'),
         'D-104 · the portrait of post_complete has its section "' + (pf || {}).h + '": one row per pattern, the listeners told apart by their file', pf); }
@@ -4362,8 +4362,9 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
         'D-105 · D-108 · a table\'s field line in the portrait hovers its column\'s own card ("' + tcol + '", "' + FP.table['fld:fields'] + '", then ' + (tc ? tc.more.length : '?') + ' lines its mark\'s card adds), never the mark\'s whole card', { fi, tc, tb: tb && tb.slice(0, 80) });
       await open(PAGE); await p.evaluate(() => window.__allep.pick('POST /cooking/sessions/{session_id}/complete')); await p.waitForTimeout(450);
       const S = '#exgrid .excol[data-k="fn"] select.exselect', v0 = await p.$$eval(S + ' option', (o) => (o.find((x) => x.textContent.startsWith('post_complete')) || {}).value); await p.selectOption(S, v0); await p.waitForTimeout(150);
-      const cb = await tipOf(B('fn') + '[data-part="pat"] [data-it]:nth-child(2)'); await tailor('fn'); const cp = await tipOf(F + '.rcrow[data-row="pat-observer"] > .k'), cv = await tipOf(F + '.rcrow[data-row="pat-observer"] > .v');
-      ok(cb && cb.includes('CookedMealCreated') && cp && cp === cv && cp !== cb && cp.includes(FP.fn.pat), 'D-105 · D-108 · post_complete\'s portrait row "observer" hovers one card by the label or the value: the row\'s own ("' + FP.fn.pat + '"), never the observer chip\'s', { cb: cb && cb.slice(0, 80), cp: cp && cp.slice(0, 160) }); }
+      const cb = await tipOf(B('fn') + '[data-part="pat"] [data-it]:nth-child(2)'); await tailor('fn'); await p.click(F + '.ptv[data-pv="record"]'); await p.waitForTimeout(150);   /* CHANGED D-133: Record's row (the Overview's diagram draws a node of that key, its label hidden) */
+      const cp = await tipOf(F + '.rcrow[data-row="pat-observer"] > .k'), cv = await tipOf(F + '.rcrow[data-row="pat-observer"] > .v');
+      ok(cb && cb.includes('CookedMealCreated') && cp && cp === cv && cp !== cb && cp.includes(FP.fn.pat), 'D-105 · D-108 · post_complete\'s portrait row "observer" hovers one card by the label or the value: the row\'s own ("' + FP.fn.pat + '"), never the observer chip\'s', { cb: cb && cb.slice(0, 80), cp: cp && cp.slice(0, 160) }); await p.click(F + '.ptv[data-pv="over"]'); await p.waitForTimeout(150); }
     /* swept: every ending of every endpoint, and the first five of every other kind on every endpoint, open a drawn portrait whose words are whole — no token unfilled, no
        undefined, null, NaN or [object the PAGE wrote. Judged per text node and per " · " fact: a brace or a null inside the code's own words (the element's data, or the
        endpoint's endings it quotes — an f-string message, a date pattern, "cannot be null") is the code's */
@@ -5001,12 +5002,13 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
        body's first line, as the ending's does (D-117); its rows open in the page's first forms — icon · value where the label only says what the icon and the value do, the value
        under its label where it is long, the name kept where it says where or which; a pattern's rows laid with their names above, before stacked as the Overview's (D-130);
        a test's and a hook's card show their file as glyph and word. Each first form is my pick, dashed in SHOW; a real click changes one and "back to the default" puts it back ══ */
+    /* CHANGED D-133: a function opens on Overview (its facts the about rows here too); its patterns section is Record's, checked in D-133 */
     { const PF5 = { table: { entity: 'iv', model: 'iv', file: 'iv', channel: 'iv' }, schema: { channel: 'iv', entity: 'iv', body: 'iv', file: 'iv', shared: 'iv' },
         fn: { role: 'iv', entity: 'iv', level: 'iv', file: 'iv', size: 'iv', commits: 'iv', doc: 'under' }, test: { name: 'under', file: 'iv', corpus: 'iv', state: 'iv', role: 'iv' },
         gate: { role: 'iv', where: 'iv', file: 'iv', gives: 'iv', cond: 'under', level: 'iv' }, hook: { role: 'iv', fkind: 'iv', file: 'iv', send: 'iv' }, inf: { kind: 'iv', lives: 'iv', set: 'iv', by: 'iv', value: 'under' } },
         LAY5 = { fn: { pat: 'above' }, inf: { pat: 'above', before: 'lines3' }, gate: { before: 'lines3' }, hook: { before: 'lines3' } },
         NEED = { table: ['entity', 'file'], schema: ['channel', 'file'], fn: ['doc', 'file'], test: ['name', 'file'], gate: ['cond', 'role'], hook: ['send', 'role'], inf: ['value', 'kind'] },
-        SEC5 = { fn: ['pat'], inf: ['before'], gate: ['before'], hook: ['before'] }, VIEW = { test: 'case' }, LBL = ['ilv', 'lv', 'under'];
+        SEC5 = { inf: ['before'], gate: ['before'], hook: ['before'] }, VIEW = { test: 'case', fn: 'over' }, LBL = ['ilv', 'lv', 'under'];
       const rd = () => p.evaluate(() => { const f = document.querySelector('#exact .expf'); if (!f || f.getAttribute('data-state') !== 'drawn') return null; const hd = f.querySelector('.expfhd'), b = f.querySelector('.ptbody'), t = b.firstElementChild;
         return { pv: f.getAttribute('data-pv'), id: f.getAttribute('data-ptid'), glyph: !!hd.querySelector(':scope > .pti svg'), name: (hd.querySelector(':scope > .expft') || {}).textContent, sub: !!hd.querySelector('.ptsub'),
           t1: t && t.classList.contains('ptvt') ? t.textContent.replace(/\s+/g, ' ').trim() : null, nhd: b.querySelectorAll(':scope > .rchd').length,
@@ -5037,6 +5039,83 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
           await p.click('#exact .expctl .exptreset'); await p.waitForTimeout(300); const c2 = await cf();
           ok(b0.length === 5 && b0.includes('under+on+pick:dashed') && c1 === 'ilv' && b1.includes('ilv+on') && b1.includes('under+pick:dashed') && c2 === 'under', 'D-131 · a gate\'s condition opens ' + D.words.ex.pf.ctl.forms.under.name + ', my pick dashed among five forms in SHOW; a real click on ' + D.words.ex.pf.ctl.forms.ilv.name + ' redraws it so, and "back to the default" puts it under again', { b0, c1, b1, c2 }); } }
       ok(!errs.length, 'D-131 · the clicks raised no error', errs.slice(0, 3)); await open(PAGE); }
+    /* ══ D-133 · his: "On function, when I selected it now, I still see many things that need to be reviewed. Among them, portrait doesn't have sections. It only has a record
+       section … Make sure that we have functions from different kinds … at least we need diagrams, just like we did on the endings" — by real clicks on POST /cooking/sessions,
+       one function of each role (caller · gate · accessor · pure · none), one three calls down, one whose raise maps to no status, one the map knows by name only: the portrait
+       opens on Overview among Overview · Calls · Data · Decides · Record; the Overview a diagram with the function in the middle, then its facts; each view's rows the bench's
+       own counts, derived here apart from the page — who calls it (the chain rebuilt up the levels), what it calls, the tables in its body and those its calls reach, its checks,
+       the calls that can end the request, its raises; LAYOUT offers the function's seven styles and no machine, the title row top to bottom (my pick, dashed) · rail · lanes;
+       each real click redraws, no node leaves the canvas; every field hovers one plain line and no word is left unfilled. The judge stays silent on the page and fires on reads
+       doctored to break each rule ══ */
+    { const FV = ['over', 'calls', 'data', 'decides', 'record'], FS = ['down', 'flow', 'hub', 'outline', 'spine', 'lane', 'rail'], ON3 = ['down', 'rail', 'lane'], EP = 'POST /cooking/sessions', F = '#exact .expf ',
+        WANT = { caller: 'post_start_session', gate: 'AuthContext.require_household', accessor: 'start_session', pure: 'concurrent_cook_cap_for_tier', none: 'get_idempotency_key', deep: 'FirebaseTokenVerifier.verify', unmapped: 'assert_recipe_allergen_safe', nokey: 'derive_restrictions' },
+        ROWS = ['route', 'caller', 'calledby', 'call', 'table', 'below', 'refuse', 'callst', 'raise'];
+      /* the truth, from the page's data alone: the chain walked up the levels by the name each level says called, the calls' functions breadth-first once each */
+      const T = await p.evaluate(([EP, W]) => { const D0 = window.__allep.data, S = D0.ex.str, C = D0.ex.cat, A = (D0.rows.find((x) => x.id === EP).ex.fn) || [], out = {};
+        const item = (K, L) => { const xs = A.filter((x) => x[0] === K); return xs.find((x) => x[2].lv === L) || xs[0]; }, nx = (o) => (o.lv == null ? null : o.lv + 1);
+        const sub = (self, roots) => { const seen = { [self]: 1 }, got = [], q = roots.slice(); while (q.length) { const [K, L] = q.shift(), x = item(K, L); if (!x || seen[x[0]]) continue; seen[x[0]] = 1; got.push(x); (x[2].calls || []).forEach((c0) => q.push([S[c0[0]], nx(x[2])])); } return got; };
+        for (const [role, n] of Object.entries(W)) { const e = A.find((x) => (C[x[0]] || {}).n === n); if (!e) { out[role] = null; continue; } const o = e[2], c = C[e[0]], ch = []; let lv = o.lv, via = o.via;
+          while (lv > 0 && via && ch.length < 9) { const u = A.find((x) => x[2].lv === lv - 1 && (C[x[0]] || {}).n === via); if (!u) break; ch.unshift(u); lv = u[2].lv; via = u[2].via; }
+          const below = {}; sub(e[0], (o.calls || []).map((c0) => [S[c0[0]], nx(o)])).forEach((x) => (x[2].ops || []).forEach((op) => { below[op[1]] = 1; }));
+          const thr = (o.calls || []).filter((c0) => (c0[1] || []).some((m) => m != null) || sub(e[0], [[S[c0[0]], nx(o)]]).some((x) => (x[2].chk || []).some((g) => g[0] != null) || (x[2].rz || []).some((z) => (z || []).some((m) => m != null)))).length;
+          out[role] = { id: e[0], n: c.n, h: !!o.h, ch: ch.length, by: !!o.by, calls: (o.calls || []).length, ops: (o.ops || []).length, below: Object.keys(below).length, chk: (o.chk || []).length, thr, rz: (c.raises || []).length, nokey: !!c.nokey, ret: c.ret }; }
+        return out; }, [EP, WANT]);
+      const rd = () => p.evaluate((ROWS) => { const f = document.querySelector('#exact .expf'); if (!f || f.getAttribute('data-state') !== 'drawn') return null; const b = f.querySelector('.ptbody'), t = b.firstElementChild, cv = b.querySelector('.ptdiag .dgcv');
+        const cnt = (k) => b.querySelectorAll(':scope > .exptsec:not(.ptdiag) .rcrow[data-row="' + k + '"]').length, r = cv && cv.getBoundingClientRect();
+        return { pv: f.getAttribute('data-pv'), views: [...f.querySelectorAll('.ptv')].map((x) => x.getAttribute('data-pv')), t1: t && t.classList.contains('ptvt') ? t.textContent.replace(/\s+/g, ' ').trim() : null,
+          secs: [...b.querySelectorAll(':scope > .exptsec')].map((s) => s.getAttribute('data-ps')), rows: Object.fromEntries(ROWS.map((k) => [k, cnt(k)])), pat: b.querySelectorAll(':scope > .exptsec[data-ps="pat"]').length,
+          dg: cv && { st: cv.getAttribute('data-dgm'), fr: cv.getAttribute('data-dgfor'), set: cv.closest('.ptdiag').getAttribute('data-dgset'), mid: [...cv.querySelectorAll('.rcrow.dgc .dgfnn')].map((x) => x.textContent),
+            route: cv.querySelectorAll('.rcrow[data-row="route"]').length, callers: cv.querySelectorAll('.rcrow[data-row="caller"]').length, n: cv.querySelectorAll('.rcrow').length, edges: cv.querySelectorAll('svg.dge path, svg.dge line').length,
+            out: [...cv.querySelectorAll('.rcrow')].filter((x) => { const q = x.getBoundingClientRect(); return q.width && (q.right > r.right + 1 || q.left < r.left - 1); }).length } }; }, ROWS);
+      /* the judge: what a function's five views must say, against the truth */
+      const judge = (t, R) => { const bad = [], O = R.over, dg = O && O.dg, c = R.calls.rows, d = R.data.rows, x = R.decides.rows;
+        if (JSON.stringify(O.views) !== JSON.stringify(FV)) bad.push('views'); if (R.first !== 'over' || O.t1 !== PF.v.over.name) bad.push('opens');
+        if (JSON.stringify(O.secs) !== '["diagram","about"]') bad.push('over-secs');
+        if (!dg || dg.st !== 'down' || dg.fr !== 'fn' || dg.set !== FS.join(' ') || JSON.stringify(dg.mid) !== JSON.stringify([t.n]) || dg.route !== (t.h ? 1 : 0) || dg.callers !== Math.min(t.ch, 3) || dg.out) bad.push('diagram');
+        if (c.route !== (t.h ? 1 : 0) || c.caller !== t.ch || c.calledby !== (!t.h && !t.ch && t.by ? 1 : 0) || c.call !== t.calls) bad.push('calls');
+        if (d.table !== t.ops || d.below !== t.below) bad.push('data');
+        if (x.refuse !== t.chk || x.callst !== t.thr || x.raise !== t.rz) bad.push('decides');
+        if (R.record.t1 !== PF.v.record.name) bad.push('record');
+        return bad; };
+      await open(PAGE, 'default'); await p.evaluate((ep) => window.__allep.pick(ep), EP); await p.waitForTimeout(300); await tailor('fn');
+      const RD = {}, W133 = { fields: 0, noplain: [], tok: [], voc: [] };
+      for (const role of Object.keys(WANT)) { const t = T[role]; if (!t) continue; await p.evaluate((id) => window.__allepEx.pick('fn', id), t.id); await p.waitForTimeout(250); const R = RD[role] = { first: (await rd()).pv };
+        for (const v of FV) { await p.click(F + '.ptv[data-pv="' + v + '"]'); await p.waitForTimeout(220); R[v] = await rd();
+          /* every field's card as its hover makes it — one plain line; no word unfilled outside the code's own; a list of ours where D-127 says (a table's channel, a check's status) */
+          const h = await p.evaluate(([id, v]) => { const D0 = window.__allep.data, C = D0.ex.cat, CD = window.__allepCard, q = document.querySelector('#exact .expf'), RX = /[{}]|undefined|\bnull\b|NaN|\[object/, out = { fields: 0, noplain: [], tok: [], voc: [] };
+            const own = Object.values(C[id] || {}).concat(D0.ex.str).filter((s) => typeof s === 'string').map((s) => s.replace(/\s+/g, ' '));
+            q.querySelectorAll('.rcrow[data-tip="pfreg"]').forEach((f) => { out.fields++; let S0, hh; try { S0 = CD.subject(f); hh = S0 && CD.make(S0.ck, S0); } catch (e) { out.noplain.push(f.getAttribute('data-row') + ' ' + e.message); return; }
+              const dd = document.createElement('div'); dd.innerHTML = hh || ''; const ls = [...dd.querySelectorAll('.cdl, .cdr, .cdw')].filter((x) => !x.closest('[hidden]') && x.getAttribute('data-ln') === 'plain'); if (ls.length !== 1) out.noplain.push(v + '/' + f.getAttribute('data-row') + ':' + ls.length);
+              const k = f.getAttribute('data-row'), vk = (f.getAttribute('data-voc') || '').split('|')[0], want = { table: 'chan', below: 'chan', refuse: /^\s*\d{3}/.test((f.querySelector(':scope > .v') || {}).textContent || '') ? 'status' : null }[k];
+              if (!f.closest('.ptdiag') && want != null && vk !== want) out.voc.push(v + '/' + k + ':' + (vk || 'bare')); });
+            const tw = document.createTreeWalker(q, NodeFilter.SHOW_TEXT); let nd; while ((nd = tw.nextNode())) { const s = nd.nodeValue.replace(/\s+/g, ' '); if (RX.test(s) && !own.some((x) => x.includes(s.trim()) || (RX.test(x) && s.includes(x)))) out.tok.push(v + ' ' + s.slice(0, 60)); }
+            return out; }, [t.id, v]);
+          W133.fields += h.fields; W133.noplain.push(...h.noplain.map((s) => role + ' ' + s)); W133.tok.push(...h.tok.map((s) => role + ' ' + s)); W133.voc.push(...h.voc.map((s) => role + ' ' + s)); }
+        await p.click(F + '.ptv[data-pv="over"]'); await p.waitForTimeout(150); }
+      const J = Object.fromEntries(Object.keys(RD).map((r) => [r, judge(T[r], RD[r])]));
+      ok(Object.keys(WANT).every((r) => T[r]) && Object.values(J).every((b) => !b.length) && T.caller.h && T.deep.ch === 3 && T.accessor.ops && T.accessor.chk && T.nokey.nokey && !T.none.ch && T.none.by,
+        'D-133 · on ' + EP + ' each function\'s portrait (' + Object.entries(WANT).map(([r, n]) => r + ' ' + n).join(' · ') + ') opens on ' + PF.v.over.name + ' among ' + FV.map((v) => PF.v[v].name).join(' · ') + '; the Overview a diagram (' + D.words.ex.pf.ctl.lays.down.name + ') with the function in the middle and who calls it above, then its facts; Calls, Data and Decides hold the bench\'s own counts, derived apart from the page: ' + Object.entries(T).map(([r, t]) => t && (t.n + ' ' + [t.h ? 'route' : t.ch + ' up', t.calls + ' calls', t.ops + '+' + t.below + ' tables', t.chk + ' checks', t.thr + ' through', t.rz + ' raises'].join(' '))).filter(Boolean).join(' · '),
+        { J, T, RD: Object.fromEntries(Object.entries(RD).map(([r, R]) => [r, { first: R.first, dg: R.over && R.over.dg, c: R.calls.rows, d: R.data.rows, x: R.decides.rows }])) });
+      /* the judge can fail: each rule broken on a copy of a real read fires it, and only it */
+      const cp = (o) => JSON.parse(JSON.stringify(o)), BRK = [['views', 'caller', (R) => { R.over.views = R.over.views.filter((v) => v !== 'decides'); }], ['opens', 'gate', (R) => { R.first = 'record'; }],
+        ['diagram', 'deep', (R) => { R.over.dg.callers = 2; }], ['diagram', 'pure', (R) => { R.over.dg.st = 'machine'; }], ['calls', 'deep', (R) => { R.calls.rows.caller--; }], ['data', 'accessor', (R) => { R.data.rows.table++; }],
+        ['data', 'caller', (R) => { R.data.rows.below--; }], ['decides', 'unmapped', (R) => { R.decides.rows.raise = 0; }], ['decides', 'caller', (R) => { R.decides.rows.callst++; }], ['over-secs', 'none', (R) => { R.over.secs.reverse(); }]];
+      const fired = BRK.map(([rule, role, f]) => { const R = cp(RD[role]); f(R); const b = judge(T[role], R); return [rule + '@' + role, JSON.stringify(b) === JSON.stringify([rule])]; });
+      ok(fired.every((x) => x[1]) && Object.values(J).every((b) => !b.length), 'D-133 · the judge stays silent on every real read and fires on each doctored one, naming only the rule broken: ' + fired.map((x) => x[0]).join(' · '), fired.filter((x) => !x[1]));
+      ok(W133.fields > 100 && !W133.noplain.length && !W133.tok.length && !W133.voc.length, 'D-133 · across the five views of the ' + Object.keys(RD).length + ' functions, each of ' + W133.fields + ' fields hovers one plain line of what it tells; no word is left unfilled outside the code\'s own; a table\'s channel and a check\'s status say what they mean (D-127)', { noplain: W133.noplain.slice(0, 4), tok: W133.tok.slice(0, 4), voc: W133.voc.slice(0, 4) });
+      /* Record keeps the lab's rows and its patterns section laid with their names above (D-131); its facts lead with the commit and the raises the Overview leaves to Data and Decides */
+      ok(RD.caller.record.pat === 1 && RD.accessor.record.secs[0] === 'about', 'D-133 · Record stays the lab\'s: its facts first, its patterns section where it takes part in one', { caller: RD.caller.record.secs, accessor: RD.accessor.record.secs });
+      /* the styles, by real clicks: LAYOUT offers the function's seven, no machine; the title row top to bottom · rail · lanes, top to bottom my pick (dashed); each redraws, no node leaves the canvas */
+      const sty = {}; for (const role of ['accessor', 'deep']) { await p.evaluate((id) => window.__allepEx.pick('fn', id), T[role].id); await p.waitForTimeout(250); await p.click('#exact .expctl .exptab[data-ptab="layout"]'); await p.waitForTimeout(150);
+        const S = sty[role] = { offer: await p.$$eval('#exact .expctl [data-play="diagram"]', (bs) => bs.map((b) => b.getAttribute('data-v') + (b.getAttribute('data-pick') === 'true' ? '*' : ''))),
+          sw: await p.$$eval(F + '.ptdgsw button', (bs) => bs.map((b) => b.getAttribute('data-pdg') + (b.getAttribute('aria-checked') === 'true' ? '+on' : '') + (b.getAttribute('data-pick') === 'true' ? '+pick:' + getComputedStyle(b).borderTopStyle : ''))), st: {} };
+        for (const s of FS) { await p.click('#exact .expctl [data-play="diagram"][data-v="' + s + '"]'); await p.waitForTimeout(350); await p.mouse.move(5, 5); const q = (await rd()).dg; S.st[s] = [q.st, q.n, q.edges, q.out, q.mid.length]; }
+        await p.click('#exact .expctl .exptreset'); await p.waitForTimeout(300); S.back = (await rd()).dg.st; }
+      const sg = (S) => JSON.stringify(S.offer.map((v) => v.replace('*', '')).sort()) === JSON.stringify(FS.slice().sort()) && JSON.stringify(S.offer.filter((v) => v.endsWith('*'))) === '["down*"]'
+        && JSON.stringify(S.sw) === JSON.stringify(['down+on+pick:dashed', 'rail', 'lane']) && FS.every((s) => S.st[s][0] === s && S.st[s][1] > 2 && S.st[s][3] === 0 && S.st[s][4] === 1) && S.back === 'down'
+        && ['down', 'flow', 'hub', 'spine', 'rail'].every((s) => S.st[s][2] > 0);
+      ok(sg(sty.accessor) && sg(sty.deep), 'D-133 · LAYOUT offers a function\'s seven styles (' + FS.map((s) => D.words.ex.pf.ctl.lays[s].name).join(' · ') + '), never the ending\'s machine; the title row ' + ON3.map((s) => D.words.ex.pf.ctl.lays[s].name).join(' · ') + ', ' + D.words.ex.pf.ctl.lays.down.name + ' pressed and my pick (dashed); a real click on each redraws the diagram so, the function once in the middle, no node past the canvas, the styles that draw edges drawing them; "back to the default" comes back to ' + D.words.ex.pf.ctl.lays.down.name, sty);
+      ok(!errs.length, 'D-133 · the clicks raised no error', errs.slice(0, 3)); await open(PAGE); }
     ok(!errs.length, 'D-098 · D-099 · the clicks raised no error', errs.slice(0, 3)); }
   await labp.close(); }
 }

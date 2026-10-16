@@ -1,0 +1,15 @@
+/* D-133 · a function's Overview diagram: the ending's zones (_ae-dgm.css) with the function's own differences — who calls it a chain down, each node under the last; a lane a level of calls holding the endpoint's functions as glyphs */
+#sec-ex .expf .dgcv[data-dgfor="fn"] .rcrow.dgc .dgfnn { font: 700 12.5px/1.25 var(--font-mono); text-align: center; overflow-wrap: anywhere; }
+#sec-ex .expf .dgcv[data-dgfor="fn"]:is([data-dgm="down"], [data-dgm="spine"], [data-dgm="rail"]) .rcrow.dgc > .v { flex-wrap: wrap; }
+#sec-ex .expf .dgcv[data-dgfor="fn"] > [data-z="in"] { gap: 12px; }   /* the room an edge between two callers needs */
+#sec-ex .expf .dgcv[data-dgfor="fn"][data-dgm="down"] > [data-z="in"] { flex-direction: column; flex-wrap: nowrap; align-items: center; width: auto; }   /* the chain from the endpoint's own function down */
+#sec-ex .expf .dgcv[data-dgfor="fn"][data-dgm="flow"] > [data-z="in"] { flex-direction: column; align-items: flex-end; }
+#sec-ex .expf .dgcv[data-dgfor="fn"][data-dgm="spine"] .dgcl > .dgz { flex-direction: column; align-items: flex-end; }
+#sec-ex .expf .dgcv[data-dgfor="fn"][data-dgm="spine"] .dgcr > .dgz { flex-direction: column; align-items: flex-start; }   /* a node a line: a stub for each */
+#sec-ex .expf .dgcv[data-dgfor="fn"][data-dgm="lane"] > .dgbp { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 4px; padding: 4px 3px; }
+#sec-ex .expf .dgcv[data-dgfor="fn"][data-dgm="lane"] > .dgbp > .rcrow.dgc { flex: 1 1 100%; padding: 4px 5px; }
+#sec-ex .expf .dgcv[data-dgfor="fn"][data-dgm="lane"] .rcrow.dgc .rcchip { display: none; }   /* its colour says its role */
+#sec-ex .expf .dgcv[data-dgfor="fn"][data-dgm="lane"] .rcrow.dgc .dgfnn { font-size: 11.5px; overflow-wrap: normal; }   /* a level's column breaks the name at its joints (xWrap), never inside a word */
+#sec-ex .expf .dgcv[data-dgfor="fn"] .rcrow.dgfaint { opacity: .4; }   /* another function at that level: there, not on its way */
+#sec-ex .expf .dgcv[data-dgfor="fn"] .rcrow.dgring > .rci { outline: 1.5px solid var(--dg-c); outline-offset: 2px; border-radius: 4px; }   /* one that calls it */
+#sec-ex .expf .rcrow[data-row="refuse"] .pfif { font: 11.5px/1.4 var(--font-mono); padding: 0 5px; border-radius: 4px; background: color-mix(in srgb, var(--line) 45%, transparent); overflow-wrap: anywhere; }
