@@ -2332,4 +2332,10 @@ shape, function, case; "under" beside — function and case; the glyph left on t
 takes the data part's own glyph). The first full runs stopped at 3 failed each, all pins on the old markup: the hook's copy line and the
 alignment check's five kinds with a text-led line (the hook's file now leads with its glyph: four), the table's name read in the body
 twice, the case's rows as the old rows. Re-pinned (CHANGED D-131).
+Amended the same day, with the field-rules page's v3 (the review's remaining findings, on the page's wording: the forms named as the
+bench names them, a real stacked line, a count with its unit as icon · value, rule 3 dropping a label and never data such as a hook's
+onSuccess, the ways' detail always open, the table's four views): a gate's level opens icon · value too. Each of its five words (app-wide,
+at login, in a dependency, in the handler, inside a call) says where the check runs, so its label only repeated it; the page had kept it on
+rule 5. Proof: full probe 1130 passed · 0 failed; the D-131 block alone 4 passed · 0 failed; made to break, the gate's level keeping its
+label fails the per-kind check on the gate alone, and no first forms still fails every kind. The lab draws no gate, so it is unchanged.
 

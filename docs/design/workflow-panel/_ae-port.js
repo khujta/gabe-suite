@@ -436,7 +436,7 @@
     schema: { channel: "iv", entity: "iv", body: "iv", file: "iv", shared: "iv" },
     fn: { role: "iv", entity: "iv", level: "iv", file: "iv", size: "iv", commits: "iv", doc: "under" },
     test: { name: "under", file: "iv", corpus: "iv", state: "iv", role: "iv" },
-    gate: { role: "iv", where: "iv", file: "iv", gives: "iv", cond: "under" },
+    gate: { role: "iv", where: "iv", file: "iv", gives: "iv", cond: "under", level: "iv" },
     hook: { role: "iv", fkind: "iv", file: "iv", send: "iv" },
     inf: { kind: "iv", lives: "iv", set: "iv", by: "iv", value: "under" } };
   var PTLAY0 = { "fn:record": { pat: "above" }, "inf:record": { pat: "above", before: "lines3" }, "gate:record": { before: "lines3" }, "hook:record": { before: "lines3" } };

@@ -5003,7 +5003,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
        a test's and a hook's card show their file as glyph and word. Each first form is my pick, dashed in SHOW; a real click changes one and "back to the default" puts it back ══ */
     { const PF5 = { table: { entity: 'iv', model: 'iv', file: 'iv', channel: 'iv' }, schema: { channel: 'iv', entity: 'iv', body: 'iv', file: 'iv', shared: 'iv' },
         fn: { role: 'iv', entity: 'iv', level: 'iv', file: 'iv', size: 'iv', commits: 'iv', doc: 'under' }, test: { name: 'under', file: 'iv', corpus: 'iv', state: 'iv', role: 'iv' },
-        gate: { role: 'iv', where: 'iv', file: 'iv', gives: 'iv', cond: 'under' }, hook: { role: 'iv', fkind: 'iv', file: 'iv', send: 'iv' }, inf: { kind: 'iv', lives: 'iv', set: 'iv', by: 'iv', value: 'under' } },
+        gate: { role: 'iv', where: 'iv', file: 'iv', gives: 'iv', cond: 'under', level: 'iv' }, hook: { role: 'iv', fkind: 'iv', file: 'iv', send: 'iv' }, inf: { kind: 'iv', lives: 'iv', set: 'iv', by: 'iv', value: 'under' } },
         LAY5 = { fn: { pat: 'above' }, inf: { pat: 'above', before: 'lines3' }, gate: { before: 'lines3' }, hook: { before: 'lines3' } },
         NEED = { table: ['entity', 'file'], schema: ['channel', 'file'], fn: ['doc', 'file'], test: ['name', 'file'], gate: ['cond', 'role'], hook: ['send', 'role'], inf: ['value', 'kind'] },
         SEC5 = { fn: ['pat'], inf: ['before'], gate: ['before'], hook: ['before'] }, VIEW = { test: 'case' }, LBL = ['ilv', 'lv', 'under'];
