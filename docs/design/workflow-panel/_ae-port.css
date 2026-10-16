@@ -78,6 +78,11 @@
 /* the sections an ending, a test, a gate, a hook and an in-flight value carry: a title in caps, its rows under it */
 #sec-ex .expf .exptsec { display: flex; flex-direction: column; gap: 0; margin-top: 4px; }
 #sec-ex .expf .exptsec > .ptsec { margin: 10px 0 3px; }
+/* D-130: the diagram's title row ends in its three styles, one line */
+#sec-ex .expf .exptsec > .ptsec.ptdghd { display: flex; align-items: center; gap: 8px; }
+#sec-ex .expf .ptdgsw { margin-left: auto; display: flex; flex-wrap: nowrap; gap: 3px; flex: none; }
+#sec-ex .expf .ptdgsw .opt.exo.exi { width: 24px; height: 24px; }
+#sec-ex .expf .ptdgsw .opt.exo.exi svg { width: 14px; height: 14px; }
 #sec-ex .expf .exptsec .rcrow .k { width: 86px; }
 #sec-ex .expf .cdd { border-top: 0; margin-top: 0; padding-top: 2px; }   /* the section carries the title; the card's own rule would double it */
 #sec-ex .expf .exptw { border: 0; padding: 0; background: none; box-shadow: none; display: flex; flex-direction: column; gap: 4px; }

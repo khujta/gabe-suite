@@ -44,10 +44,10 @@
     var T = function (x) { return x ? x.textContent.replace(/\s+/g, " ").trim() : ""; }, l = r0.querySelector(".cdwl"), m = r0.querySelector(".cdwm"), t = r0.querySelector(".cdwt"), k = r0.getAttribute("data-k") || "@s";
     var s = [T(l), T(m)].filter(Boolean).join(" ") || r0.getAttribute("data-line") || ""; return dgNode(z, "cause", CDLEAD[k] || "link", s + (T(t) ? " · " + T(t) : ""), PF.dg.r.cause, 30, null, pf); }
   function dgAnswer(z, c, pf, n) { var F = PW.f, sw = cdStatusWords(c.st), q = n || 22;
-    dgNode(z, "status", "bubble", sw.name, PF.ans.status, q, null, pf); dgNode(z, "media", "doc", c.media, F.media, q, null, pf);
+    pfVoc(dgNode(z, "status", "bubble", sw.name, PF.ans.status, q, null, pf), "status", String(c.st));   /* D-127 */ dgNode(z, "media", "doc", c.media, F.media, q, null, pf);
     if ((c.fl || []).length) dgNode(z, "fields", "schema", c.fl.join(" · "), F.fields, q, null, pf); else dgNode(z, "body", "doc", (c.body || []).join(" · "), F.body, q, null, pf);
     if ((c.hd || []).length) dgNode(z, "headers", "info", pfHdrs(c), F.headers, q, null, pf);
-    var d = pfRow(z, "decl", "info", pfChip.apply(null, xDecl(c)), F.decl); if (d) { d.classList.add("dgn"); d.setAttribute("data-pf0", pf || "iv"); } }
+    var d = pfVoc(pfRow(z, "decl", "info", pfChip.apply(null, xDecl(c)), F.decl), "decl", pfDeclKey(c)); if (d) { d.classList.add("dgn"); d.setAttribute("data-pf0", pf || "iv"); } }
   function dgTests(z, c, pf) { var ids = (c.tests || []).filter(function (q, i, a) { return a.indexOf(q) === i; });
     if (!ids.length) { dgNode(z, "tests", "test", PW.noTest, PF.proof.tests, 30, "dgnone", pf); return; }
     ids.slice(0, DGTESTS).forEach(function (cid) { var q = EX.cat["case:" + cid] || {}, s = q.state ? (q.state === "pass" ? "tpass" : "tfail") : "tnone", col = s === "tpass" ? EX.col.opc.read : s === "tfail" ? "#d64545" : "var(--muted)";
@@ -118,8 +118,8 @@
     cv._dg = [[dgQ1(z("an"), en), z("rd"), "r", "v"], [z("hd"), nx(-1), "t", "v", true, "l"]].concat(DGSTG.slice(1, bi + 1).map(function (q, i) { return [dt(i), nx(i), "t", "v", true]; }), [[en, z("an"), "f", "v", true]]); }
   var DGF = { flow: dgFlow, hub: dgHub, outline: dgOutline, lane: dgLane, down: dgDown, spine: dgSpine, rail: dgRail };
 
-  function pfDiagram(b, c, it, S0, L) { var st = pfLook("end", "exit").lay.diagram; st = DGF[st] ? st : PDIAG[0];
-    var s = pfSec(b, "diagram", PW.sec.diagram); s.classList.add("ptdiag"); s.setAttribute("data-seq", ""); s.setAttribute("data-lay0", PDIAG[0]);   /* his order moves the diagram, never a node */
+  function pfDiagram(b, c, it, S0, L) { var st = pfLook("end", "exit").lay.diagram; st = DGF[st] ? st : "machine";   /* D-130, his: "the default one will be the last one, the machine one" */
+    var s = pfSec(b, "diagram", PW.sec.diagram); s.classList.add("ptdiag"); s.setAttribute("data-seq", ""); s.setAttribute("data-lay0", "machine");   /* his order moves the diagram, never a node */
     var cv = xLookOn(el("div", "exw dgcv"), L); cv.setAttribute("data-dgm", st); cv.style.setProperty("--dg-c", xStatusCol(c.st)); s.appendChild(cv);
     var sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("class", "dge"); sv.setAttribute("aria-hidden", "true"); cv.appendChild(sv);
     DGF[st](cv, c, it, S0, L, dgWays(c)); dgKinds(cv); dgWatch(cv); }

@@ -2211,3 +2211,88 @@ Proof: full probe 1119 passed · 0 failed; the portrait block alone 19 passed ·
 step, no close button, the same step again and Escape leave it open, every step by a real click opens its own; "the ending" opens the way
 out (step 21 on POST /setup/complete's 200, "the way out · 200 · ANSWER"), named in the copy line, "the first step" forgets it. Three
 breaks made on purpose each fail: the open step closing on a second click; nothing open when drawn; the switch ignored.
+
+
+## D-127 — A word of ours says, on its card, what it means
+Date: 2026-10-16 · Input: his two messages, with a screenshot of the status card on POST /cooking/sessions's 201 in Answers.
+Decision, his: "I have seen that there are different kinds of fields where, when we hover over them, we show information. There are fields,
+for example, about the line where something is defined. There is no doubt about what that is, or about the object in the code that we are
+returning. That's something else also related to the code. There are some fields that are encoded in our scripts, like here: the status
+`created`. In this context, `created` means something in terms of the structure and in terms of what we deduce from the code. Any kind of
+field that we have this way is part of a list of other fields or static values that we define in a given variable. That doesn't really
+carry a meaning deeper than the one that we give when we extract the information from the codebase. We should define in place what that
+is about in this context." · "Talking about the information that we show on hover".
+Read as (dictated): a field whose value is a fact of the code (a file and line, the object returned, a field's name) needs nothing more; a
+field whose value is a word from one of our own lists (a status, a role, a stage, an answer form, "declared", "reads + writes", a lifetime)
+gets a line on its card saying what that word means here.
+Consequence: such a field's card carries, right under what the field tells, one line led by the value as the portrait shows it: "Created
+(201): the request worked and something new was created" · "declared: the route's declared responses list this status, so the API's
+documentation shows it" · "none beside the body: the code sets no header of its own on this answer" · "ANSWER: it leaves as the answer goes
+back, where every success leaves". Twenty-two lists: a table's and a schema's channel, a schema's extra fields, a function's role, level
+and commit, an ending's stage, way out, answer form, contract, headers (when none), status and stream, a corpus, a test's state and role, a
+gate's role and level, a hook's role and kind, an in-flight thing's kind and lifetime; the Overview's diagram draws status and contract with
+theirs. The words are the page's own (`ex.pf.voc`), else the lists' existing plain lines (the status words, the roles, the lifetimes). This
+partly reverses D-108's "the field's value is never said again": for these values the value leads the line that defines it. A field whose
+value is a fact of the code carries no such line.
+Chosen alone (his to correct, by seeing): the form "value: what it means"; the tag glyph; each definition's words; a diagram lane's stage
+keeps its card, which already says what the stage means.
+Proof: full probe 1126 passed · 0 failed; the two card sweeps alone 6 passed · 0 failed. Made to break, each fails: no definition line —
+the D-127 check and the Way · Answer · Proof sweep; a list with no words of its own, and a code fact given a list (728 endings wrong) — the
+D-127 check; the contract row with no list — the sweep.
+
+
+## D-128 — Answers' first section bare; one line between a card's groups
+Date: 2026-10-16 · Input: his message with a screenshot of the meaning card on POST /cooking/sessions's 201 in Answers.
+Decision, his: "The 'What it means' title is not needed. It's redundant. It's assumed that we will define what it means inside. Also, be
+careful with the double lines, double redundant lines. As you can see in this screenshot, in the hover, we have some redundancy on the
+separator lines."
+Consequence: Answers' first section draws no heading; its name stays for LAYOUT, the copy line and the top right of its fields' cards, as
+"its facts" already does. On every card the line under the head's lines is taken out when a block's own top line or the footer's follows
+it, or when nothing does, and a block that shows nothing is hidden: the meaning card drew two lines straight over each other, now one; the
+contract card ended on a line with nothing under it, now none. The guard holds every card to it with three rules of the card's form: two
+lines with nothing between, a line with nothing under it, a block that shows nothing.
+Chosen alone (his to correct, by seeing): the section's name kept at the top right of its cards.
+Proof: full probe 1126 passed · 0 failed. Made to break, each fails: the cards left untidied — the D-128 check and both card sweeps;
+Answers' first section with its heading — the D-128 check.
+
+
+## D-129 — His Answers and Tests looks ruled
+Date: 2026-10-16 · Input: his two pasted lines, "config for answers on ending portrait" and "config for tests portrait".
+Decision, his: "examples · the portrait · ending · Answers · sections what it means (in cells): status, meaning, message, answer form, in the
+contract → the body (in cells): field → beside the body (name beside): media as icon · value, headers as icon · value → the rules that
+refuse the body (name beside): rule as icon · value → screens that read it (name beside): no branch · not drawn — (your choice)" ·
+"examples · the portrait · ending · Tests · sections about the proof (name beside): tests as icon · value, passing as icon · value,
+statuses it checks as icon · value, test files as icon · value, corpus as icon · value → tests that prove it (name above): tests that pass
+· not drawn — (your choice)"
+Read as: each line is its view's default, as his D-125 paste was. Where they differ from mine: what it means in cells (was names beside);
+beside the body's rows and the rules' rows as icon · value; about the proof's rows as icon · value; tests that prove it with names above
+(was beside). The rest of his Answers line (message, answer form, the rules, screens) is what the ending he copied it on has: on a fresh
+page it is, word for word, the line of POST /cooking/sessions's 422 and of three more endings; his Tests line is that of 177.
+Consequence: a fresh look draws his; its copy line is his paste less the "as icon · value" (that form is now the first, so unnamed),
+marked "(my pick)". The stream and the failing tests, in neither line, take the first form of their sections' other rows.
+Proof: full probe 1126 passed · 0 failed; the portrait block alone 20 passed · 0 failed. Made to break: icon · value taken away as the
+sections' first form — the D-129 check fails.
+
+
+## D-130 — His Overview: the diagram and before, three styles on the title row
+Date: 2026-10-16 · Input: his pasted Overview line and his dictated message.
+Decision, his: "examples · the portrait · ending · Overview · sections diagram (machine): raised by, stages, the ways in, checks it passes,
+other endings, status, media, the body's fields, in the contract, tests that prove it, screens that read it → before (stacked): raised
+inside · not drawn what it is, checks, gives, the answer it sends, ways that end here, tests that prove it (your choice)" · "Overview will
+have two sections: just a diagram and the Before, and that's it. On the diagram, we will show different kinds of diagrams, and the
+default one will be the last one, the machine one. … I want the lanes one, the top-to-bottom one, and the machine one to be available.
+Those three should be in the same line, like the three buttons should be in the same line. That is the [diagram] title, but on the right
+side, at the end of that row."
+Read as: his line is the Overview's default, as his D-125 and D-129 pastes were; "diary" is "diagram".
+Consequence: a fresh Overview draws two sections, the diagram in machine and before stacked; what it is, checks, gives, the answer it
+sends, the rules, ways that end here and tests that prove it start in "not drawn", his to bring back. On a fresh page his line is, word
+for word, the copy line of 108 endings (DELETE /pantry/items/{item_id}'s 401 among them), marked "(my pick)". The diagram's title row ends
+in three buttons on one line, lanes · top to bottom · machine, machine pressed and dashed as my pick; a click redraws the diagram and is
+saved like any LAYOUT pick. "Back to the default" comes back to his.
+Chosen alone (his to correct, by seeing): LAYOUT still offers all eight styles, machine now the dashed one — one word from him and the
+other five go; the title-row buttons 24px.
+Proof: full probe 1126 passed · 0 failed. Made to break, each fails: no Overview default — the three D-130 checks; no title-row switch —
+the D-130 check, and its clicks time out. The first full run stopped at 5 failed and one block thrown: D-100, D-103 and D-109 were written
+against the probe's own saved Overview (flow, before above). Re-pinned (CHANGED D-130): the probe opens on his default, or on the page's
+picks with that Overview where a check needs every section.
+

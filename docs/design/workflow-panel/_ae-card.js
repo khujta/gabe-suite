@@ -557,6 +557,16 @@
     if (e) S0 = cdRegionOf(k, { k: k, id: id, role: e[1], ep: ep, o: e[2] }, t.getAttribute("data-reg"), t.getAttribute("data-rp"), +t.getAttribute("data-ri") || 0, blk);
     return S0 || cdBlock(blk); }
 
+  /* ══ D-128 · ONE LINE BETWEEN GROUPS (his: "be careful with the double lines, double redundant lines … in the hover, we have some redundancy on the separator lines"): the line
+     under the head's lines, a block's own top line and the footer's each draw one; a block that shows nothing is hidden, and a line with nothing under it, or another line straight
+     under it, is taken out. The guard holds every card to it. ══ */
+  var CDRULE = ".cdsep, .cdd, .cdfoot";
+  function cdShows(n) { if (n.hasAttribute("hidden")) return false; var tw = document.createTreeWalker(n, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: function (x) {
+    return x.nodeType === 3 ? (x.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) : x.hasAttribute("hidden") ? NodeFilter.FILTER_REJECT : x.nodeName.toLowerCase() === "svg" ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP; } }); return !!tw.nextNode(); }
+  function cdShown(root) { return [].filter.call(root.children, function (x) { return !x.hasAttribute("hidden"); }); }
+  function cdTidy(root) { [].forEach.call(root.querySelectorAll(":scope > .cdd, :scope > .cdfoot"), function (b) { if (!cdShows(b)) b.setAttribute("hidden", ""); });
+    var v = cdShown(root); v.forEach(function (x, i) { if (x.matches(".cdsep") && (!v[i + 1] || v[i + 1].matches(CDRULE))) x.remove(); }); }
+
   /* ══ the guard: the four rules, checked on the card as it is made ══ */
   function cdGuard(root, F) { var is = [], txt = function (n) { return n.textContent.replace(/\s+/g, " ").trim(); }, foot = root.querySelector(".cdfoot");
     var shared = 0; [].forEach.call(root.querySelectorAll("[data-shared]"), function (n) { if (n.closest("[hidden]")) return; var s = txt(n); shared += s.length; if (s.length > 24) is.push("p1.1 label “" + s.slice(0, 30) + "” is longer than a short label"); });
@@ -572,6 +582,9 @@
       else if (txt(n) !== (u === "order" || u === "more" ? cdPl(u, +v, ex) : v) || n.getAttribute("aria-label") !== cdPl(u, +v, ex)) is.push("p8.1 the count \u201c" + txt(n) + "\u201d does not carry its unit\u2019s label"); });
     [].forEach.call(root.querySelectorAll(".mx"), function (n) { if (!n.getAttribute("aria-label")) is.push("p8.1 a mark that counts has no label: " + (n.getAttribute("data-mk") || "?")); });
     if (!root.querySelector(".cdh .cdg svg") || !root.querySelector(".cdh b")) is.push("form: no glyph or no name in the head");
+    var sv = cdShown(root); sv.forEach(function (x, i) { if (!x.matches(CDRULE)) return; var nx = sv[i + 1];   /* D-128 */
+      if (x.matches(".cdsep") && !nx) is.push("form: a line with nothing under it"); else if (x.matches(".cdsep") && nx.matches(CDRULE)) is.push("form: two lines with nothing between");
+      if (!x.matches(".cdsep") && !cdShows(x)) is.push("form: a block that shows nothing"); });
     return is; }
 
   /* ══ ONE renderer ══ */
@@ -593,7 +606,7 @@
     var dups = S0.dup || S0.P.dup || {}, d = cdDetail(S0.P, function (L) { return !!dups[L.k] || (/^(chk|expr|if)$/.test(L.k) && L.t && L.t.v === F.name); }); if (d) root.appendChild(d);
     if (F.facts && F.facts.length) { var fb = el("div", "cdd"); F.facts.forEach(function (r) { fb.appendChild(r); }); root.appendChild(fb); }               /* D-089: a region card's own facts, as rows */   /* a line the card says elsewhere (or the head's own condition) is kept hidden, not drawn */
     if (F.foot) { var ft = el("div", "cdfoot"), fi = el("span", "cdi"); fi.appendChild(cdSvg("info", "currentColor", 13)); ft.appendChild(fi); ft.appendChild(el("span", null, F.foot)); root.appendChild(ft); }
-    var is = cdGuard(root, F); root.setAttribute("data-card-issues", String(is.length)); if (is.length) root.setAttribute("data-card-issue", is.join(" | "));
+    cdTidy(root); var is = cdGuard(root, F); root.setAttribute("data-card-issues", String(is.length)); if (is.length) root.setAttribute("data-card-issue", is.join(" | "));
     if (is.length) CDLOG.push({ ck: ck, ik: S0.ik || null, name: F.name, issues: is });
     if (ck === "other") root.setAttribute(S0.ik && CDIK[S0.ik] || String(S0.ik).indexOf("end:") === 0 || !S0.ik ? "data-card-unbound" : "data-card-unknown-kind", S0.ik || "");   /* P3.2: a kind no table lists is kept, counted, and judged in a batch */
     return root.outerHTML; }
