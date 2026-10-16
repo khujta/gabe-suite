@@ -1182,8 +1182,17 @@ html, body{ height:100%; }
 /* ══ THE RECORD (operator 2026-09-13) — the portrait's record mirrors the block card: the table glyph and name, then
    icon · label · value rows (an info icon at the end where a value needs explaining), then the fields as a table with
    named columns. Its marks take the blocks' field-mark settings, which applyData mirrors onto #port. ══ */
-.ptrec .rchd{ display:flex; align-items:center; gap:9px; padding:2px 0 9px; }
-.ptrec .rchd b{ font:800 15px/1.25 var(--font-mono); color:var(--ink); word-break:break-all; }
+.ptbody > .rchd{ display:flex; align-items:center; align-self:stretch; gap:9px; padding:2px 0 9px; }   /* D-131: every view's first line, the table's shape, wheel and keys too */
+.ptbody > .rchd b{ font:800 15px/1.25 var(--font-mono); color:var(--ink); word-break:break-all; }
+.ptbody > .rchd.ptvt b{ word-break:normal; overflow-wrap:anywhere; }   /* the view's title, one short line */
+.ptbody > .rchd .rci{ display:inline-flex; align-items:center; justify-content:center; width:18px; flex:none; } .ptbody > .rchd .rci svg{ display:block; }
+/* D-131 — the bench's first forms: icon · value draws no label; "under" draws icon and label on a line, the value under them at the portrait's width */
+.ptrec .rcrow[data-pf="iv"] > .k{ display:none; }
+.ptrec .rcrow[data-pf="under"]{ flex-wrap:wrap; row-gap:2px; }
+.ptrec .rcrow[data-pf="under"] > .k{ width:auto; flex:1 1 auto; }
+.ptrec .rcrow[data-pf="under"] > .rcinfo{ order:1; }
+.ptrec .rcrow[data-pf="under"] > .v{ order:2; flex:1 0 100%; padding-left:26px; box-sizing:border-box; }
+#porthd .ptx{ display:inline-flex; flex:none; color:var(--muted); cursor:help; } #porthd .ptx:hover{ color:var(--ink); }
 .ptrec .rci{ display:inline-flex; align-items:center; justify-content:center; width:18px; flex:none; }
 .ptrec .rci svg{ display:block; }
 .ptrec .rcrow{ display:flex; align-items:center; gap:8px; padding:5px 0; border-top:1px solid color-mix(in srgb, var(--line) 50%, transparent);
@@ -1223,7 +1232,7 @@ html, body{ height:100%; }
 #panel[data-tab="functions"].fh-title .phd .sechd > span:not(.cnt):not(.dcnts){ display:none; }
 #panel[data-tab="functions"].fh-legend .bkfoot .ftp:not([data-part="hint"]){ display:none; }
 /* I — the commit pulse, wherever a function that commits is drawn */
-.bkhd .cdot, #hover .bchd .cdot, .bkfoot .fti .cdot, .ptrec .rchd .cdot{ display:inline-block; width:8px; height:8px; border-radius:50%; background:#f97316; flex:none;
+.bkhd .cdot, #hover .bchd .cdot, .bkfoot .fti .cdot, .ptrec .rchd .cdot, #porthd .cdot{ display:inline-block; width:8px; height:8px; border-radius:50%; background:#f97316; flex:none;
   animation:epPulse 1.9s ease-in-out infinite; }
 /* G — an inferred hop: a dashed block, or a tag on its title */
 #panel .blk.fn.dashed{ border-style:dashed; }

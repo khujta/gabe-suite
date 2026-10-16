@@ -41,6 +41,12 @@
   function tg(el, ids, hover){ if (el && window.DRAWN) window.DRAWN.tag(el, ids, hover ? { hover: 1 } : null); return el; }
   function fa(ids, hover){ return window.DRAWN ? window.DRAWN.fa(ids, hover) : ""; }
   function claim(box){ if (window.DRAWN) window.DRAWN.claim(box); return box; }
+  /* D-131 — a record's rows in the bench's first forms (all-endpoints, the field-rules page, reviewed): a row whose label only says what its icon
+     and its value already do draws icon · value; a long value reads whole under its label; a row whose name says where or which keeps it. The lab
+     has no controls for them — the bench is where they change */
+  var RCPF0 = { table: { entity: "iv", model: "iv", file: "iv", channel: "iv" }, schema: { channel: "iv", entity: "iv", body: "iv", file: "iv", shared: "iv" },
+    fn: { role: "iv", entity: "iv", level: "iv", file: "iv", size: "iv", commits: "iv", doc: "under" }, test: { name: "under", file: "iv", corpus: "iv", state: "iv", role: "iv" } };
+  function rcPf(k, row){ return (RCPF0[k] || {})[row] || "ilv"; }
   /* what a function DOES here (F.functions.does) → the inventory's function rows; the four words are the feed's own */
   var DOESFA = { "faces the web": "the-handler", "decides an ending": "decision-point-functions",
                  "reads or writes data": "data-touching-functions", "gives context": "context-giving-functions" };
@@ -1436,7 +1442,7 @@
     b.append(tg(E("div", { class: "rchd" }, E("span", { class: "rci" }, ico("model", 18, bkIconCol(t, S))), E("b", null, esc(t.table))), "tables-touched"));
     var DROW = { file: "file-line", channel: "operation-per-table", "found by": "how-this-table-was-found" };
     function row(key, icon, value, info){
-      var r = E("div", { class: "rcrow", "data-row": key }, E("span", { class: "rci" }, icon), E("span", { class: "k" }, key), value);
+      var r = E("div", { class: "rcrow", "data-row": key, "data-pf": rcPf("table", key) }, E("span", { class: "rci" }, icon), E("span", { class: "k" }, key), value);
       if (info) { var i = E("span", { class: "rcinfo" }, ico("info", 13, "currentColor")); bind(i, info); r.append(i); }
       if (DROW[key]) tg(r, DROW[key]);
       b.append(r); }
@@ -2298,7 +2304,7 @@
       bind(di, card({ title: s.name, icon: "schema", color: S.KINDCOL.schema, sub: "its docstring", body: esc(s.doc) })); hd.append(di); }
     b.append(hd);
     function row(key, icon, value, info){
-      var r = E("div", { class: "rcrow", "data-row": key }, E("span", { class: "rci" }, icon), E("span", { class: "k" }, key), value);
+      var r = E("div", { class: "rcrow", "data-row": key, "data-pf": rcPf("schema", key) }, E("span", { class: "rci" }, icon), E("span", { class: "k" }, key), value);
       if (info) { var i = E("span", { class: "rcinfo" }, ico("info", 13, "currentColor")); bind(i, info); r.append(i); }
       b.append(r); }
     row("channel", ico("role", 14, S.OPC.call), E("span", { class: "v" }, E("i", { class: "rcchip", style: dirLook(s.dir, S) }, SCHDIR[s.dir].word + " — " + SCHDIR[s.dir].long)));
@@ -2614,7 +2620,7 @@
     var FROW = { level: "functions-behind-walk-levels", file: "file-line", size: "signature", signature: "signature", behind: "functions-behind-walk-levels",
                  does: "roles-per-function", inside: "the-predicate-per-decision-point" };
     function row(key, icon, value, info){
-      var r = E("div", { class: "rcrow", "data-row": key }, E("span", { class: "rci" }, icon), E("span", { class: "k" }, key), value);
+      var r = E("div", { class: "rcrow", "data-row": key, "data-pf": rcPf("fn", key) }, E("span", { class: "rci" }, icon), E("span", { class: "k" }, key), value);
       if (info) { var i = E("span", { class: "rcinfo" }, ico("info", 13, "currentColor")); bind(i, info); r.append(i); }
       if (key === "does") tg(r, doesIds(F, x.key, false)); else if (FROW[key]) tg(r, FROW[key], key === "inside");   /* inside: the conditions are on its info card */
       b.append(r); }
@@ -3703,13 +3709,19 @@
     if (!cid) { box.append(E("div", { class: "ptidle" }, E("b", null, "no case in force"), E("span", null, "click a C-id on the path or exit record."))); return; }
     var refs = caseRefs(F, cid), t = refs.length ? refs[0].t : null;
     var lab = (F.tests.cases || []).filter(function(c){ return c.cid === cid; })[0] || null;
+    /* D-131 — the case drawn as the records are (the bench's case): its glyph and C-id, then icon · label · value rows in the first forms; a row
+       whose value is a bare dash is tagged with no field */
     var b = E("div", { class: "ptbody ptrec" });
-    b.insertAdjacentHTML("beforeend", '<div class="ptttl"' + fa("cases") + '>' + ico("test", 15, testCol()) + "<b>" + esc(cid) + "</b></div>");
-    b.insertAdjacentHTML("beforeend", ptRow("name", (t && t.name) || (lab && lab.name) || "—") + ptRow("file", t ? t.file + ":" + t.line : "—")
-      + ptRow("corpus", (t && t.corpus) || (lab && lab.corpus) || "—") + ptRow("state", (t && t.state) || (lab && lab.state) || "—"));
+    b.append(tg(E("div", { class: "rchd" }, E("span", { class: "rci" }, ico("test", 18, testCol())), E("b", null, esc(cid))), "cases"));
+    function row(key, icon, v, ids){
+      var r = E("div", { class: "rcrow", "data-row": key, "data-pf": rcPf("test", key) }, E("span", { class: "rci" }, ico(icon, 14, "var(--muted)")), E("span", { class: "k" }, key), E("span", { class: "v" }, esc(v)));
+      if (ids && String(v) !== "—") tg(r, ids); b.append(r); }
+    row("name", "doc", (t && t.name) || (lab && lab.name) || "—"); row("file", "file", t ? t.file + ":" + t.line : "—");
+    row("corpus", "info", (t && t.corpus) || (lab && lab.corpus) || "—"); row("state", "test", (t && t.state) || (lab && lab.state) || "—");
     var ro = rosterOf(F, cid);
-    if (ro) b.insertAdjacentHTML("beforeend", ptRow("role", ROLEWORD[ro.role] || ro.role, null, "case-role-on-this-endpoint") + ptRow("asserts", assertWords(ro.asserts) || (ro.role === "act" ? "— nothing the reading could name" : "— it asserts nothing about this endpoint"), null, "what-the-case-asserts-on-this-condition")
-      + (t && t.sends && t.sends.length ? ptRow("sends", t.sends.join(" · ")) : ""));
+    if (ro) { row("role", "role", ROLEWORD[ro.role] || ro.role, "case-role-on-this-endpoint");
+      row("asserts", "target", assertWords(ro.asserts) || (ro.role === "act" ? "— nothing the reading could name" : "— it asserts nothing about this endpoint"), "what-the-case-asserts-on-this-condition");
+      if (t && t.sends && t.sends.length) row("sends", "up", t.sends.join(" · ")); }
     b.insertAdjacentHTML("beforeend", ptSec("proves · " + refs.length + " exit(s)"));
     var l = E("div", { class: "pttbl" });
     refs.forEach(function(r){ var c = tg(E("button", { class: "ptpath" }, esc(r.exit.status + " " + (r.exit.detail || r.exit.kind) + " · " + r.t.conf)), "coverage-per-condition");
@@ -3749,6 +3761,7 @@
     data: { icon: "table", word: "Data", col: S.KINDCOL.model,
       defaultVariant: "stageblocks", /* the operator's model, 2026-09-17: the BLOCKS, grouped by stage */
       portraitSubject: function(F){ var t = selTable(F); return t ? t.table : null; },
+      portraitGlyph: function(F, S){ var t = selTable(F); return t ? ico("model", 16, bkIconCol(t, S)) : null; },   /* D-131: the head's glyph where a view draws no record line (shape · wheel · keys) */
       portraits: [ { key: "record", label: "Record", icon: "doc", hint: "everything the feed knows about the table, in rows — the densest honest reading", render: dataPortrait },
                    { key: "shape", label: "Shape", icon: "model", hint: "the drum as the graph draws it, with every field a cell beneath it", render: dataShape },
                    { key: "wheel", label: "Wheel", icon: "target", hint: "the fields laid in a ring, so what the table is MADE OF reads at a glance", render: dataWheel },

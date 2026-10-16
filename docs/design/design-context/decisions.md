@@ -2296,3 +2296,40 @@ the D-130 check, and its clicks time out. The first full run stopped at 5 failed
 against the probe's own saved Overview (flow, before above). Re-pinned (CHANGED D-130): the probe opens on his default, or on the page's
 picks with that Overview where a check needs every section.
 
+
+## D-131 — Every kind's portrait as the ending's: the element in the head, its rows in their first forms
+Date: 2026-10-16 · Input: his message, "I want you to do an analysis about these fields because I would like to propagate those patterns
+into the rest of the kinds of elements. considering current configuration for the card and portrait"; the field-rules page (artifact
+1mfUrmnmcoKdJfrZpcGTGY, v2 after its Gabe review); his goal: "once the probe comes with answers, proceed with recommended options for the
+review and apply changes on all endpoints.html file for cards and portraits, then apply these changes in endpoint lab".
+Read as: the review's recommended options are its MVP tier, which lifts the BLOCK (30 → 73): "name above" made a row's own form, the
+before · checks · gives baseline corrected to D-130, four unplaced rows placed, the card read part by part, the page put through the chrome
+gate, a test's name and the doubled view name corrected. The rule row of his D-129 Answers look (the field it sits on shows only on
+hover) changes his ruled look, so it waits for his yes, as the page's third pick says.
+Consequence, the bench: on a fresh page every kind's portrait holds the element in its head, its own glyph (a table's block glyph, a
+function's in its role's colour, a gate's, a hook's station, an in-flight value's) and its name. The view's name leaves the head and is the
+body's first line (Record · Shape · Wheel · Keys · Case), as the ending's is (D-117); with nothing drawn the head keeps the kind and the
+view. Rows open in the page's first forms. Icon · value where the label only says what the icon and the value do: a table's entity,
+model, file and channel; a schema's channel, entity, body, file and who else returns it; a function's role, entity, level, file, size and
+commit; a test's file, corpus, state and role; a gate's role, where, file and what it gives; a hook's role, call kind, file and what it
+sends; an in-flight value's kind, where it lives, where it is set and by whom. A new form, "icon · label, value under", where the value
+is long: a function's doc, a test's name, a gate's condition, an in-flight value's value. The name kept where it says where or which (a
+schema's parent and extra fields, a function's does and inside, and every row not named here). A function's and an in-flight value's
+pattern are laid with their names above; before, on a gate, a hook and an in-flight value, stacked as the Overview's (D-130). A test's and
+a hook's card draw their file as glyph and word, as a function's does.
+Consequence, the lab: the endpoint lab's table (record, shape, wheel, keys), its schema and function records and its Case take the same
+head and the same first forms. What the record's first line carried about the element moves up with its glyph: a schema's docstring icon, a
+function's commit dot. The Case is drawn as the records are, its fact tags on the same rows. The path, the exit and the section map keep
+their heads. The lab has no controls for the forms: the bench is where they change.
+Chosen alone (his to correct, by seeing): every first form and layout above, dashed in SHOW and LAYOUT as my picks; a function's head
+glyph in its role's colour (muted where the map has no key for it); the lab Case's row icons, the bench's.
+Proof: full probe 1130 passed · 0 failed; the lab's probe 1571 passed · 0 failed; the bench's D-131 block alone 4 passed · 0 failed, the
+lab's alone 7 passed · 0 failed, on the lab and on a copy of it with nothing broken. Made to break, each fails. The bench: no first forms
+— every kind, and the gate's SHOW check; "under" drawing the value beside — the test's and the gate's rows (a long value wraps under by
+itself, a short one sits beside); the head keeping the view's name — every kind; no first layouts — function, gate, hook, in-flight value;
+the card's file the word — the card check. The lab: no first forms, the head keeping the view's name, the first line no title — table,
+shape, function, case; "under" beside — function and case; the glyph left on the record line — shape, function, case (a table's head
+takes the data part's own glyph). The first full runs stopped at 3 failed each, all pins on the old markup: the hook's copy line and the
+alignment check's five kinds with a text-led line (the hook's file now leads with its glyph: four), the table's name read in the body
+twice, the case's rows as the old rows. Re-pinned (CHANGED D-131).
+

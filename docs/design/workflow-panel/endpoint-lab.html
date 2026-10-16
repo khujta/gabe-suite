@@ -2438,8 +2438,21 @@
     if (key === "cmd-exit") { var e = window.CMDKIT.exitById(F, SL.exit); return e ? (e.status + (e.detail ? " " + e.detail : "")) : null; }
     if (key === "cmd-case") return SL["case"] || null;
     return null; }
+  /* D-131 — the bench's head on every record (all-endpoints, the field-rules page, reviewed): the head holds the element — its own glyph and its
+     name, no view name — and the body's first line names the view, as the ending's does there (D-117). What the record line carried about the
+     element (a docstring's info icon, the commit dot) moves up with the glyph. The path, the exit and the section map keep their heads. */
+  var PHD = document.getElementById("porthd"), PSUB = document.getElementById("portsub");
+  function portReset(){ [].forEach.call(PHD.querySelectorAll(".ptx"), function(x){ x.remove(); }); PSUB.hidden = false; }
+  function portTitle(v, P){ var b = PORT.querySelector(":scope > .ptbody"); if (!b) return;
+    var hd = b.querySelector(":scope > .rchd"), g = hd && hd.querySelector(":scope > .rci svg"), pti = PHD.querySelector(".pti");
+    if (g) { g = g.cloneNode(true); g.setAttribute("width", "16"); g.setAttribute("height", "16"); pti.replaceChildren(g); }
+    else if (P && P.portraitGlyph) { var pg = P.portraitGlyph(F, S); if (pg) pti.innerHTML = pg; }
+    if (hd) [].slice.call(hd.querySelectorAll(":scope > .rcinfo, :scope > .cdot")).forEach(function(x){ x.classList.add("ptx"); PHD.insertBefore(x, PSUB); });
+    else { hd = el("div", { class: "rchd" }); b.prepend(hd); }
+    hd.replaceChildren(el("span", { class: "rci", html: S.icon(v.icon, 18, "var(--accent)") }), el("b", {}, v.label));
+    hd.classList.add("ptvt"); hd.setAttribute("role", "heading"); hd.setAttribute("aria-level", "4"); PSUB.hidden = true; }
   function drawPortrait(){ if (window.DRAWN) return window.DRAWN.run("portrait", drawPortrait0); return drawPortrait0(); }
-  function drawPortrait0(){ if (!PORT) return; PORT.innerHTML = ""; PORTV.innerHTML = "";
+  function drawPortrait0(){ if (!PORT) return; PORT.innerHTML = ""; PORTV.innerHTML = ""; portReset();
     var P = window.PANELS[cur], own = (P && P.portraits) || null;
     /* choice 9 — the command panel LENDS every part its three records while something is selected:
        `path record` puts them first, `split` keeps the part's own first, `keep selection` lends none. */
@@ -2466,7 +2479,8 @@
       b.onclick = function(ev){ ev.stopPropagation(); portVar[cur] = v.key; drawPortrait(); }; PORTV.append(b); });
     var chosen = vs.filter(function(v){ return v.key === portVar[cur]; })[0] || vs[0];
     document.getElementById("portsub").textContent = chosen.label;
-    try { chosen.render(PORT, F, S); } catch (e) { PORT.innerHTML = '<div class="perr">portrait error: ' + e.message + '</div>'; console.error(e); } }
+    try { chosen.render(PORT, F, S); if (subj && !mapNow && !/^cmd-(path|exit)$/.test(chosen.key)) portTitle(chosen, lentNow ? null : P); }
+    catch (e) { PORT.innerHTML = '<div class="perr">portrait error: ' + e.message + '</div>'; console.error(e); } }
   window.portraitVar = function(k){ return portVar[k]; };
   window.showPortraitVar = function(v){ portVar[cur] = v; drawPortrait(); };
   window.drawPortrait = drawPortrait;

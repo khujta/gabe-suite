@@ -959,7 +959,7 @@ def bench(facts: list, rows: list, fj: dict, W: dict, X: dict, phase_stage: dict
                 looks[k]["iconCol"] = "kind" if looks[k].get("iconCol") == "model" else looks[k].get("iconCol")
         else:
             M = MINE[k]
-            looks[k] = {**base, "form": "block", "rows": M["rows"], "size": M["size"], "iconCol": M["iconCol"], "mode": {"count": "badge", "via": "both", "file": "word"},
+            looks[k] = {**base, "form": "block", "rows": M["rows"], "size": M["size"], "iconCol": M["iconCol"], "mode": {"count": "badge", "via": "both", "file": "both"},
                         "on": {}, "off": [p for p in M["parts"] if p not in [q for r0 in M["rows"] for q in r0["l"] + r0["r"]]]}
     # D-091 item 4: the fact option — off for every kind, three variants, my pick the one named here; the words say each kind's fact once (what a yes and a no are)
     CW_ = EW.get("cardLay") or die("ex.cardLay: the hover card's layout has no words (D-095)")

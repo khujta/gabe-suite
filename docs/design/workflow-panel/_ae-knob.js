@@ -83,7 +83,7 @@
     if (body && T.side === "el") T.P.forEach(function (p) { if (p !== "*") [].forEach.call(body.querySelectorAll('[data-prp="' + (p.indexOf("marks") === 0 ? "marks" : p) + '"]'), put); });
     else if (body) T.R.forEach(function (u) { if (u === "*") return put(body); var q = u.split("/"), s = body.querySelector('.exptsec[data-ps="' + q[0] + '"]'); if (!s) return;
       if (q.length < 2) put(s); else [].forEach.call(s.querySelectorAll(s.classList.contains("ptdiag") ? '.rcrow[data-dgk="' + q[1] + '"]' : ':scope > .rcrow[data-row="' + q[1] + '"]'), put); });   /* D-118: a diagram's nodes sit in its zones, found by kind */
-    if (T.head && f) put(f.querySelector(".ptbody > .ptvt, .expfhd .ptsub"));   /* D-117: an ending's name is its body's first line, every other kind's still the head's */
+    if (T.head && f) put(f.querySelector(".ptbody > .ptvt, .expfhd .ptsub"));   /* D-117 · D-131: a view's name is its body's first line; with nothing drawn, the head's */
     var oc = inRow && (T.side === "pt" ? row.querySelector(".exctl") : T.side === "el" ? row.querySelector(".expctl") : null);   /* the other side's controls */
     if (oc && T.side === "pt") T.P.forEach(function (p) { [].forEach.call(oc.querySelectorAll('.extp:not([hidden]) [data-part="' + (p.indexOf("marks") === 0 ? "marks" : p) + '"]'), put); });
     if (oc && T.side === "el") T.R.forEach(function (u) { knCtlRows(oc, u).forEach(put); });

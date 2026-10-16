@@ -838,12 +838,14 @@ function e0(cols){ return cols.some(c => { const m = c.match(/\d+/g); return m &
   await p.click('#portvars .ptv[data-pvar="record"]'); await p.waitForTimeout(240);
   const rec = await p.evaluate(name => { const b = document.querySelector('#portbody .ptrec'); if (!b) return null;
     const tmp = document.createElement('div'); tmp.innerHTML = window.BLOCKCARD(window.LABEP.data.tables.find(t => t.table === name), window.STATION);
-    const g = b.querySelector('.rchd svg'), cg = tmp.querySelector('.bchd svg');
-    return { name: (b.querySelector('.rchd b') || {}).textContent, glyph: g ? g.getAttribute('stroke') : null, cardGlyph: cg ? cg.getAttribute('stroke') : null, text: b.innerText,
-      rows: [...b.querySelectorAll('.rcrow')].map(r => ({ k: r.dataset.row, label: (r.querySelector('.k') || {}).textContent, icon: !!r.querySelector('.rci svg'), v: (r.querySelector('.v') || {}).textContent, info: !!r.querySelector('.rcinfo svg') })),
+    /* CHANGED D-131: the record's glyph and name moved up into the portrait's head (the bench's head on every record); the body's first line names the view */
+    const g = document.querySelector('#porthd .pti svg'), cg = tmp.querySelector('.bchd svg');
+    return { name: document.getElementById('portt').textContent, glyph: g ? g.getAttribute('stroke') : null, cardGlyph: cg ? cg.getAttribute('stroke') : null, text: b.innerText,
+      rows: [...b.querySelectorAll('.rcrow')].map(r => ({ k: r.dataset.row, label: (r.querySelector('.k') || {}).textContent, icon: !!r.querySelector('.rci svg'), v: (r.querySelector('.v') || {}).textContent, info: !!r.querySelector('.rcinfo svg'),
+        pf: r.dataset.pf, drawn: !!r.querySelector('.k') && getComputedStyle(r.querySelector('.k')).display !== 'none' })),
       heads: [...b.querySelectorAll('.rctab .rcth > span')].map(s => s.firstChild ? s.firstChild.textContent.trim() : ''), fp: (b.querySelector('.rctab .rcth .rcfp') || {}).textContent }; }, pk.table);
-  ok(rec && rec.name === pk.table && rec.glyph && rec.glyph === rec.cardGlyph, 'the record opens like the block card — the table glyph in the same colour, then its name', JSON.stringify(rec && { n: rec.name, g: rec.glyph, c: rec.cardGlyph }));
-  ok(rec && rec.rows.map(r => r.k).join(',') === 'entity,model,file,channel' && rec.rows.every(r => r.icon && r.label === r.k), 'then one row per fact, each led by its icon and its label (D-017: how the table was found is a fact about the map, hidden until more information is on) — entity · model · file · channel · found by (leftovers piece 4 added the fifth fact, on the record\'s own law)', JSON.stringify(rec && rec.rows));
+  ok(rec && rec.name === pk.table && rec.glyph && rec.glyph === rec.cardGlyph, 'the record opens like the block card — the table glyph in the same colour, then its name (CHANGED D-131: both in the portrait\'s head)', JSON.stringify(rec && { n: rec.name, g: rec.glyph, c: rec.cardGlyph }));
+  ok(rec && rec.rows.map(r => r.k).join(',') === 'entity,model,file,channel' && rec.rows.every(r => r.icon && r.label === r.k && r.pf === 'iv' && !r.drawn), 'then one row per fact, each led by its icon (CHANGED D-131: icon · value, the bench\'s first form — the label only said what the icon and the value do; it stays in the row, not drawn) (D-017: how the table was found is a fact about the map, hidden until more information is on) — entity · model · file · channel · found by (leftovers piece 4 added the fifth fact, on the record\'s own law)', JSON.stringify(rec && rec.rows));
   { const m = rec && rec.rows.find(r => r.k === 'model');
     ok(m && m.v === pk.model && m.info && !/python class/i.test(rec.text), 'the model row is just the class — the explanation waits on an info icon at its end', JSON.stringify(m)); }
   ok(rec && !/\binside\b/i.test(rec.text) && !/foreign keys\s*\n?\s*\w+\s*→/i.test(rec.text.split('FIELDS')[0] || ''), 'no INSIDE row and no FOREIGN KEYS row above the fields — the table carries both', JSON.stringify(rec && rec.rows.map(r => r.k)));
@@ -1127,11 +1129,11 @@ function e0(cols){ return cols.some(c => { const m = c.match(/\d+/g); return m &
   // the record
   await p.evaluate(() => window.selectIn('schemas', window.LABEP.data.schemas.response.name)); await p.waitForTimeout(300);
   { const r = await p.evaluate(() => { const b = document.querySelector('#portbody .ptrec'); if (!b) return null;
-      return { name: (b.querySelector('.rchd b') || {}).textContent, head: document.getElementById('portt').textContent, rows: [...b.querySelectorAll('.rcrow')].map(x => x.dataset.row),
+      return { name: (b.querySelector(':scope > .rchd.ptvt b') || {}).textContent, head: document.getElementById('portt').textContent, rows: [...b.querySelectorAll('.rcrow')].map(x => x.dataset.row),
         heads: [...b.querySelectorAll('.rctab .rcth > span')].map(s => s.firstChild ? s.firstChild.textContent.trim() : ''), fp: +(b.querySelector('.rctab .rcfp') || {}).textContent,
         rowsN: b.querySelectorAll('.rctab .fld').length, nest: [...b.querySelectorAll('.rctab .fld .c-k [data-nest]')].map(x => x.dataset.nest + ':' + x.textContent),
         sel: [...document.querySelectorAll('#panel .blk.sel')].map(x => x.dataset.table), shared: (b.querySelector('.rcrow[data-row="shared"] .v') || {}).textContent || '' }; });
-    ok(r && r.name === SC.response.name && r.head === SC.response.name && r.sel.join() === SC.response.name, 'clicking a shape opens ITS record in the portrait, and its block wears the mark', JSON.stringify(r));
+    ok(r && r.name === 'Record' && r.head === SC.response.name && r.sel.join() === SC.response.name, 'clicking a shape opens ITS record in the portrait, and its block wears the mark (CHANGED D-131: its name in the head, the first line names the view)', JSON.stringify(r));
     ok(r && r.rows.join(',') === 'channel,entity,body,file,shared' && r.shared.includes(F.widening.response_consumers[0]), 'rows: channel · entity · body · file · and who else returns it', JSON.stringify(r && r.rows));
     ok(r && r.heads.join(',') === 'fields,nested shape,data type' && r.fp === SC.response.cols.length && r.rowsN === SC.response.cols.length, 'the fields as a table — fields · nested shape · data type', JSON.stringify(r && r.heads));
     ok(r && r.nest.length === SC.response.cols.filter(c => isShape(c[1])).length && r.nest.every(x => /^in-feed:→ \d+ fields?$/.test(x)),
@@ -1264,9 +1266,9 @@ function e0(cols){ return cols.some(c => { const m = c.match(/\d+/g); return m &
   const cs = FN.walk.flat().find(f => FN.walk.flat().filter(g => g.via === f.name).length > 2 && (f.ops || []).length) || FN.walk[0][0];
   await p.evaluate(n => window.selectIn('functions', n), cs.name); await p.waitForTimeout(300);
   { const r = await p.evaluate(() => { const b = document.querySelector('#portbody .ptrec'); if (!b) return null;
-      return { name: (b.querySelector('.rchd b') || {}).textContent, head: document.getElementById('portt').textContent, rows: [...b.querySelectorAll('.rcrow')].map(x => x.dataset.row),
+      return { name: (b.querySelector(':scope > .rchd.ptvt b') || {}).textContent, head: document.getElementById('portt').textContent, rows: [...b.querySelectorAll('.rcrow')].map(x => x.dataset.row),
         tabs: [...b.querySelectorAll('.rctab')].map(t => ({ heads: [...t.querySelectorAll('.rcth > span')].map(s => s.firstChild ? s.firstChild.textContent.trim() : ''), rows: t.querySelectorAll('.fld').length })) }; });
-    ok(r && r.name === cs.name && r.head === cs.name, 'clicking a function opens ITS record', JSON.stringify(r && r.name));
+    ok(r && r.name === 'Record' && r.head === cs.name, 'clicking a function opens ITS record (CHANGED D-131: its name in the head, the first line names the view)', JSON.stringify(r && r.name));
     ok(r && ['role', 'entity', 'level', 'file', 'size'].every(k => r.rows.includes(k)), 'rows: role · entity · level · file · size', JSON.stringify(r && r.rows));
     ok(r && r.tabs.length === 2 && r.tabs[0].heads.join() === 'tables,channel,model' && r.tabs[0].rows === cs.ops.length && r.tabs[1].heads.join() === 'calls,role,lines'
        && r.tabs[1].rows === FN.walk.flat().filter(g => g.via === cs.name).length, 'two tables with named columns — the tables it touches, the functions it calls', JSON.stringify(r && r.tabs)); }
@@ -1692,7 +1694,8 @@ await p.waitForTimeout(320);
   // click a table → it is drawn in the portrait panel, and the middle panel marks which one
   const first = await p.$eval('#panel .blk', e => e.dataset.table);
   await p.click('#panel .blk .bkhd'); await p.waitForTimeout(280);
-  ok(await p.$eval('#portbody', (e, f) => e.innerText.toLowerCase().indexOf(f.toLowerCase()) >= 0, first),
+  /* CHANGED D-131: the table's name is in the portrait's head now, the body's first line names the view — read on the whole panel */
+  ok(await p.$eval('#port', (e, f) => e.innerText.toLowerCase().indexOf(f.toLowerCase()) >= 0, first),
      'clicking a table draws THAT table in the portrait panel', first);
   ok(await p.$eval('#panel .blk', e => e.classList.contains('sel')), 'and the middle panel marks which one is selected');
   { const t = F.data.tables.filter(x => x.table === first)[0];
@@ -1720,7 +1723,7 @@ await p.waitForTimeout(320);
     await p.click('#portvars .ptv[data-pvar="record"]'); await p.waitForTimeout(200); }
   // the selection survives a distribution change; a part with no portrait says so
   await p.evaluate(() => window.showVariant('data', 'grounds')); await p.waitForTimeout(240);
-  ok(await p.$eval('#portbody', (e, f) => e.innerText.toLowerCase().indexOf(f.toLowerCase()) >= 0, first),
+  ok(await p.$eval('#port', (e, f) => e.innerText.toLowerCase().indexOf(f.toLowerCase()) >= 0, first),   /* CHANGED D-131: the name in the head */
      'the selection survives a change of distribution');
   await p.evaluate(() => window.showVariant('data', 'blocks')); await p.waitForTimeout(240);
   await p.evaluate(() => window.showTab('tests')); await p.waitForTimeout(260);
@@ -2972,7 +2975,8 @@ ok((await p.$$('#headstrip .hel[data-el="status"]')).length === 1, 'and brings i
     const h = (await p.$eval('#hover', e => e.hidden ? '' : e.innerText)).replace(/\s+/g, ' '); await p.mouse.move(5, 1030); await p.evaluate(() => window.hoverHide());
     ok(/ROLE/i.test(h) && /tests this endpoint/.test(h) && h.includes(want), 'a case chip\'s card says why the test came here and what it really asserted, not a guess from its name', h.slice(0, 220));
     await p.evaluate(c => window.selectCase(c), cid); await p.waitForTimeout(300);
-    const rows = await p.$$eval('#portbody .ptrow', els => els.map(e => [e.querySelector('.k').textContent, e.querySelector('.v').textContent]));
+    /* CHANGED D-131: the case is drawn as the records are, its rows .rcrow */
+    const rows = await p.$$eval('#portbody .rcrow', els => els.map(e => [e.querySelector('.k').textContent, e.querySelector('.v').textContent]));
     const get = k => (rows.find(r => r[0] === k) || [])[1] || '';
     ok(get('role') === 'tests this endpoint' && get('asserts').includes(want), 'the case record carries the same two facts', JSON.stringify(rows.filter(r => r[0] === 'role' || r[0] === 'asserts')));
     await p.evaluate(() => { window.clearPath(); window.showTab('data'); }); await p.waitForTimeout(240); }
@@ -5188,6 +5192,53 @@ if (checksFile) {
     ok(nNoShape > 0 && nNoTable > 0, 'the sweep met at least one endpoint no shape crosses and one that touches no table (the empty states above were exercised)', `${nNoShape} · ${nNoTable}`);
     console.log(`any endpoint: ${IX.n - broke.length}/${IX.n} open through ?ep= · ${nNoShape} cross no shape · ${nNoTable} touch no table`); } }
 // ═══ ANY ENDPOINT END ═══
+
+  /* ══ D-131 · the bench's head and first forms on the lab's records (the analysis page: "Then the endpoint lab: its table, schema and function records and its Case take
+     the same first forms and the same head. The lab has no controls for them, so the bench stays where you change them"). Every view of a table, a shape, a function and a
+     case holds the element in the portrait's head — its own glyph and its name, no view name — and names the view on the body's first line; a record's rows open in the
+     bench's first forms. The path, the exit and the section map keep their heads ══ */
+  { const errs0 = errs.length, PF = { table: { entity: 'iv', model: 'iv', file: 'iv', channel: 'iv' }, schema: { channel: 'iv', entity: 'iv', body: 'iv', file: 'iv', shared: 'iv' },
+      fn: { role: 'iv', entity: 'iv', level: 'iv', file: 'iv', size: 'iv', commits: 'iv', doc: 'under' }, test: { name: 'under', file: 'iv', corpus: 'iv', state: 'iv', role: 'iv' } }, LBL = ['ilv', 'lv', 'under'];
+    const rd = () => p.evaluate(() => { const hd = document.getElementById('porthd'), b = document.querySelector('#portbody > .ptbody'), t = b && b.firstElementChild, g = hd.querySelector('.pti svg');
+      return { name: document.getElementById('portt').textContent, glyph: g ? g.getAttribute('stroke') : null, gz: g ? g.getAttribute('width') : null, sub: !document.getElementById('portsub').hidden,
+        t1: t && t.classList.contains('ptvt') && t.getAttribute('role') === 'heading' ? t.textContent.replace(/\s+/g, ' ').trim() : null, nhd: b ? b.querySelectorAll(':scope > .rchd').length : -1,
+        ptx: hd.querySelectorAll('.ptx').length, rows: b ? [...b.querySelectorAll(':scope > .rcrow')].map((r) => { const k = r.querySelector(':scope > .k'), v = r.querySelector(':scope > .v'), kr = k && k.getBoundingClientRect(), vr = v && v.getBoundingClientRect();
+          return { k: r.dataset.row, pf: r.dataset.pf, lab: !!k && getComputedStyle(k).display !== 'none' && kr.width > 0, under: !!(kr && vr && kr.width > 0 && vr.top >= kr.bottom - 1), txt: k ? k.textContent : null }; }) : [] }; });
+    const view = async (k) => { await p.click('#portvars .ptv[data-pvar="' + k + '"]'); await p.mouse.move(5, 1030); await p.waitForTimeout(220); return rd(); };
+    const tab = async (k) => { await p.click('#tabs .tab[data-tab="' + k + '"]'); await p.waitForTimeout(260); };
+    const rowsOk = (q, k) => q.rows.length > 0 && q.rows.every((r) => { const f = PF[k][r.k] || 'ilv'; return r.pf === f && r.lab === LBL.includes(f) && (f !== 'under' || r.under) && r.txt === r.k; });
+    const headOk = (q, name, v) => q.name === name && !!q.glyph && q.glyph !== 'var(--accent)' && q.gz === '16' && !q.sub && q.t1 === v && q.nhd === 1;
+    const sum = (q) => q && { name: q.name, glyph: q.glyph, gz: q.gz, sub: q.sub, t1: q.t1, nhd: q.nhd, ptx: q.ptx, rows: q.rows.map((r) => r.k + ':' + r.pf + (r.lab ? '+k' : '') + (r.under ? '+u' : '')) };
+    // a table — its record, shape, wheel and keys; the head's glyph is the block card's
+    const TB = F.data.tables, tk = TB.find((t) => (t.fks || []).length) || TB[0];
+    await tab('data'); await p.evaluate((n) => window.selectIn('data', n), tk.table); await p.waitForTimeout(300);
+    const cardG = await p.evaluate((n) => { const d = document.createElement('div'); d.innerHTML = window.BLOCKCARD(window.LABEP.data.tables.find((t) => t.table === n), window.STATION); const g = d.querySelector('.bchd svg'); return g ? g.getAttribute('stroke') : null; }, tk.table);
+    const T = {}; for (const [v, w] of [['record', 'Record'], ['shape', 'Shape'], ['wheel', 'Wheel'], ['keys', 'Keys']]) T[v] = Object.assign(await view(v), { w });
+    ok(Object.values(T).every((q) => headOk(q, tk.table, q.w) && q.glyph === cardG) && rowsOk(T.record, 'table'),
+      'D-131 · a table\'s four views (' + tk.table + ') hold it in the head — the block card\'s glyph in its colour and its name, no view name — and name the view on the first line; the record\'s rows draw icon · value',
+      JSON.stringify({ cardG, T: Object.fromEntries(Object.entries(T).map(([k, q]) => [k, sum(q)])) }));
+    // a shape — the response's record
+    await tab('schemas'); const SN = F.data.schemas.response.name; await p.evaluate((n) => window.selectIn('schemas', n), SN); await p.waitForTimeout(300); const S1 = await view('record');
+    ok(headOk(S1, SN, 'Record') && rowsOk(S1, 'schema'), 'D-131 · a shape\'s record (' + SN + ') holds its glyph and name in the head, names the view on its first line, its rows icon · value — the nested one\'s parent keeps its name',
+      JSON.stringify(sum(S1)));
+    // a function — the handler (its doc row) and one that ends a transaction (its commit dot moves up with the glyph)
+    await tab('functions'); const [hn, cm] = await p.evaluate(() => { const A = window.FNALL(), h = A.find((x) => x.handler), c = A.find((x) => x.commits && !x.handler); return [h ? h.name : A[0].name, c ? { name: c.name } : null]; });
+    await p.evaluate((n) => window.selectIn('functions', n), hn); await p.waitForTimeout(300); const H1 = await view('record');
+    let C1 = null; if (cm) { await p.evaluate((n) => window.selectIn('functions', n), cm.name); await p.waitForTimeout(300); C1 = await rd(); }
+    ok(headOk(H1, hn, 'Record') && rowsOk(H1, 'fn') && H1.rows.some((r) => r.k === 'doc' && r.pf === 'under' && r.under) && (!cm || (headOk(C1, cm.name, 'Record') && C1.ptx >= 1 && rowsOk(C1, 'fn'))),
+      'D-131 · a function\'s record (' + hn + (cm ? ' · ' + cm.name : '') + ') holds it in the head, names the view on its first line; its rows icon · value, its doc under its label; the commit dot moves up into the head',
+      JSON.stringify({ h: sum(H1), c: sum(C1), cm: !!cm }));
+    // a case — lent by the command panel
+    const ex = (F.forms.exits || []).find((e) => (e.tests || []).length); let K1 = null;
+    if (ex) { await p.evaluate((e) => { window.selectExit(e); }, ex.id); await p.waitForTimeout(220); await p.evaluate((c) => window.selectCase(c), ex.tests[0].case); await p.waitForTimeout(220); K1 = await view('cmd-case'); }
+    ok(ex && headOk(K1, ex.tests[0].case, 'Case') && rowsOk(K1, 'test') && K1.rows.some((r) => r.k === 'name' && r.pf === 'under' && r.under),
+      'D-131 · a case (' + (ex ? ex.tests[0].case : '—') + ') is drawn as the records are: its glyph and C-id in the head, the view named on its first line, its name under its label, file · corpus · state · role icon · value',
+      JSON.stringify(sum(K1)));
+    // the path and the exit keep their heads: the view's name beside the subject, no title line
+    const X1 = await view('cmd-exit'), xs = await p.evaluate(() => document.getElementById('portsub').textContent);
+    ok(X1.sub && xs === 'Exit' && X1.t1 === null, 'D-131 · the exit keeps its head — the view named beside its subject, no title line', JSON.stringify({ sub: X1.sub, xs, t1: X1.t1 }));
+    ok(errs.length === errs0, 'D-131 · the lab\'s views raised no error', errs.slice(errs0, errs0 + 3).join(' | ')); }
+
 
 const cov = await p.evaluate(() => window.COV.state());
 const covered = Object.keys(cov).filter(k => cov[k].length), missing = Object.keys(cov).filter(k => !cov[k].length);
