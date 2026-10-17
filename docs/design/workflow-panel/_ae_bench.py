@@ -552,6 +552,7 @@ def per_endpoint(L: dict, fj: dict, r: dict, X: dict, phase_stage: dict, write_o
     raises_here = lambda q: [[t.get("status") for t in z.get("translated_by") or [] if t.get("endpoint") == "endpoint:" + ep] for z in (FJF.get(q) or {}).get("raises") or []]
     h = L["functions"].get("handler") or {}
     walk = [(0, h, None)] + [(i + 1, f, f.get("via")) for i, lv in enumerate(L["functions"].get("walk") or []) for f in lv]
+    FN_REL = ("depends", "binds")                             # D-135: the walk's links a call in the body is not
     COMMITS = {s0.get("fn") for s0 in (fj.get("steps") or {}).values() if s0.get("op") == "commit"}
     # N3-24: the members are BY MOMENT's own — the lab's walk (with its levels), then every other function BY MOMENT places or names:
     # a call the handler's chain makes, a function whose own steps run, a name no single function carries
@@ -601,8 +602,10 @@ def per_endpoint(L: dict, fj: dict, r: dict, X: dict, phase_stage: dict, write_o
             else:
                 cat[i] = {"k": "fn", "n": f["name"], "key": None, "nokey": 1, "raises": [], "commits": 0}
         o = {"lv": lv, "via": via, "h": 1 if lv == 0 else 0, "ops": [[o0.get("rw"), o0.get("table"), saved_of(q, o0.get("rw"), o0.get("table"))] for o0 in f.get("ops") or []],
-             "calls": [[I("fn:" + g["id"].replace("#", "::")), []] for l2, g, v2 in walk if lv is not None and v2 == f.get("name") and l2 == lv + 1 and g.get("id")],
+             "calls": [[I("fn:" + g["id"].replace("#", "::")), []] + ([g["rel"]] if g.get("rel") in FN_REL else []) for l2, g, v2 in walk if lv is not None and v2 == f.get("name") and l2 == lv + 1 and g.get("id")],
              "rz": raises_here(q) if q else [], "chk": own_checks.get(q, []) if q else []}
+        if lv and f.get("rel") in FN_REL:                      # D-135: how the one above reaches it — FastAPI's Depends, or a binding one version answers (a call in its body says nothing)
+            o["rel"] = f["rel"]
         if f.get("_x") and q:                                  # not on the walk: who calls it, where the handler's chain says so
             o["ops"] = [["".join(sorted(v, key="rw".index)), t0, saved_of(q, "".join(v), t0)] for t0, v in fn_ops.get(q, {}).items()]
             if q in chain_at:
@@ -624,6 +627,8 @@ def per_endpoint(L: dict, fj: dict, r: dict, X: dict, phase_stage: dict, write_o
                         if t.get("endpoint") == "endpoint:" + ep and t.get("status") is not None:
                             sts[at].add(t["status"])
                 o["calls"].append([I("fn:" + fq), sorted(sts.get(at, set()), key=str)])
+            # D-135: its dependencies first — FastAPI runs each before the body and hands its result in; the body's chain never calls them
+            o["calls"] = [[I("fn:" + g["id"].replace("#", "::")), [], "depends"] for l2, g, _v2 in walk if l2 == 1 and g.get("rel") == "depends" and g.get("id") and g["id"].replace("#", "::") not in chain_at] + o["calls"]
         ex["fn"].append([i, f.get("role") or "none", o])
 
     # TESTS — every case the lab's roster names on this endpoint, linked to what its requests here pass and touch (L-08, EX-3)

@@ -63,7 +63,7 @@
       : l === "grole" ? xRolePlain("gate", k) : l === "ikind" ? xRolePlain("inf", k) : l === "glevel" ? ((XF.gdl.vals || {})[k] || {}).plain
       : l === "life" ? (LF[k === "with the answer" ? "req" : k === "with the server process" ? "srv" : "unk"] || {}).plain : null;
     if (!what) return null; var vn = n.querySelector(":scope > .v"), v = (vn ? vn.textContent : "").replace(/\s+/g, " ").trim();
-    if (l === "level") v = v.split(" · ")[0]; if (l === "status") v += " (" + k + ")";   /* a level is its L-number; a status's name and the code it names */
+    if (l === "level") v = v.split(" · ")[0]; if (l === "status") v += " (" + k + ")"; if (l === "rel" && vn && vn.querySelector(".fnnm")) v = vn.querySelector(".fnnm").textContent;   /* D-135: a link's kind speaks of the function it reaches */   /* a level is its L-number; a status's name and the code it names */
     what = String(what).replace(/\.$/, ""); if (/^[A-Z][a-z]/.test(what)) what = what.charAt(0).toLowerCase() + what.slice(1);   /* a sentence of its own reads on after the colon */
     return fill(V.line, { v: v, what: what }); }
   function pfChip(text, col) { var i = el("i", "rcchip", text); i.style.setProperty("--rwc", col || "var(--muted)"); return i; }
@@ -156,7 +156,7 @@
       pfFld(t, xField([f[0], f[1], f[2], f[4] ? 0 : 1], L, c, it), f[0], mid, f[1], nb ? "nest" : "").setAttribute("data-col", f[0]); }); }
 
   /* ── the FUNCTION (the lab's Record) ── */
-  function pfFnRecord(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "record"); fnRec(b, c, it, L); }   /* D-133: the rows the Overview draws too · D-134: all of it, and the tests through it (_ae-fn.js) */
+  function pfFnRecord(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "record"); fnRec(b, c, it, L); }   /* D-134: all it is, and the tests through it (_ae-fn.js) · D-135: the Overview draws none of it */
 
   /* ── the ENDING (the command panel's Exit — D-098's sections, now in the frame's record) ── */
   function pfExit(b, c, it, S0, L) { b.classList.add("ptrec"); var F = PW.f;
@@ -434,13 +434,13 @@
     gate: { role: "iv", where: "iv", file: "iv", gives: "iv", cond: "under", level: "iv" },
     hook: { role: "iv", fkind: "iv", file: "iv", send: "iv" },
     inf: { kind: "iv", lives: "iv", set: "iv", by: "iv", value: "under" } };
-  var PTLAY0 = { "fn:record": { pat: "above" }, "fn:over": { pat: "above" }, "inf:record": { pat: "above", before: "lines3" }, "gate:record": { before: "lines3" }, "hook:record": { before: "lines3" } };
+  var PTLAY0 = { "fn:record": { pat: "above" }, "inf:record": { pat: "above", before: "lines3" }, "gate:record": { before: "lines3" }, "hook:record": { before: "lines3" } };
   function pfLay0(q) { return PTLN.b === q || PTLN.c === q || PTLN.g === q ? "above" : "beside"; }
   function pfLook(k, v) { var T = XS.pt[k + ":" + v]; T = T && typeof T === "object" ? T : PTDEF[k + ":" + v] || {};   /* what was remembered, each value checked: a key no section has is ignored where it is drawn */
     var A = function (x) { return Array.isArray(x) ? x.filter(function (q) { return typeof q === "string"; }) : []; },
       O = function (x, f) { var o = {}; if (x && typeof x === "object" && !Array.isArray(x)) Object.keys(x).forEach(function (q) { var y = f(x[q]); if (y != null) o[q] = y; }); return o; },
       In = function (L) { return function (x) { return L.indexOf(x) >= 0 ? x : null; }; };
-    return { order: A(T.order), off: A(T.off), rows: O(T.rows, A), roff: O(T.roff, A), form: O(T.form, In(PFORMS)), lay: O(T.lay, In(PLAYS)), hov: O(T.hov, function (x) { return x === 0 ? 0 : null; }), wg: PWG.indexOf(T.wg) > 0 ? T.wg : null, op: POP.indexOf(T.op) > 0 ? T.op : null, cp: PCP.indexOf(T.cp) > 0 ? T.cp : null, name: ((PF.names || {})[v] || []).indexOf(T.name) > 0 ? T.name : null }; }
+    return { order: A(T.order), off: A(T.off), rows: O(T.rows, A), roff: O(T.roff, A), form: O(T.form, In(PFORMS)), lay: O(T.lay, In(PLAYS)), hov: O(T.hov, function (x) { return x === 0 ? 0 : null; }), wg: PWG.indexOf(T.wg) > 0 ? T.wg : null, op: POP.indexOf(T.op) > 0 ? T.op : null, cp: PCP.indexOf(T.cp) > 0 ? T.cp : null, nest: T.nest === 0 ? 0 : null, name: ((PF.names || {})[v] || []).indexOf(T.name) > 0 ? T.name : null }; }
   /* the remembered order over what this element has: a section or a row he has not placed keeps its place after the one it followed */
   function pfMerge(nat, saved) { var out = saved.filter(function (q, i) { return nat.indexOf(q) >= 0 && saved.indexOf(q) === i; });
     nat.forEach(function (q, i) { if (out.indexOf(q) >= 0) return; var j = i - 1; while (j >= 0 && out.indexOf(nat[j]) < 0) j--; out.splice(j < 0 ? 0 : out.indexOf(nat[j]) + 1, 0, q); }); return out; }
@@ -471,7 +471,8 @@
     var ob = f && f.querySelector(".ptbody"), st = ob ? ob.scrollTop : 0, cs = c ? c.scrollTop : 0;   /* D-111, his: "the portrait always goes back to the top section every time I make that change" — a change keeps both where they were scrolled */
     if (f) f.replaceWith(nf); if (c) { var nc = pfCtl(k, blk, nf); c.replaceWith(nc); nc.scrollTop = cs; } var nb = nf.querySelector(".ptbody"); if (nb && st) nb.scrollTop = st; }
   function pfPut(k, v, blk, f) { var T = pfLook(k, v); f(T); XS.pt[k + ":" + v] = T; xSave(); pfRe(k, blk); }
-  function pfSecIco(d, z) { return xSvg(d.node && d.node.classList.contains("ptdiag") ? "target" : d.kind === "lines" || (d.node && d.node.classList.contains("ptlines")) ? "journey" : d.kind === "tab" ? "model" : d.kind === "rows" ? "doc" : "info", z || 13, "currentColor"); }
+  function pfSecIco(d, z) { var fi = d.node && d.node.querySelector(":scope > .ptsec > .fnsi svg"); if (fi) { fi = fi.cloneNode(true); fi.style.width = fi.style.height = (z || 13) + "px"; return fi; }   /* D-135: a section with an icon of its own */
+    return xSvg(d.node && d.node.classList.contains("ptdiag") ? "target" : d.kind === "lines" || (d.node && d.node.classList.contains("ptlines")) ? "journey" : d.kind === "tab" ? "model" : d.kind === "rows" ? "doc" : "info", z || 13, "currentColor"); }
   function pfChipB(cls, icon, name, key, vars, data) { var A = XW.act[key], obj = fill(A.obj, vars), b = el("button", "expc " + cls); b.type = "button"; b.setAttribute("aria-label", A.verb + " " + obj);
     b.setAttribute("data-tip", "exctl"); b.setAttribute("data-verb", A.verb); b.setAttribute("data-obj", obj); if (icon) b.appendChild(icon); b.appendChild(el("span", null, name)); b.draggable = true;
     b.addEventListener("dragstart", function (e) { try { e.dataTransfer.setData("text/plain", data); e.dataTransfer.effectAllowed = "move"; } catch (x) {} b.classList.add("dragging"); });
@@ -666,6 +667,17 @@
     var F = { name: pfVName(k, v), kind: PF.view, ident: [], chips: [], count: null, marks: [], joins: [], facts: [], foot: null, countIcon: "layers", glyph: xSvg(PF.v[v].icon, 16, "currentColor") };
     F.ident.push(cdLine("plain", "info", PF.v[v].plain)); var ls = cdLine("src", "doc", src); ls.setAttribute("data-page", ""); F.ident.push(ls);
     pfViewSecs(k, v, S0.pf).forEach(function (q) { var l = cdLine("sec", pfSecIco(q[0], 14), q[0].name + (q[1] ? " · " + q[1] : "")); l.setAttribute("data-page", ""); F.ident.push(l); });
+    return F; };
+  /* ══ D-135 · A SECTION'S TITLE HOVERS A CARD (his: "in both titles … we need some hover information about the title itself. This will probably be a constant for the titles"):
+     the section's own icon and its name, what it holds in one line, then a line for each kind of link it shows with how many — a call in the body, FastAPI's Depends, a binding ══ */
+  function pfSecSubject(t) { var f = t.closest(".expf"), s = t.closest(".exptsec"), q = s && (s.getAttribute("data-ps") || "").replace(/-\d+$/, ""), k = f && f.getAttribute("data-pt"); if (!s || !(((PF.sh || {})[k] || {})[q])) return null;
+    return { t: t, ik: null, key: null, ck: "ptsec", bk: k, c: null, it: null, X: {}, P: { name: "", kind: "", b: [], c: [], g: [], n: "" }, foot: null, bench: true, ps: q, sec: s }; }
+  CDSPEC.ptsec = function (S0) { var s = S0.sec, H = PF.sh, rs = [].filter.call(s.children, function (r) { return r.classList.contains("rcrow"); }), ic = s.querySelector(":scope > .ptsec > .fnsi svg");
+    var F = { name: s.getAttribute("data-pn") || S0.ps, kind: H.kind, ident: [cdLine("plain", "info", H[S0.bk][S0.ps])], chips: [], count: null, marks: [], joins: [], facts: [], foot: null, countIcon: "layers", glyph: ic ? ic.cloneNode(true) : cdSvg("doc", null, 16) };
+    F.glyph.setAttribute("width", 16); F.glyph.setAttribute("height", 16);
+    if (/^(callers|calls)$/.test(S0.ps)) { var n = { calls: 0, depends: 0, binds: 0 }; rs.forEach(function (r) { var g = r.querySelector(".fnrel"); if (r.getAttribute("data-row") !== "route" && !r.hasAttribute("data-fnl0")) n[g ? g.getAttribute("data-rel") : "calls"]++; });
+      Object.keys(n).forEach(function (q) { if (n[q]) F.ident.push(cdLine("rel", q === "calls" ? xSvg("function", 14, "currentColor") : fnIco(FNREL[q], 14), dgN(H.rel[q], n[q]))); }); }
+    else if (rs.length) F.ident.push(cdLine("rows", "layers", dgN(H.rows, rs.length)));
     return F; };
   var PFV = { table: { record: pfTblRecord, shape: pfTblShape, wheel: pfTblWheel, keys: pfTblKeys }, schema: { record: pfSchRecord }, fn: { over: fnOver, calls: fnCalls, data: fnData, decides: fnDecides, tests: fnProof, record: pfFnRecord },
     end: { exit: pfExit, way: pfEndWay, answer: pfEndAnswer, proof: pfEndProof }, test: { "case": pfCase }, gate: { record: pfGate }, hook: { record: pfHook }, inf: { record: pfInf } };

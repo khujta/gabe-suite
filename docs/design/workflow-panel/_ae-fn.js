@@ -50,14 +50,15 @@
   function fnFacts(b, c, it, all) { var o = it.o, rc = fnCol(c);
     if (c.role) pfVoc(pfRow(b, "role", pfIco("role", 14, rc), pfChip(c.role, rc)), "fnrole", c.role);
     pfRow(b, "entity", "entity", c.ent);
-    pfVoc(pfRow(b, "level", c.nokey ? "info" : o.h ? "target" : "link", c.nokey ? XW.face.noKey : o.h ? fill(PF.lvl0, { n: 0 }) : o.lv != null ? fill(PF.lvlN, { n: o.lv, via: o.via || PF.none }) : null), "level", c.nokey ? null : "L");   /* a function the map knows by name only says so, as its card and block do */
+    pfVoc(pfRow(b, "level", c.nokey ? "info" : o.h ? "target" : "link", c.nokey ? XW.face.noKey : o.h ? fill(PF.lvl0, { n: 0 }) : o.lv != null ? fill(PF.lvlN, { n: o.lv, via: o.via || PF.none }) : null), "level", c.nokey ? null : "L");
+    var lr = b.querySelector(':scope > .rcrow[data-row="level"] > .v'), lt = fnRelTag(o.rel); if (lr && lt) lr.appendChild(lt);   /* D-135: how the one above reaches it, when it is not a call */   /* a function the map knows by name only says so, as its card and block do */
     pfRow(b, "file", "file", pfFile(c));
     pfRow(b, "size", "info", [c.lines != null ? fill(PF.lines, { n: c.lines }) : null, c.async ? PF.async : null, c.ret ? fill(PF.ret, { v: c.ret }) : null].filter(Boolean).join(" · "));
     if (c.commits) pfVoc(pfRow(b, "commits", pfIco("key", 14, EX.col.opc.write), PF.commits), "commits", "1");
     if (all && (c.raises || []).length) pfRow(b, "raises", "info", c.raises.map(function (r) { return r[0]; }).join(" · "));
     if (c.doc) pfRow(b, "doc", "doc", c.doc); }
   function fnRoute(s, it, n) { var p = String(it.ep).split(" "), m = p.shift(), w = p.join(" "); return pfRow(s, "route", "endpoint", [el("b", "exmth", m), n ? dgCut(w, n) : w], PF.r.route); }
-  function fnCaller(s, e, cp) { var c = fnCat(e[0]); return pfRow(s, "caller", fnGlyph(c), fnV(cp, xWrap(el("span"), c.n || PF.none), c.role ? pfChip(c.role, fnCol(c)) : null), fill(PF.fn.lvl, { n: e[2].lv })); }
+  function fnCaller(s, e, cp) { var c = fnCat(e[0]), r = pfVoc(pfRow(s, "caller", fnGlyph(c), fnV(cp, xWrap(el("span"), c.n || PF.none), c.role ? pfChip(c.role, fnCol(c)) : null, fnRelTag(e[2].rel)), fill(PF.fn.lvl, { n: e[2].lv })), "rel", e[2].rel); if (r && e[2].h) r.setAttribute("data-fnl0", ""); return r; }   /* D-135: its tag says how the one above reaches it; the endpoint's own function, the route reaches */
   function fnByRow(s, o) { return pfRow(s, "calledby", fnGlyph(fnCat(xKeyOf(xT(o.by[0])))), [xWrap(el("span"), xT(o.by[0])), el("span", "pfat", xT(o.by[1]))], PF.r.calledby); }
   function fnPills(st) { return st.map(function (m) { return cdStatusPill(+m); }); }
   function fnHint(s, t) { s.appendChild(el("p", "exhint", t)); }
@@ -80,56 +81,82 @@
   function fnLvK(s) { var ks = [].filter.call(s.querySelectorAll(":scope > .rcrow"), function (r) { return r.getAttribute("data-row") !== "route"; }).map(function (r) { return r.querySelector(":scope > .k").textContent; });
     if (ks.length && ks.every(function (t) { return t.length <= 3; })) s.classList.add("fnlv"); }   /* every label an L-number: the column as narrow as one */
 
-  /* ── OVERVIEW: the diagram, then all the Record holds (D-134, his: "Everything that is in record should be on overview") ── */
-  function fnOver(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "over"); fnDiagram(b, c, it, S0, L); fnRec(b, c, it, L); }
+  /* ══ D-135 · HOW EACH FUNCTION IS REACHED, AND WHAT EACH SECTION HOLDS (his: "in the call chain, some encoding needs to happen via some color or an icon … because we have two
+     sections: who calls it and the functions it calls … the extend capability … for F5 API … worth highlighting here … Same study on the data section … some hover information about
+     the title itself"). A link of the walk is a call in the body, FastAPI's Depends (the framework runs the dependency before the function and hands its result in) or a binding (the
+     version of an interface the app wires in); the two that are not a call wear a tag after the name, on the function they reach. Each section's title leads with its icon in its
+     colour and the section wears a stripe of it: who calls it, what it calls; what its own body does solid in the function's colour, what its calls reach dashed in theirs. The title
+     hovers a card (CDSPEC.ptsec): what the section holds, then a line for each kind of link it shows. In Calls the function can stand between the two (my pick, his to turn off on the
+     title line): who calls it above, one arrow from that whole block into the function, and the functions it calls inside it ══ */
+  var FNREL = { depends: '<path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>', binds: '<circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M12 7.5V12l-6 4.5M12 12l6 4.5"/>' };
+  var FNSI = { "in": '<path d="M12 2v11"/><path d="m7.5 8.5 4.5 4.5 4.5-4.5"/><rect x="3.5" y="16" width="17" height="5.5" rx="1.5"/>', out: '<rect x="3.5" y="2.5" width="17" height="5.5" rx="1.5"/><path d="M12 8v11"/><path d="m7.5 14.5 4.5 4.5 4.5-4.5"/>',
+    own: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="12" cy="12" r="3.5"/>', via: '<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M9 9l11.5 11.5"/><path d="M20.5 13v7.5H13"/>', raise: '<path d="M12 3 2.5 20.5h19z"/><path d="M12 10v4.5"/><path d="M12 17.5v.01"/>' };
+  var FNSK = { callers: "in", calls: "out", tables: "own", below: "via", own: "own", through: "via", raises: "raise" };
+  var FNNSI = { list: '<rect x="3.5" y="3.5" width="17" height="6.5" rx="1.5"/><rect x="3.5" y="14" width="17" height="6.5" rx="1.5"/>', nest: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.5h17"/><rect x="8" y="12.5" width="9" height="5" rx="1"/>' };
+  function fnIco(d, z) { var i = xIco(d, z); [["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"]].forEach(function (a) { i.setAttribute(a[0], a[1]); }); return i; }   /* drawn in strokes, as the page's own icons */
+  function fnRelTag(rel, bare) { if (!FNREL[rel]) return null; var t = el("i", "fnrel"); t.setAttribute("data-rel", rel); t.appendChild(fnIco(FNREL[rel], 12));
+    if (bare) { t.classList.add("fnrelb"); t.setAttribute("aria-label", PF.fn.relW[rel]); } else t.appendChild(el("span", null, PF.fn.rel[rel])); return t; }
+  function fnSecHd(s, key) { var q = FNSK[key], h = s.querySelector(":scope > .ptsec"); if (!q) return s; s.setAttribute("data-fnsk", q);
+    if (h) { var i = el("span", "fnsi"); i.appendChild(fnIco(FNSI[q], 14)); h.insertBefore(i, h.firstChild); h.setAttribute("data-tip", "ptsec"); } return s; }
+  function fnSelf(b, c, it, cp) { var o = it.o, s = pfSec(b, "self", PF.fn.self, null, true);
+    pfVoc(pfRow(s, "self", fnGlyph(c, 16), fnV(cp, xWrap(el("span"), c.n || PF.none), c.role ? pfChip(c.role, fnCol(c)) : null, fnRelTag(o.rel)), o.lv != null ? fill(PF.fn.lvl, { n: o.lv }) : PF.none), "rel", o.rel); return fnSecCp(s, cp); }
+  /* the title line's switch: the functions it calls inside the function (my pick, dashed), or as a list under who calls it (D-133's) */
+  function fnNestSw(b, S0, on) { var h = b.querySelector(":scope > .ptvt"), o = el("span", "opts exforms ptdgsw fnnsw"); if (!h) return; o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", PF.sec.calls);
+    ["nest", "list"].forEach(function (g) { var x = xAct("opt exo exi", FNNSI[g], "fnNest", { v: PF.fn.nest[g] }, function () { pfPut("fn", "calls", S0 && S0.t, function (T) { if (g === "nest") delete T.nest; else T.nest = 0; }); });
+      x.setAttribute("role", "radio"); x.setAttribute("data-fnnest", g); x.setAttribute("aria-checked", (g === "nest") === on ? "true" : "false"); if (g === "nest") x.setAttribute("data-pick", "true"); o.appendChild(x); }); h.appendChild(o); }
+
+  /* ── OVERVIEW: the diagram alone (D-135, his: "Let's separate the record and the overview … leave in the overview only the diagram. The record is good as a section by itself") ── */
+  function fnOver(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "over"); fnDiagram(b, c, it, S0, L); }
   /* ── the RECORD's: what it is, the tables it touches, the functions it calls, its patterns, the tests through it ── */
   function fnRec(b, c, it, L) { var o = it.o; fnFacts(b, c, it, true);
     if ((o.ops || []).length) { var t = pfTab(b, [PF.cols.tables, PF.cols.chan, PF.r.model], o.ops.length, L, null, "tables", PF.sec.tables);
       o.ops.forEach(function (q) { var tc = EX.cat["table:" + q[1]] || {}, rw = fnRw(q[0]); pfFld(t, fnTblIco(q[1], 13), q[1], pfChip(rw.toUpperCase(), EX.col.rw[rw]), tc.model || null).setAttribute("data-table", q[1]); }); }
     if ((o.calls || []).length) { var t2 = pfTab(b, [PF.cols.calls, PF.cols.role, PF.cols.lines], o.calls.length, L, null, "calls", PF.sec.calls);
       o.calls.forEach(function (q) { var K = xT(q[0]), cc = EX.cat[K] || {}, col = EX.col.role[cc.role] || "var(--muted)";
-        pfFld(t2, xSvg("function", 13, col), xFnName(K) || PF.none, cc.role ? pfChip(cc.role, col) : null, cc.lines != null ? String(cc.lines) : null).setAttribute("data-call", xFnName(K) || ""); }); }
+        pfFld(t2, xSvg("function", 13, col), xFnName(K) || PF.none, [cc.role ? pfChip(cc.role, col) : null, fnRelTag(q[2])], cc.lines != null ? String(cc.lines) : null).setAttribute("data-call", xFnName(K) || ""); }); }
     pfPatSec(b, "fn", c, it);   /* D-104 */
     var ts = fnTests(it), s = pfSec(b, "tests", PF.fn.tests, ts.length), tl = el("div", "expttests"); ts.forEach(function (t0) { tl.appendChild(cdPill(t0, EX.col.opc.read, L)); });   /* as the ending's Overview lists its tests */
     if (!ts.length) tl.appendChild(el("span", "exhint", PF.fn.noTests)); s.appendChild(tl); }
   /* ── TESTS: the tests whose way runs through it, drawn as the ending's Tests (pfProofOf) ── */
   function fnProof(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "tests"); pfProofOf(b, fnTests(it), it.ep, {}, PF.fn.noTests, PF.fn.tests); }
   /* ── CALLS: who calls it — the route, for the endpoint's own function; else the chain from it down; else the one the handler's chain names — then what it calls ── */
-  function fnCalls(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "calls"); var o = it.o, Y = PF.fn, ch = fnChain(it), cs = o.calls || [], cp = fnCp("calls");
-    var s1 = fnSecCp(pfSec(b, "callers", Y.callers, ch.length || null), cp);
+  function fnCalls(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "calls"); b.style.setProperty("--fn-c", fnCol(c)); var o = it.o, Y = PF.fn, ch = fnChain(it), cs = o.calls || [], cp = fnCp("calls"), nest = pfLook("fn", "calls").nest !== 0;
+    fnNestSw(b, S0, nest); if (nest) b.setAttribute("data-nest", "");   /* D-135 */
+    var s1 = fnSecHd(fnSecCp(pfSec(b, "callers", Y.callers, ch.length || null), cp), "callers");
     if (o.h) fnRoute(s1, it); ch.forEach(function (e) { fnCaller(s1, e, cp); }); if (!o.h && !ch.length && o.by) fnByRow(s1, o);
     if (!s1.querySelector(".rcrow")) fnHint(s1, Y.noIn);
-    var s2 = fnSecCp(pfSec(b, "calls", PF.sec.calls, cs.length || null), cp);
+    if (nest) fnSelf(b, c, it, cp);
+    var s2 = fnSecHd(fnSecCp(pfSec(b, "calls", PF.sec.calls, cs.length || null), cp), "calls");
     cs.forEach(function (q) { var K = xT(q[0]), cc = fnCat(K), e = fnItem(it, K, o.lv == null ? null : o.lv + 1), lv = e && e[2].lv != null ? fill(Y.lvl, { n: e[2].lv }) : PF.none;   /* D-134: each its level, as who calls it; off the walk, none */
-      var r = pfRow(s2, "call", fnGlyph(cc), fnV(cp, xWrap(el("span"), xFnName(K) || PF.none), cc.role ? pfChip(cc.role, fnCol(cc)) : null, fnPills(fnCallSt(it, q))), lv); if (r) r.setAttribute("data-call", xFnName(K) || ""); });
-    if (!cs.length) fnHint(s2, c.nokey ? XW.face.noKey : Y.noCalls); fnLvK(s1); fnLvK(s2); }
+      var r = pfVoc(pfRow(s2, "call", fnGlyph(cc), fnV(cp, xWrap(el("span"), xFnName(K) || PF.none), cc.role ? pfChip(cc.role, fnCol(cc)) : null, [fnRelTag(q[2])].concat(fnPills(fnCallSt(it, q)))), lv), "rel", q[2]); if (r) r.setAttribute("data-call", xFnName(K) || ""); });
+    if (!cs.length) fnHint(s2, c.nokey ? XW.face.noKey : Y.noCalls); [].forEach.call(b.querySelectorAll(":scope > .exptsec"), fnLvK); }
   /* ── DATA: whether it commits, the tables it reads or writes itself (each its mark on the strip), the tables its calls reach ── */
-  function fnData(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "data"); var o = it.o, Y = PF.fn, ops = o.ops || [], cp = fnCp("data");
+  function fnData(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "data"); b.style.setProperty("--fn-c", fnCol(c)); var o = it.o, Y = PF.fn, ops = o.ops || [], cp = fnCp("data");
     if (c.commits) pfVoc(pfRow(b, "commits", pfIco("key", 14, EX.col.opc.write), PF.commits), "commits", "1");
-    var s1 = fnSecCp(pfSec(b, "tables", PF.sec.tables, ops.length || null), cp);
+    var s1 = fnSecHd(fnSecCp(pfSec(b, "tables", PF.sec.tables, ops.length || null), cp), "tables");
     ops.forEach(function (q, i) { var rw = fnRw(q[0]), r = pfVoc(pfRow(s1, "table", fnTblIco(q[1]), fnV(cp, xWrap(el("span"), q[1]), pfChip(rw.toUpperCase(), EX.col.rw[rw]), null, q[2] != null ? el("span", "pfat", q[2] ? Y.saved : Y.unsaved) : null), PF.chan[rw]), "chan", rw);
       if (r) r.setAttribute("data-mark", String(i)); });   /* the function's strip marks are its tables: each row hovers its mark's card */
     if (!ops.length) fnHint(s1, Y.noTables);
-    var B = fnBelowOps(it), s2 = fnSecCp(pfSec(b, "below", Y.below, B.length || null), cp);
+    var B = fnBelowOps(it), s2 = fnSecHd(fnSecCp(pfSec(b, "below", Y.below, B.length || null), cp), "below");
     B.forEach(function (x) { pfVoc(pfRow(s2, "below", fnTblIco(x.t), fnV(cp, xWrap(el("span"), x.t), pfChip(x.rw.toUpperCase(), EX.col.rw[x.rw])).concat(x.via.length ? fnL2(fill(Y.via, { v: x.via.join(" · ") })) : []), PF.chan[x.rw]), "chan", x.rw); });   /* D-134: the table as the tables it touches draw one, the calls that reach it a line of their own */
     if (!B.length) fnHint(s2, (o.calls || []).length ? Y.noBelow : Y.noCalls); }
   /* ── DECIDES: its own checks (the status, the words the caller reads, the condition as written), the calls that can end the request and with what, the errors it raises and what each becomes here ── */
-  function fnDecides(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "decides"); var o = it.o, Y = PF.fn, ck = o.chk || [], rz = c.raises || [], cp = fnCp("decides");
-    var s1 = fnSecCp(pfSec(b, "own", Y.own, ck.length || null), cp);
+  function fnDecides(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "decides"); b.style.setProperty("--fn-c", fnCol(c)); var o = it.o, Y = PF.fn, ck = o.chk || [], rz = c.raises || [], cp = fnCp("decides");
+    var s1 = fnSecHd(fnSecCp(pfSec(b, "own", Y.own, ck.length || null), cp), "own");
     ck.forEach(function (g) { var d = xT(g[1]), p = xT(g[2]), w = d ? xWrap(el("span", "pfw"), d) : p ? el("code", "pfif", fill(Y.asIf, { v: p })) : el("span", "pfw", PF.none);   /* D-134: the words the caller reads, else the condition, first; the condition under the words */
       pfVoc(pfRow(s1, "refuse", xSvg("shield", 14, EX.col.opc.gate), fnV(cp, w, g[0] != null ? cdStatusPill(g[0]) : fnNoPill(cp)).concat(d && p ? fnL2(el("code", "pfif", fill(Y.asIf, { v: p }))) : []), PF.r.refuse), "status", g[0] != null ? String(g[0]) : null); });
     if (!ck.length) fnHint(s1, Y.noOwn);
-    var cs = (o.calls || []).map(function (q) { return [q, fnCallSt(it, q)]; }).filter(function (x) { return x[1].length; }), s2 = fnSecCp(pfSec(b, "through", Y.through, cs.length || null), cp);
-    cs.forEach(function (x) { var K = xT(x[0][0]); pfRow(s2, "callst", fnGlyph(fnCat(K)), fnV(cp, xWrap(el("span"), xFnName(K) || PF.none), fnPills(x[1])), PF.r.callst); });
+    var cs = (o.calls || []).map(function (q) { return [q, fnCallSt(it, q)]; }).filter(function (x) { return x[1].length; }), s2 = fnSecHd(fnSecCp(pfSec(b, "through", Y.through, cs.length || null), cp), "through");
+    cs.forEach(function (x) { var K = xT(x[0][0]); pfRow(s2, "callst", fnGlyph(fnCat(K)), fnV(cp, xWrap(el("span"), xFnName(K) || PF.none), fnPills(x[1]), fnRelTag(x[0][2])), PF.r.callst); });
     if (!cs.length) fnHint(s2, (o.calls || []).length ? Y.noThrough : Y.noCalls);
-    var s3 = fnSecCp(pfSec(b, "raises", Y.raises, rz.length || null), cp);
+    var s3 = fnSecHd(fnSecCp(pfSec(b, "raises", Y.raises, rz.length || null), cp), "raises");
     rz.forEach(function (z, i) { var to = (o.rz || [])[i] || [], at = [to.length ? null : Y.noStatus, z[1] ? pfPlace(z[1]) : null].filter(Boolean).join(" · ");   /* its place always: two raises of one error are told apart by where they are */
       pfRow(s3, "raise", xSvg("alert", 14, to.length ? xStatusCol(to[0]) : "var(--muted)"), fnV(cp, xWrap(el("span"), z[0]), to.length ? fnPills(to) : fnNoPill(cp)).concat(at ? fnL2(at) : []), PF.r.raise); });
     if (!rz.length) fnHint(s3, Y.noRaise); }
 
   /* ── the diagram's nodes: the function in the middle, who calls it, what it hands out, what only relates ── */
   function fdN(r, pf, dgw) { if (!r) return null; r.classList.add("dgn"); r.setAttribute("data-pf0", pf || "iv"); if (dgw) r.setAttribute("data-dgw", dgw); return r; }
-  function fdFn(z, c, it) { var v = [xWrap(el("span", "dgfnn"), c.n || PF.none)]; if (c.role) v.push(pfChip(c.role, fnCol(c)));
+  function fdFn(z, c, it) { var v = [xWrap(el("span", "dgfnn"), c.n || PF.none)]; if (c.role) v.push(pfChip(c.role, fnCol(c))); if (FNREL[it.o.rel]) v.push(fnRelTag(it.o.rel, true));
     var r = pfRow(z, "dgFn", fnGlyph(c, 18), v, PF.dg.r.dgFn); r.classList.add("dgn", "dgc"); r.setAttribute("data-pf0", "iv"); r.setAttribute("data-pf", "iv"); return r; }   /* no row of PARTS (D-118's ending): no edge without it */
   function fdRoute(z, it, pf, n) { var w = String(it.ep).split(" ").slice(1).join(" "); return fdN(fnRoute(z, it, n || 24), pf, w.length > (n || 24) ? it.ep : null); }
   /* who calls it: the route for the endpoint's own function; else its chain from the endpoint's own function down, past cap the first, a count, and the last (cap 1: the count and the last); else the caller the handler's chain names */
@@ -137,12 +164,12 @@
     if (o.h) { fdRoute(z, it, pf, q); return; }
     var js = ch.map(function (e, j) { return j; }); if (ch.length > k) js = (k < 2 ? [-1] : [0, -1]).concat(js.slice(-(k < 2 ? 1 : k - 1)));
     js.forEach(function (j) { if (j < 0) { dgMore(z, ch.length - k, PF.fn.between, "fnIn"); return; } var e = ch[j], cc = fnCat(e[0]), lv = fill(PF.fn.lvl, { n: e[2].lv });
-      fdN(pfRow(z, "caller", fnGlyph(cc), dgCut(cc.n || PF.none, q), lv), pf, (cc.n || PF.none) + " · " + lv); });
+      fdN(pfRow(z, "caller", fnGlyph(cc), [dgCut(cc.n || PF.none, q), fnRelTag(e[2].rel, true)].filter(Boolean), lv), pf, [cc.n || PF.none, lv, FNREL[e[2].rel] ? PF.fn.relW[e[2].rel] : null].filter(Boolean).join(" · ")); });
     if (!ch.length && o.by) fdN(pfRow(z, "calledby", fnGlyph(fnCat(xKeyOf(xT(o.by[0])))), dgCut(xT(o.by[0]) || PF.none, q), PF.dg.r.calledby), pf, fill(XW.face.calledBy, { name: xT(o.by[0]), at: xT(o.by[1]) })); }
   /* what it hands out: its calls (each in its role's colour, with the statuses that call can end the request with), the tables it touches, its own refusals, what it returns */
   function fdOut(z, c, it, F, pf, n, only) { var o = it.o, R = PF.dg.r, q = n || 22, want = function (k) { return !only || only.indexOf(k) >= 0; }, cs = o.calls || [], ops = o.ops || [], ck = o.chk || [];
     if (want("call")) { cs.slice(0, FDCAP).forEach(function (c0) { var K = xT(c0[0]), cc = fnCat(K), st = fnCallSt(it, c0), nm = xFnName(K) || PF.none;
-        fdN(pfRow(z, "call", fnGlyph(cc), [dgCut(nm, q)].concat(fnPills(st)), R.call), pf, [nm, cc.role].concat(st).filter(Boolean).join(" · ")); });
+        fdN(pfRow(z, "call", fnGlyph(cc), [dgCut(nm, q), fnRelTag(c0[2], true)].filter(Boolean).concat(fnPills(st)), R.call), pf, [nm, cc.role, FNREL[c0[2]] ? PF.fn.relW[c0[2]] : null].concat(st).filter(Boolean).join(" · ")); });
       dgMore(z, cs.length - FDCAP, null, "fnCalls"); }
     if (want("table")) { ops.slice(0, FDCAP).forEach(function (op, i) { var rw = fnRw(op[0]), r = fdN(pfRow(z, "table", fnTblIco(op[1]), [dgCut(op[1], q), pfChip(rw.toUpperCase(), EX.col.rw[rw])], R.table), pf, op[1].length > q ? op[1] : null);
         if (r) r.setAttribute("data-mark", String(i)); });

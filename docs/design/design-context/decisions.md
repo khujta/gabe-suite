@@ -2430,3 +2430,49 @@ the chips before the name. The first full run stopped at 2 failed: the column be
 lab page opened earlier keeps this one hidden, where no frame runs; it is measured now once the drawn view is in the page, again at the
 next frame. Re-pinned (CHANGED D-134): the D-099 check's views for a function (and Tests); D-100's function look (the Overview's last
 section the tests through it); D-133's views, its Overview's sections (the diagram, then all the Record holds) and its message.
+
+## D-135 — A function's links tagged, the function between who calls it and what it calls, each section's title its icon and card; Record apart from the Overview
+Date: 2026-10-17 · Input: his message, "Perfect. Now specifically in the Portrait in Functions: in the call chain, some encoding needs to
+happen via some color or an icon, maybe, because we have two sections: who calls it and the functions it calls. Something I would like to
+also try is to put the function itself in the middle of these two blocks and represent that the function is calling the whole "who calls
+it" block. Below the function, we will have the functions that it calls, represented inside the function, something like that. That will
+be another representation. I would like to be able to see that, and turning it off is necessary. Also, in the titles, we need some kind of
+encoding that allows us to identify and try to grasp whatever is in "who calls it," like imports or something like that. "Functions it
+calls" might include stuff we call inside the function. Also, the extend capability, the one that we mentioned in my interviews for F5 API,
+is something that we can highlight here or something that might be worth highlighting here. Same study on the data section: we need some
+encoding somehow about the table it touches and the ones that go through its calls, so they are different. Maybe in both titles and in
+those kinds of titles, we need some hover information about the title itself. This will probably be a constant for the titles, so we may
+need to create hovers for some titles like this too, to explain better what is inside for these cases, for example. Let's separate the
+record and the overview. Let's remove from the overview whatever it is on the record, and let's leave in the overview only the diagram. The
+record is good as a section by itself."
+Read as: "F5 API" is FastAPI, and "the extend capability" its Depends: a function FastAPI runs first and hands in through the signature,
+not a call in the body. "The function is calling the whole who-calls-it block" read as one arrow from that whole block into the function:
+the chain above reaches it. "Like imports" read as how each function on the chain reaches the next.
+Consequence: each link of the walk says how it is made: a call in the body (no tag), FastAPI's Depends (a pink plug, "Depends"), or a
+version bound to an interface (a brown fork, "bound"). The tag sits on who calls it's rows, on the function itself, on each call it makes,
+on its refusals through its calls, in the diagram (the icon, its word on hover) and in Record (the level row, the calls table); a row's
+hover says what the link means. The bench carries the link's kind from the walk (depends · binds), and the dependencies FastAPI runs first
+lead the handler's calls. Each section of Calls, Data and Decides has a stripe and an icon in its title: who calls it teal, what it calls
+purple, its own tables, checks and raises solid in the function's colour, the tables and refusals its calls reach dashed purple. Each of
+those titles hovers a card: what the section holds in one line, then for who calls it and what it calls a line per kind of link with its
+count, for the others its count of rows. Calls opens with the function between: who calls it above, one teal arrow from that whole block
+into the function, the function framed in its colour, its calls inside the frame under a dotted purple line; a switch in the title row lays
+them as a list (two sections, no frame), and back. The Overview is the diagram alone; Record is a view of its own (CHANGED D-134).
+Chosen alone (his to correct, by seeing): the function between as the default, dashed as my pick; the four colours; the icons; "bound" as
+the word for a binding; the calls inside the frame, never indented (an indent broke D-134's one column of names across a view, which the
+D-134 block caught, so the frame and the dotted line say "inside"); the title cards on the function's sections alone.
+Fixed on the way: the lab's skin gives a section no inset, so a stripe touched its rows' icons and who calls it stood 10px left of the
+framed function; every striped section now has a 10px inset in every skin (the first full run's two D-134 and two D-135 failures).
+Not built: the forms feed names more dependencies than the walk carries (get_session, bearer_scheme, _resolve_verifier, get_settings; the
+walk reaches get_auth_context alone by Depends), so those links are not tagged; title cards on the other kinds' sections.
+Proof: full probe 1145 passed · 0 failed (the 1141 before and the D-135 block's 4). The first full run stopped at 6 failed: the sweep
+and D-127 read a function's Overview for what is now Record's alone, and the lab skin's missing inset (above) broke the one column in
+D-134's and D-135's blocks; both fixed, the run again clean. The D-135 block alone 4 passed · 0 failed, with the page shown and with another page in front of it; D-133's 6 · 0 and
+D-134's 5 · 0 again. On POST /cooking/sessions, by real clicks on the handler, its FastAPI dependency, a version bound three levels down and
+an accessor, its truth rebuilt from the walk's data apart from the page: each link's tag in who calls it, on the function, in what it calls,
+in the diagram and in Record, and on no other link; each title's icon, card and stripe; the function between — the order, the frame, the
+arrow, the dotted line, the names in one column; the switch to a list and back, pressed and dashed; the Overview the diagram alone; a real
+hover on a title shows its card. The judge fires on sixteen reads doctored to break each rule, each time naming only the rule broken, and
+fails a copy of the page that knows no kind of link. Re-pinned (CHANGED D-135): D-131's function view (Record); D-133's Overview sections
+and its doctored read; D-134's tests rule (the tests section Record's alone); the D-098 · D-099 sweep reads a function's Record, then its
+Overview, so its facts, its words of our lists (D-127) and "known by name only" are read where they now are.

@@ -4183,7 +4183,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
     const fnq = await p.evaluate(() => { const f = document.querySelector('#exact .expf'); return { secs: [...f.querySelectorAll('.ptbody > .exptsec')].map((s) => s.getAttribute('data-ps')), lay: [...f.querySelectorAll('.ptbody > .exptsec')].map((s) => s.getAttribute('data-lay')), order: [...document.querySelectorAll('#exact .expctl .ptsrow')].map((r) => r.getAttribute('data-ps')) }; });
     await p.selectOption('#exact .exkind', 'end'); await p.waitForTimeout(200); await p.evaluate((id) => window.__allepEx.pick('end', id), inv[0]); await p.waitForTimeout(150);
     await p.click('#exact .expctl .exptreset'); await p.waitForTimeout(150); const q5 = await pq();
-    ok(JSON.stringify(q4.secs) === JSON.stringify(q3.secs) && q4.lay.facts === 'above' && JSON.stringify(fnq.secs.slice(0, 2)) === '["diagram","about"]' && fnq.secs[fnq.secs.length - 1] === 'tests' && JSON.stringify(fnq.lay.slice(0, 2)) === '["down","beside"]' && JSON.stringify(fnq.order) === JSON.stringify(fnq.secs)   /* CHANGED D-133: a function opens on its Overview, its diagram in its own first style, never the ending's · CHANGED D-134: then all its Record holds, the tests through it last */
+    ok(JSON.stringify(q4.secs) === JSON.stringify(q3.secs) && q4.lay.facts === 'above' && JSON.stringify(fnq.secs) === '["diagram"]' && JSON.stringify(fnq.lay) === '["down"]' && JSON.stringify(fnq.order) === JSON.stringify(fnq.secs)   /* CHANGED D-133: a function opens on its Overview, its diagram in its own first style, never the ending's · CHANGED D-135: the diagram alone, Record a view of its own */
        && JSON.stringify(q5.secs) === '["diagram","before"]' && q5.lay.diagram === 'machine' && q5.lay.before === 'lines3' && q5.where === null && !q5.key.length,   /* CHANGED D-130: the default is his Overview, not the probe's saved look */
       'D-100 · CHANGED D-130 · a reload keeps the ending\'s portrait as he left it; the function\'s keeps its own (' + fnq.secs.join(' · ') + '); back to the default by a real click puts his Overview back (' + q5.secs.join(' · ') + ')', { q4: q4.secs, fnq, q5: q5.secs, lay5: q5.lay });
     /* every kind on the first endpoint with all eight kinds: its record taken apart the same way — sections the controls list in the portrait's order; a table's wheel has none to order, and says so */
@@ -4375,9 +4375,11 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       const strs = (o, a = []) => { if (typeof o === 'string') a.push(o); else if (o && typeof o === 'object') Object.values(o).forEach((v) => strs(v, a)); return a; }, RX = /[{}]|undefined|\bnull\b|NaN|\[object/;
       for (const k of window.__allep.data.ex.kinds) { const sel = document.querySelector('#exact .exkind'); sel.value = k; sel.dispatchEvent(new Event('change')); await new Promise((r) => setTimeout(r, 30)); n[k] = 0; of[k] = 0;
         for (const ep of eps) { window.__allep.pick(ep); await new Promise((r) => setTimeout(r, 15)); const epOwn = strs(Object.keys(C).filter((i) => i.startsWith(ep + '|')).map((i) => C[i])), all = X.items(k); of[k] += all.length;
-          for (const it of (k === 'end' ? all : all.filter((x, i) => i < CAP || C[x.id].nokey))) { X.pick(k, it.id); n[k]++; const q = document.querySelector('#exact .expf');
+          for (const it of (k === 'end' ? all : all.filter((x, i) => i < CAP || C[x.id].nokey))) { X.pick(k, it.id); n[k]++;
+            for (const pv of (k === 'fn' ? ['record', 'over'] : [null])) { if (pv) { document.querySelector('#exact .expf .ptv[data-pv="' + pv + '"]').click(); await new Promise((r) => setTimeout(r, 0)); }   /* CHANGED D-135: a function's facts are Record's, its diagram the Overview's — both read, the Overview left open */
+            const q = document.querySelector('#exact .expf');
             if (!q || q.getAttribute('data-state') !== 'drawn') { bad.push([it.id, 'state']); continue; }
-            if (C[it.id].nokey) { nokey++; if (q.innerText.includes(NK)) nokeySaid++; }
+            if (C[it.id].nokey && pv !== 'over') { nokey++; if (q.innerText.includes(NK)) nokeySaid++; }
             const own = strs(C[it.id]).concat(strs(it), epOwn).map((x) => String(x).replace(/\s+/g, ' ')), tw = document.createTreeWalker(q, NodeFilter.SHOW_TEXT); let nd, hit = null, q0 = false;
             while ((nd = tw.nextNode())) { const v = nd.nodeValue.replace(/\s+/g, ' '); if (!RX.test(v)) continue; const segs = v.replace(/^[\s…]+|[\s…]+$/g, '').split(' · ').filter((g) => RX.test(g));
               if (segs.length && segs.every((g) => own.some((x) => x.includes(g)))) { q0 = true; continue; } hit = v.slice(0, 80); break; }
@@ -4395,7 +4397,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
               else if (vls.length) { hv.vstray++; if (hv.vsx.length < 3) hv.vsx.push(it.id + ' ' + (f.getAttribute('data-row') || f.className)); }
               if (mo.length > 3) hv.big++; hv.more += mo.length; mo.forEach((x) => { const s = LT(x); if (s.length > 3 && seen.includes(s)) { hv.rep++; if (hv.repx.length < 3) hv.repx.push(it.id + ' ' + s.slice(0, 60)); } });
               if (cc && +cc.getAttribute('data-card-issues')) { hv.nIssue++; if (hv.issues.length < 3) hv.issues.push(it.id + ' ' + f.getAttribute('data-prp') + ' → ' + cc.getAttribute('data-card-issue')); }   /* the block's card is the element's own, judged with the element */
-              ((cc ? cc.textContent : '').match(/\{[a-z]\w*\}|undefined|\bNaN\b|\[object/g) || []).forEach((m) => { if (!own.some((x) => x.includes(m)) && hv.tok.length < 3) hv.tok.push(it.id + ' ' + m); }); }); } } }
+              ((cc ? cc.textContent : '').match(/\{[a-z]\w*\}|undefined|\bNaN\b|\[object/g) || []).forEach((m) => { if (!own.some((x) => x.includes(m)) && hv.tok.length < 3) hv.tok.push(it.id + ' ' + m); }); }); } } } }
       return { n, of, eps: eps.length, quoted, nokey, nokeySaid, bad: bad.slice(0, 5), nbad: bad.length, hv }; }, [5, VT, VOPT]);
     ok(sw.n.end >= 700 && sw.n.end === sw.of.end && Object.keys(sw.n).length === KS.length && KS.every((k) => sw.n[k] > 0) && !sw.nbad && sw.nokey > 0 && sw.nokeySaid === sw.nokey,
       'D-098 · D-099 · swept on ' + sw.eps + ' endpoints: all ' + sw.n.end + ' endings, and ' + KS.filter((k) => k !== 'end').map((k) => sw.n[k] + ' of ' + sw.of[k] + ' ' + CW.kinds[k].name).join(' · ') + ' (the first five per endpoint, and every function the map knows by name only) open a drawn portrait, its words whole (' + sw.quoted + ' quote the code\'s own braces or nulls); the ' + sw.nokey + ' functions the map knows by name only say so', sw);
@@ -5008,7 +5010,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
         gate: { role: 'iv', where: 'iv', file: 'iv', gives: 'iv', cond: 'under', level: 'iv' }, hook: { role: 'iv', fkind: 'iv', file: 'iv', send: 'iv' }, inf: { kind: 'iv', lives: 'iv', set: 'iv', by: 'iv', value: 'under' } },
         LAY5 = { fn: { pat: 'above' }, inf: { pat: 'above', before: 'lines3' }, gate: { before: 'lines3' }, hook: { before: 'lines3' } },
         NEED = { table: ['entity', 'file'], schema: ['channel', 'file'], fn: ['doc', 'file'], test: ['name', 'file'], gate: ['cond', 'role'], hook: ['send', 'role'], inf: ['value', 'kind'] },
-        SEC5 = { inf: ['before'], gate: ['before'], hook: ['before'] }, VIEW = { test: 'case', fn: 'over' }, LBL = ['ilv', 'lv', 'under'];
+        SEC5 = { inf: ['before'], gate: ['before'], hook: ['before'] }, VIEW = { test: 'case', fn: 'record' }, LBL = ['ilv', 'lv', 'under'];   /* CHANGED D-135: a function's facts are Record's alone */
       const rd = () => p.evaluate(() => { const f = document.querySelector('#exact .expf'); if (!f || f.getAttribute('data-state') !== 'drawn') return null; const hd = f.querySelector('.expfhd'), b = f.querySelector('.ptbody'), t = b.firstElementChild;
         return { pv: f.getAttribute('data-pv'), id: f.getAttribute('data-ptid'), glyph: !!hd.querySelector(':scope > .pti svg'), name: (hd.querySelector(':scope > .expft') || {}).textContent, sub: !!hd.querySelector('.ptsub'),
           t1: t && t.classList.contains('ptvt') ? t.textContent.replace(/\s+/g, ' ').trim() : null, nhd: b.querySelectorAll(':scope > .rchd').length,
@@ -5020,6 +5022,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       for (const k of Object.keys(PF5)) { const all = [], has = {}; D.rows.forEach((r) => (r.ex[k] || []).forEach((e) => { if (has[e[0]]) return; has[e[0]] = 1; all.push([r.id, e[0], !PRE[k] || PRE[k](D.ex.cat[e[0]] || {}, e)]); }));
         const ids = all.filter((x) => x[2]).concat(all.filter((x) => !x[2])).slice(0, 80); let n = 0;
         for (const [ep, id] of ids) { if (seen[k] && (sec[k] || !SEC5[k])) break; n++; await p.evaluate((x) => window.__allep.pick(x), ep); await p.waitForTimeout(200); await tailor(k); await p.evaluate(([kk, i]) => window.__allepEx.pick(kk, i), [k, id]); await p.waitForTimeout(200);
+          if (k === 'fn') { await p.click('#exact .expf .ptv[data-pv="record"]'); await p.waitForTimeout(150); }
           const q = await rd(); if (!q) continue; const rk = q.rows.map((x) => x.k), sk = q.secs.map((x) => x[0]);
           if (!seen[k] && NEED[k].every((x) => rk.includes(x))) seen[k] = Object.assign(q, { ep });
           if (SEC5[k] && !sec[k] && SEC5[k].every((x) => sk.includes(x))) sec[k] = q; }
@@ -5070,7 +5073,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       /* the judge: what a function's five views must say, against the truth */
       const judge = (t, R) => { const bad = [], O = R.over, dg = O && O.dg, c = R.calls.rows, d = R.data.rows, x = R.decides.rows;
         if (JSON.stringify(O.views) !== JSON.stringify(FV)) bad.push('views'); if (R.first !== 'over' || O.t1 !== PF.v.over.name) bad.push('opens');
-        if (JSON.stringify(O.secs) !== JSON.stringify(['diagram'].concat(R.record.secs))) bad.push('over-secs');   /* CHANGED D-134: the diagram, then all the Record holds */
+        if (JSON.stringify(O.secs) !== '["diagram"]') bad.push('over-secs');   /* CHANGED D-135: the diagram alone (his: "leave in the overview only the diagram") */
         if (!dg || dg.st !== 'down' || dg.fr !== 'fn' || dg.set !== FS.join(' ') || JSON.stringify(dg.mid) !== JSON.stringify([t.n]) || dg.route !== (t.h ? 1 : 0) || dg.callers !== Math.min(t.ch, 3) || dg.out) bad.push('diagram');
         if (c.route !== (t.h ? 1 : 0) || c.caller !== t.ch || c.calledby !== (!t.h && !t.ch && t.by ? 1 : 0) || c.call !== t.calls) bad.push('calls');
         if (d.table !== t.ops || d.below !== t.below) bad.push('data');
@@ -5094,12 +5097,12 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
         await p.click(F + '.ptv[data-pv="over"]'); await p.waitForTimeout(150); }
       const J = Object.fromEntries(Object.keys(RD).map((r) => [r, judge(T[r], RD[r])]));
       ok(Object.keys(WANT).every((r) => T[r]) && Object.values(J).every((b) => !b.length) && T.caller.h && T.deep.ch === 3 && T.accessor.ops && T.accessor.chk && T.nokey.nokey && !T.none.ch && T.none.by,
-        'D-133 · on ' + EP + ' each function\'s portrait (' + Object.entries(WANT).map(([r, n]) => r + ' ' + n).join(' · ') + ') opens on ' + PF.v.over.name + ' among ' + FV.map((v) => PF.v[v].name).join(' · ') + '; the Overview a diagram (' + D.words.ex.pf.ctl.lays.down.name + ') with the function in the middle and who calls it above, then all its Record holds (CHANGED D-134); Calls, Data and Decides hold the bench\'s own counts, derived apart from the page: ' + Object.entries(T).map(([r, t]) => t && (t.n + ' ' + [t.h ? 'route' : t.ch + ' up', t.calls + ' calls', t.ops + '+' + t.below + ' tables', t.chk + ' checks', t.thr + ' through', t.rz + ' raises'].join(' '))).filter(Boolean).join(' · '),
+        'D-133 · on ' + EP + ' each function\'s portrait (' + Object.entries(WANT).map(([r, n]) => r + ' ' + n).join(' · ') + ') opens on ' + PF.v.over.name + ' among ' + FV.map((v) => PF.v[v].name).join(' · ') + '; the Overview a diagram (' + D.words.ex.pf.ctl.lays.down.name + ') with the function in the middle and who calls it above, and nothing else (CHANGED D-135); Calls, Data and Decides hold the bench\'s own counts, derived apart from the page: ' + Object.entries(T).map(([r, t]) => t && (t.n + ' ' + [t.h ? 'route' : t.ch + ' up', t.calls + ' calls', t.ops + '+' + t.below + ' tables', t.chk + ' checks', t.thr + ' through', t.rz + ' raises'].join(' '))).filter(Boolean).join(' · '),
         { J, T, RD: Object.fromEntries(Object.entries(RD).map(([r, R]) => [r, { first: R.first, dg: R.over && R.over.dg, c: R.calls.rows, d: R.data.rows, x: R.decides.rows }])) });
       /* the judge can fail: each rule broken on a copy of a real read fires it, and only it */
       const cp = (o) => JSON.parse(JSON.stringify(o)), BRK = [['views', 'caller', (R) => { R.over.views = R.over.views.filter((v) => v !== 'decides'); }], ['opens', 'gate', (R) => { R.first = 'record'; }],
         ['diagram', 'deep', (R) => { R.over.dg.callers = 2; }], ['diagram', 'pure', (R) => { R.over.dg.st = 'machine'; }], ['calls', 'deep', (R) => { R.calls.rows.caller--; }], ['data', 'accessor', (R) => { R.data.rows.table++; }],
-        ['data', 'caller', (R) => { R.data.rows.below--; }], ['decides', 'unmapped', (R) => { R.decides.rows.raise = 0; }], ['decides', 'caller', (R) => { R.decides.rows.callst++; }], ['over-secs', 'none', (R) => { R.over.secs.reverse(); }]];
+        ['data', 'caller', (R) => { R.data.rows.below--; }], ['decides', 'unmapped', (R) => { R.decides.rows.raise = 0; }], ['decides', 'caller', (R) => { R.decides.rows.callst++; }], ['over-secs', 'none', (R) => { R.over.secs.push('about'); }]];
       const fired = BRK.map(([rule, role, f]) => { const R = cp(RD[role]); f(R); const b = judge(T[role], R); return [rule + '@' + role, JSON.stringify(b) === JSON.stringify([rule])]; });
       ok(fired.every((x) => x[1]) && Object.values(J).every((b) => !b.length), 'D-133 · the judge stays silent on every real read and fires on each doctored one, naming only the rule broken: ' + fired.map((x) => x[0]).join(' · '), fired.filter((x) => !x[1]));
       ok(W133.fields > 100 && !W133.noplain.length && !W133.tok.length && !W133.voc.length, 'D-133 · across the ' + FV.length + ' views of the ' + Object.keys(RD).length + ' functions, each of ' + W133.fields + ' fields hovers one plain line of what it tells; no word is left unfilled outside the code\'s own; a table\'s channel and a check\'s status say what they mean (D-127)', { noplain: W133.noplain.slice(0, 4), tok: W133.tok.slice(0, 4), voc: W133.voc.slice(0, 4) });
@@ -5123,7 +5126,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
        in functions" — by real clicks on D-133's eight functions: each call labelled with its callee's level, rebuilt here apart from the page (the item one level down, none
        when the walk never reaches it), the column as narrow as an L-number; the chips at the row's end flush right (my pick, dashed), before the name one column a view, or right
        after the name, as LAYOUT's row says for Calls · Data · Decides alone; a table its calls reach a second line saying via whom; a status a pill; a Tests view, and a tests
-       section in Record and Overview, holding the tests whose way runs through it (rebuilt here: the ways naming it, the tests asserting one), the diagram a dot each up to
+       section in Record (CHANGED D-135: Record alone), holding the tests whose way runs through it (rebuilt here: the ways naming it, the tests asserting one), the diagram a dot each up to
        eight and the rest counted. The judge stays silent on the page, fires on reads doctored to break each rule, and fails a copy of the page that drops the chips before the name ══ */
     { const FV = ['calls', 'data', 'decides'], CP = ['end', 'lead', 'after'], EP = 'POST /cooking/sessions', F = '#exact .expf ', CTL = '#exact .expctl ',
         WANT = { caller: 'post_start_session', gate: 'AuthContext.require_household', accessor: 'start_session', pure: 'concurrent_cook_cap_for_tier', none: 'get_idempotency_key', deep: 'FirebaseTokenVerifier.verify', unmapped: 'assert_recipe_allergen_safe', nokey: 'derive_restrictions' };
@@ -5174,7 +5177,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
         if (V.some((W) => W.pills.some((q) => !q))) bad.push('pills');
         if (Q) { const n = t.ts.length, k = Q.tests.rows.map((x) => x[1]).sort();
           if (Q.tests.t1 !== PF.v.tests.name || JSON.stringify(k) !== JSON.stringify(t.ts.slice().sort()) || Q.tests.rows.filter((x) => x[0] === 'tpass').length !== t.pass
-            || [Q.over, Q.record].some((W) => W.pills !== n || W.hint !== !n) || Q.over.dots !== Math.min(n, 8) || Q.over.none !== (n ? 0 : 1)
+            || Q.record.pills !== n || Q.record.hint !== !n || Q.over.pills || Q.over.hint || Q.over.dots !== Math.min(n, 8)   /* CHANGED D-135: the tests section is Record's alone, the Overview keeps the diagram's dots */ || Q.over.none !== (n ? 0 : 1)
             || (n > 8 ? !(Q.over.more.length === 1 && Q.over.more[0].includes(String(n - 8))) : Q.over.more.length)) bad.push('tests'); }
         return bad; };
       await open(PAGE, 'default'); await p.evaluate((ep) => window.__allep.pick(ep), EP); await p.waitForTimeout(300); await tailor('fn');
@@ -5185,7 +5188,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       for (const r of roles) { await pick(T[r].id); const Q = TS[r] = {}; for (const v of ['over', 'tests', 'record']) { await p.click(F + '.ptv[data-pv="' + v + '"]'); await p.waitForTimeout(220); Q[v] = await rdT(); } }   /* a view stays open across functions: each clicked */
       const J = Object.fromEntries(roles.flatMap((r) => CP.map((m) => [r + '@' + m, judge(T[r], m, RD[r][m], m === 'end' ? TS[r] : null)])));
       ok(roles.length === Object.keys(WANT).length && Object.values(J).every((b) => !b.length) && T.accessor.ts.length > 8 && T.caller.lv.length && T.accessor.via,
-        'D-134 · on ' + EP + ' the ' + roles.length + ' functions read in each place for the chips (' + CP.map((m) => PF.ctl.cp.opts[m].name).join(' · ') + '): each call labelled with its callee\'s level, the column as narrow as one; the chips flush right, one column before the name, or right after it; a table its calls reach says via whom on a line of its own; a status a pill; Tests, Record and the Overview hold the tests through it — the truth, derived apart from the page: ' + roles.map((r) => T[r].n + ' ' + [T[r].lv.map(LV).join('/') || 'no calls', T[r].via + ' via', T[r].ts.length + ' tests (' + T[r].pass + ' pass)'].join(' ')).join(' · '),
+        'D-134 · on ' + EP + ' the ' + roles.length + ' functions read in each place for the chips (' + CP.map((m) => PF.ctl.cp.opts[m].name).join(' · ') + '): each call labelled with its callee\'s level, the column as narrow as one; the chips flush right, one column before the name, or right after it; a table its calls reach says via whom on a line of its own; a status a pill; Tests and Record list the tests through it, the Overview\'s diagram a dot each (CHANGED D-135) — the truth, derived apart from the page: ' + roles.map((r) => T[r].n + ' ' + [T[r].lv.map(LV).join('/') || 'no calls', T[r].via + ' via', T[r].ts.length + ' tests (' + T[r].pass + ' pass)'].join(' ')).join(' · '),
         { J, T });
       const og = (S, v) => JSON.stringify(S[v]) === JSON.stringify(FV.includes(v) ? [v + ':end+on+pick:dashed', v + ':lead', v + ':after'] : []);
       ok(Object.keys(OPT).every((v) => og(OPT, v)) && FV.every((v) => og(BACK, v)), 'D-134 · LAYOUT offers where the chips sit on ' + FV.map((v) => PF.v[v].name).join(' · ') + ' alone: ' + CP.map((m) => PF.ctl.cp.opts[m].name).join(' · ') + ', ' + PF.ctl.cp.opts.end.name + ' pressed and my pick (dashed); a real click puts each view\'s rows there for every function, and a click on ' + PF.ctl.cp.opts.end.name + ' brings it back', { OPT, BACK });
@@ -5202,6 +5205,93 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       await place('lead'); const BR = await reads('caller'), BJ = judge(T.caller, 'lead', BR, null);
       ok(SRC.split(CUT).length === 2 && BJ.includes('lead'), 'D-134 · a copy of the page whose rows drop the chips before the name fails the judge there (' + BJ.join(' · ') + ')', BJ);
       ok(!errs.length, 'D-134 · the clicks raised no error', errs.slice(0, 3)); await open(PAGE); }
+    /* ══ D-135 · his: "in the call chain, some encoding needs to happen via some color or an icon, maybe, because we have two sections: who calls it and the functions it calls …
+       put the function itself in the middle of these two blocks … turning it off is necessary … in the titles, we need some kind of encoding … the extend capability … for F5 API
+       [FastAPI] … worth highlighting here … Same study on the data section … some hover information about the title itself … leave in the overview only the diagram". By real
+       clicks on POST /cooking/sessions' handler, its FastAPI dependency, a version bound to an interface three levels down, and an accessor: each function a link of the walk
+       reaches by Depends or by a binding wears that tag — in who calls it, on the function itself, in what it calls, in the diagram and in Record — and no other does (the truth
+       rebuilt here from the walk's data, apart from the page); each section's title its icon and a card (one plain line, a line per kind of link), each section its stripe (who calls
+       it, what it calls; solid what its own body does, dashed what its calls reach); Calls opens with the function between the two (my pick, dashed), its frame round its calls, never an indent (D-134's one column), a click
+       lays it as a list and back; the Overview holds the diagram alone ══ */
+    { const EP = 'POST /cooking/sessions', F = '#exact .expf ', WANT = { caller: 'post_start_session', dep: 'get_auth_context', deep: 'FirebaseTokenVerifier.verify', accessor: 'start_session' },
+        SK = { callers: 'in', calls: 'out', tables: 'own', below: 'via', own: 'own', through: 'via', raises: 'raise' }, VS = { calls: ['callers', 'calls'], data: ['tables', 'below'], decides: ['own', 'through', 'raises'] },
+        dgN = (Q, n) => (n === 1 ? Q.one : Q.many).replace('{n}', n);
+      /* the truth, from the page's data alone: the chain walked up by the name each level says called; each link's kind as the walk records it */
+      const T = await p.evaluate(([EP, W]) => { const D0 = window.__allep.data, S = D0.ex.str, C = D0.ex.cat, A = (D0.rows.find((x) => x.id === EP).ex.fn) || [], out = {};
+        for (const [role, n] of Object.entries(W)) { const e = A.find((x) => (C[x[0]] || {}).n === n); if (!e) { out[role] = null; continue; } const o = e[2], ch = []; let lv = o.lv, via = o.via;
+          while (lv > 0 && via && ch.length < 9) { const u = A.find((x) => x[2].lv === lv - 1 && (C[x[0]] || {}).n === via); if (!u) break; ch.unshift(u); lv = u[2].lv; via = u[2].via; }
+          out[role] = { id: e[0], n: C[e[0]].n, h: !!o.h, up: ch.map((x) => x[2].rel || null), self: o.rel || null, calls: (o.calls || []).map((c0) => [(C[S[c0[0]]] || {}).n || null, c0[2] || null]) }; }
+        return out; }, [EP, WANT]);
+      const rd = () => p.evaluate(() => { const f = document.querySelector('#exact .expf'), b = f && f.querySelector('.ptbody'); if (!b) return null;
+        const col = (v) => { const t = document.createElement('i'); t.style.color = v; b.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; };
+        const box = (n) => { const r = n.getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right }; }, self = b.querySelector(':scope > .exptsec[data-ps="self"]'), arr = self && getComputedStyle(self, '::before');
+        const cv = b.querySelector('.ptdiag .dgcv'), dt = (sel) => [...cv.querySelectorAll(sel)].map((r) => { const g = r.querySelector('.fnrel'); return g ? g.getAttribute('data-rel') : null; });
+        return { pv: f.getAttribute('data-pv'), nest: b.hasAttribute('data-nest'),
+          secs: [...b.querySelectorAll(':scope > .exptsec')].map((s) => { const h = s.querySelector(':scope > .ptsec'), cs = getComputedStyle(s);
+            return { ps: s.getAttribute('data-ps'), pn: s.getAttribute('data-pn'), sk: s.getAttribute('data-fnsk'), tip: h ? h.getAttribute('data-tip') : null, ico: !!(h && h.querySelector(':scope > .fnsi svg')),
+              bs: cs.borderLeftStyle, bc: cs.borderLeftColor, bw: parseFloat(cs.borderLeftWidth), bt: parseFloat(cs.borderTopWidth), bts: cs.borderTopStyle, btc: cs.borderTopColor, bb: parseFloat(cs.borderBottomWidth), frame: cs.borderRightColor, box: box(s),
+              rows: [...s.querySelectorAll(':scope > .rcrow')].map((r) => { const g = r.querySelector(':scope > .v .fnrel'); const nn = r.querySelector('.fnnm'); return { k: r.getAttribute('data-row'), nm: nn ? nn.textContent : null, x: nn ? nn.getBoundingClientRect().left : null, rel: g ? g.getAttribute('data-rel') : null, word: g ? g.textContent : null, voc: r.getAttribute('data-voc'), l0: r.hasAttribute('data-fnl0') }; }) }; }),
+          sw: [...b.querySelectorAll(':scope > .ptvt .fnnsw button')].map((x) => [x.getAttribute('data-fnnest'), x.getAttribute('aria-checked') === 'true', x.getAttribute('data-pick') === 'true' ? getComputedStyle(x).borderTopStyle : null]),
+          arrow: arr && arr.content !== 'none' ? { col: arr.borderLeftColor, h: parseFloat(arr.height) } : null,
+          C: { in: col('var(--fn-in)'), out: col('var(--fn-out)'), fn: col(getComputedStyle(b).getPropertyValue('--fn-c').trim() || 'var(--accent)') },
+          dg: cv ? { fn: dt('.rcrow.dgc'), up: dt('[data-z="in"] > .rcrow[data-row="caller"]'), calls: dt('[data-z="out"] > .rcrow[data-row="call"]') } : null,
+          lvl: (() => { const g = b.querySelector('.rcrow[data-row="level"] .fnrel'); return g ? g.getAttribute('data-rel') : null; })(),
+          rec: [...b.querySelectorAll('.fld[data-call]')].map((x) => { const g = x.querySelector('.fnrel'); return g ? g.getAttribute('data-rel') : null; }) }; });
+      /* each title's card as its hover makes it */
+      const cards = () => p.evaluate(() => { const CD = window.__allepCard, out = [];
+        document.querySelectorAll('#exact .expf .ptbody > .exptsec > .ptsec[data-tip="ptsec"]').forEach((h) => { const S0 = CD.subject(h), d = document.createElement('div'); d.innerHTML = (S0 && CD.make(S0.ck, S0)) || ''; const c = d.querySelector('.cdc');
+          const L = (k) => [...d.querySelectorAll('.cdl[data-ln="' + k + '"]')].filter((x) => !x.closest('[hidden]')).map((x) => x.textContent.replace(/\s+/g, ' ').trim());
+          out.push({ ps: h.closest('.exptsec').getAttribute('data-ps'), ck: c && c.getAttribute('data-card'), is: c ? +c.getAttribute('data-card-issues') : -1, name: c ? c.querySelector('.cdh b').textContent : null, glyph: !!(c && c.querySelector('.cdh .cdg svg')), plain: L('plain'), rel: L('rel'), rows: L('rows') }); });
+        return out; });
+      const view = async (v) => { await p.click(F + '.ptv[data-pv="' + v + '"]'); await p.waitForTimeout(220); await p.mouse.move(5, 5); };
+      const reads = async (role) => { const R = { cards: {} }; await p.evaluate((id) => window.__allepEx.pick('fn', id), T[role].id); await p.waitForTimeout(250);
+        await view('over'); R.over = await rd(); await view('calls'); R.calls = await rd(); R.cards.calls = await cards();
+        if (role === 'deep') { await p.hover(F + '.exptsec[data-ps="callers"] > .ptsec', { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(500);   /* a real hover: the card the tip shows */
+          R.hov = await p.evaluate(() => { const c = document.querySelector('#tip .cdc'); return c && { ck: c.getAttribute('data-card'), text: c.textContent.replace(/\s+/g, ' ').trim() }; }); await p.mouse.move(5, 5); await p.waitForTimeout(150); }
+        await p.click(F + '.fnnsw [data-fnnest="list"]'); await p.waitForTimeout(300); await p.mouse.move(5, 5); R.list = await rd();
+        await p.click(F + '.fnnsw [data-fnnest="nest"]'); await p.waitForTimeout(300); R.back = (await rd()).nest;
+        await view('data'); R.data = await rd(); R.cards.data = await cards(); await view('decides'); R.decides = await rd(); R.cards.decides = await cards(); await view('record'); R.record = await rd(); return R; };
+      /* the judge: what a function's views must say of its links, its titles, its stripes, the function between */
+      const judge = (role, t, R) => { const bad = [], sec = (W, q) => W.secs.find((s) => s.ps === q), rows = (W, q) => (sec(W, q) || { rows: [] }).rows, c = R.calls, L = R.list, J = (x) => JSON.stringify(x);
+        const up = rows(c, 'callers').filter((r) => r.k === 'caller'), dn = rows(c, 'calls'), me = rows(c, 'self');
+        if (J(up.map((r) => r.rel)) !== J(t.up) || J(dn.map((r) => r.rel)) !== J(t.calls.map((x) => x[1])) || (me[0] || {}).rel !== t.self || [...up, ...dn, ...me].some((r) => (r.rel ? r.word !== PF.fn.rel[r.rel] || r.voc !== 'rel|' + r.rel : r.word != null || r.voc != null))
+          || R.record.lvl !== t.self || J(R.record.rec) !== J(t.calls.map((x) => x[1]))) bad.push('tags');
+        const dg = R.over.dg; if (!dg || J(dg.fn) !== J([t.self]) || (t.up.length <= 3 && J(dg.up) !== J(t.up)) || J(dg.calls) !== J(t.calls.slice(0, 6).map((x) => x[1]))) bad.push('diagram');
+        if (J(R.over.secs.map((s) => s.ps)) !== '["diagram"]') bad.push('over');
+        const want = (W, q) => ({ in: [W.C.in, 'solid'], out: [W.C.out, 'solid'], via: [W.C.out, 'dashed'], own: [W.C.fn, 'solid'], raise: [W.C.fn, 'solid'] })[q], striped = (W, s) => { const w = want(W, s.sk); return s.bs === w[1] && s.bc === w[0] && s.bw >= 3; };
+        Object.entries(VS).forEach(([v, qs]) => qs.forEach((q) => { const s = sec(R[v], q); if (!s || s.sk !== SK[q] || s.tip !== 'ptsec' || !s.ico) bad.push('titles'); else if (!(v === 'calls' && q === 'calls') && !striped(R[v], s)) bad.push('stripes'); }));
+        if (['callers', 'calls'].some((q) => !sec(L, q) || !striped(L, sec(L, q)))) bad.push('stripes');   /* what it calls, its stripe where it is a list; nested, the function's frame */
+        const sf = sec(c, 'self'), ca = sec(c, 'callers'), cl = sec(c, 'calls');
+        if (!c.nest || J(c.secs.map((s) => s.ps)) !== '["callers","self","calls"]' || J(c.sw) !== J([['nest', true, 'dashed'], ['list', false, null]]) || sf.rows.length !== 1 || sf.rows[0].nm !== t.n
+          || !(sf.box.t > ca.box.b + 10) || Math.abs(cl.box.t - sf.box.b) > 1.5 || Math.abs(cl.box.l - sf.box.l) > 1 || Math.abs(cl.box.r - sf.box.r) > 1 || sf.bb !== 0 || !(cl.bt > 0 && cl.bt <= 1.5 && cl.bts === 'dotted' && cl.btc === c.C.out) || sf.frame !== c.C.fn || cl.frame !== c.C.fn
+          || !c.arrow || c.arrow.col !== c.C.in || !(c.arrow.h > 8)
+          || (() => { const xs = [ca, sf, cl].flatMap((q) => q.rows.map((r) => r.x)).filter((x) => x != null); return xs.length && Math.max(...xs) - Math.min(...xs) > 1; })()) bad.push('nest');   /* inside its frame, never indented: the view's names one column (D-134) */
+        if (L.nest || J(L.secs.map((s) => s.ps)) !== '["callers","calls"]' || J(L.sw) !== J([['nest', false, 'dashed'], ['list', true, null]]) || !R.back) bad.push('list');
+        Object.entries(VS).forEach(([v, qs]) => { if (R.cards[v].length !== qs.length) bad.push('cards'); R.cards[v].forEach((x) => { const s = sec(R[v], x.ps), n = { calls: 0, depends: 0, binds: 0 }; s.rows.forEach((r) => { if (r.k !== 'route' && !r.l0) n[r.rel || 'calls']++; });
+          const wr = /^(callers|calls)$/.test(x.ps) ? Object.keys(n).filter((q) => n[q]).map((q) => dgN(PF.sh.rel[q], n[q])) : [], wn = /^(callers|calls)$/.test(x.ps) || !s.rows.length ? [] : [dgN(PF.sh.rows, s.rows.length)];
+          if (x.ck !== 'ptsec' || x.is !== 0 || !x.glyph || x.name !== s.pn || J(x.plain) !== J([PF.sh.fn[x.ps]]) || J(x.rel) !== J(wr) || J(x.rows) !== J(wn)) bad.push('cards'); }); });
+        if (role === 'deep') { const k = R.cards.calls.find((x) => x.ps === 'callers'); if (!R.hov || R.hov.ck !== 'ptsec' || !k || !R.hov.text.includes(k.plain[0]) || !k.rel.every((l) => R.hov.text.includes(l))) bad.push('hover'); }
+        return [...new Set(bad)]; };
+      await open(PAGE, 'default'); await p.evaluate((ep) => window.__allep.pick(ep), EP); await p.waitForTimeout(300); await tailor('fn');
+      const RD = {}; for (const role of Object.keys(WANT)) if (T[role]) RD[role] = await reads(role);
+      const J = Object.fromEntries(Object.keys(RD).map((r) => [r, judge(r, T[r], RD[r])])), A = T.accessor;
+      ok(Object.keys(WANT).every((r) => T[r]) && Object.values(J).every((b) => !b.length) && T.caller.calls[0][1] === 'depends' && T.dep.self === 'depends' && T.deep.self === 'binds' && T.deep.up.includes('depends') && ![...A.up, A.self, ...A.calls.map((x) => x[1])].some(Boolean),
+        'D-135 · on ' + EP + ' each link the walk records as FastAPI\'s Depends or a binding wears its tag (' + PF.fn.rel.depends + ' · ' + PF.fn.rel.binds + ') in who calls it, on the function, in what it calls, in the diagram and in Record, and no other link does — the truth, apart from the page: '
+          + Object.entries(T).map(([r, t]) => t && (t.n + ' ' + [t.up.map((x) => x || '·').join('') || 'route', t.self || '·', t.calls.map((x) => x[1] || '·').join('')].join('/'))).filter(Boolean).join(' · ') + '; every title its icon and its card, every section its stripe; Calls opens with the function between who calls it and what it calls, framed round its calls under a dotted line, the names one column, a click lays it as a list and back; the Overview the diagram alone', J);
+      /* the judge can fail: each rule broken on a copy of a real read fires it, and only it */
+      const cp = (o) => JSON.parse(JSON.stringify(o)), S_ = (W, q) => W.secs.find((s) => s.ps === q), BRK = [['tags', 'deep', (R) => { S_(R.calls, 'self').rows[0].rel = null; }], ['tags', 'caller', (R) => { R.record.rec[0] = null; }],
+        ['diagram', 'deep', (R) => { R.over.dg.fn = [null]; }], ['over', 'accessor', (R) => { R.over.secs.push({ ps: 'about' }); }], ['titles', 'accessor', (R) => { S_(R.data, 'below').tip = null; }],
+        ['stripes', 'accessor', (R) => { S_(R.data, 'below').bs = 'solid'; }], ['stripes', 'dep', (R) => { S_(R.list, 'callers').bc = R.list.C.out; }], ['nest', 'deep', (R) => { R.calls.sw[0][2] = null; }],
+        ['nest', 'caller', (R) => { S_(R.calls, 'calls').box.t += 20; }], ['nest', 'dep', (R) => { R.calls.arrow = null; }], ['nest', 'deep', (R) => { S_(R.calls, 'calls').rows[0].x += 14; }], ['nest', 'accessor', (R) => { S_(R.calls, 'calls').bts = 'none'; }], ['list', 'accessor', (R) => { R.back = false; }],
+        ['cards', 'deep', (R) => { R.cards.calls.find((x) => x.ps === 'callers').rel.pop(); }], ['cards', 'caller', (R) => { R.cards.decides[0].plain = []; }], ['hover', 'deep', (R) => { R.hov.ck = 'ptfld'; }]];
+      const fired = BRK.map(([rule, role, f]) => { const R = cp(RD[role]); f(R); const b = judge(role, T[role], R); return [rule + '@' + role, JSON.stringify(b) === JSON.stringify([rule])]; });
+      ok(fired.every((x) => x[1]) && Object.values(J).every((b) => !b.length), 'D-135 · the judge stays silent on every real read and fires on each doctored one, naming only the rule broken: ' + fired.map((x) => x[0]).join(' · '), fired.filter((x) => !x[1]));
+      /* and on a page: a copy whose links draw no tag fails the judge there */
+      const SRC = fs.readFileSync(PAGE, 'utf8'), CUT = 'var FNREL = {', BPG = path.join(SCRATCH, 'brk-d135-tag.html');
+      fs.writeFileSync(BPG, SRC.split(CUT).join('var FNREL = Object.create(null), FNREL0 = {')); await open(BPG, 'default'); await p.evaluate((ep) => window.__allep.pick(ep), EP); await p.waitForTimeout(300); await tailor('fn');
+      const BJ = judge('deep', T.deep, await reads('deep'));
+      ok(SRC.split(CUT).length === 2 && BJ.includes('tags'), 'D-135 · a copy of the page that knows no kind of link (its table of tags emptied) fails the judge there (' + BJ.join(' · ') + ')', BJ);
+      ok(!errs.length, 'D-135 · the clicks raised no error', errs.slice(0, 3)); await open(PAGE); }
     ok(!errs.length, 'D-098 · D-099 · the clicks raised no error', errs.slice(0, 3)); }
   await labp.close(); }
 }
