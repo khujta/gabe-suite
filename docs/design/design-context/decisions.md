@@ -2390,3 +2390,43 @@ function commits (D-127's list "commits" had no field), so the Overview's facts 
 Re-pinned (CHANGED D-133): the D-099 check's views and source for a function (Overview, drawn from the bench); D-100's function look
 kept apart from the ending's (diagram · about, top to bottom · name beside); D-104's and D-105's pattern
 rows, read on Record; D-131's function check, on Overview, its patterns section checked by D-133 on Record.
+
+## D-134 — A function's rows: each call its level, the chips placed, statuses as pills, a second line; the Overview holds all of Record, and a Tests view
+Date: 2026-10-17 · Input: his message, "Now start the part where we refine what we show. In the calls section we show different functions
+with their type and level on the right side. That level, like L0, appears on all the functions. If so can we show all the functions as we
+show who calls them? Also if L0 is constant, as are L1, L2, L3, L4, and so on, that will reduce the space we allocate for that column's
+width. For the type, color should be all the way to the right … I would like to try putting the type, like color, before the name of the
+function. I would like to do the same for data, putting the operation before the table name … maybe in two lines with the title, as we show
+in table touches. In the second line, we put the via something … The return codes are generally shown not in squares but in peels, and I
+would like to keep that kind of layout. Finally, record is almost perfect … Everything that is in record should be on overview … What I'm
+missing instead of record is test. Just like we had in the ending tests function section, we are missing the test section or evidence
+section in functions."
+Read as: "peels" are pills; "the type, like color" is the role chip (and, by his "the same for data", a table's read or write and a check's
+status). "Try" makes before-the-name an option, and his first instruction, all the way to the right, the default. "Instead of record is
+test" read both ways: a Tests view of its own, drawn as the ending's Tests, and a tests section in Record, which the Overview carries because
+it now holds all of Record.
+Consequence: in Calls, each call is labelled with its callee's level as who calls it is (the item one level down; "—" when the walk never
+reaches it), and a section whose labels are all levels narrows its label column to one level's width. A row of Calls, Data or Decides is
+its name, what follows the name, a note, and its chips; LAYOUT has a row per view ("the chips sit": at the row's end · before the name ·
+right after the name). At the row's end the chips are flush right, after the note. Before the name they are one column as wide as the
+view's widest, so names line up across its sections; a row with no chip keeps the column (an empty slot, or a dashed "—" pill where a status
+is missing). A row's first line never wraps away from its chips; a long name breaks at its joints. A table its calls reach says "via …" on
+a second line of its own, and so do a check's condition under its words and a raise's place. A status is a pill, round, everywhere in the
+function's portrait. The Overview is the diagram, then all Record holds: its facts, the tables it touches, the functions it calls, its
+patterns, the tests through it. Record gains that tests section, and a Tests view (before Record) draws the tests whose way runs through it
+as the ending's Tests does: about the proof, then each test with its statuses and place. The diagram draws a dot per test (up to eight, more
+than five in two even rows, the rest counted) in every style, or a "no test" node.
+Fixed on the way: the diagram's count of tests past eight had been tagged with the ending's kind, so it was always hidden on a function.
+Chosen alone (his to correct, by seeing): the row's end as the default, dashed as my pick; the place set per view, for every function; "—"
+for a call off the walk; the empty slot and the dashed "—" pill before the name; one column across a view's sections; the dots' two rows;
+the Tests view's name and its place before Record; the tests section's pills green, as the ending's Overview draws them.
+Proof: full probe 1141 passed · 0 failed (the 1136 before and the D-134 block's 5); the D-134 block alone 5 passed · 0 failed, with the
+page shown and with another page in front of it. On D-133's eight functions, by real clicks in each of the three places, its truth derived
+apart from the page (each call's level, the tables below with a named toucher, the tests whose way runs through it): the levels and the
+narrow column, the chips flush right, one column before the name, right after it; via on its own line; every status round; Tests, Record
+and the Overview's tests; LAYOUT's row on Calls · Data · Decides alone, the row's end pressed and dashed, a click on it bringing it back. The
+judge fires on eleven reads doctored to break each rule, each time naming only the rule broken, and fails a copy of the page whose rows drop
+the chips before the name. The first full run stopped at 2 failed: the column before the name was measured at the next frame only, and the
+lab page opened earlier keeps this one hidden, where no frame runs; it is measured now once the drawn view is in the page, again at the
+next frame. Re-pinned (CHANGED D-134): the D-099 check's views for a function (and Tests); D-100's function look (the Overview's last
+section the tests through it); D-133's views, its Overview's sections (the diagram, then all the Record holds) and its message.

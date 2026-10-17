@@ -7,7 +7,7 @@
      approximated, said in the frame, for the three it draws none for (gate · hook · in-flight): the same record pattern over the bench's own data. Every value is the bench's
      catalogue (D.ex.cat) or the element's place on this endpoint (r.ex); the field marks wear the column's look, as the lab's portrait wears the blocks'. This file is inlined
      after _ae-card.js inside the page's script, so it draws with the bench's and the card's helpers. ══ */
-  var PTV = { table: ["record", "shape", "wheel", "keys"], schema: ["record"], fn: ["over", "calls", "data", "decides", "record"], end: ["exit", "way", "answer", "proof"], test: ["case"], gate: ["record"], hook: ["record"], inf: ["record"] };   /* D-106: an ending's Way · Answer · Proof beside the lab's Exit; D-107 each its name as he picks it (PF.names) · D-133: a function's Overview · Calls · Data · Decides beside the lab's Record (_ae-fn.js) */
+  var PTV = { table: ["record", "shape", "wheel", "keys"], schema: ["record"], fn: ["over", "calls", "data", "decides", "tests", "record"], end: ["exit", "way", "answer", "proof"], test: ["case"], gate: ["record"], hook: ["record"], inf: ["record"] };   /* D-106: an ending's Way · Answer · Proof beside the lab's Exit; D-107 each its name as he picks it (PF.names) · D-133: a function's Overview · Calls · Data · Decides beside the lab's Record (_ae-fn.js) · D-134: and its Tests */
   var PTLABV = { end: ["exit"], fn: ["record"] };   /* the views the lab draws, where a kind has views the lab does not */
   var PTLAB = { table: 1, schema: 1, fn: 1, end: 1, test: 1 };          /* the kinds the lab opens a portrait for — the other three are approximated, and the frame says so */
   var PF = XW.pf, PW = XW.portrait;
@@ -156,16 +156,7 @@
       pfFld(t, xField([f[0], f[1], f[2], f[4] ? 0 : 1], L, c, it), f[0], mid, f[1], nb ? "nest" : "").setAttribute("data-col", f[0]); }); }
 
   /* ── the FUNCTION (the lab's Record) ── */
-  function pfFnRecord(b, c, it, S0, L) { b.classList.add("ptrec"); var o = it.o;
-    pfVt(b, "fn", "record");
-    fnFacts(b, c, it, true);   /* D-133: the rows the Overview draws too (_ae-fn.js) */
-    if ((o.ops || []).length) { var t = pfTab(b, [PF.cols.tables, PF.cols.chan, PF.r.model], o.ops.length, L, null, "tables", PF.sec.tables);
-      o.ops.forEach(function (q) { var tc = EX.cat["table:" + q[1]] || {}, rw = q[0] === "w" ? "w" : q[0] === "rw" ? "rw" : "r";
-        pfFld(t, xStation("table:" + q[1], 13, tc.ec || EX.col.kind.model) || xSvg("model", 13, tc.ec || EX.col.kind.model), q[1], pfChip(rw.toUpperCase(), EX.col.rw[rw]), tc.model || null).setAttribute("data-table", q[1]); }); }
-    if ((o.calls || []).length) { var t2 = pfTab(b, [PF.cols.calls, PF.cols.role, PF.cols.lines], o.calls.length, L, null, "calls", PF.sec.calls);
-      o.calls.forEach(function (q) { var K = xT(q[0]), cc = EX.cat[K] || {}, col = EX.col.role[cc.role] || "var(--muted)";
-        pfFld(t2, xSvg("function", 13, col), xFnName(K) || PF.none, cc.role ? pfChip(cc.role, col) : null, cc.lines != null ? String(cc.lines) : null).setAttribute("data-call", xFnName(K) || ""); }); }
-    pfPatSec(b, "fn", c, it); }   /* D-104 */
+  function pfFnRecord(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "record"); fnRec(b, c, it, L); }   /* D-133: the rows the Overview draws too · D-134: all of it, and the tests through it (_ae-fn.js) */
 
   /* ── the ENDING (the command panel's Exit — D-098's sections, now in the frame's record) ── */
   function pfExit(b, c, it, S0, L) { b.classList.add("ptrec"); var F = PW.f;
@@ -211,6 +202,8 @@
     list: '<path d="M3 4h6M5 7h15M5 10h15M3 14h6M5 17h15M5 20h15"/>', fork: '<path d="M12 3v8M12 11c0 3-6 3-6 6v4M12 11c0 3 6 3 6 6v4"/>' };
   var POP = ["first", "end"];   /* D-126: the step whose detail the lanes open on — my pick first */
   var POPICO = { first: '<path d="M4 4v16"/><rect x="7.5" y="8" width="7" height="8" rx="1.5"/><path d="M14.5 12H21"/>', end: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>' };
+  var PCP = ["end", "lead", "after"];   /* D-134: where a row's chips sit — at its end (my pick), before its name, right after it (D-133's) */
+  var PCPICO = { end: '<path d="M3 12h10"/><rect x="15.5" y="8.5" width="5.5" height="7" rx="1.5"/>', lead: '<rect x="3" y="8.5" width="5.5" height="7" rx="1.5"/><path d="M11 12h10"/>', after: '<path d="M3 12h6"/><rect x="11" y="8.5" width="5.5" height="7" rx="1.5"/><path d="M19 12h2"/>' };
   function pfWg(n) { return n > 1 ? pfLook("end", "way").wg || PWG[0] : "list"; }
   /* the ways merged into one order: each step once, with the ways that take it (each way's steps stay in their order; where two ways part, the earlier way's steps first) */
   function pfWayMerge(ch) { var sg = function (q) { return JSON.stringify(q); }, M = (ch[0] || []).map(function (q, j) { return { q: q, s: sg(q), w: [0], j: j }; });
@@ -319,6 +312,12 @@
     POP.forEach(function (g) { var b = xAct("opt exo exi", POPICO[g], "ptOp", { v: C.opts[g].name }, function () { pfPut(k, v, blk, function (T) { if (g === POP[0]) delete T.op; else T.op = g; }); });
       b.setAttribute("role", "radio"); b.setAttribute("data-pop", d.key); b.setAttribute("data-v", g); b.setAttribute("aria-checked", cur === g ? "true" : "false"); if (g === POP[0]) b.setAttribute("data-pick", "true"); o.appendChild(b); });
     r.appendChild(o); return r; }
+  /* D-134: where a view's chips sit — one row for the view, drawn where its sections carry chips (data-cp) */
+  function pfCpRow(d, k, v, blk) { var C = PF.ctl.cp, r = el("div", "ptdgk ptwgk ptcpk"), h = el("span", "exprn"), o = el("div", "opts exforms ptdgl"), cur = d.node.getAttribute("data-cp");
+    r.setAttribute("data-ps", d.key); h.appendChild(xIco(PCPICO[PCP[0]], 14)); h.appendChild(el("span", null, C.label)); r.appendChild(h); o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", C.label);
+    PCP.forEach(function (g) { var b = xAct("opt exo exi", PCPICO[g], "ptCp", { v: C.opts[g].name }, function () { pfPut(k, v, blk, function (T) { if (g === PCP[0]) delete T.cp; else T.cp = g; }); });
+      b.setAttribute("role", "radio"); b.setAttribute("data-pcp", v); b.setAttribute("data-v", g); b.setAttribute("aria-checked", cur === g ? "true" : "false"); if (g === PCP[0]) b.setAttribute("data-pick", "true"); o.appendChild(b); });
+    r.appendChild(o); return r; }
   /* ══ D-116 · WHAT GIVES SAYS THAT NO VIEW DID (his: "I am wondering … if these gives might go in answers or not. We might have the test section, the test that proves it, might go
      in Proof"). Gives is the answer said in sentences: seven lines in ten repeat the head, the contract row, the Answer's rows or the Proof. What it alone said moves to its view —
      the message where the head shows only the code, the answer sent as a stream, a header worked out as it answers, the screens that read it (the Answer); a test that only fits
@@ -338,16 +337,19 @@
     if ((c.cases || []).length) { var s4 = pfSec(b, "rules", PW.sec.rules, c.cases.length); c.cases.forEach(function (q) { pfRow(s4, "rule", "schema", [q[1], q[2]].filter(Boolean).join(" · "), q[0]); }); }   /* as Exit draws them · D-132: each rule beside its field, icon · label · value (his answer to the review's F6; D-129 drew them as icon · value) */
     var sr = S0 && S0.P ? pfLnRows(S0.P, "g").filter(function (r) { return /^(screenReads|screenRest|noScreen)$/.test(r.getAttribute("data-k")); }) : [];
     if (sr.length) { var s5 = pfSec(b, "screens", Y.screens); sr.forEach(function (r) { pfLnRow(s5, r, "g"); }); } }   /* the receiving end of the answer: gives' screen lines, as rows of their own */
-  function pfEndProof(b, c, it, S0, L) { b.classList.add("ptrec"); pfEndHd(b, "proof"); var Y = PF.proof, ids = (c.tests || []).filter(function (q, i, a) { return a.indexOf(q) === i; }), st = {}, fs = {}, co = {};
+  function pfEndProof(b, c, it, S0, L) { b.classList.add("ptrec"); pfEndHd(b, "proof"); var ids = (c.tests || []).filter(function (q, i, a) { return a.indexOf(q) === i; }), xid = it.id.slice(c.ep.length + 1), fit = {};
+    (((BYID[c.ep] || {}).ex || {}).test || []).forEach(function (e) { var tc = EX.cat[e[0]] || {}; ((e[2] || {}).ends || []).forEach(function (q) { if (q[0] === xid && q[1] === "amb") fit[tc.cid || String(e[0]).replace(/^case:/, "")] = 1; }); });   /* D-116: its status is one other endings share */
+    pfProofOf(b, ids, c.ep, fit, PW.noTest, PW.sec.tests); }
+  /* about the proof, then a row per test: an ending's tests, a function's (D-134) — the statuses each checks on this endpoint, where it is */
+  function pfProofOf(b, ids, ep, fit, none, title) { var Y = PF.proof, st = {}, fs = {}, co = {};
     var Q = ids.map(function (cid) { return EX.cat["case:" + cid] || { cid: cid }; }), col = function (q) { return q.state ? (q.state === "pass" ? EX.col.opc.read : "#d64545") : "var(--muted)"; };
-    var sts = function (q) { var o = {}; (q.calls || []).forEach(function (x) { if (x[1] === c.ep) (x[6] || []).forEach(function (m) { o[m] = 1; }); }); return Object.keys(o); };   /* the statuses its requests to this endpoint check */
+    var sts = function (q) { var o = {}; (q.calls || []).forEach(function (x) { if (x[1] === ep) (x[6] || []).forEach(function (m) { o[m] = 1; }); }); return Object.keys(o); };   /* the statuses its requests to this endpoint check */
     Q.forEach(function (q) { sts(q).forEach(function (m) { st[m] = 1; }); if (q.file) fs[pfPlace(q.file)] = 1; if (q.corpus) co[q.corpus] = 1; });
     var np = Q.filter(function (q) { return q.state === "pass"; }).length, nf = Q.filter(function (q) { return q.state && q.state !== "pass"; }).length, s1 = pfSec(b, "sum", Y.sum);
-    pfRow(s1, "tests", "test", ids.length ? String(ids.length) : PW.noTest, Y.tests); if (np) pfRow(s1, "npass", xSvg("test", 14, EX.col.opc.read), String(np), Y.pass); if (nf) pfRow(s1, "nfail", xSvg("test", 14, "#d64545"), String(nf), Y.fail);
+    pfRow(s1, "tests", "test", ids.length ? String(ids.length) : none, Y.tests); if (np) pfRow(s1, "npass", xSvg("test", 14, EX.col.opc.read), String(np), Y.pass); if (nf) pfRow(s1, "nfail", xSvg("test", 14, "#d64545"), String(nf), Y.fail);
     pfRow(s1, "statuses", "bubble", Object.keys(st).map(function (m) { return cdStatusPill(+m); }), Y.statuses); pfRow(s1, "files", "file", Object.keys(fs).join(" · "), Y.files); pfVoc(pfRow(s1, "corpus", "info", Object.keys(co).join(" · "), Y.corpus), "corpus", Object.keys(co).length === 1 ? Object.keys(co)[0] : null); pfIv(s1);   /* D-129: about the proof as icon · value, his look */
     if (!ids.length) return;
-    var s2 = pfSec(b, "tests", PW.sec.tests, ids.length); s2.setAttribute("data-lay0", "above"); var xid = it.id.slice(c.ep.length + 1), fit = {};
-    (((BYID[c.ep] || {}).ex || {}).test || []).forEach(function (e) { var tc = EX.cat[e[0]] || {}; ((e[2] || {}).ends || []).forEach(function (q) { if (q[0] === xid && q[1] === "amb") fit[tc.cid || String(e[0]).replace(/^case:/, "")] = 1; }); });   /* D-116: its status is one other endings share */
+    var s2 = pfSec(b, "tests", title, ids.length); s2.setAttribute("data-lay0", "above");
     Q.forEach(function (q) { var v = [q.n || q.cid].concat(sts(q).map(function (m) { return cdStatusPill(+m); })); if (fit[q.cid]) v.push(pfChip(Y.fits, "#94a3b8")); if (q.file) v.push(el("span", "pfat", pfPlace(q.file) + (q.line != null ? ":" + q.line : "")));
       pfRow(s2, q.state === "pass" ? "tpass" : q.state ? "tfail" : "tnone", xSvg("test", 14, col(q)), v, q.cid); }); }   /* keyed by its state (apart from a way's "pass" step): an eye hides every test that passes */
 
@@ -427,18 +429,18 @@
      My picks, dashed: a row's or a section's own drawn mark (data-pf0 · data-lay0) still comes first ══ */
   var PTPF0 = { table: { entity: "iv", model: "iv", file: "iv", channel: "iv" },
     schema: { channel: "iv", entity: "iv", body: "iv", file: "iv", shared: "iv" },
-    fn: { role: "iv", entity: "iv", level: "iv", file: "iv", size: "iv", commits: "iv", doc: "under", route: "iv", call: "iv", table: "iv", below: "iv", refuse: "iv", callst: "iv", raise: "iv" },   /* D-133: a call's, a table's, a check's label only says what its section does; a caller keeps its level */
+    fn: { role: "iv", entity: "iv", level: "iv", file: "iv", size: "iv", commits: "iv", doc: "under", route: "iv", table: "iv", below: "iv", refuse: "iv", callst: "iv", raise: "iv" },   /* D-133: a table's, a check's label only says what its section does; a caller keeps its level · D-134: a call its level too, as a caller */
     test: { name: "under", file: "iv", corpus: "iv", state: "iv", role: "iv" },
     gate: { role: "iv", where: "iv", file: "iv", gives: "iv", cond: "under", level: "iv" },
     hook: { role: "iv", fkind: "iv", file: "iv", send: "iv" },
     inf: { kind: "iv", lives: "iv", set: "iv", by: "iv", value: "under" } };
-  var PTLAY0 = { "fn:record": { pat: "above" }, "inf:record": { pat: "above", before: "lines3" }, "gate:record": { before: "lines3" }, "hook:record": { before: "lines3" } };
+  var PTLAY0 = { "fn:record": { pat: "above" }, "fn:over": { pat: "above" }, "inf:record": { pat: "above", before: "lines3" }, "gate:record": { before: "lines3" }, "hook:record": { before: "lines3" } };
   function pfLay0(q) { return PTLN.b === q || PTLN.c === q || PTLN.g === q ? "above" : "beside"; }
   function pfLook(k, v) { var T = XS.pt[k + ":" + v]; T = T && typeof T === "object" ? T : PTDEF[k + ":" + v] || {};   /* what was remembered, each value checked: a key no section has is ignored where it is drawn */
     var A = function (x) { return Array.isArray(x) ? x.filter(function (q) { return typeof q === "string"; }) : []; },
       O = function (x, f) { var o = {}; if (x && typeof x === "object" && !Array.isArray(x)) Object.keys(x).forEach(function (q) { var y = f(x[q]); if (y != null) o[q] = y; }); return o; },
       In = function (L) { return function (x) { return L.indexOf(x) >= 0 ? x : null; }; };
-    return { order: A(T.order), off: A(T.off), rows: O(T.rows, A), roff: O(T.roff, A), form: O(T.form, In(PFORMS)), lay: O(T.lay, In(PLAYS)), hov: O(T.hov, function (x) { return x === 0 ? 0 : null; }), wg: PWG.indexOf(T.wg) > 0 ? T.wg : null, op: POP.indexOf(T.op) > 0 ? T.op : null, name: ((PF.names || {})[v] || []).indexOf(T.name) > 0 ? T.name : null }; }
+    return { order: A(T.order), off: A(T.off), rows: O(T.rows, A), roff: O(T.roff, A), form: O(T.form, In(PFORMS)), lay: O(T.lay, In(PLAYS)), hov: O(T.hov, function (x) { return x === 0 ? 0 : null; }), wg: PWG.indexOf(T.wg) > 0 ? T.wg : null, op: POP.indexOf(T.op) > 0 ? T.op : null, cp: PCP.indexOf(T.cp) > 0 ? T.cp : null, name: ((PF.names || {})[v] || []).indexOf(T.name) > 0 ? T.name : null }; }
   /* the remembered order over what this element has: a section or a row he has not placed keeps its place after the one it followed */
   function pfMerge(nat, saved) { var out = saved.filter(function (q, i) { return nat.indexOf(q) >= 0 && saved.indexOf(q) === i; });
     nat.forEach(function (q, i) { if (out.indexOf(q) >= 0) return; var j = i - 1; while (j >= 0 && out.indexOf(nat[j]) < 0) j--; out.splice(j < 0 ? 0 : out.indexOf(nat[j]) + 1, 0, q); }); return out; }
@@ -484,6 +486,7 @@
           + (ro.length ? "; " + C.tray + " " + ro.map(function (x) { return x.name; }).join(", ") : ""); }).join(" → ")
       + " · " + C.tray + " " + (off.map(function (d) { return d.name; }).join(", ") || "—")
       + (function () { var h = []; D.secs.forEach(function (d) { if (d.hov === false) h.push(d.name); d.rows.forEach(function (x) { if (x.hov === false) h.push(x.name); }); }); return h.length ? " · " + C.hov + " " + h.join(", ") : ""; })()
+      + (function () { var d = D.secs.filter(function (x) { return x.node && x.node.hasAttribute("data-cp"); })[0]; return d ? " · " + C.cp.opts[d.node.getAttribute("data-cp")].copy : ""; })()   /* D-134 */
       + " (" + (mine ? W.copy.his : W.copy.pick) + ")"; }
   function pfCtl(k, blk, f) { var C = PF.ctl, box = el("div", "expctl"), D = f && f._pt, v = D ? D.v : null; box.setAttribute("data-k", k); box.appendChild(el("h4", "exsh", C.title));
     var NM = v && (PF.names || {})[v];   /* D-107: the view's name, his to pick — my pick first */
@@ -547,6 +550,7 @@
     if (!anyR) ps.appendChild(el("p", "exhint", C.noRows));
     /* LAYOUT: per section that names its rows or its lines, the names beside or above */
     var pl = pane("layout"), anyL = false;
+    var cpd = D.secs.filter(function (d) { return !d.off && d.node && d.node.hasAttribute("data-cp"); })[0]; if (cpd) { pl.appendChild(pfCpRow(cpd, k, v, blk)); anyL = true; }   /* D-134: one row for the view's chips, above its sections' */
     D.secs.forEach(function (d) { var wy = +d.node.getAttribute("data-nw") > 1, nm = !d.node.querySelector(".ptrt") && (d.kind === "lines" || d.node.classList.contains("ptdiag") || d.rows.some(function (x) { return !x.off; })); if (d.off || !(nm || wy)) return; anyL = true;   /* D-118: the diagram keeps its row (and its glyphs) with every kind taken out */
       if (!nm) { pl.appendChild(pfWgRow(d, k, v, blk)); if (d.node.querySelector(".ptrt")) pl.appendChild(pfOpRow(d, k, v, blk)); return; }   /* D-124: the lanes' icons have no names to lay out; the switch that draws them stays */
       var r = el("div", "expr"), h = el("span", "exprn"), o = el("div", "opts exforms"); r.setAttribute("data-ps", d.key); h.appendChild(pfSecIco(d)); h.appendChild(el("span", null, d.name)); r.appendChild(h);
@@ -663,6 +667,6 @@
     F.ident.push(cdLine("plain", "info", PF.v[v].plain)); var ls = cdLine("src", "doc", src); ls.setAttribute("data-page", ""); F.ident.push(ls);
     pfViewSecs(k, v, S0.pf).forEach(function (q) { var l = cdLine("sec", pfSecIco(q[0], 14), q[0].name + (q[1] ? " · " + q[1] : "")); l.setAttribute("data-page", ""); F.ident.push(l); });
     return F; };
-  var PFV = { table: { record: pfTblRecord, shape: pfTblShape, wheel: pfTblWheel, keys: pfTblKeys }, schema: { record: pfSchRecord }, fn: { over: fnOver, calls: fnCalls, data: fnData, decides: fnDecides, record: pfFnRecord },
+  var PFV = { table: { record: pfTblRecord, shape: pfTblShape, wheel: pfTblWheel, keys: pfTblKeys }, schema: { record: pfSchRecord }, fn: { over: fnOver, calls: fnCalls, data: fnData, decides: fnDecides, tests: fnProof, record: pfFnRecord },
     end: { exit: pfExit, way: pfEndWay, answer: pfEndAnswer, proof: pfEndProof }, test: { "case": pfCase }, gate: { record: pfGate }, hook: { record: pfHook }, inf: { record: pfInf } };
   window.__allepPort = { frame: pfFrame, ctl: pfCtl, views: PTV, lab: PTLAB, look: pfLook };

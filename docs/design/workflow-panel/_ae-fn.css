@@ -13,3 +13,22 @@
 #sec-ex .expf .dgcv[data-dgfor="fn"] .rcrow.dgfaint { opacity: .4; }   /* another function at that level: there, not on its way */
 #sec-ex .expf .dgcv[data-dgfor="fn"] .rcrow.dgring > .rci { outline: 1.5px solid var(--dg-c); outline-offset: 2px; border-radius: 4px; }   /* one that calls it */
 #sec-ex .expf .rcrow[data-row="refuse"] .pfif { font: 11.5px/1.4 var(--font-mono); padding: 0 5px; border-radius: 4px; background: color-mix(in srgb, var(--line) 45%, transparent); overflow-wrap: anywhere; }
+/* D-134 · a row's chips (his: "For the type, color should be all the way to the right … try putting the type, like color, before the name"): at the row's end after its note,
+   before its name as a column as wide as the section's widest (--fnchw, measured once drawn), or right after it; a second line — via …, if …, where it is — a line of its own */
+#sec-ex .expf .rcrow > .v > .fnl1 { display: flex; align-items: center; gap: 4px 8px; flex: 1 1 100%; min-width: 0; }
+#sec-ex .expf .rcrow > .v > .fnl1 > .fnnm { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+#sec-ex .expf .rcrow > .v > .fnl1 > .pfat { flex: none; }
+#sec-ex .expf .fnl1 > .fnch { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+#sec-ex .expf .fnl1 > .fnend { margin-left: auto; display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; flex: none; }
+#sec-ex .expf .fnl1 > .fnend > .pfat { margin-left: 0; }
+#sec-ex .expf .exptsec[data-cp="lead"] > .rcrow > .v > .fnl1 > .fnch { min-width: var(--fnchw, auto); }
+#sec-ex .expf .rcrow > .v > .fnl2 { flex: 1 0 100%; min-width: 0; color: var(--muted); font-weight: 500; }
+#sec-ex .expf .exptsec[data-cp="lead"] > .rcrow > .v > .fnl2 { padding-left: calc(var(--fnchw, 0px) + 8px); box-sizing: border-box; }
+#sec-ex .expf .rcrow > .v > .fnl2 > .pfif { display: inline-block; max-width: 100%; }
+/* every label an L-number: its column as narrow as one (his: "if L0 is constant, as are L1, L2 … that will reduce the space we allocate for that column's width") */
+#sec-ex .expf .exptsec.fnlv:is([data-lay="beside"], [data-lay="col2"]) > .rcrow > .k { width: 3ch; white-space: nowrap; overflow-wrap: normal; }
+/* a status a pill, as the head draws one (his: "The return codes are generally shown not in squares but in peels" — pills); no status, before the name, a dashed one */
+#sec-ex #exact[data-k="fn"] .expf .cdpill { border-radius: 999px; padding: 3px 9px; }
+#sec-ex .expf .cdpill.fnnost { background: none; border: 1px dashed color-mix(in srgb, var(--muted) 70%, transparent); color: var(--muted); }
+#sec-ex .expf .dgcv[data-dgfor="fn"] .fndots { display: inline-grid; align-items: center; justify-items: center; gap: 6px; max-width: 100%; }   /* a test's dots: one group, never one dot alone on a line */
+#sec-ex .expf .dgcv[data-dgfor="fn"] .fndots > .dgmore { grid-column: 1 / -1; }
