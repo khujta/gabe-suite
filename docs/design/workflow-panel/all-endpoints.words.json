@@ -3011,7 +3011,7 @@
               "noOwn": "it makes no check of its own", "noThrough": "no call it makes can end the request", "noRaise": "it raises no error", "noStatus": "no status on this endpoint",
               "saved": "a commit saves it", "unsaved": "no commit saves it", "via": "via {v}", "between": "+{n} between", "lvl": "L{n}", "lvl0W": "the endpoint's own function", "lvlW": { "one": "{n} call below the endpoint's own function", "many": "{n} calls below the endpoint's own function" }, "nolv": "no level", "asIf": "if {v}", "tests": "tests through it", "noTests": "no test's way runs through it",
               "rel": { "depends": "Depends", "binds": "bound" }, "relW": { "depends": "FastAPI runs it through Depends", "binds": "a version bound to the interface it calls" },
-              "self": "this function", "nest": { "box": "in a box inside the function", "indent": "indented under the function", "list": "as a list under who calls it" } },
+              "self": "this function", "nest": { "box": "in a box inside the function", "indent": "indented under the function", "list": "as a list under who calls it" }, "nestc": "the functions it calls {v}" },
       "sh": { "_about": "D-135, his: \"in the titles, we need some kind of encoding … some hover information about the title itself … a constant for the titles\". A section title's icon, its colour stripe and its card: what the section holds, and how many of each kind of link it shows",
               "kind": "a section",
               "fn": { "callers": "The functions above it: each reaches the next down to this one, by a call in its body, by FastAPI's Depends, or by binding a version to an interface.",

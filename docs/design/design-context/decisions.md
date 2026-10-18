@@ -2518,11 +2518,21 @@ functions name a schema); a handler's serializer is in the feed (access.serializ
 schema homing wires 36 other functions to schemas (77 wires); a function's parameters are dropped before the bench sees them. 103 of 522
 functions have at least one schema link. Two ways: a cheap one in the bench (read returns and serializes into a "schemas it uses" section),
 or the full one in the generator (each function's schemas with how it uses them — takes, returns, serializes — fixtures that fire and stay
-silent).
-Not built: a kind for the two functions with none (a muted chip, or the role rule); the schemas section (above); a call row's card names
-its head by its level ("L1") where the function's name would say more.
+silent). Measured after (the map's own file): of 442 functions below the handlers, 43 touch a schema (10%), 36 beyond "returns X";
+the map already carries the links (77 wires — takes · returns · uses — and 198 references from the schemas, every one matched to a
+function), so no generator change is needed. His answer: "agree we skip schemas" — none on a function's portrait; who takes and who builds
+a schema belongs on the schema's portrait, when its round comes (44 schemas have two functions or more).
+His Call chain, pasted on the handler: "who calls it (name beside): the route → this function (name beside): L0 → functions it calls (name
+beside): functions it calls · not drawn — · the chips at the row's end (your choice)" — the defaults word for word, and "(your choice)"
+says he keeps a look of his own; the copy named no nesting, so it now ends on how the functions it calls sit ("the functions it calls in a
+box inside the function", indented, or as a list), and his next paste says which. Proof: the D-136 block alone 5 · 0 — his paste is a
+fresh look's copy line word for word less that clause, the clause naming each of the three once he picks it; `--check` current; no other
+block reads a function's Call chain copy, so the round's full run stays the one on `e7929103`.
+Not built: a kind for the two functions with none (a muted chip, or the role rule); a call row's card names its head by its level ("L1")
+where the function's name would say more.
 Proof: full probe 1146 passed · 3 failed of 1149 (the 1145 before and the D-136 block's 4). The three, fixed: D-089 — the ⓘ lines at 11px,
 under the cards' 12px floor, now 12px (measured by a real hover in lab · grp · apple: 12px, faded to .78); D-100 — the function's Overview
 pinned to reopen in the retired first style, now the hub; D-128 — the meaning card allowed one line, now one more when it closes on the ⓘ
 block (his separator), still none stacked or hanging. The blocks alone: D-133 6 · 0, D-134 5 · 0, D-135 4 · 0, D-136 4 · 0 (the judge silent
-on every real read, firing on 19 doctored reads, failing 3 broken pages). The second full run, after the three fixes, follows this commit.
+on every real read, firing on 19 doctored reads, failing 3 broken pages). The second full run, after the three fixes (`e7929103`): 1149
+passed · 0 failed.

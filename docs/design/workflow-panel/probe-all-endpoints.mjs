@@ -5400,6 +5400,13 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
         ['hover', (R) => { R.cards.ptfld.last--; }], ['hover', (R) => { R.cards.ptsec.box = 1; }], ['hovers', (R) => { R.hf.soft = false; }], ['hovers', (R) => { R.hs.box = true; }]];
       const fired = BRK.map(([rule, f]) => { const Rc = cp(R); try { f(Rc); } catch (e) { return [rule, false]; } return [rule, J(judge(Rc)) === J([rule])]; });
       ok(!BJ.length && fired.every((x) => x[1]), 'D-136 · the judge stays silent on every real read and fires on each doctored one, naming only the rule broken: ' + fired.map((x) => x[0]).join(' · '), fired.filter((x) => !x[1]));
+      /* his paste of the handler's Call chain (2026-10-17): a fresh look's copy line is it word for word, less how the functions it calls sit — a clause the copy now carries for box · indent · list */
+      const HC = 'examples · the portrait · function · Call chain · sections who calls it (name beside): the route → this function (name beside): L0 → functions it calls (name beside): functions it calls · not drawn — · the chips at the row\'s end (your choice)';
+      const NC = (m) => ' · ' + PF.fn.nestc.replace('{v}', PF.fn.nest[m]), line = () => p.evaluate(() => (document.querySelector('#exact .exptline') || {}).textContent || ''), bare = (l, m) => l.replace(NC(m), '').replace(/ \([^()]*\)$/, '');
+      await open(PAGE, 'default'); await at(EP, H); await view('calls'); const L0 = await line(), LN = {};
+      for (const m of ['indent', 'list', 'box']) { await p.click(F + '.fnnsw [data-fnnest="' + m + '"]'); await p.waitForTimeout(300); await p.mouse.move(5, 5); LN[m] = await line(); }
+      ok(bare(L0, 'box') === bare(HC, 'box') && L0.endsWith(NC('box') + ' (' + D.words.copy.pick + ')') && ['indent', 'list'].every((m) => LN[m].endsWith(NC(m) + ' (' + D.words.copy.his + ')')) && LN.box.includes(NC('box')),
+        'D-136 · his paste of the handler\'s Call chain is a fresh look\'s copy line word for word, less the clause it now carries for how the functions it calls sit — "' + PF.fn.nest.box + '" (my pick), "' + PF.fn.nest.indent + '", "' + PF.fn.nest.list + '", each named once he picks it', { L0, LN });
       /* and on pages: a copy whose cards keep their ⓘ lines on top, one whose functions-through name no kind, one whose grp tables keep their own line — each fails there */
       const SRC = fs.readFileSync(PAGE, 'utf8'), PG = [
         ['hover', 'var ab = F.aboutTop ? [] : F.ident.filter(', 'var ab = 1 ? [] : F.ident.filter(', async () => { await at(EP, 'start_session'); return { cards: await model() }; }],

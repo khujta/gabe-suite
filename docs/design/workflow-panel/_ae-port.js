@@ -488,6 +488,7 @@
       + " · " + C.tray + " " + (off.map(function (d) { return d.name; }).join(", ") || "—")
       + (function () { var h = []; D.secs.forEach(function (d) { if (d.hov === false) h.push(d.name); d.rows.forEach(function (x) { if (x.hov === false) h.push(x.name); }); }); return h.length ? " · " + C.hov + " " + h.join(", ") : ""; })()
       + (function () { var d = D.secs.filter(function (x) { return x.node && x.node.hasAttribute("data-cp"); })[0]; return d ? " · " + C.cp.opts[d.node.getAttribute("data-cp")].copy : ""; })()   /* D-134 */
+      + (k === "fn" && v === "calls" ? " · " + fill(PF.fn.nestc, { v: PF.fn.nest[fnNestM()] }) : "")   /* D-136: how the functions it calls sit, so his paste says which */
       + " (" + (mine ? W.copy.his : W.copy.pick) + ")"; }
   function pfCtl(k, blk, f) { var C = PF.ctl, box = el("div", "expctl"), D = f && f._pt, v = D ? D.v : null; box.setAttribute("data-k", k); box.appendChild(el("h4", "exsh", C.title));
     var NM = v && (PF.names || {})[v];   /* D-107: the view's name, his to pick — my pick first */
