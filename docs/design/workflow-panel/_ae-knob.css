@@ -28,6 +28,8 @@ html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdh b { font: 600 14px/1.25
 html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdh .cdv { padding: 3px 8px; border-radius: 999px; background: var(--ap-fill); color: var(--ap-2); font: 600 12px/1 var(--ap-ui); text-transform: none; letter-spacing: 0; }
 html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) :is(.cdl, .cdr) { font: 400 12px/1.4 var(--ap-ui); }
 html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdt { color: var(--ap-ink); }
+html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdabout { border-top: .5px solid var(--ap-sep); }
+html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdabout .cdl .cdt { color: var(--ap-3); font: 400 12px/1.4 var(--ap-ui); }
 html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdi { color: var(--ap-2); }
 html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) :is(.cdlt, .cdwt, .cdcode) { font-family: var(--ap-mono); color: var(--ap-2); }
 html[data-skin="apple"] :is(.tip.cd, #sec-ex .expf) .cdsep { border-top: .5px solid var(--ap-sep); margin: 10px 0 2px; }
@@ -81,6 +83,8 @@ html[data-skin="grp"] #sec-ex .expf .exptsec { margin-top: 8px; padding: 0 10px 
 html[data-skin="grp"] #sec-ex .expf .exptsec > .ptsec { margin: 0 -10px 2px; padding: 8px 10px 3px; }
 html[data-skin="grp"] #sec-ex .expf .exw.flds.rctab { margin-top: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
 html[data-skin="grp"] #sec-ex .expf .exptsec .exw.flds.rctab { margin: 2px -10px -6px; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 6px 6px; background: transparent; }
+html[data-skin="grp"] #sec-ex .expf .exptsec > .exw.flds.rctab:first-child { margin-top: 0; border-top: 0; border-radius: 6px; }   /* D-136, his: "the 7 calls have a double line in the top section" — a table with no title over it: its head row is the section's top, one line */
+html[data-skin="grp"] #sec-ex .expf .exptsec > .exw.flds.rctab:first-child > .rcth { padding-top: 7px; }
 html[data-skin="apple"] #sec-ex .expf .rctab .fld .ft { font-family: var(--ap-mono); }
 html[data-skin="apple"] #sec-ex .expf .shcell { border-radius: 8px; border-color: transparent; }
 html[data-skin="apple"] #sec-ex .expf .shdrum b, html[data-skin="apple"] #sec-ex .expf .whub b { font-family: var(--ap-ui); font-weight: 600; }

@@ -48,7 +48,7 @@
 
   /* ══ the parts, small: a glyph, an identity line, a pill, a count, a mark, the three parts ══ */
   function cdSvg(name, col, z) { return xSvg(name, z || 14, col || "var(--cd-muted)"); }
-  function cdLine(key, ico, text, col, tcol, tail) { var d = el("div", "cdl"), i = el("span", "cdi"), t = xWrap(el("span", "cdt"), text); d.setAttribute("data-ln", key);   /* a path breaks after its / and _ and ., never inside a word (xWrap, the bench's own) */
+  function cdLine(key, ico, text, col, tcol, tail) { var d = el("div", "cdl"), i = el("span", "cdi"), t = xWrap(el("span", "cdt"), text); d.setAttribute("data-ln", key); if (ico === "info") d.setAttribute("data-about", "");   /* D-136: a line behind the ⓘ moves to the card's end */   /* a path breaks after its / and _ and ., never inside a word (xWrap, the bench's own) */
     if (ico) i.appendChild(typeof ico === "string" ? cdSvg(ico, col) : ico); if (tcol) t.style.color = tcol; d.appendChild(i); d.appendChild(t); if (tail) { var q = xWrap(el("span", "cdlt"), tail); d.appendChild(q); } return d; }
   function cdPill(text, col, L) { var i = el("i", "cdpill", text), a = L.rwA == null ? 100 : L.rwA, box = L.rwBox || "tag", clear = box === "outline" || box === "bare";
     i.style.setProperty("--rwc", col); i.style.color = clear || a < 50 ? col : "#0b0e13"; i.style.background = clear ? "transparent" : "color-mix(in srgb, " + col + " " + a + "%, transparent)";
@@ -560,11 +560,11 @@
   /* ══ D-128 · ONE LINE BETWEEN GROUPS (his: "be careful with the double lines, double redundant lines … in the hover, we have some redundancy on the separator lines"): the line
      under the head's lines, a block's own top line and the footer's each draw one; a block that shows nothing is hidden, and a line with nothing under it, or another line straight
      under it, is taken out. The guard holds every card to it. ══ */
-  var CDRULE = ".cdsep, .cdd, .cdfoot";
+  var CDRULE = ".cdsep, .cdd, .cdfoot, .cdabout";
   function cdShows(n) { if (n.hasAttribute("hidden")) return false; var tw = document.createTreeWalker(n, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: function (x) {
     return x.nodeType === 3 ? (x.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) : x.hasAttribute("hidden") ? NodeFilter.FILTER_REJECT : x.nodeName.toLowerCase() === "svg" ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP; } }); return !!tw.nextNode(); }
   function cdShown(root) { return [].filter.call(root.children, function (x) { return !x.hasAttribute("hidden"); }); }
-  function cdTidy(root) { [].forEach.call(root.querySelectorAll(":scope > .cdd, :scope > .cdfoot"), function (b) { if (!cdShows(b)) b.setAttribute("hidden", ""); });
+  function cdTidy(root) { [].forEach.call(root.querySelectorAll(":scope > .cdd, :scope > .cdfoot, :scope > .cdabout"), function (b) { if (!cdShows(b)) b.setAttribute("hidden", ""); });
     var v = cdShown(root); v.forEach(function (x, i) { if (x.matches(".cdsep") && (!v[i + 1] || v[i + 1].matches(CDRULE))) x.remove(); }); }
 
   /* ══ the guard: the four rules, checked on the card as it is made ══ */
@@ -596,7 +596,8 @@
     var nb = xWrap(el("b"), F.name); if (F.nameCol) nb.style.color = F.nameCol; if (F.nameCode) nb.setAttribute("data-code", ""); if (F.page) nb.setAttribute("data-page", "");   /* D-105: a docstring quoted is the code's words, not the page's */
     g.appendChild(F.glyph); h.appendChild(g); h.appendChild(nb);
     if (F.kind) { var v = el("span", "cdv", F.kind); v.setAttribute("data-shared", "1"); if (F.page) v.setAttribute("data-page", ""); h.appendChild(v); } root.appendChild(h);
-    F.ident.forEach(function (l) { root.appendChild(l); });
+    var ab = F.aboutTop ? [] : F.ident.filter(function (l) { return l.hasAttribute("data-about"); });   /* D-136, his: "move … all the things that are after an information icon, to the end of the hover … with a separator and with a less prominent font or color" — a card whose ⓘ line is what its hover asks (a section's title, a view, a control) keeps it on top */
+    F.ident.forEach(function (l) { if (ab.indexOf(l) < 0) root.appendChild(l); });
     F.chips = F.chips.filter(function (c) { return String(c.textContent).toLowerCase() !== String(F.kind).toLowerCase(); });   /* a pill that only repeats the kind at the right of the head says nothing new */
     var sep = el("div", "cdsep"); root.appendChild(sep);
     if (F.chips.length) { var r1 = el("div", "cdr"), i1 = el("span", "cdi"); r1.setAttribute("data-row", "channel"); i1.appendChild(cdSvg("role")); r1.appendChild(i1); F.chips.forEach(function (p) { r1.appendChild(p); }); root.appendChild(r1); }
@@ -606,6 +607,7 @@
     var dups = S0.dup || S0.P.dup || {}, d = cdDetail(S0.P, function (L) { return !!dups[L.k] || (/^(chk|expr|if)$/.test(L.k) && L.t && L.t.v === F.name); }); if (d) root.appendChild(d);
     if (F.facts && F.facts.length) { var fb = el("div", "cdd"); F.facts.forEach(function (r) { fb.appendChild(r); }); root.appendChild(fb); }               /* D-089: a region card's own facts, as rows */   /* a line the card says elsewhere (or the head's own condition) is kept hidden, not drawn */
     if (F.foot) { var ft = el("div", "cdfoot"), fi = el("span", "cdi"); fi.appendChild(cdSvg("info", "currentColor", 13)); ft.appendChild(fi); ft.appendChild(el("span", null, F.foot)); root.appendChild(ft); }
+    if (ab.length) { var ax = el("div", "cdabout"); ab.forEach(function (l) { ax.appendChild(l); }); root.appendChild(ax); }
     cdTidy(root); var is = cdGuard(root, F); root.setAttribute("data-card-issues", String(is.length)); if (is.length) root.setAttribute("data-card-issue", is.join(" | "));
     if (is.length) CDLOG.push({ ck: ck, ik: S0.ik || null, name: F.name, issues: is });
     if (ck === "other") root.setAttribute(S0.ik && CDIK[S0.ik] || String(S0.ik).indexOf("end:") === 0 || !S0.ik ? "data-card-unbound" : "data-card-unknown-kind", S0.ik || "");   /* P3.2: a kind no table lists is kept, counted, and judged in a batch */

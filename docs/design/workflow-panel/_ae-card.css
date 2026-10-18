@@ -21,6 +21,9 @@
 :is(.tip.cd, .expf) .cdt { color: var(--cd-muted); overflow-wrap: anywhere; flex: 1 1 0; min-width: 100px; }
 :is(.tip.cd, .expf) .cdlt { margin-left: auto; flex: 0 1 auto; max-width: 100%; text-align: right; font: 500 12px/1.35 var(--cd-mono); color: var(--cd-muted); opacity: .8; overflow-wrap: anywhere; }
 :is(.tip.cd, .expf) .cdsep { border-top: 1px solid var(--cd-line); margin: 9px 0 2px; }
+:is(.tip.cd, .expf) .cdabout { margin-top: 10px; padding-top: 3px; border-top: 1px solid var(--cd-line); }   /* D-136: what a kind of thing is, at the card's end, quieter than its facts */
+:is(.tip.cd, .expf) .cdabout .cdl { font: 500 12px/1.35 var(--cd-ui, inherit); opacity: .78; }   /* 12px, the card's floor (D-089): quieter by colour, not by size */
+:is(.tip.cd, .expf) .cdabout .cdl .cdt { color: var(--cd-muted); }
 :is(.tip.cd, .expf) .cdpill { display: inline-flex; align-items: center; font: 700 12px/1 var(--cd-mono); font-style: normal; padding: 3px 8px; border: 1px solid transparent; white-space: nowrap; }
 :is(.tip.cd, .expf) .cdfp { display: inline-flex; align-items: center; font: 700 12px/1 var(--cd-mono); padding: 3px 9px; border: 1px solid; color: var(--cd-ink); background: var(--cd-chip); }
 :is(.tip.cd, .expf) .cdmix { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-left: 4px; }

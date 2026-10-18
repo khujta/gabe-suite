@@ -251,3 +251,15 @@
 #sec-ex .expf .exptsec[data-lay="lines3"] > .rcrow.ptln > .v > :is(.cdcode, .pfif) { display: block; flex: 1 0 100%; order: 3; box-sizing: border-box; padding: 3px 7px; border-radius: 5px;
   background: color-mix(in srgb, var(--line) 38%, transparent); font: 500 12px/1.45 var(--ap-mono, var(--cd-mono)); white-space: pre-wrap; overflow-wrap: anywhere; }
 #sec-ex .expf .exptsec[data-lay="lines3"] > .rcrow.ptln[data-lk="causeIf"] > .v > :is(.cdwd, .cdcode) { display: none; }
+/* D-136 · a pattern's pieces (_ae-pat.js xPatDiag): each a box — its part in the pattern, then who plays it here — an arrow between two that hand on, this element's box lit */
+#sec-ex .expf .ptpd { flex: 1 1 100%; display: grid; align-items: stretch; gap: 4px 6px; margin-top: 4px; font: 500 11.5px/1.35 var(--font-sans, inherit); }
+#sec-ex .expf .ptpp { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 5px 8px; border: 1px dashed color-mix(in srgb, var(--ptc) 55%, transparent); border-radius: 6px;
+  background: color-mix(in srgb, var(--ptc) 5%, transparent); }
+#sec-ex .expf .ptpp.on { border: 1.5px solid var(--ptc); background: color-mix(in srgb, var(--ptc) 16%, transparent); }
+#sec-ex .expf .ptpr { font: 700 11px/1.2 var(--font-sans, inherit); color: var(--ptc); }
+#sec-ex .expf .ptpms { display: flex; flex-direction: column; gap: 1px; }
+#sec-ex .expf .ptpm { font: 500 11.5px/1.35 var(--font-mono); overflow-wrap: anywhere; }
+#sec-ex .expf .ptpm.me { font-weight: 700; }
+#sec-ex .expf .ptpm:is(.ptpnone, .ptpmore) { color: var(--muted); font-family: inherit; }
+#sec-ex .expf .ptpa { align-self: center; justify-self: center; color: var(--ptc); font: 700 14px/1 var(--font-sans, inherit); }
+#sec-ex .expf .ptpsay { grid-column: 1 / -1; color: var(--muted); }

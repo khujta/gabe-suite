@@ -25,10 +25,11 @@
     ps.forEach(function (q) { var col = xPatCol(q[0]), t = el("span", "expt"); t.setAttribute("data-it", ""); t.setAttribute("data-pat", q[0]); t.setAttribute("data-prole", q[1]); t.style.setProperty("--ptc", col);
       if (md !== "word") t.appendChild(xPatIco(q[0], z, col)); if (md !== "icon") t.appendChild(xWrap(el("span"), xPatName(q))); else t.setAttribute("aria-label", xPatName(q)); w.appendChild(t); });
     return w; }
+  /* listeners that share a name (each service's on_<event>) are told apart by their file — and from the element itself (also) */
+  function xPatWho(to, also) { var nm = (to || []).map(function (t) { return t[0]; }); return nm.map(function (n, i) { return (nm.indexOf(n) !== nm.lastIndexOf(n) || n === also) && to[i][1] ? n + " (" + to[i][1] + ")" : n; }); }
   /* one line that says what an element's role touches — the portrait's value, and the part's copy */
   function xPatSay(q) { var C = XW.pat.card, d = q[2] || {}, j = function (a) { return (a || []).join(" · "); };
-    /* listeners that share a name (each service's on_<event>) are told apart by their file */
-    var who = function (to) { var nm = (to || []).map(function (t) { return t[0]; }); return nm.map(function (n, i) { return nm.indexOf(n) !== nm.lastIndexOf(n) && to[i][1] ? n + " (" + to[i][1] + ")" : n; }); };
+    var who = xPatWho;
     if (q[0] === "mvc") return C.model + ": " + (j(d.model) || C.noModel) + " · " + C.view + ": " + (j(d.view) || C.noView);
     if (q[0] === "observer") return fill(C.ev, { v: d.ev }) + (q[1] === "reacts" ? " · " + fill(C.by, { v: d.by }) : " → " + j(who(d.to)));
     if (q[0] === "singleton") return (C.how[d.how] || d.how) + (d.by ? " · " + fill(C.setBy, { v: d.by }) : "");
@@ -85,4 +86,27 @@
   /* ══ the portrait's section: one row per pattern — its glyph, its name, the role as a chip, then what the role touches; each row its own key, so the parts tab
      hides one pattern by its name ══ */
   function pfPatSec(b, k, c, it) { var ps = xPatOf(k, c, it); if (!ps.length) return; var s = pfSec(b, "pat", XW.pf.sec.pat, ps.length);
-    ps.forEach(function (q) { var P = XW.pat.p[q[0]], col = xPatCol(q[0]); pfRow(s, "pat-" + q[0], xPatIco(q[0], 14, col), [pfChip(P.roles[q[1]].name, col), xPatSay(q)], P.name).setAttribute("data-pat", q[0]); }); }
+    ps.forEach(function (q) { var P = XW.pat.p[q[0]], col = xPatCol(q[0]); pfRow(s, "pat-" + q[0], xPatIco(q[0], 14, col), xPatDiag(q, c), P.name).setAttribute("data-pat", q[0]); }); }   /* D-136: its role the lit piece, no chip to repeat it */
+  /* ══ D-136 · A PATTERN'S PIECES, A MINI DIAGRAM (his: "If we mention a pattern, we should mention the different pieces in that pattern. What is involved? If it's a controller,
+     then what is the model, which is the view, and what is the controller? … in a mini diagram form"): each piece a box — what it is in the pattern, then who plays it here —
+     an arrow between two that hand on, this element's box lit in the pattern's colour. MVC: the model ← the controller → the view; observer: who announces → the event → who
+     reacts; a binding: who uses the interface → the interface ↓ its versions ← the one that picks (four pieces two by two, the flow turning down at the right); one copy and a
+     dependency: who builds it → it ══ */
+  function xPatPieces(q, me) { var P = XW.pat.p[q[0]], C = XW.pat.card, d = q[2] || {}, R = function (r) { return P.roles[r] ? P.roles[r].name : r; }, bare = function (w) { return fill(w, { v: "" }).trim(); },
+      B = function (r, m, on, none) { return { r: r, m: (m || []).filter(Boolean), on: on, none: none }; },
+      SP = XW.pat.p.strategy.roles, FP = XW.pat.p.factory.roles;
+    if (q[0] === "mvc") return [B(C.model, d.model, null, C.noModel), "l", B(R("controller"), [me], me), "r", B(C.view, d.view, null, C.noView)];
+    if (q[0] === "observer") { var ev = B(bare(C.ev), [d.ev]), who = B(C.to, q[1] === "reacts" ? [me].concat(xPatWho(d.mates, me)) : xPatWho(d.to), q[1] === "reacts" ? me : null);
+      return q[1] === "delivers" ? [B(R("announces"), [d.by]), "r", B(R("delivers"), [me], me), "r", who] : [B(R("announces"), [q[1] === "announces" ? me : d.by], q[1] === "announces" ? me : null), "r", ev, "r", who]; }
+    if (q[0] === "factory" || q[0] === "strategy") { var vs = q[1] === "version" ? [me].concat(d.others || []) : q[0] === "factory" ? (d.impl || []).map(function (x) { return x[0]; }) : d.impl;
+      return [B(SP.uses.name, [q[1] === "uses" ? me : d["for"]], q[1] === "uses" ? me : null), "r", B(bare(C.port), [d.port]), "r", B(C.impl, vs, q[1] === "version" ? me : null), "l", B(FP.picks.name, q[0] === "factory" ? [me] : d.by, q[0] === "factory" ? me : null)]; }
+    var self = B(R(q[1]), [me], me); return d.by ? [B(bare(C.setBy), [d.by]), "r", self] : d.n != null ? [self, "r", B(fill(d.n === 1 ? C.nOne : C.nMany, { n: d.n }), [])] : [self]; }   /* the one copy, a dependency FastAPI hands in */
+  function xPatDiag(q, c) { var col = xPatCol(q[0]), me = (c && (c.n || c.key)) || "", w = el("span", "ptpd"), cap = 4, X = xPatPieces(q, me), nb = (X.length + 1) / 2, two = nb === 4, at = function (n, r, k) { n.style.gridRow = String(r); n.style.gridColumn = String(k); };
+    w.style.setProperty("--ptc", col); w.setAttribute("data-pat", q[0]); w.setAttribute("data-n", String(nb)); w.style.gridTemplateColumns = two ? "minmax(0, 1fr) auto minmax(0, 1fr)" : X.map(function (x) { return typeof x === "string" ? "auto" : "minmax(0, 1fr)"; }).join(" ");
+    X.forEach(function (x, i) { var j = i >> 1, P2 = [[1, 1], [1, 3], [3, 3], [3, 1]], A2 = [[1, 2, 0], [2, 3, 1], [3, 2, 0]];   /* two by two: across, down at the right, back across */
+      if (typeof x === "string") { var turn = two && j === 1, back = two && j === 2, d = turn ? "\u2193" : (x === "l") !== back ? "\u2190" : "\u2192", a = el("span", "ptpa", d); a.setAttribute("aria-hidden", "true"); if (two) at(a, A2[j][0], A2[j][1]); w.appendChild(a); return; }
+      var p = el("span", "ptpp" + (x.on ? " on" : "")), ms = el("span", "ptpms"); if (two) at(p, P2[j][0], P2[j][1]); p.appendChild(el("span", "ptpr", x.r));
+      x.m.slice(0, cap).forEach(function (n) { var m = xWrap(el("span", "ptpm" + (x.on && n === x.on ? " me" : "")), n); ms.appendChild(m); }); if (x.m.length > cap) ms.appendChild(el("span", "ptpm ptpmore", fill(XW.pf.dg.more, { n: x.m.length - cap })));
+      if (!x.m.length && x.none) ms.appendChild(el("span", "ptpm ptpnone", x.none)); if (ms.childNodes.length) p.appendChild(ms); w.appendChild(p); });
+    var how = q[0] === "singleton" && (q[2] || {}).how; if (how) w.appendChild(el("span", "ptpsay", XW.pat.card.how[how] || how));   /* how the one copy is kept: no piece says it */
+    return w; }

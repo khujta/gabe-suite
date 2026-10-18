@@ -2476,3 +2476,53 @@ hover on a title shows its card. The judge fires on sixteen reads doctored to br
 fails a copy of the page that knows no kind of link. Re-pinned (CHANGED D-135): D-131's function view (Record); D-133's Overview sections
 and its doctored read; D-134's tests rule (the tests section Record's alone); the D-098 · D-099 sweep reads a function's Record, then its
 Overview, so its facts, its words of our lists (D-127) and "known by name only" are read where they now are.
+
+## D-136 — A function's portrait as he set it: three diagram styles, the Call chain, its calls inside the function, the kind of each function a table is reached through, Tests last; each pattern its pieces; a card's ⓘ lines at its end
+Date: 2026-10-17 · Input: his message, with two screenshots (the framed start_session in Calls; post_start_session's Record), quoted in
+part: "I want to keep the following diagrams: the hub, which is the second; the outline, which is the third; the rail, which is the last
+one" · his Calls config, "Calls named Call chain" · "above the L1 Start Session, we have a line that seems like a separator line, which
+shouldn't be there. After that, we have a separator with a dotted line. Instead of that, I would like to have the function that it calls
+inside a second container inside the one for the Start Session, or formatted in an indented way … Also, with the titles about the function
+it calls" · Data: "when the tables are through his calls, we access them via some other functions, right? If that is the case, we need to
+say what kind of function it is. Probably all of them will be accessors" · Decides: "all should use last show option: icon, label, value
+under" · Tests: "this tab should be the last in the portrait instead of record", both sections in cells, test files not drawn · Record:
+"the 7 calls have a double line in the top section … We should fix that" · "in the patterns, we say NBC that there is something that is a
+controller … If we mention a pattern, we should mention the different pieces in that pattern … what is the model, which is the view, and
+what is the controller? … in a mini diagram form" · "move all the information, all the things that are after an information icon, to the
+end of the hover. Do not remove it yet … with a separator and with a less prominent font or color" · "are we maybe missing the esquemas
+used by the functions? Is that something that we can get from the current model of our codebase map?"
+Read as: "NBC" is MVC, "esquemas" schemas, "his calls" its calls. The diagrams are counted in the order the switch drew them (flow, hub,
+outline, lane, down, spine, rail, machine): the hub, the outline, the rail are kept, the hub first. His Tests readout lists the rows in the
+order his page drew them (the copy reads them in that order), so tests · passing · corpus · statuses is his arrangement.
+Consequence: a function's Overview offers three styles (the hub the default, dashed; the outline; the rail), the other five gone from its
+code. The views read Overview · Call chain · Data · Decides · Record · Tests. In Call chain the functions it calls sit inside the
+function's frame with their own title and stripe: in a box of their own (my pick, dashed), indented under the function, or as a list below
+who calls it; no line above the function's row, no dotted line; their names a column of their own, further in. In Data each table its calls
+reach names every function it goes through with its kind beside it, a chip in the kind's colour. Decides draws every row icon · label,
+value under. Tests is the last view, both its sections in cells, every row value under, test files not drawn, the corpus before the
+statuses it checks. Record's calls table draws one line on top in every skin (the grp skin drew the section's line and the table's own). Each
+pattern a function takes part in is a small diagram of its pieces, the function's own lit and its name bold: MVC the model (the tables it
+touches) ← controller → view (the answer's shape); observer who announces → the event → who reacts (the listeners told apart by their file);
+factory and strategy, two by two, who uses → the interface ↓ the versions ← what picks the class; a singleton or a dependency its one copy,
+with who builds it or how many endpoints it is handed to. The row's role chip is gone: the lit box says the role. Every hover card puts its
+ⓘ lines last, under a line, fainter (at the cards' 12px floor).
+Chosen alone (his to correct, by seeing): the box as the default way to nest, dashed; a section's, a view's and a control's card keep their
+ⓘ line on top, because that line is what one hovers them for (a field's card, a part's card and the rest move theirs to the end); the
+failing-test and no-test rows in Tests value under too, for one look; the two-by-two drawing for four pieces; a cap of four names a piece,
+then "+n more".
+Found on the way: of the 139 functions a table is reached through, feed-wide, 135 are accessors, 2 gates (assert_recipe_allergen_safe
+among them) and 2 carry no kind (load_user_language and load_canonical_display_map, apps/api/i18n/user_language.py; both read a table, so
+accessors by what they do, and the role rule left them blank): those two draw no chip.
+Schemas (his question, answered, nothing built): the map knows some. A function's answer shape is already shown ("returns X": 77 of 522
+functions name a schema); a handler's serializer is in the feed (access.serializes, 48 functions, 39 of them handlers); the universe's
+schema homing wires 36 other functions to schemas (77 wires); a function's parameters are dropped before the bench sees them. 103 of 522
+functions have at least one schema link. Two ways: a cheap one in the bench (read returns and serializes into a "schemas it uses" section),
+or the full one in the generator (each function's schemas with how it uses them — takes, returns, serializes — fixtures that fire and stay
+silent).
+Not built: a kind for the two functions with none (a muted chip, or the role rule); the schemas section (above); a call row's card names
+its head by its level ("L1") where the function's name would say more.
+Proof: full probe 1146 passed · 3 failed of 1149 (the 1145 before and the D-136 block's 4). The three, fixed: D-089 — the ⓘ lines at 11px,
+under the cards' 12px floor, now 12px (measured by a real hover in lab · grp · apple: 12px, faded to .78); D-100 — the function's Overview
+pinned to reopen in the retired first style, now the hub; D-128 — the meaning card allowed one line, now one more when it closes on the ⓘ
+block (his separator), still none stacked or hanging. The blocks alone: D-133 6 · 0, D-134 5 · 0, D-135 4 · 0, D-136 4 · 0 (the judge silent
+on every real read, firing on 19 doctored reads, failing 3 broken pages). The second full run, after the three fixes, follows this commit.

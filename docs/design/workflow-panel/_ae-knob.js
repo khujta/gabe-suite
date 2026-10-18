@@ -167,7 +167,7 @@
   function knSvg(path) { var s = xIco(path, 14); KNSVG.forEach(function (a) { s.setAttribute(a[0], a[1]); }); s.removeAttribute("style"); s.setAttribute("width", 14); s.setAttribute("height", 14); return s; }
   function knSubject(t) { if (knOf(t) !== t) return null; return { t: t, ik: null, key: null, ck: "knob", bk: null, c: null, it: null, X: {}, P: { b: [], c: [], g: [] }, foot: null, bench: false, K: knRead(t) }; }
   CDSPEC.knob = function (S0) { var I = S0.K, pg = function (l) { l.setAttribute("data-page", ""); return l; }, g = I.glyph, mk = I.pick ? W.pickMark : I.ruled ? W.ruledMark : "";
-    var F = { name: I.name || W.unknown, kind: I.where && I.where.length <= 24 ? I.where : "", page: true, ident: [], chips: [], count: null, marks: [], joins: [], facts: [], foot: null, countIcon: "layers" };
+    var F = { name: I.name || W.unknown, kind: I.where && I.where.length <= 24 ? I.where : "", page: true, ident: [], chips: [], count: null, marks: [], joins: [], facts: [], foot: null, countIcon: "layers", aboutTop: true };
     if (g) { KNSVG.forEach(function (a) { if (!g.getAttribute(a[0])) g.setAttribute(a[0], a[1]); }); g.removeAttribute("style"); }
     F.glyph = g || xSvg("info", 16, "currentColor"); F.glyph.setAttribute("width", 16); F.glyph.setAttribute("height", 16);
     if (I.does) F.ident.push(pg(cdLine("does", "info", I.does)));
