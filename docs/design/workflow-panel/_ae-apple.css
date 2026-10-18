@@ -1,0 +1,100 @@
+/* ══ D-137 · THE AFTER LOOK ON THE WHOLE PAGE (his: "let's apply the same apple design … to the other components"). D-110 dressed the hover cards and the portrait in
+   Apple's Human Interface Guidelines; this dresses the rest under the same switch (html[data-skin="apple"]): the system font for words and SF Mono for code; Apple's grouped
+   ground (#f2f2f7 light, black dark) with its sections as rounded insets; titles as large titles in sentence case; a rail's options as a segmented control (my pick keeps its
+   dashes); tables as inset grouped lists with hairline separators and a translucent header; buttons filled in system blue. It follows the page's own light or dark; the
+   portrait and the cards keep D-110's dark material. The lab's geometry (sizes, the 12px floor, the columns) stays ══ */
+html[data-skin="apple"] { --ink: #000; --ink-soft: rgba(60, 60, 67, .86); --muted: rgba(60, 60, 67, .6); --rule: rgba(60, 60, 67, .18); --card: #fff; --raised: #fff; --ground: #f2f2f7; --accent: #007aff;
+  --bz: rgba(118, 118, 128, .06); --radius: 12px; --apx-track: rgba(118, 118, 128, .12); --apx-on: #fff; --apx-onink: #000; --apx-hair: rgba(60, 60, 67, .29); --apx-mat: rgba(249, 249, 249, .86);
+  --apx-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 0 0 .5px rgba(0, 0, 0, .05);
+  --m-GET: #007aff; --m-POST: #34c759; --m-PUT: #ff9500; --m-PATCH: #af52de; --m-DELETE: #ff3b30; --k-success: #248a3d; --k-refusal: #c93400; --k-framework: #8e8e93; --k-validation: #8944ab; --k-uncaught: #d70015; }
+@media (prefers-color-scheme: dark) { html[data-skin="apple"]:not([data-theme="light"]) { --ink: #fff; --ink-soft: rgba(235, 235, 245, .82); --muted: rgba(235, 235, 245, .6); --rule: rgba(84, 84, 88, .6);
+  --card: #1c1c1e; --raised: #2c2c2e; --ground: #000; --accent: #0a84ff; --bz: rgba(118, 118, 128, .1); --apx-track: rgba(118, 118, 128, .24); --apx-on: #636366; --apx-onink: #fff; --apx-hair: rgba(84, 84, 88, .65);
+  --apx-mat: rgba(30, 30, 30, .82); --apx-shadow: 0 0 0 .5px rgba(255, 255, 255, .06);
+  --m-GET: #0a84ff; --m-POST: #30d158; --m-PUT: #ff9f0a; --m-PATCH: #bf5af2; --m-DELETE: #ff453a; --k-success: #30d158; --k-refusal: #ff9f0a; --k-framework: #98989d; --k-validation: #bf5af2; --k-uncaught: #ff453a; } }
+html[data-skin="apple"][data-theme="dark"] { --ink: #fff; --ink-soft: rgba(235, 235, 245, .82); --muted: rgba(235, 235, 245, .6); --rule: rgba(84, 84, 88, .6);
+  --card: #1c1c1e; --raised: #2c2c2e; --ground: #000; --accent: #0a84ff; --bz: rgba(118, 118, 128, .1); --apx-track: rgba(118, 118, 128, .24); --apx-on: #636366; --apx-onink: #fff; --apx-hair: rgba(84, 84, 88, .65);
+  --apx-mat: rgba(30, 30, 30, .82); --apx-shadow: 0 0 0 .5px rgba(255, 255, 255, .06);
+  --m-GET: #0a84ff; --m-POST: #30d158; --m-PUT: #ff9f0a; --m-PATCH: #bf5af2; --m-DELETE: #ff453a; --k-success: #30d158; --k-refusal: #ff9f0a; --k-framework: #98989d; --k-validation: #bf5af2; --k-uncaught: #ff453a; }
+html[data-skin="apple"] body { font-family: var(--ap-ui); -webkit-font-smoothing: antialiased; }
+html[data-skin="apple"] :is(code, .pth, .exmth, textarea.out, .mcode) { font-family: var(--ap-mono); }
+
+/* a section's title: a large title in sentence case, its icon in system blue; the line under it a hairline */
+html[data-skin="apple"] .sec-head { border-bottom: .5px solid var(--apx-hair); padding-bottom: 6px; align-items: center; }
+html[data-skin="apple"] .sec-head h2 { background: none; color: var(--ink); padding: 0; border-radius: 0; font: 700 26px/1.2 var(--ap-ui); letter-spacing: -.02em; text-transform: none; display: inline-flex; align-items: center; gap: 9px; }
+html[data-skin="apple"] .sec-head h2 > span { display: inline-block; }
+html[data-skin="apple"] .sec-head h2 > span::first-letter { text-transform: uppercase; }
+html[data-skin="apple"] .sec-head h2 svg { width: 24px; height: 24px; color: var(--accent); stroke: var(--accent); }
+html[data-skin="apple"] .sec-head .n { color: var(--muted); font: 400 15px/1.2 var(--ap-ui); text-transform: none; letter-spacing: 0; }
+html[data-skin="apple"] .itog { border: 0; background: none; color: var(--accent); }
+html[data-skin="apple"] .itog[aria-expanded="true"] { background: var(--accent); color: #fff; }
+html[data-skin="apple"] .ainfo, html[data-skin="apple"] :is(#info-board, #info-one) { border-left: 0; padding-left: 0; color: var(--muted); font: 400 13px/1.45 var(--ap-ui); }
+/* a rail's name: a grouped list's header — small, secondary */
+html[data-skin="apple"] :is(.rgrp, .mgrp, .cvopt) > .rl, html[data-skin="apple"] .exbar .rl, html[data-skin="apple"] .mobar .rl { font: 400 12px/1.3 var(--ap-ui); letter-spacing: 0; text-transform: none; color: var(--muted); }
+html[data-skin="apple"] :is(.rgrp, .mgrp, .cvopt) > .rl::first-letter, html[data-skin="apple"] .mset > .msl::first-letter { text-transform: uppercase; }
+html[data-skin="apple"] .mset > .msl { font: 600 13px/1.3 var(--ap-ui); letter-spacing: 0; text-transform: none; color: var(--ink); }
+html[data-skin="apple"] .cvopt { flex-wrap: wrap; row-gap: 4px; }
+html[data-skin="apple"] .cvopt > .opts { flex-wrap: nowrap; }
+/* a rail's options: a segmented control — a track, the one picked raised on it; my pick keeps its dashes (D-034), drawn inside the segment */
+html[data-skin="apple"] .opts:not(#sec-ex .expf .opts) { gap: 0; padding: 2px; border-radius: 9px; background: var(--apx-track); width: max-content; max-width: 100%; }
+html[data-skin="apple"] .opts:not(#sec-ex .expf .opts) > .opt { border: 0; border-radius: 7px; background: transparent; color: var(--ink-soft); height: 28px; }
+html[data-skin="apple"] .opts:not(#sec-ex .expf .opts) > .opt:hover { color: var(--ink); background: color-mix(in srgb, var(--apx-on) 45%, transparent); }
+html[data-skin="apple"] .opts:not(#sec-ex .expf .opts) > .opt[aria-checked="true"] { background: var(--apx-on); color: var(--apx-onink); box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); }
+html[data-skin="apple"] .opts:not(#sec-ex .expf .opts) > .opt[data-pick="true"] { outline: 1px dashed var(--muted); outline-offset: -4px; }
+html[data-skin="apple"] .opts:not(#sec-ex .expf .opts) > .opt + .opt:not([aria-checked="true"]):not(:hover) { box-shadow: -.5px 0 0 var(--apx-hair); }   /* a hairline between two segments, gone beside the one picked */
+html[data-skin="apple"] .rkey i { border-color: var(--muted); }
+html[data-skin="apple"] .opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* buttons: filled in system blue; a quiet one is plain text */
+html[data-skin="apple"] .btn { border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: 600 13px/1.2 var(--ap-ui); padding: 7px 14px; }
+html[data-skin="apple"] .btn:hover { color: #fff; filter: brightness(1.08); }
+html[data-skin="apple"] .btn.quiet { background: none; color: var(--accent); padding: 4px 6px; }
+html[data-skin="apple"] a.lbtn { border-radius: 999px; }
+
+/* the board and the moments: inset grouped lists — rounded, no frame but a shadow, hairline rows, a translucent header */
+html[data-skin="apple"] :is(.board, .mogrid):not(.cardsmode) { border: 0; border-radius: 12px; box-shadow: var(--apx-shadow); }
+html[data-skin="apple"] :is(table.grid, table.motab) thead th { background: var(--apx-mat); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); border-bottom: .5px solid var(--apx-hair); }
+html[data-skin="apple"] :is(table.grid, table.motab) td { border-bottom: .5px solid var(--rule); }
+html[data-skin="apple"] table.grid td, html[data-skin="apple"] table.grid th { border-right-width: .5px; border-right-color: var(--rule); }
+html[data-skin="apple"] .hd { font: 600 12px/1.15 var(--ap-ui); color: var(--ink-soft); }
+html[data-skin="apple"] .num { border-radius: 6px; font-variant-numeric: tabular-nums; }
+html[data-skin="apple"] .pin { border: 0; border-radius: 0 0 12px 12px; border-bottom: 2px solid var(--accent); background: var(--apx-mat); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+html[data-skin="apple"] .status { color: var(--muted); font-family: var(--ap-ui); }
+html[data-skin="apple"] :is(.litchip, .elsay) { border-radius: 8px; }
+
+/* one endpoint: its three columns as rounded insets on the grouped ground */
+html[data-skin="apple"] .one3 > .ocol { border: 0; border-radius: 14px; box-shadow: var(--apx-shadow); background: var(--card); }
+html[data-skin="apple"] .one3 > .ocol > h3 { font: 600 17px/1.25 var(--ap-ui); letter-spacing: -.01em; text-transform: none; flex-wrap: wrap; row-gap: 2px; }
+html[data-skin="apple"] .one3 > .ocol > h3 > span:first-of-type { display: inline-block; white-space: nowrap; }
+html[data-skin="apple"] .one3 > .ocol > h3 > span:first-of-type::first-letter { text-transform: uppercase; }
+html[data-skin="apple"] .one3 > .ocol > h3 > .cvc { font: 400 13px/1.3 var(--ap-ui); color: var(--muted); }
+html[data-skin="apple"] .mine { border-width: 1px; border-radius: 999px; font-family: var(--ap-ui); }
+html[data-skin="apple"] .onenote { color: var(--muted); font: 400 13px/1.45 var(--ap-ui); }
+
+/* the examples: each column a card on the grouped ground, the bench's controls segmented as the rails are */
+html[data-skin="apple"] .exgrid .excol { border-radius: 14px; }
+html[data-skin="apple"] .excol[data-active="true"] { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 14px; }
+html[data-skin="apple"] .exhd h3 { font: 600 15px/1.25 var(--ap-ui); letter-spacing: -.01em; text-transform: none; }
+html[data-skin="apple"] .exhd h3 > span { display: inline-block; }
+html[data-skin="apple"] .exhd h3 > span::first-letter { text-transform: uppercase; }
+html[data-skin="apple"] .exhd .extailor[aria-pressed="true"] { background: var(--accent); color: #fff; }
+/* the element forms on the bench and the universe card: the lab sets their words in its mono (--font-mono, --mono); here words read in the system font, the forms' own
+   looks (rails, pills, corners: the chip on each column) untouched; the universe card's sections lose the station's capitals */
+html[data-skin="apple"] :is(#exgrid, #exact .exaleft, #ocol-uni) { --font-mono: var(--ap-ui); --font-ui: var(--ap-ui); --mono: var(--ap-ui); }
+html[data-skin="apple"] #ocol-uni .ust { border: 0; border-radius: 12px; box-shadow: var(--apx-shadow); }
+html[data-skin="apple"] #ocol-uni .sechd { font: 600 13px/1.3 var(--ap-ui); letter-spacing: 0; text-transform: capitalize; }
+html[data-skin="apple"] #ocol-uni :is(.ust .phead, .ptitle) { font-family: var(--ap-ui); letter-spacing: 0; }
+html[data-skin="apple"] .extabs:not(#sec-ex .expf .extabs) { width: max-content; max-width: 100%; }
+/* the tailoring's tabs: a segmented control, as the rails are */
+html[data-skin="apple"] .extabs:not(#sec-ex .expf .extabs) { display: inline-flex; gap: 0; padding: 2px; border: 0; border-radius: 9px; background: var(--apx-track); }
+html[data-skin="apple"] :is(.extab, .exptab):not(#sec-ex .expf *) { font: 500 13px/1.2 var(--ap-ui); letter-spacing: 0; text-transform: none; color: var(--ink-soft); border: 0; border-radius: 7px; padding: 5px 14px; }
+html[data-skin="apple"] :is(.extab, .exptab):not(#sec-ex .expf *)::first-letter { text-transform: uppercase; }
+html[data-skin="apple"] :is(.extab, .exptab):not(#sec-ex .expf *)[aria-selected="true"] { background: var(--apx-on); color: var(--apx-onink); box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); }
+html[data-skin="apple"] .exahd > h3, html[data-skin="apple"] .exsh { font: 600 15px/1.25 var(--ap-ui); letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+html[data-skin="apple"] .exsh::first-letter, html[data-skin="apple"] .exahd > h3 > span::first-letter { text-transform: uppercase; }
+html[data-skin="apple"] .exahd > h3 > span { display: inline-block; }
+html[data-skin="apple"] .exhint { color: var(--muted); font: 400 13px/1.45 var(--ap-ui); }
+html[data-skin="apple"] :is(.exactl, .exaptc) { font-family: var(--ap-ui); }
+
+/* the copy: a text field on a filled ground */
+html[data-skin="apple"] textarea.out { border: 0; border-radius: 10px; background: var(--apx-track); color: var(--ink); padding: 10px 12px; }
+html[data-skin="apple"] textarea.out:focus { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 0; }
+html[data-skin="apple"] .cap { color: var(--muted); font: 400 13px/1.45 var(--ap-ui); }

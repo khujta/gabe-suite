@@ -12,6 +12,7 @@ under the card's eleven ruled blocks, so a column read top to bottom is the patt
         --out <file>        write the page somewhere else (a probe fixture, a mutant)
         --only "M /path"    build a page for these endpoints alone (repeatable) — a fixture, never the committed page
         --cache <dir>       reuse the per-endpoint facts, keyed by the sha1 of every input (a speed-up; --check ignores it)
+        --src <checkout>    the app's git checkout, read at the map's own commit for each function's walk (D-137); default ~/projects/apps/gustify
 
 HOW A ROW IS MADE. The facts are the LAB'S facts: gen-endpoint-facts.py runs once per endpoint with --out into a
 temporary directory (never over _lab-ep.js — its sha1 is taken before and after, and a change stops the build), and
@@ -58,6 +59,9 @@ KNOB_JS, KNOB_CSS = HERE / "_ae-knob.js", HERE / "_ae-knob.css"                #
 DGM_JS, DGM_CSS = HERE / "_ae-dgm.js", HERE / "_ae-dgm.css"                  # D-114 — the Overview's diagram, in four styles
 MACH_JS, MACH_CSS = HERE / "_ae-mach.js", HERE / "_ae-mach.css"              # D-120 — the diagram's machine style: the endpoint in perspective, the ending its stop
 FN_JS, FN_CSS = HERE / "_ae-fn.js", HERE / "_ae-fn.css"                      # D-133 — a function's portrait in views, its Overview a diagram in the ending's zones
+RUN_JS, RUN_CSS = HERE / "_ae-run.js", HERE / "_ae-run.css"                  # D-137 — a function run step by step, with drill-down
+FNX_JS = HERE / "_ae-fnx.js"                                                 # D-137 — a function explained, and measured against every function
+APPLE_CSS = HERE / "_ae-apple.css"                                          # D-137 — the after look on the whole page, as D-110 dressed the card and the portrait
 DEF_FORMS = Path("~/.cache/gabe-map-baselines/lab-input/forms.json")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _ae_universe as UNI  # noqa: E402  (D-036 — the one-endpoint section: the universe card, the block marks, the gaps)
@@ -66,6 +70,7 @@ import _ae_els as ELS  # noqa: E402  (D-069 — every BY MOMENT element says wha
 import _ae_rel as REL  # noqa: E402  (D-070 — the relations across the moments: data connectors, in-flight lifelines)
 import _ae_bench as BENCH  # noqa: E402  (D-071 — the examples bench, his L-23)
 import _ae_truth as TRUTH  # noqa: E402  (round-1 review F1a — readings corrected once, before any block reads the facts)
+import _ae_run as RUN  # noqa: E402  (D-137 — each function's walk, step by step, read from the code at the map's commit)
 import _ae_sec as SEC  # noqa: E402  (D-084 — the Security row: its home facts, the marks to the facts that live in other rows)
 
 
@@ -3974,6 +3979,10 @@ PAGE_GLYPH = {
     "pg:shield": '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0'
                  'C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
     "pg:diamond": '<path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z"/>',
+    "pg:play": '<polygon points="6 3 20 12 6 21 6 3"/>',                        # D-137: a function's Run, its Explain, its Stats
+    "pg:story": '<path d="M12 7v14"/><path d="M16 12h2"/><path d="M16 8h2"/><path d="M6 12h2"/><path d="M6 8h2"/>'
+                '<path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    "pg:chart": '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
 }
 RDER = collections.Counter()                                  # D-069: the roles the station's own rule gives here, counted for the build line
 
@@ -4075,6 +4084,7 @@ def build(argv: list) -> tuple:
     words_p = Path(arg(argv, "--words", str(HERE / "all-endpoints.words.json")))
     out = Path(arg(argv, "--out", str(HERE / "all-endpoints.html")))
     check = "--check" in argv
+    src = Path(arg(argv, "--src", "~/projects/apps/gustify")).expanduser()
     if check:
         argv.remove("--check"); cache = None
     if argv:
@@ -4145,7 +4155,8 @@ def build(argv: list) -> tuple:
     for L, r in zip(facts, rows):
         r["uni"] = UNI.universe(L, spec, feeds, W["universe"])
     # ── the identity key space (D-041): every element the two columns draw carries one key, the table's rows index them ──
-    X, CL = key_index(fj, json.loads(archmap.read_text(encoding="utf-8")), feeds), {}
+    AM = json.loads(archmap.read_text(encoding="utf-8"))
+    X, CL = key_index(fj, AM, feeds), {}
     # D-069 (his L-16): each frontend piece's lines, as the c4 graph spans them — a hop of a branch's origin is the piece it stands in
     X["fespan"] = collections.defaultdict(list)
     for p0 in (feeds["graph"].get("fe") or {}).get("pieces") or []:
@@ -4178,6 +4189,10 @@ def build(argv: list) -> tuple:
         no_moment(r, L, fj, fj["endpoints"]["endpoint:" + r["id"]], sm["attrs"], MOT, MOUNTS)   # D-064 (2) · D-068: the endpoint metadata
         carried(r, L, fj, fj["endpoints"]["endpoint:" + r["id"]], W)      # D-055: what BY MOMENT carries of the code map, proven
     EXD, ex_css, ex_js, ex_line, ex_icons = BENCH.bench(facts, rows, fj, W, X, PHASE_STAGE, WRITE_OPS, sweep=sweep)   # D-071: the examples bench (L-23) · S4-22: its lifted words swept too
+    if AM.get("head") != head:
+        die(f"the walk reads the code at the map's commit: the map was taken at {AM.get('head')}, the forms feed at {head}")
+    runs, run_line = RUN.walks(AM, fj, LV, src, head)                    # D-137: each function's walk, keyed as the bench's catalogue
+    EXD["run"] = {"fn:" + k: v for k, v in runs.items()}
     # D-055: the switch's words, and per code-map field, across the feed, how many endpoints leave it bright (whole, or in part)
     CW = W["carry"]
     if CW.get("pick") not in (CW.get("opts") or {}) or "ruled" in CW:
@@ -4404,8 +4419,8 @@ def build(argv: list) -> tuple:
                       ("/*__BENCHJS__*/", ex_js.replace("</", "<\\/")),
                       ("<!--__CARDLOOK__-->", '<style id="cardlook">\n' + CARD_CSS.read_text(encoding="utf-8").replace("</", "<\\/") + "\n</style>"),
                       ("/*__CARDJS__*/", CARD_JS.read_text(encoding="utf-8").replace("</", "<\\/")),
-                      ("<!--__PORTLOOK__-->", '<style id="portlook">\n' + (PORT_CSS.read_text(encoding="utf-8") + "\n" + KNOB_CSS.read_text(encoding="utf-8") + "\n" + DGM_CSS.read_text(encoding="utf-8") + "\n" + MACH_CSS.read_text(encoding="utf-8") + "\n" + FN_CSS.read_text(encoding="utf-8")).replace("</", "<\\/") + "\n</style>"),
-                      ("/*__PORTJS__*/", (PORT_JS.read_text(encoding="utf-8") + "\n" + KNOB_JS.read_text(encoding="utf-8") + "\n" + DGM_JS.read_text(encoding="utf-8") + "\n" + MACH_JS.read_text(encoding="utf-8") + "\n" + FN_JS.read_text(encoding="utf-8")).replace("</", "<\\/")),
+                      ("<!--__PORTLOOK__-->", '<style id="portlook">\n' + (PORT_CSS.read_text(encoding="utf-8") + "\n" + KNOB_CSS.read_text(encoding="utf-8") + "\n" + DGM_CSS.read_text(encoding="utf-8") + "\n" + MACH_CSS.read_text(encoding="utf-8") + "\n" + FN_CSS.read_text(encoding="utf-8") + "\n" + RUN_CSS.read_text(encoding="utf-8") + "\n" + APPLE_CSS.read_text(encoding="utf-8")).replace("</", "<\\/") + "\n</style>"),
+                      ("/*__PORTJS__*/", (PORT_JS.read_text(encoding="utf-8") + "\n" + KNOB_JS.read_text(encoding="utf-8") + "\n" + DGM_JS.read_text(encoding="utf-8") + "\n" + MACH_JS.read_text(encoding="utf-8") + "\n" + FN_JS.read_text(encoding="utf-8") + "\n" + RUN_JS.read_text(encoding="utf-8") + "\n" + FNX_JS.read_text(encoding="utf-8")).replace("</", "<\\/")),
                       ("/*__DATA__*/null", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"))):
         if mark not in html:
             die("template marker missing: " + mark)
@@ -4508,6 +4523,7 @@ def build(argv: list) -> tuple:
                 f" · in-flight lanes {MOT['c2:il:lanes']} ({MOT['c2:il:folds']} folds holding {MOT['c2:il:folded']}) · read dots {MOT['c2:il:dots']}"
                 f" · endings a read decides {MOT['c2:il:decides']} · claims {MOT['c2:il:claim']} · reads at no moment {MOT['c2:il:unplaced']} (a line between two runs read into the next {MOT['c2:il:gap']}) · dot-paths left because the path leaves before the read {MOT['c2:il:leftBefore']} · dots on no path of their value {MOT['c2:il:dotOff']} · endings no path reaches, left off {MOT['c2:il:noPathEnd']}")
     summary += "\n" + ex_line                                          # D-071
+    summary += "\n" + run_line                                         # D-137
     return html, summary, out, check
 
 

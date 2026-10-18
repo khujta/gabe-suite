@@ -2536,3 +2536,52 @@ pinned to reopen in the retired first style, now the hub; D-128 — the meaning 
 block (his separator), still none stacked or hanging. The blocks alone: D-133 6 · 0, D-134 5 · 0, D-135 4 · 0, D-136 4 · 0 (the judge silent
 on every real read, firing on 19 doctored reads, failing 3 broken pages). The second full run, after the three fixes (`e7929103`): 1149
 passed · 0 failed.
+
+## D-137 — A function run step by step with drill-down, explained, and measured against every function; the Apple look on the rest of the page
+Date: 2026-10-17 · Input: his message, dictated: "let's apply the same apple design skill to the other components, go wild with options
+for metrics or simulation stats and explanation about functionsx we were far of the target(simulations should go ATP by step and allow
+drill down)".
+Read as: "ATP by step" is step by step; "functionsx" functions. No Apple design skill exists here: "the same apple design" is D-110's after
+look (Apple's guidelines), which dressed the hover cards and the portrait only, so "the other components" are the rest of the page — the
+board, one endpoint, the examples, the tailoring row, by moment, the copy, more information. "Simulation" is a run of a function's body,
+step by step, with the calls it makes opened on demand. "Go wild with options" is many switches, each my pick first and dashed, decided by
+seeing. "Far off the target" says the function views so far (D-133 … D-136) described a function's links and missed what it does.
+Consequence: a function's portrait gains three views after Call chain — Run · Explain · Stats — read from a walk of each function's body:
+the generator reads the app's checkout at the map's commit and turns each function into its steps (if, loop, try, call, a dependency,
+check, catch, raise, return, read, write, save), each with its line. RUN plays the function from the request (a handler) or from its
+first line (the rest; "from the route" a switch): the edge, the body, the checks before the handler, into each call, the raise and the
+handler that catches it, the answer. PLAY OUT: every ending the run reaches is a status pill, ×n when several ways reach it; picking one
+plays it; its ways are numbered chips, the way played told in one line; an ending no step reaches is named, its pill unpressable (the
+server's 500). STEP THROUGH: a debugger's buttons — first, back, step into, step over, step out, play, last — and the keyboard's arrows,
+Home and End; "step n of N"; a seismograph, a tick per step, lower the deeper, each tick a click; the run so far (the step, how deep,
+functions entered, reads, writes, what a commit kept, frames open, the ending). It opens on its last step (animations start finished).
+Six switches: how it is drawn (steps · code · card · lanes), drill-down (inline: a call's steps a box inside its row, opened when the run
+enters it · zoom: one function at a time with its breadcrumbs · flat: every frame open and indented), the steps ahead (dim · show · hide),
+where it opens (the end · the start), from (here · the route, for a function under the handler), the run so far (one line · tiles · the
+ledger of tables · off). EXPLAIN: one plain line; a box of what it does (takes, first, calls, reads, writes, commits, answers or returns),
+what it leaves to others (no table written, no commit, no check of who asks, no test …) and when it ends (each raise and return, the
+status the Run plays it to — a raise its caller turns into a status counts); the default run told as numbered steps (its own steps, or one
+level down); seven questions answered (what it takes, what runs first, what it gives back, what can go wrong, what it changes, who uses
+it, what tests it). STATS: ten numbers — lines, steps, calls, callers, branches, exits, tables, depth, reach, steps run — each ranked
+against every function with a walk (522), in four styles (bars · tiles · rings · a histogram); each ending played, its steps and depth;
+the kinds of its steps. Under the Apple skin the rest of the page dresses too: Apple's grouped ground, light and dark (#f2f2f7 · black);
+section titles as large titles in sentence case, their icon in system blue; every rail and the tailoring tabs as segmented controls, my
+pick still dashed; the board and by moment as inset grouped tables with hairline rows and a translucent header; one endpoint's columns and
+the examples as rounded insets; the picked column outlined in system blue; buttons filled; the copy a filled field; the element forms and
+the universe card in the system font, each column's own look (its chip) untouched. Lab and grp stay as they were; grp stays the default.
+Chosen alone (his to correct, by seeing): every switch's default (steps · inline · dim · the end · here · one line; bars; own steps); a
+run 9 calls deep at most and 90 places to end per function (each check, raise, catch, return it reaches), the rest counted; the 500 named, not played; the histogram's bins; the ending pill and
+the way chip of my pick dashed when pressed too (the house rule, as the hub is); sentence case for the page's titles; the system font for
+the forms' words (Segoe UI on Windows), the code's paths with them.
+Found on the way: the handler of POST /cooking/sessions reaches 13 of its 14 endings by its code; the 14th, the 500, is Starlette's
+ServerErrorMiddleware, which no step raises. The rate limiter's two 429s (sensitive · global) take the same steps and end apart, so a
+way is told apart by its ending too. The 201 has 15 ways. start_session's raise on line 129 maps to no status by itself; the Run plays it
+to the 404 its caller answers.
+Not built: a kind for the two functions with none (D-136); a call row's card names its head by its level.
+Proof: the walks — 522 functions at `05007957`, none without its source or its def, 2278 steps (calls 629 · checks 56 · catches 65 ·
+raises 110 · reads 204 · writes 152 · saves 120 · answers 93 · returns 668 · dependencies 177), the map's call edges placed by the code
+460 of 460. The D-137 block alone 3 · 0: the judge silent on the real read, firing on 16 doctored reads, each naming only its rule. It
+found one fault, fixed: the ending pill of my pick turned solid once pressed; it stays dashed pressed or not. D-133 6 · 0 and D-136 5 · 0
+with the views re-pinned (the portrait offers nine; their judges read their six). Full probe 1153 passed · 0 failed. The page grows
+9.38 → 10.41 MB (the walks). The click path walked by real clicks on a fresh page, no page error: the board's row → the function's tailor
+square → Run → first · step into ×3 · step out · last → the 404 → code · zoom → Explain → Stats → rings → Apple style.

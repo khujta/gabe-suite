@@ -7,7 +7,7 @@
      approximated, said in the frame, for the three it draws none for (gate · hook · in-flight): the same record pattern over the bench's own data. Every value is the bench's
      catalogue (D.ex.cat) or the element's place on this endpoint (r.ex); the field marks wear the column's look, as the lab's portrait wears the blocks'. This file is inlined
      after _ae-card.js inside the page's script, so it draws with the bench's and the card's helpers. ══ */
-  var PTV = { table: ["record", "shape", "wheel", "keys"], schema: ["record"], fn: ["over", "calls", "data", "decides", "record", "tests"], end: ["exit", "way", "answer", "proof"], test: ["case"], gate: ["record"], hook: ["record"], inf: ["record"] };   /* D-106: an ending's Way · Answer · Proof beside the lab's Exit; D-107 each its name as he picks it (PF.names) · D-133: a function's Overview · Calls · Data · Decides beside the lab's Record (_ae-fn.js) · D-134: and its Tests · D-136: Tests the last (his: "this tab should be the last in the portrait instead of record") */
+  var PTV = { table: ["record", "shape", "wheel", "keys"], schema: ["record"], fn: ["over", "calls", "run", "explain", "stats", "data", "decides", "record", "tests"], end: ["exit", "way", "answer", "proof"], test: ["case"], gate: ["record"], hook: ["record"], inf: ["record"] };   /* D-106: an ending's Way · Answer · Proof beside the lab's Exit; D-107 each its name as he picks it (PF.names) · D-133: a function's Overview · Calls · Data · Decides beside the lab's Record (_ae-fn.js) · D-134: and its Tests · D-136: Tests the last (his: "this tab should be the last in the portrait instead of record") · D-137: its Run, Explain and Stats after its Call chain (_ae-run.js · _ae-fnx.js) */
   var PTLABV = { end: ["exit"], fn: ["record"] };   /* the views the lab draws, where a kind has views the lab does not */
   var PTLAB = { table: 1, schema: 1, fn: 1, end: 1, test: 1 };          /* the kinds the lab opens a portrait for — the other three are approximated, and the frame says so */
   var PF = XW.pf, PW = XW.portrait;
@@ -32,6 +32,15 @@
     var o = el("span", "opts exforms ptdgsw"); h.classList.add("ptdghd"); h.replaceChildren(el("span", "ptdgt", h.textContent), o); o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", d.name);
     (PDGONK[D.k] || PDGON).forEach(function (L0) { var b = xAct("opt exo exi", PLICO[L0], "ptSty", { name: d.name, v: PF.ctl.lays[L0].name }, function () { pfPut(D.k, D.v, blk, function (T) { T.lay[d.key] = L0; }); });
       b.setAttribute("role", "radio"); b.setAttribute("data-pdg", L0); b.setAttribute("aria-checked", d.lay === L0 ? "true" : "false"); if (d.lay0 === L0) b.setAttribute("data-pick", "true"); o.appendChild(b); }); }
+  /* ══ D-137 · A VIEW'S OWN SWITCHES — a run's style, its drill-down, its numbers (his: "go wild with options"): each its values, my pick first and dashed, remembered with the
+     view's look (T.sw) and named in his paste; the module that draws the view registers them (PSW) and the views that carry each (PSWV) ══ */
+  var PSW = {}, PSWV = {};
+  function pfSw(k, v, q) { var x = pfLook(k, v).sw[q]; return (PSW[q] || []).indexOf(x) > 0 ? x : (PSW[q] || [])[0]; }
+  function pfSwCopy(k, v) { return (PSWV[k + ":" + v] || []).map(function (q) { return " · " + fill(PF.sw[q].copy, { v: PF.sw[q].opts[pfSw(k, v, q)] }); }).join(""); }
+  function pfSwBar(h, k, v, q, S0, ico) { if (!h) return null; var o = el("span", "opts exforms ptdgsw pfsw"), on = pfSw(k, v, q), Y = PF.sw[q]; o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", Y.name); o.setAttribute("data-sw", q);
+    PSW[q].forEach(function (g, i) { var x = xAct("opt exo exi", ico[g], "ptSw", { name: Y.name, v: Y.opts[g] }, function () { pfPut(k, v, S0 && S0.t, function (T) { if (i === 0) delete T.sw[q]; else T.sw[q] = g; }); });
+      x.setAttribute("role", "radio"); x.setAttribute("data-swv", g); x.setAttribute("aria-checked", g === on ? "true" : "false"); if (i === 0) x.setAttribute("data-pick", "true"); o.appendChild(x); });
+    h.appendChild(o); return o; }
   function pfVName(k, v) { return pfLook(k, v).name || PF.v[v].name; }   /* D-107: the view's name as he picked it, else my pick */
   function pfSubject(k, c) { return k === "test" ? c.cid : c.n; }
   /* D-131: the element's own glyph — the one its record's first line drew before the head took it */
@@ -440,7 +449,7 @@
     var A = function (x) { return Array.isArray(x) ? x.filter(function (q) { return typeof q === "string"; }) : []; },
       O = function (x, f) { var o = {}; if (x && typeof x === "object" && !Array.isArray(x)) Object.keys(x).forEach(function (q) { var y = f(x[q]); if (y != null) o[q] = y; }); return o; },
       In = function (L) { return function (x) { return L.indexOf(x) >= 0 ? x : null; }; };
-    return { order: A(T.order), off: A(T.off), rows: O(T.rows, A), roff: O(T.roff, A), form: O(T.form, In(PFORMS)), lay: O(T.lay, In(PLAYS)), hov: O(T.hov, function (x) { return x === 0 ? 0 : null; }), wg: PWG.indexOf(T.wg) > 0 ? T.wg : null, op: POP.indexOf(T.op) > 0 ? T.op : null, cp: PCP.indexOf(T.cp) > 0 ? T.cp : null, nest: T.nest === 0 || T.nest === "indent" ? T.nest : null, name: ((PF.names || {})[v] || []).indexOf(T.name) > 0 ? T.name : null }; }
+    return { order: A(T.order), off: A(T.off), rows: O(T.rows, A), roff: O(T.roff, A), form: O(T.form, In(PFORMS)), lay: O(T.lay, In(PLAYS)), hov: O(T.hov, function (x) { return x === 0 ? 0 : null; }), wg: PWG.indexOf(T.wg) > 0 ? T.wg : null, op: POP.indexOf(T.op) > 0 ? T.op : null, cp: PCP.indexOf(T.cp) > 0 ? T.cp : null, nest: T.nest === 0 || T.nest === "indent" ? T.nest : null, sw: O(T.sw, function (x) { return x; }), name: ((PF.names || {})[v] || []).indexOf(T.name) > 0 ? T.name : null }; }
   /* the remembered order over what this element has: a section or a row he has not placed keeps its place after the one it followed */
   function pfMerge(nat, saved) { var out = saved.filter(function (q, i) { return nat.indexOf(q) >= 0 && saved.indexOf(q) === i; });
     nat.forEach(function (q, i) { if (out.indexOf(q) >= 0) return; var j = i - 1; while (j >= 0 && out.indexOf(nat[j]) < 0) j--; out.splice(j < 0 ? 0 : out.indexOf(nat[j]) + 1, 0, q); }); return out; }
@@ -489,6 +498,7 @@
       + (function () { var h = []; D.secs.forEach(function (d) { if (d.hov === false) h.push(d.name); d.rows.forEach(function (x) { if (x.hov === false) h.push(x.name); }); }); return h.length ? " · " + C.hov + " " + h.join(", ") : ""; })()
       + (function () { var d = D.secs.filter(function (x) { return x.node && x.node.hasAttribute("data-cp"); })[0]; return d ? " · " + C.cp.opts[d.node.getAttribute("data-cp")].copy : ""; })()   /* D-134 */
       + (k === "fn" && v === "calls" ? " · " + fill(PF.fn.nestc, { v: PF.fn.nest[fnNestM()] }) : "")   /* D-136: how the functions it calls sit, so his paste says which */
+      + pfSwCopy(k, v)   /* D-137: each of the view's own switches */
       + " (" + (mine ? W.copy.his : W.copy.pick) + ")"; }
   function pfCtl(k, blk, f) { var C = PF.ctl, box = el("div", "expctl"), D = f && f._pt, v = D ? D.v : null; box.setAttribute("data-k", k); box.appendChild(el("h4", "exsh", C.title));
     var NM = v && (PF.names || {})[v];   /* D-107: the view's name, his to pick — my pick first */
@@ -680,6 +690,6 @@
       Object.keys(n).forEach(function (q) { if (n[q]) F.ident.push(cdLine("rel", q === "calls" ? xSvg("function", 14, "currentColor") : fnIco(FNREL[q], 14), dgN(H.rel[q], n[q]))); }); }
     else if (rs.length) F.ident.push(cdLine("rows", "layers", dgN(H.rows, rs.length)));
     return F; };
-  var PFV = { table: { record: pfTblRecord, shape: pfTblShape, wheel: pfTblWheel, keys: pfTblKeys }, schema: { record: pfSchRecord }, fn: { over: fnOver, calls: fnCalls, data: fnData, decides: fnDecides, tests: fnProof, record: pfFnRecord },
+  var PFV = { table: { record: pfTblRecord, shape: pfTblShape, wheel: pfTblWheel, keys: pfTblKeys }, schema: { record: pfSchRecord }, fn: { over: fnOver, calls: fnCalls, run: rnView, explain: fxView, stats: fsView, data: fnData, decides: fnDecides, tests: fnProof, record: pfFnRecord },
     end: { exit: pfExit, way: pfEndWay, answer: pfEndAnswer, proof: pfEndProof }, test: { "case": pfCase }, gate: { record: pfGate }, hook: { record: pfHook }, inf: { record: pfInf } };
   window.__allepPort = { frame: pfFrame, ctl: pfCtl, views: PTV, lab: PTLAB, look: pfLook };
