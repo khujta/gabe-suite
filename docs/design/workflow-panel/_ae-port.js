@@ -449,7 +449,7 @@
     var A = function (x) { return Array.isArray(x) ? x.filter(function (q) { return typeof q === "string"; }) : []; },
       O = function (x, f) { var o = {}; if (x && typeof x === "object" && !Array.isArray(x)) Object.keys(x).forEach(function (q) { var y = f(x[q]); if (y != null) o[q] = y; }); return o; },
       In = function (L) { return function (x) { return L.indexOf(x) >= 0 ? x : null; }; };
-    return { order: A(T.order), off: A(T.off), rows: O(T.rows, A), roff: O(T.roff, A), form: O(T.form, In(PFORMS)), lay: O(T.lay, In(PLAYS)), hov: O(T.hov, function (x) { return x === 0 ? 0 : null; }), wg: PWG.indexOf(T.wg) > 0 ? T.wg : null, op: POP.indexOf(T.op) > 0 ? T.op : null, cp: PCP.indexOf(T.cp) > 0 ? T.cp : null, nest: T.nest === 0 || T.nest === "indent" ? T.nest : null, sw: O(T.sw, function (x) { return x; }), name: ((PF.names || {})[v] || []).indexOf(T.name) > 0 ? T.name : null }; }
+    return { order: A(T.order), off: A(T.off), rows: O(T.rows, A), roff: O(T.roff, A), form: O(T.form, In(PFORMS)), lay: O(T.lay, In(PLAYS)), hov: O(T.hov, function (x) { return x === 0 ? 0 : null; }), wg: PWG.indexOf(T.wg) > 0 ? T.wg : null, op: POP.indexOf(T.op) > 0 ? T.op : null, cp: PCP.indexOf(T.cp) > 0 ? T.cp : null, sw: O(T.sw, function (x) { return x; }), name: ((PF.names || {})[v] || []).indexOf(T.name) > 0 ? T.name : null }; }
   /* the remembered order over what this element has: a section or a row he has not placed keeps its place after the one it followed */
   function pfMerge(nat, saved) { var out = saved.filter(function (q, i) { return nat.indexOf(q) >= 0 && saved.indexOf(q) === i; });
     nat.forEach(function (q, i) { if (out.indexOf(q) >= 0) return; var j = i - 1; while (j >= 0 && out.indexOf(nat[j]) < 0) j--; out.splice(j < 0 ? 0 : out.indexOf(nat[j]) + 1, 0, q); }); return out; }
@@ -497,7 +497,6 @@
       + " · " + C.tray + " " + (off.map(function (d) { return d.name; }).join(", ") || "—")
       + (function () { var h = []; D.secs.forEach(function (d) { if (d.hov === false) h.push(d.name); d.rows.forEach(function (x) { if (x.hov === false) h.push(x.name); }); }); return h.length ? " · " + C.hov + " " + h.join(", ") : ""; })()
       + (function () { var d = D.secs.filter(function (x) { return x.node && x.node.hasAttribute("data-cp"); })[0]; return d ? " · " + C.cp.opts[d.node.getAttribute("data-cp")].copy : ""; })()   /* D-134 */
-      + (k === "fn" && v === "calls" ? " · " + fill(PF.fn.nestc, { v: PF.fn.nest[fnNestM()] }) : "")   /* D-136: how the functions it calls sit, so his paste says which */
       + pfSwCopy(k, v)   /* D-137: each of the view's own switches */
       + " (" + (mine ? W.copy.his : W.copy.pick) + ")"; }
   function pfCtl(k, blk, f) { var C = PF.ctl, box = el("div", "expctl"), D = f && f._pt, v = D ? D.v : null; box.setAttribute("data-k", k); box.appendChild(el("h4", "exsh", C.title));

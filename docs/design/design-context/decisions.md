@@ -2585,3 +2585,33 @@ found one fault, fixed: the ending pill of my pick turned solid once pressed; it
 with the views re-pinned (the portrait offers nine; their judges read their six). Full probe 1153 passed · 0 failed. The page grows
 9.38 → 10.41 MB (the walks). The click path walked by real clicks on a fresh page, no page error: the board's row → the function's tailor
 square → Run → first · step into ×3 · step out · last → the 404 → code · zoom → Explain → Stats → rings → Apple style.
+
+## D-138 — Data's functions one pill each, the Call chain's box the one way; what Run, Explain and Stats cost, weighed
+Date: 2026-10-18 · Input: his message, dictated: "In Data we have to work a little bit more because, for the functions, the type of
+function that we are putting is too prominent. In Data, for the functions, we will just use the little square with the function icon
+inside … at the beginning of the function name and enclose everything together in one pill or one little container with the color of the
+kind of function that it is." · "in the function section I only want the first option that we have for the three different layouts …
+Draw the function it calls in a box inside the function. We will use the first one, and that will be the default. No possibility of
+changing to the other layouts." · "I want to understand the level of effort that is needed to produce the Run tab, the Explain tab, and
+the Stats tab in terms of the data that we are showing there. My guess is that a lot of information there was not already available and
+extracted by our code map scripts. I want to know how much the distance and the difference are, what is worth keeping that will really
+clarify things, and, in contrast, what the effort that it takes to generate".
+Read as: "the function section" is Call chain, the switch of three on its title line. "Too prominent" is D-136's role chip beside each
+function a table is reached through. The effort question asks for an analysis, not a build.
+Consequence: DATA — each function a table is reached through is one pill: the function glyph first, its name, the pill tinted the colour
+its kind is drawn in, no role chip; the kind stays on the pill (data-role) and in its card. CALL CHAIN — the functions it calls sit in a
+box inside the function, the one way: the title line's switch is gone, and with it the copy line's "the functions it calls …" clause
+(D-136); a look saved with indent or list draws the box. THE ANALYSIS — published narrated as "Weighing the Walk"
+(claude.ai/artifact/AGpACUyYkoKuYjPtWkNcB3, v3: 13 sections, 10:13 of voice): the 28 fields Run, Explain and Stats show, sorted by where
+each comes from — 2 proven map facts today, 15 read off the code by the walk, 7 played in the browser, 4 combined by the page; nine
+priced next stops, A to I, with the fields each gains and what it adds to the base map build (measured on gustify: the base 56.9 s · 600 MB;
+the eight forms arms on, 85.4 s · 776 MB, forms 323 KB → 5.58 MB); every file the suite generates, and who keeps each one right, three
+kept by nothing. His ruling on it is D-139.
+Found on the way: the Data tab reads the example station's levels copy, made by another run than the lab's frozen archmap. The two
+disagree on one function: post_start_session's read of the dietary profile table on line 138. So the Data tab says it touches no table
+in its own body, where the code, the walk and the map's record all place the read — 1 of 1,351 pills wrong. A fresh build agrees on all
+374 functions. Nothing guards the frozen feed (two files made once by hand, outside git and the doctor, 44 commits behind), and 80 portraits
+have no map record, so they show bare.
+Proof: the D-136 block 5 · 0 with its pins changed (the box the one way, no switch on the title line; each via pill tinted its kind's colour,
+glyph first); the judge fires on doctored copies — a pill without its kind's tint, a switch back on the title line. The page is current (--check). The full probe was
+queued behind two other sessions' browser jobs and cancelled; it runs once with D-139's round, over both.

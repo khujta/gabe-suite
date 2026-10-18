@@ -37,7 +37,7 @@
 #sec-ex .expf .fnrel.fnrelb { padding: 2px 3px; }
 #sec-ex .expf .fnrel svg { flex: none; }
 #sec-ex .expf .rcrow > .v > .fnrel { margin-left: 8px; }   /* the level's, after its words */
-/* the function between: who calls it above, one arrow from that whole block into it, the functions it calls inside its frame (D-136) — in a box of their own, or indented under it;
+/* the function between: who calls it above, one arrow from that whole block into it, the functions it calls inside its frame (D-136) — in a box of their own, fixed (D-138);
    the function's own row keeps D-134's one column with who calls it (2px frame + 11px = a section's 3px stripe + 10px), its calls a column of their own */
 #sec-ex .expf .ptbody[data-nest] > .exptsec[data-ps="self"] { --fn-f: var(--fn-c, var(--accent)); position: relative; margin-top: 30px; padding: 7px 10px 9px 11px; border: 2px solid var(--fn-f); border-radius: 8px;
   background: color-mix(in srgb, var(--fn-f) 8%, var(--card)); }
@@ -47,6 +47,6 @@
 #sec-ex .expf .ptbody[data-nest] > .exptsec[data-ps="self"] > .rcrow .fnnm { font-weight: 700; }
 #sec-ex .expf .ptbody[data-nest="box"] > .exptsec[data-ps="self"] > .exptsec[data-ps="calls"] { margin: 8px 0 0; padding: 3px 10px 6px 10px; border: 1px solid color-mix(in srgb, var(--fn-out) 50%, transparent);
   border-left: 3px solid var(--fn-out); border-radius: 6px; background: var(--card); }   /* a second container, its title inside, the stripe its left edge */
-#sec-ex .expf .ptbody[data-nest="indent"] > .exptsec[data-ps="self"] > .exptsec[data-ps="calls"] { margin: 6px 0 0 22px; padding: 0 0 2px 10px; border: 0; border-left: 3px solid var(--fn-out); border-radius: 0; background: none; }   /* under the function's glyph, the stripe its guide */
-#sec-ex .expf .fnvia { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px 12px; }
-#sec-ex .expf .fnvia > .fnvn { display: inline-flex; align-items: center; gap: 5px; }   /* D-136: a function its calls reach a table through, its kind beside it; the chips part them, no dot */
+#sec-ex .expf .fnvia { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+#sec-ex .expf .fnvia > .fnvn { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 4px; border: 1px solid color-mix(in srgb, var(--fnk) 50%, transparent); border-radius: 999px;
+  background: color-mix(in srgb, var(--fnk) 13%, transparent); color: var(--ink); line-height: 1.35; }   /* D-138: a function its calls reach a table through — one pill, the glyph first, tinted its kind's colour */

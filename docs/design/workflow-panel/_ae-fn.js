@@ -95,8 +95,6 @@
   var FNSI = { "in": '<path d="M12 2v11"/><path d="m7.5 8.5 4.5 4.5 4.5-4.5"/><rect x="3.5" y="16" width="17" height="5.5" rx="1.5"/>', out: '<rect x="3.5" y="2.5" width="17" height="5.5" rx="1.5"/><path d="M12 8v11"/><path d="m7.5 14.5 4.5 4.5 4.5-4.5"/>',
     own: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="12" cy="12" r="3.5"/>', via: '<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M9 9l11.5 11.5"/><path d="M20.5 13v7.5H13"/>', raise: '<path d="M12 3 2.5 20.5h19z"/><path d="M12 10v4.5"/><path d="M12 17.5v.01"/>' };
   var FNSK = { callers: "in", calls: "out", tables: "own", below: "via", own: "own", through: "via", raises: "raise" };
-  var FNNSI = { box: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.5h17"/><rect x="8" y="12.5" width="9" height="5" rx="1"/>', indent: '<path d="M3.5 5h17"/><path d="M6.5 8v9.5"/><path d="M6.5 12H10M6.5 17.5H10"/><path d="M13 12h7.5M13 17.5h7.5"/>',
-    list: '<rect x="3.5" y="3.5" width="17" height="6.5" rx="1.5"/><rect x="3.5" y="14" width="17" height="6.5" rx="1.5"/>' }, FNNEST = Object.keys(FNNSI);
   function fnIco(d, z) { var i = xIco(d, z); [["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"]].forEach(function (a) { i.setAttribute(a[0], a[1]); }); return i; }   /* drawn in strokes, as the page's own icons */
   function fnRelTag(rel, bare) { if (!FNREL[rel]) return null; var t = el("i", "fnrel"); t.setAttribute("data-rel", rel); t.appendChild(fnIco(FNREL[rel], 12));
     if (bare) { t.classList.add("fnrelb"); t.setAttribute("aria-label", PF.fn.relW[rel]); } else t.appendChild(el("span", null, PF.fn.rel[rel])); return t; }
@@ -104,12 +102,8 @@
     if (h) { var i = el("span", "fnsi"); i.appendChild(fnIco(FNSI[q], 14)); h.insertBefore(i, h.firstChild); h.setAttribute("data-tip", "ptsec"); } return s; }
   function fnSelf(b, c, it, cp) { var o = it.o, s = pfSec(b, "self", PF.fn.self, null, true);
     pfVoc(pfRow(s, "self", fnGlyph(c, 16), fnV(cp, xWrap(el("span"), c.n || PF.none), c.role ? pfChip(c.role, fnCol(c)) : null, fnRelTag(o.rel)), o.lv != null ? fill(PF.fn.lvl, { n: o.lv }) : PF.none), "rel", o.rel); return fnSecCp(s, cp); }
-  /* the title line's switch: the functions it calls in a box inside the function (my pick, dashed), indented under it, or as a list under who calls it (D-133's) */
-  function fnNestM() { var n = pfLook("fn", "calls").nest; return n === 0 ? "list" : n === "indent" ? "indent" : "box"; }
+  /* the functions it calls in a box inside the function, fixed (D-138, his: "We will use the first one, and that will be the default. No possibility of changing to the other layouts") */
   function fnNestIn(b) { var me = b.querySelector(':scope > .exptsec[data-ps="self"]'), cs = b.querySelector(':scope > .exptsec[data-ps="calls"]'); if (me && cs) me.appendChild(cs); }   /* once tailored: LAYOUT orders and hides the three as it does any */
-  function fnNestSw(b, S0, on) { var h = b.querySelector(":scope > .ptvt"), o = el("span", "opts exforms ptdgsw fnnsw"); if (!h) return; o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", PF.sec.calls);
-    FNNEST.forEach(function (g) { var x = xAct("opt exo exi", FNNSI[g], "fnNest", { v: PF.fn.nest[g] }, function () { pfPut("fn", "calls", S0 && S0.t, function (T) { if (g === FNNEST[0]) delete T.nest; else T.nest = g === "list" ? 0 : g; }); });
-      x.setAttribute("role", "radio"); x.setAttribute("data-fnnest", g); x.setAttribute("aria-checked", g === on ? "true" : "false"); if (g === FNNEST[0]) x.setAttribute("data-pick", "true"); o.appendChild(x); }); h.appendChild(o); }
 
   /* ── OVERVIEW: the diagram alone (D-135, his: "Let's separate the record and the overview … leave in the overview only the diagram. The record is good as a section by itself") ── */
   function fnOver(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "over"); fnDiagram(b, c, it, S0, L); }
@@ -128,12 +122,12 @@
     [].forEach.call(b.querySelectorAll(':scope > .exptsec:is([data-ps="sum"], [data-ps="tests"])'), function (s) { s.setAttribute("data-lay0", "cells");   /* D-136, his: both in cells, each row icon · label, value under (test files not drawn: PTDEF) */
       [].forEach.call(s.querySelectorAll(":scope > .rcrow"), function (r) { r.setAttribute("data-pf0", "under"); }); }); }
   /* ── CALLS: who calls it — the route, for the endpoint's own function; else the chain from it down; else the one the handler's chain names — then what it calls ── */
-  function fnCalls(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "calls"); b.style.setProperty("--fn-c", fnCol(c)); var o = it.o, Y = PF.fn, ch = fnChain(it), cs = o.calls || [], cp = fnCp("calls"), nm = fnNestM(), nest = nm !== "list";
-    fnNestSw(b, S0, nm); if (nest) { b.setAttribute("data-nest", nm); b._post = function () { fnNestIn(b); }; }   /* D-135 · D-136 */
+  function fnCalls(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "calls"); b.style.setProperty("--fn-c", fnCol(c)); var o = it.o, Y = PF.fn, ch = fnChain(it), cs = o.calls || [], cp = fnCp("calls");
+    b.setAttribute("data-nest", "box"); b._post = function () { fnNestIn(b); };   /* D-135 · D-136 · D-138 */
     var s1 = fnSecHd(fnSecCp(pfSec(b, "callers", Y.callers, ch.length || null), cp), "callers");
     if (o.h) fnRoute(s1, it); ch.forEach(function (e) { fnCaller(s1, e, cp); }); if (!o.h && !ch.length && o.by) fnByRow(s1, o);
     if (!s1.querySelector(".rcrow")) fnHint(s1, Y.noIn);
-    if (nest) fnSelf(b, c, it, cp);
+    fnSelf(b, c, it, cp);
     var s2 = fnSecHd(fnSecCp(pfSec(b, "calls", PF.sec.calls, cs.length || null), cp), "calls");
     cs.forEach(function (q) { var K = xT(q[0]), cc = fnCat(K), e = fnItem(it, K, o.lv == null ? null : o.lv + 1), lv = e && e[2].lv != null ? fill(Y.lvl, { n: e[2].lv }) : PF.none;   /* D-134: each its level, as who calls it; off the walk, none */
       var r = pfVoc(pfRow(s2, "call", fnGlyph(cc), fnV(cp, xWrap(el("span"), xFnName(K) || PF.none), cc.role ? pfChip(cc.role, fnCol(cc)) : null, [fnRelTag(q[2])].concat(fnPills(fnCallSt(it, q)))), lv), "rel", q[2]); if (r) r.setAttribute("data-call", xFnName(K) || ""); });
@@ -148,9 +142,11 @@
     var B = fnBelowOps(it), s2 = fnSecHd(fnSecCp(pfSec(b, "below", Y.below, B.length || null), cp), "below");
     B.forEach(function (x) { pfVoc(pfRow(s2, "below", fnTblIco(x.t), fnV(cp, xWrap(el("span"), x.t), pfChip(x.rw.toUpperCase(), EX.col.rw[x.rw])).concat(x.via.length ? fnL2(fnVia(x.via)) : []), PF.chan[x.rw]), "chan", x.rw); });   /* D-134: the table as the tables it touches draw one, the calls that reach it a line of their own */
     if (!B.length) fnHint(s2, (o.calls || []).length ? Y.noBelow : Y.noCalls); }
-  /* D-136, his: "when the tables are through its calls, we access them via some other functions … we need to say what kind of function it is" — each its name and its role's chip */
+  /* D-136, his: "we need to say what kind of function it is" · D-138, his: "just use the little square with the function icon inside … at the beginning of the function name and
+     enclose everything together in one pill … with the color of the kind of function" — the kind its colour alone, no chip */
   function fnVia(ks) { var s = el("span", "fnvia"), w = PF.fn.via.split("{v}"); if (w[0]) s.appendChild(document.createTextNode(w[0]));
-    ks.forEach(function (K) { var cc = fnCat(K), g = el("span", "fnvn"); g.appendChild(xWrap(el("span"), cc.n || PF.none)); if (cc.role) g.appendChild(pfChip(cc.role, fnCol(cc))); s.appendChild(g); });
+    ks.forEach(function (K) { var cc = fnCat(K), g = el("span", "fnvn"); g.style.setProperty("--fnk", fnCol(cc)); if (cc.role) g.setAttribute("data-role", cc.role);
+      g.appendChild(fnGlyph(cc, 13)); g.appendChild(xWrap(el("span", "fnvnm"), cc.n || PF.none)); s.appendChild(g); });
     if (w[1]) s.appendChild(document.createTextNode(w[1])); return s; }
   /* ── DECIDES: its own checks (the status, the words the caller reads, the condition as written), the calls that can end the request and with what, the errors it raises and what each becomes here ── */
   function fnDecides(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "decides"); b.style.setProperty("--fn-c", fnCol(c)); var o = it.o, Y = PF.fn, ck = o.chk || [], rz = c.raises || [], cp = fnCp("decides");

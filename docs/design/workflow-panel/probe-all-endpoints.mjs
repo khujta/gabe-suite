@@ -5213,7 +5213,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
        reaches by Depends or by a binding wears that tag — in who calls it, on the function itself, in what it calls, in the diagram and in Record — and no other does (the truth
        rebuilt here from the walk's data, apart from the page); each section's title its icon and a card (one plain line, a line per kind of link), each section its stripe (who calls
        it, what it calls; solid what its own body does, dashed what its calls reach); Calls opens with the function between the two, the functions it calls inside its frame (CHANGED D-136, his: "inside a second container inside the one
-       for the Start Session, or formatted in an indented way … with the titles"): a box of their own (my pick, dashed), indented, or a list — no line above the function, no dotted one;
+       for the Start Session, or formatted in an indented way … with the titles"): a box of their own — fixed, no switch (CHANGED D-138, his: "No possibility of changing to the other layouts") — no line above the function, no dotted one;
        the Overview holds the diagram alone ══ */
     { const EP = 'POST /cooking/sessions', F = '#exact .expf ', WANT = { caller: 'post_start_session', dep: 'get_auth_context', deep: 'FirebaseTokenVerifier.verify', accessor: 'start_session' },
         SK = { callers: 'in', calls: 'out', tables: 'own', below: 'via', own: 'own', through: 'via', raises: 'raise' }, VS = { calls: ['callers', 'calls'], data: ['tables', 'below'], decides: ['own', 'through', 'raises'] },
@@ -5250,12 +5250,9 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
         await view('over'); R.over = await rd(); await view('calls'); R.calls = await rd(); R.cards.calls = await cards();
         if (role === 'deep') { await p.hover(F + '.exptsec[data-ps="callers"] > .ptsec', { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(500);   /* a real hover: the card the tip shows */
           R.hov = await p.evaluate(() => { const c = document.querySelector('#tip .cdc'); return c && { ck: c.getAttribute('data-card'), text: c.textContent.replace(/\s+/g, ' ').trim() }; }); await p.mouse.move(5, 5); await p.waitForTimeout(150); }
-        await p.click(F + '.fnnsw [data-fnnest="indent"]'); await p.waitForTimeout(300); await p.mouse.move(5, 5); R.indent = await rd();   /* CHANGED D-136: his second way */
-        await p.click(F + '.fnnsw [data-fnnest="list"]'); await p.waitForTimeout(300); await p.mouse.move(5, 5); R.list = await rd();
-        await p.click(F + '.fnnsw [data-fnnest="box"]'); await p.waitForTimeout(300); R.back = (await rd()).nm === 'box';
         await view('data'); R.data = await rd(); R.cards.data = await cards(); await view('decides'); R.decides = await rd(); R.cards.decides = await cards(); await view('record'); R.record = await rd(); return R; };
       /* the judge: what a function's views must say of its links, its titles, its stripes, the function between */
-      const judge = (role, t, R) => { const bad = [], sec = (W, q) => W.secs.find((s) => s.ps === q), rows = (W, q) => (sec(W, q) || { rows: [] }).rows, c = R.calls, L = R.list, J = (x) => JSON.stringify(x);
+      const judge = (role, t, R) => { const bad = [], sec = (W, q) => W.secs.find((s) => s.ps === q), rows = (W, q) => (sec(W, q) || { rows: [] }).rows, c = R.calls, J = (x) => JSON.stringify(x);
         const up = rows(c, 'callers').filter((r) => r.k === 'caller'), dn = rows(c, 'calls'), me = rows(c, 'self');
         if (J(up.map((r) => r.rel)) !== J(t.up) || J(dn.map((r) => r.rel)) !== J(t.calls.map((x) => x[1])) || (me[0] || {}).rel !== t.self || [...up, ...dn, ...me].some((r) => (r.rel ? r.word !== PF.fn.rel[r.rel] || r.voc !== 'rel|' + r.rel : r.word != null || r.voc != null))
           || R.record.lvl !== t.self || J(R.record.rec) !== J(t.calls.map((x) => x[1]))) bad.push('tags');
@@ -5263,18 +5260,15 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
         if (J(R.over.secs.map((s) => s.ps)) !== '["diagram"]') bad.push('over');
         const want = (W, q) => ({ in: [W.C.in, 'solid'], out: [W.C.out, 'solid'], via: [W.C.out, 'dashed'], own: [W.C.fn, 'solid'], raise: [W.C.fn, 'solid'] })[q], striped = (W, s) => { const w = want(W, s.sk); return s.bs === w[1] && s.bc === w[0] && s.bw >= 3; };
         Object.entries(VS).forEach(([v, qs]) => qs.forEach((q) => { const s = sec(R[v], q); if (!s || s.sk !== SK[q] || s.tip !== 'ptsec' || !s.ico) bad.push('titles'); else if (!striped(R[v], s)) bad.push('stripes'); }));   /* CHANGED D-136: what it calls keeps its stripe inside the function too */
-        if (['callers', 'calls'].some((q) => !sec(L, q) || !striped(L, sec(L, q)))) bad.push('stripes');
-        /* CHANGED D-136 · the function's frame holds what it calls: a box of its own (the default, my pick), indented under the function's name, or a list below who calls it;
+        /* CHANGED D-136 · D-138 · the function's frame holds what it calls: a box of its own, the one way, no switch on the title line;
            never a line above the function's row, never a dotted one; who calls it and the function one column (D-134), the calls a column of their own, further in */
-        const SW = (on) => ['box', 'indent', 'list'].map((q, i) => [q, q === on, i ? null : 'dashed']), xs = (q) => q.rows.map((r) => r.x).filter((x) => x != null), one = (a) => a.length && Math.max(...a) - Math.min(...a) <= 1;
+        const xs = (q) => q.rows.map((r) => r.x).filter((x) => x != null), one = (a) => a.length && Math.max(...a) - Math.min(...a) <= 1;
         const framed = (W, nm) => { const sf = sec(W, 'self'), ca = sec(W, 'callers'), cl = sec(W, 'calls'); if (!sf || !ca || !cl) return false; const inner = cl.box.t >= sf.box.t && cl.box.b <= sf.box.b + 0.5 && cl.box.r <= sf.box.r + 0.5;
-          return W.nest && W.nm === nm && J(W.secs.map((q) => q.ps)) === '["callers","self","calls"]' && cl.in === 'self' && J(W.sw) === J(SW(nm)) && sf.rows.length === 1 && sf.rows[0].nm === t.n && sf.rows[0].btw === 0
+          return W.nest && W.nm === nm && J(W.secs.map((q) => q.ps)) === '["callers","self","calls"]' && cl.in === 'self' && J(W.sw) === '[]' && sf.rows.length === 1 && sf.rows[0].nm === t.n && sf.rows[0].btw === 0
             && sf.box.t > ca.box.b + 10 && inner && sf.bb >= 1.5 && sf.frame === W.C.fn && !W.secs.some((q) => q.bts === 'dotted') && !!W.arrow && W.arrow.col === W.C.in && W.arrow.h > 8
             && one([...xs(ca), ...xs(sf)]) && one(xs(cl)) && Math.min(...xs(cl)) > sf.rows[0].x + 8
-            && (nm === 'box' ? cl.box.l > sf.box.l + 4 && cl.bts === 'solid' && cl.bt > 0 && cl.bt <= 1.5 : cl.box.l >= sf.box.l + 20 && cl.bt === 0); };
+            && cl.box.l > sf.box.l + 4 && cl.bts === 'solid' && cl.bt > 0 && cl.bt <= 1.5; };
         if (!framed(c, 'box')) bad.push('nest');
-        if (!R.indent || !framed(R.indent, 'indent')) bad.push('indent');
-        if (L.nest || J(L.secs.map((q) => q.ps)) !== '["callers","calls"]' || J(L.sw) !== J(SW('list')) || !R.back) bad.push('list');
         Object.entries(VS).forEach(([v, qs]) => { if (R.cards[v].length !== qs.length) bad.push('cards'); R.cards[v].forEach((x) => { const s = sec(R[v], x.ps), n = { calls: 0, depends: 0, binds: 0 }; s.rows.forEach((r) => { if (r.k !== 'route' && !r.l0) n[r.rel || 'calls']++; });
           const wr = /^(callers|calls)$/.test(x.ps) ? Object.keys(n).filter((q) => n[q]).map((q) => dgN(PF.sh.rel[q], n[q])) : [], wn = /^(callers|calls)$/.test(x.ps) || !s.rows.length ? [] : [dgN(PF.sh.rows, s.rows.length)];
           if (x.ck !== 'ptsec' || x.is !== 0 || !x.glyph || x.name !== s.pn || J(x.plain) !== J([PF.sh.fn[x.ps]]) || J(x.rel) !== J(wr) || J(x.rows) !== J(wn)) bad.push('cards'); }); });
@@ -5285,14 +5279,13 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       const J = Object.fromEntries(Object.keys(RD).map((r) => [r, judge(r, T[r], RD[r])])), A = T.accessor;
       ok(Object.keys(WANT).every((r) => T[r]) && Object.values(J).every((b) => !b.length) && T.caller.calls[0][1] === 'depends' && T.dep.self === 'depends' && T.deep.self === 'binds' && T.deep.up.includes('depends') && ![...A.up, A.self, ...A.calls.map((x) => x[1])].some(Boolean),
         'D-135 · on ' + EP + ' each link the walk records as FastAPI\'s Depends or a binding wears its tag (' + PF.fn.rel.depends + ' · ' + PF.fn.rel.binds + ') in who calls it, on the function, in what it calls, in the diagram and in Record, and no other link does — the truth, apart from the page: '
-          + Object.entries(T).map(([r, t]) => t && (t.n + ' ' + [t.up.map((x) => x || '·').join('') || 'route', t.self || '·', t.calls.map((x) => x[1] || '·').join('')].join('/'))).filter(Boolean).join(' · ') + '; every title its icon and its card, every section its stripe; Calls opens with the function between who calls it and what it calls, the functions it calls in a box inside it (CHANGED D-136), no line above it, none dotted, its calls a column further in; a click indents them, another lays them as a list, and back; the Overview the diagram alone', J);
+          + Object.entries(T).map(([r, t]) => t && (t.n + ' ' + [t.up.map((x) => x || '·').join('') || 'route', t.self || '·', t.calls.map((x) => x[1] || '·').join('')].join('/'))).filter(Boolean).join(' · ') + '; every title its icon and its card, every section its stripe; Calls opens with the function between who calls it and what it calls, the functions it calls in a box inside it (CHANGED D-136), the one way, no switch (CHANGED D-138), no line above it, none dotted, its calls a column further in; the Overview the diagram alone', J);
       /* the judge can fail: each rule broken on a copy of a real read fires it, and only it */
       const cp = (o) => JSON.parse(JSON.stringify(o)), S_ = (W, q) => W.secs.find((s) => s.ps === q), BRK = [['tags', 'deep', (R) => { S_(R.calls, 'self').rows[0].rel = null; }], ['tags', 'caller', (R) => { R.record.rec[0] = null; }],
         ['diagram', 'deep', (R) => { R.over.dg.fn = [null]; }], ['over', 'accessor', (R) => { R.over.secs.push({ ps: 'about' }); }], ['titles', 'accessor', (R) => { S_(R.data, 'below').tip = null; }],
-        ['stripes', 'accessor', (R) => { S_(R.data, 'below').bs = 'solid'; }], ['stripes', 'dep', (R) => { S_(R.list, 'callers').bc = R.list.C.out; }], ['nest', 'deep', (R) => { R.calls.sw[0][2] = null; }],
+        ['stripes', 'accessor', (R) => { S_(R.data, 'below').bs = 'solid'; }], ['stripes', 'dep', (R) => { S_(R.calls, 'callers').bc = R.calls.C.out; }], ['nest', 'deep', (R) => { R.calls.sw = [['box', true, 'dashed']]; }],
         ['nest', 'caller', (R) => { S_(R.calls, 'calls').box.b += 40; }], ['nest', 'dep', (R) => { R.calls.arrow = null; }], ['nest', 'deep', (R) => { S_(R.calls, 'self').rows[0].x += 14; }],
         ['nest', 'accessor', (R) => { S_(R.calls, 'self').rows[0].btw = 1; }], ['nest', 'caller', (R) => { S_(R.calls, 'calls').bts = 'dotted'; }], ['nest', 'dep', (R) => { S_(R.calls, 'calls').in = ''; }],   /* CHANGED D-136: his line above the function, a dotted one, the calls outside it */
-        ['indent', 'deep', (R) => { S_(R.indent, 'calls').box.l = S_(R.indent, 'self').box.l + 4; }], ['indent', 'accessor', (R) => { R.indent.sw[1][1] = false; }], ['list', 'accessor', (R) => { R.back = false; }],
         ['cards', 'deep', (R) => { R.cards.calls.find((x) => x.ps === 'callers').rel.pop(); }], ['cards', 'caller', (R) => { R.cards.decides[0].plain = []; }], ['hover', 'deep', (R) => { R.hov.ck = 'ptfld'; }]];
       const fired = BRK.map(([rule, role, f]) => { const R = cp(RD[role]); f(R); const b = judge(role, T[role], R); return [rule + '@' + role, JSON.stringify(b) === JSON.stringify([rule])]; });
       ok(fired.every((x) => x[1]) && Object.values(J).every((b) => !b.length), 'D-135 · the judge stays silent on every real read and fires on each doctored one, naming only the rule broken: ' + fired.map((x) => x[0]).join(' · '), fired.filter((x) => !x[1]));
@@ -5330,7 +5323,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       const at = async (ep, n) => { await p.evaluate((ep) => window.__allep.pick(ep), ep); await p.waitForTimeout(300); await tailor('fn'); await p.evaluate((id) => window.__allepEx.pick('fn', id), T.fn[n].id); await p.waitForTimeout(250); };
       const skin = async (sk) => { await p.evaluate((sk) => localStorage.setItem('gabe:allep:knob:v1', JSON.stringify({ skin: sk, lit: 'off' })), sk); await p.reload(); await p.waitForFunction('window.__allep && window.__allep.ready', { timeout: 20000 }); };
       /* a view as drawn: its buttons and title, the diagram's switch and style, per section its layout and the line over a table it opens with, per row its form, whether its value sits
-         under its label, its name, the functions a table is reached through with the kind beside each, a pattern's boxes (lit, title, members, place) */
+         under its label, its name, the functions a table is reached through — each its pill: its name, the kind it is drawn as (the colour its glyph and tint take), the glyph first, no chip (CHANGED D-138) — a pattern's boxes (lit, title, members, place) */
       const rd = () => p.evaluate(() => { const f = document.querySelector('#exact .expf'), b = f && f.querySelector('.ptbody'); if (!b) return null; const rc = (n) => n.getBoundingClientRect(), W = (s) => (s || '').replace(/[​­]/g, '').replace(/\s+/g, ' ').trim(), cv = b.querySelector('.ptdiag .dgcv');
         return { pv: f.getAttribute('data-pv'), views: [...f.querySelectorAll('.ptv')].map((x) => [x.getAttribute('data-pv'), x.getAttribute('aria-label')]), title: W((b.querySelector('.ptvt') || {}).textContent),
           sw: [...b.querySelectorAll('.ptdgsw button')].map((x) => [x.getAttribute('data-pdg'), x.getAttribute('aria-checked') === 'true', x.getAttribute('data-pick') === 'true' ? getComputedStyle(x).borderTopStyle : null]),
@@ -5339,7 +5332,10 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
             return { ps: s.getAttribute('data-ps'), lay: s.getAttribute('data-lay'), line: t ? { st: parseFloat(cs.borderTopWidth), tt: parseFloat(getComputedStyle(t).borderTopWidth), gap: rc(t).top - rc(s).top } : null,
               rows: [...s.querySelectorAll(':scope > .rcrow')].map((r) => { const k = r.querySelector(':scope > .k'), v = r.querySelector(':scope > .v');
                 return { k: r.getAttribute('data-row'), pf: r.getAttribute('data-pf'), top: Math.round(rc(r).top), under: !!(k && v && rc(k).bottom <= rc(v).top + 2), nm: W((r.querySelector('.fnnm') || {}).textContent) || null,
-                  via: [...r.querySelectorAll('.fnvia > .fnvn')].map((g) => [W((g.firstElementChild || {}).textContent), g.children.length > 1 ? W(g.lastElementChild.textContent) : null]),
+                  via: [...r.querySelectorAll('.fnvia > .fnvn')].map((g) => [W((g.querySelector('.fnvnm') || {}).textContent), g.getAttribute('data-role')]),
+                  pill: [...r.querySelectorAll('.fnvia > .fnvn')].map((g) => { const C0 = window.__allep.data.ex.col, rl = g.getAttribute('data-role'), want = (rl && C0.role[rl]) || C0.kind['function'], cs = getComputedStyle(g), gl = g.firstElementChild;   /* CHANGED D-138 */
+                    const mix = (pct) => { const t = document.createElement('i'); t.style.borderTopColor = 'color-mix(in srgb, ' + want + ' ' + pct + '%, transparent)'; t.style.color = want; g.appendChild(t); const v = [getComputedStyle(t).borderTopColor, getComputedStyle(t).color]; t.remove(); return v; };
+                    const [edge, ink] = mix(50); return !!gl && gl.tagName.toLowerCase() === 'svg' && getComputedStyle(gl).color === ink && cs.borderTopColor === edge && cs.backgroundColor === mix(13)[0] && parseFloat(cs.borderTopLeftRadius) >= 8 && !g.querySelector('.rcchip') && g.children.length === 2; }),
                   pd: r.querySelector('.ptpd') ? { chip: !!r.querySelector('.rcchip'), boxes: [...r.querySelectorAll('.ptpd > .ptpp')].map((x) => ({ on: x.classList.contains('on'), r: W((x.querySelector('.ptpr') || {}).textContent),
                     m: [...x.querySelectorAll('.ptpm')].map((m) => W(m.textContent)), me: [...x.querySelectorAll('.ptpm.me')].map((m) => W(m.textContent)), t: Math.round(rc(x).top), l: Math.round(rc(x).left) })) } : null }; }) }; }) }; });
       /* every card the views can show, as its hover makes it: where its ⓘ lines sit */
@@ -5361,7 +5357,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
         name: (R) => Object.values(R.fn).some((Q) => !Q.calls.title.startsWith('Call chain') || (Q.calls.views.find((x) => x[0] === 'calls') || [])[1] !== 'Call chain'),
         styles: (R) => J(R.fn[H].over.sw) !== J(DG.map((q, i) => [q, !i, i ? null : 'dashed'])) || DG.some((st) => !R.st[st] || R.st[st].st !== st || !R.st[st].fn.includes(H)),
         via: (R) => !Object.values(T.fn).some((t) => Object.values(t.below).some((vs) => vs.length)) || Object.values(T.fn).some((t) => { const s = R.fn[t.n].data.secs.find((q) => q.ps === 'below') || { rows: [] }, pg = Object.fromEntries(s.rows.map((r) => [r.nm, r.via.slice().sort()]));
-          return J(Object.keys(pg).sort()) !== J(Object.keys(t.below).sort()) || Object.keys(t.below).some((k) => J(pg[k]) !== J(t.below[k])); }),
+          return J(Object.keys(pg).sort()) !== J(Object.keys(t.below).sort()) || Object.keys(t.below).some((k) => J(pg[k]) !== J(t.below[k])) || s.rows.some((r) => (r.pill || []).length !== r.via.length || (r.pill || []).some((x) => !x)); }),
         decides: (R) => !Object.values(R.fn).some((Q) => Q.decides.secs.some((s) => s.rows.length)) || Object.values(R.fn).some((Q) => ['own', 'through', 'raises'].some((q) => { const s = Q.decides.secs.find((x) => x.ps === q); return !s || s.rows.some((r) => r.pf !== 'under' || !r.under); })),
         tests: (R) => Object.values(R.fn).some((Q) => { const W = Q.tests, sm = W.secs.find((s) => s.ps === 'sum'), ts = W.secs.find((s) => s.ps === 'tests'); if (!sm) return true;
           return sm.lay !== 'cells' || (ts && ts.lay !== 'cells') || [sm, ts].filter(Boolean).some((s) => s.rows.some((r) => r.pf !== 'under' || !r.under)) || sm.rows.some((r) => r.k === 'files')
@@ -5384,14 +5380,14 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       const BJ = judge(R), tv = T.fn[H] ? Object.entries(T.fn[H].below).map(([t, vs]) => t + ' via ' + (vs.map((v) => v[0] + ' ' + (v[1] || '—')).join(', ') || '—')).join('; ') : '';
       ok(WANT.every(([, n]) => T.fn[n]) && J(Object.keys(R.line)) === J(SKINS) && !BJ.length,
         'D-136 · on ' + EP + ' and its /complete, five functions read in each view: the views in his order (' + HIS.map((v) => PF.v[v].name).join(' · ') + ' — Tests last, Calls named "Call chain"); the Overview\'s three styles ('
-          + DG.map((q) => PF.ctl.lays[q].name).join(' · ') + '), the hub first; each table its calls reach names every function it goes through, its kind beside — the truth, rebuilt apart from the page: ' + H + ' ' + tv + '; feed-wide '
+          + DG.map((q) => PF.ctl.lays[q].name).join(' · ') + '), the hub first; each table its calls reach names every function it goes through, each one pill: the glyph first, the name, tinted its kind\'s colour, no chip (CHANGED D-138) — the truth, rebuilt apart from the page: ' + H + ' ' + tv + '; feed-wide '
           + Object.values(T.kinds).reduce((a, n) => a + n, 0) + ' functions a table is reached through (' + Object.entries(T.kinds).map(([k, n]) => k + ' ' + n).join(' · ') + ', on ' + T.links + ' links); Decides every row icon · label, value under; Tests in cells, value under, test files not drawn, the corpus before the statuses; Record\'s tables one line on top in '
           + SKINS.join(' · ') + '; each pattern its pieces, the function lit: ' + Object.values(T.fn).map((t) => t.n + ' ' + (t.pats.map((q) => q.q + ' ' + q.r + ' (' + q.boxes + ')').join(', ') || '—')).join(' · ') + '; every card\'s ⓘ lines last, muted, under a line ('
           + Object.entries(R.cards || {}).filter(([ck, t]) => t.ab && !TOP.includes(ck)).map(([ck, t]) => ck + ' ' + t.ab).join(' · ') + '), a section\'s, a view\'s and a control\'s on top (' + TOP.map((ck) => ck + ' ' + ((R.cards || {})[ck] || {}).ab).join(' · ') + ')', { BJ, hf: R.hf, hs: R.hs, line: R.line });
       /* the judge can fail: each rule broken on a copy of a real read fires it, and only it */
       const cp = (o) => JSON.parse(JSON.stringify(o)), S_ = (W, q) => W.secs.find((s) => s.ps === q), BRK = [
         ['views', (R) => { R.fn[H].over.views.reverse(); }], ['name', (R) => { R.fn[H].calls.title = 'Calls'; }], ['styles', (R) => { R.st.rail.st = 'down'; }], ['styles', (R) => { R.fn[H].over.sw[0][2] = null; }],
-        ['via', (R) => { S_(R.fn[H].data, 'below').rows.find((r) => r.via.length).via[0][1] = null; }], ['via', (R) => { S_(R.fn.start_session.data, 'below').rows.find((r) => r.via.length).via.pop(); }],
+        ['via', (R) => { S_(R.fn[H].data, 'below').rows.find((r) => r.via.length).via[0][1] = null; }], ['via', (R) => { S_(R.fn[H].data, 'below').rows.find((r) => r.via.length).pill[0] = false; }], ['via', (R) => { S_(R.fn.start_session.data, 'below').rows.find((r) => r.via.length).via.pop(); }],
         ['decides', (R) => { S_(R.fn.start_session.decides, 'raises').rows[0].pf = 'v'; }], ['decides', (R) => { S_(R.fn[H].decides, 'own').rows[0].under = false; }],
         ['tests', (R) => { S_(R.fn[H].tests, 'sum').lay = 'beside'; }], ['tests', (R) => { S_(R.fn[H].tests, 'sum').rows.push({ k: 'files', pf: 'under', under: true, top: 0 }); }], ['tests', (R) => { S_(R.fn[H].tests, 'sum').rows.reverse(); }],
         ['record', (R) => { R.line.grp[0].tt = 2; }],
@@ -5400,20 +5396,19 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
         ['hover', (R) => { R.cards.ptfld.last--; }], ['hover', (R) => { R.cards.ptsec.box = 1; }], ['hovers', (R) => { R.hf.soft = false; }], ['hovers', (R) => { R.hs.box = true; }]];
       const fired = BRK.map(([rule, f]) => { const Rc = cp(R); try { f(Rc); } catch (e) { return [rule, false]; } return [rule, J(judge(Rc)) === J([rule])]; });
       ok(!BJ.length && fired.every((x) => x[1]), 'D-136 · the judge stays silent on every real read and fires on each doctored one, naming only the rule broken: ' + fired.map((x) => x[0]).join(' · '), fired.filter((x) => !x[1]));
-      /* his paste of the handler's Call chain (2026-10-17): a fresh look's copy line is it word for word, less how the functions it calls sit — a clause the copy now carries for box · indent · list */
+      /* his paste of the handler's Call chain (2026-10-17): a fresh look's copy line is it word for word — no clause for how the functions it calls sit, one way now (CHANGED D-138) */
       const HC = 'examples · the portrait · function · Call chain · sections who calls it (name beside): the route → this function (name beside): L0 → functions it calls (name beside): functions it calls · not drawn — · the chips at the row\'s end (your choice)';
-      const NC = (m) => ' · ' + PF.fn.nestc.replace('{v}', PF.fn.nest[m]), line = () => p.evaluate(() => (document.querySelector('#exact .exptline') || {}).textContent || ''), bare = (l, m) => l.replace(NC(m), '').replace(/ \([^()]*\)$/, '');
-      await open(PAGE, 'default'); await at(EP, H); await view('calls'); const L0 = await line(), LN = {};
-      for (const m of ['indent', 'list', 'box']) { await p.click(F + '.fnnsw [data-fnnest="' + m + '"]'); await p.waitForTimeout(300); await p.mouse.move(5, 5); LN[m] = await line(); }
-      ok(bare(L0, 'box') === bare(HC, 'box') && L0.endsWith(NC('box') + ' (' + D.words.copy.pick + ')') && ['indent', 'list'].every((m) => LN[m].endsWith(NC(m) + ' (' + D.words.copy.his + ')')) && LN.box.includes(NC('box')),
-        'D-136 · his paste of the handler\'s Call chain is a fresh look\'s copy line word for word, less the clause it now carries for how the functions it calls sit — "' + PF.fn.nest.box + '" (my pick), "' + PF.fn.nest.indent + '", "' + PF.fn.nest.list + '", each named once he picks it', { L0, LN });
+      const line = () => p.evaluate(() => (document.querySelector('#exact .exptline') || {}).textContent || ''), bare = (l) => l.replace(/ \([^()]*\)$/, '');
+      await open(PAGE, 'default'); await at(EP, H); await view('calls'); const L0 = await line(), nsw = await p.$$eval(F + '.ptvt .fnnsw, ' + F + '[data-fnnest]', (xs) => xs.length);
+      ok(bare(L0) === bare(HC) && L0.endsWith(' (' + D.words.copy.pick + ')') && nsw === 0,
+        'D-136 · his paste of the handler\'s Call chain is a fresh look\'s copy line word for word, and the title line offers no switch for how the functions it calls sit (CHANGED D-138: the box, the one way)', { L0, nsw });
       /* and on pages: a copy whose cards keep their ⓘ lines on top, one whose functions-through name no kind, one whose grp tables keep their own line — each fails there */
       const SRC = fs.readFileSync(PAGE, 'utf8'), PG = [
         ['hover', 'var ab = F.aboutTop ? [] : F.ident.filter(', 'var ab = 1 ? [] : F.ident.filter(', async () => { await at(EP, 'start_session'); return { cards: await model() }; }],
-        ['via', 'if (cc.role) g.appendChild(pfChip(cc.role, fnCol(cc)));', '', async () => { const Rb = { fn: {} }; for (const [ep, n] of WANT) { await at(ep, n); await view('data'); Rb.fn[n] = { data: await rd() }; } return Rb; }],
+        ['via', 'g.style.setProperty("--fnk", fnCol(cc));', '', async () => { const Rb = { fn: {} }; for (const [ep, n] of WANT) { await at(ep, n); await view('data'); Rb.fn[n] = { data: await rd() }; } return Rb; }],
         ['record', '.exptsec > .exw.flds.rctab:first-child { margin-top: 0; border-top: 0;', '.exptsec > .exw.flds.rctab.d136x:first-child { margin-top: 0; border-top: 0;', async () => { await skin('grp'); await at(EP, H); await view('record'); return { line: { grp: (await rd()).secs.filter((s) => s.line).map((s) => ({ ps: s.ps, ...s.line })) } }; }]];
       const PB = []; for (const [rule, cut, put, read] of PG) { const BP = path.join(SCRATCH, 'brk-d136-' + rule + '.html'); fs.writeFileSync(BP, SRC.split(cut).join(put)); await open(BP, 'default'); PB.push([rule, SRC.split(cut).length === 2, one(rule, await read())]); }
-      ok(PB.every((x) => x[1] && x[2]), 'D-136 · copies of the page fail the judge there: cards that keep their ⓘ lines on top (hover), functions-through with no kind beside (via), grp tables that keep their own line under the section\'s (record)', PB);
+      ok(PB.every((x) => x[1] && x[2]), 'D-136 · copies of the page fail the judge there: cards that keep their ⓘ lines on top (hover), functions-through whose pill takes no kind\'s colour (via), grp tables that keep their own line under the section\'s (record)', PB);
       ok(!errs.length, 'D-136 · the clicks raised no error', errs.slice(0, 3)); await open(PAGE); }
     /* ══ D-137 · his: "let's apply the same apple design … to the other components, go wild with options for metrics or simulation stats and explanation about functions; we were
        far off the target (simulations should go step by step and allow drill down)". By real clicks on POST /cooking/sessions: a function's portrait gains Run · Explain · Stats
