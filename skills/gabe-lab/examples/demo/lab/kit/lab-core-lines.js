@@ -301,11 +301,8 @@
     var head = ["block:" + def.id].concat(named ? ["mode=" + mode] : [], ["variant=" + v.variant, "density=" + v.density, "icons=" + v.icons, "skin=" + (v.skin || skinIds()[0])]);
     (def.options || []).forEach(function (o) { if (!o.noLine && v.opts[o.id] !== o.def && (!o.only || o.only.indexOf(variant.id) >= 0)) head.push(o.id + "=" + v.opts[o.id]); });
     if (v.order) head.push("order=" + v.order);
-    /* a part the variant does not draw is named only when its pick is off the variant's own look: the reader keeps no
-       other, so naming one would not read back */
     (def.parts || []).forEach(function (p) {
-      var pick = v.parts && v.parts[p.id];
-      if (!p.only || p.only.indexOf(variant.id) >= 0 || (pick && pick !== _.baseStyle(variant, p))) head.push(p.id + ".style=" + _.styleOf(def, variant, v, p.id));
+      if (!p.only || p.only.indexOf(variant.id) >= 0 || (v.parts && v.parts[p.id])) head.push(p.id + ".style=" + _.styleOf(def, variant, v, p.id));
     });
     var drawn = function (f) { return !f.only || f.only.indexOf(variant.id) >= 0; };
     var pins = def.fields.filter(function (f) { return has(v.fields, f.id); }).map(function (f) { return f.id + "=" + v.fields[f.id]; })
@@ -415,9 +412,14 @@
         if (r) why(r);
       });
     });
+    /* a look the variant draws is kept when it is off the variant's own; a look of a part the variant does not draw is
+       named only when it was picked, so it is kept as named (a ruled pick under it must not come back) */
     var base = find(def.variants, v.variant);
     v.parts = {};
-    Object.keys(looks).forEach(function (pid) { if (looks[pid] !== _.baseStyle(base, find(def.parts, pid))) v.parts[pid] = looks[pid]; });
+    Object.keys(looks).forEach(function (pid) {
+      var part = find(def.parts, pid), off = part.only && part.only.indexOf(base.id) < 0;
+      if (off || looks[pid] !== _.baseStyle(base, part)) v.parts[pid] = looks[pid];
+    });
     /* what the line did not say follows from what it did: a named mode brings its own density, and a line from before the
        modes sets the mode nearest its density */
     if (st.mode && !st.density) v.density = find(LAB.config().modes, st.mode).density;
@@ -429,8 +431,9 @@
     return out;
   }
   /* one line: { id, mode, v, looks } or null (not a line of a registered block). v is the block's defaults with the
-     line's mode set from it. looks holds every .style= the line names; v.parts keeps only those that differ from the
-     variant's own look. The auto: list reports what the density gives, so a load leaves those fields to the dial */
+     line's mode set from it. looks holds every .style= the line names; v.parts keeps those that differ from the
+     variant's own look, and every look of a part the variant does not draw. The auto: list reports what the density
+     gives, so a load leaves those fields to the dial */
   function parseLine(line) {
     var r = readLine(line);
     return r.def ? { id: r.id, mode: r.mode, v: r.v, looks: r.looks } : null;
@@ -443,14 +446,16 @@
   /* a block's text - its mode lines, or one line from before the modes - over a starting view (the defaults when none),
      each line in turn. A line sets its mode; the icons, options and skin are the block's, so the last line names them. The
      looks are shared by every mode, so a line changes only the looks it shows differently: a look off its variant's own is
-     picked, and a look on it drops a different pick but keeps the same one. { v, mode: the last line's } or null when no
-     line is this block's */
+     picked, and a look on it drops a different pick but keeps the same one. A line names every look its view picked, so a
+     part its variant does not draw and it leaves out had no pick: that pick goes, so one from the defaults does not come
+     back under a view that had none. { v, mode: the last line's } or null when no line is this block's */
   function parseBlock(text, id, base) {
-    var v = base ? clone(stash(base)) : defaults(need(id)), mode = null;
+    var v = base ? clone(stash(base)) : defaults(need(id)), parts = has(DEFS, id) ? DEFS[id].parts || [] : [], mode = null, unpicked = {};
     splitLines(text).forEach(function (l) {
       var got = parseLine(l);
       if (!got || got.id !== id) return;
       var g = got.v;
+      parts.forEach(function (p) { if (p.only && p.only.indexOf(g.variant) < 0 && !has(got.looks, p.id)) unpicked[p.id] = 1; });
       (got.mode ? [got.mode] : modeIds()).forEach(function (k) { v.modes[k] = g.modes[k]; });
       v.icons = g.icons; v.opts = g.opts; v.skin = g.skin; v.order = g.order || "";
       Object.keys(got.looks).forEach(function (k) {
@@ -460,6 +465,7 @@
       mode = g.mode;
     });
     if (!mode) return null;
+    Object.keys(unpicked).forEach(function (k) { delete v.parts[k]; });
     return { v: flat(v, v.mode), mode: mode };
   }
   LAB.lineOf = lineOf; LAB.textOf = textOf; LAB.parseLine = parseLine; LAB.parseBlock = parseBlock;

@@ -34,7 +34,7 @@ block:list mode=comfortable variant=two-line density=3 icons=line skin=today sep
 | `icons=`, `skin=` | the icon set and the skin (see `config.md`) |
 | `separators=zebra` | an option, written only when it differs from its default and (if it has `only`) the variant uses it. Options with `noLine: true` are never written |
 | `order=…` | the arrangement of the Order card (`region/region`, parts split by `,`); written only when it is not the block's recommended one |
-| `priority.style=chip` | the look of a part. Written for every part the variant draws, so the line is complete; for a part the variant does not draw (`only`), only a pick off the variant's own look |
+| `priority.style=chip` | the look of a part. Written for every part the variant draws, so the line is complete; for a part the variant does not draw (`only`), only when it was picked, and then read back as named |
 | `\| pinned:` | the fields the owner pinned (show, fold or hide) and `more=hide`. Everything else follows the density |
 | `\| auto:` | what the density gives every other field. Lint only: the loader ignores it, so a later change of a field's priority moves the field, not the old line |
 | `# …` | a comment from the first `#` that follows a space (or starts the line) to the end. Stripped |
@@ -48,6 +48,7 @@ A line carries every look, every changed option and every pin, and then `auto:` 
 Layouts are named in `lab.config.js` (`modes`, each with an id, a name and a density). Each one keeps its own variant, density and pins, so a line per layout is all a block needs: `block:list mode=compact …` and `block:list mode=comfortable …`. The icons, options, skin, order and looks belong to the block, not to the layout. When several lines of one block arrive in one paste, **the last line read names them**, so a last line that leaves out an option puts it back to its default (a paste whose last line omits `separators=zebra` resets it to `lines`).
 
 - A paste replaces only the layouts it names. The other layouts and blocks keep their lines.
+- A pick of a look is named on every line of its block, because the looks are the block's. So when a pasted line leaves out a part its variant does not draw, that part was not picked: the load drops its pick in every layout, even one a ruling or the block's start lines make. A line that leaves out a part its variant draws is incomplete and changes nothing about that part.
 - A line with no `mode=` (an old line, or one from a single-layout lab) sets the layout whose density is nearest (the first one on a tie) and seeds the others with the same variant at their own densities.
 - A line that names a `mode=` but not a `density=` takes that layout's density.
 - With exactly one mode, `mode=` is never written and the Layout card is hidden.

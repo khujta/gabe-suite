@@ -122,22 +122,43 @@ lintCases(demo, false);
   const errs = demo.errors.slice(before);   /* the sandbox's console.error lands in loaded.errors */
   ok(errs.length >= 1 && /Bad_Id/.test(errs[0]) && !demo.LAB.defs().Bad_Id, 'FIRES: an illegal block id is named on console.error and not registered');
 }
-/* a part drawn only by some variants, picked on one that does not draw it: a pick on the variant's own look reads back as
-   no pick, so the line must not name it; a pick off that look must still be named */
+/* a part drawn only by some variants (thin does not draw the mark; its own look there is dot, wide's own is ring). A pick
+   on a variant that does not draw the part is named, whatever it is, and reads back as named; a view with no pick reads
+   back with none, even under defaults that rule one (here start lines that pick ring on thin) */
 {
-  const { LAB } = demo, mode = demo.config.modeIds[0], before = demo.errors.length, none = function () { return null; };
+  const { LAB } = demo, modes = demo.config.modeIds, mode = modes[0], before = demo.errors.length, none = function () { return null; };
   LAB.block({ id: 'onlypart', title: 'Only part', states: [{ key: 'typical', label: 'Typical' }], extract: function () { return {}; },
     fields: [{ id: 'f', label: 'F', prio: 1 }],
     parts: [{ id: 'mark', name: 'Mark', only: ['wide'], styles: [{ id: 'dot', name: 'Dot', rec: true }, { id: 'ring', name: 'Ring' }], draw: none }],
-    variants: [{ id: 'wide', name: 'Wide', rec: true, render: none }, { id: 'thin', name: 'Thin', render: none }] });
+    variants: [{ id: 'wide', name: 'Wide', rec: true, parts: { mark: 'ring' }, render: none }, { id: 'thin', name: 'Thin', render: none }] });
+  const def = LAB.defs().onlypart, thin = function (v) { modes.forEach(function (m) { LAB.flat(LAB.stash(v), m); v.variant = 'thin'; LAB.stash(v); }); return LAB.flat(v, mode); };
+  ok(demo.errors.length === before && !!def, 'a block with a part only some variants draw registers with 0 errors', demo.errors.slice(before).join(' | '));
   const lines = ['dot', 'ring'].map((pick) => {
-    const v = LAB.baseDefaults(LAB.defs().onlypart); LAB.flat(LAB.stash(v), mode); v.variant = 'thin'; v.parts.mark = pick; LAB.stash(v);
+    const v = thin(LAB.baseDefaults(def)); v.parts.mark = pick;
     const line = LAB.line('onlypart', v, mode), got = LAB.parseLine(line);
     return { line, back: got && LAB.line('onlypart', LAB.modeView(got.v, mode), mode) };
   });
-  ok(demo.errors.length === before && !!LAB.defs().onlypart, 'a block with a part only some variants draw registers with 0 errors', demo.errors.slice(before).join(' | '));
-  ok(lines[0].back === lines[0].line && !/mark\.style/.test(lines[0].line), 'a pick on its own look, on a variant without the part, is left out of the line and reads back the same', `${lines[0].line}\n -> ${lines[0].back}`);
+  ok(lines[0].back === lines[0].line && /mark\.style=dot/.test(lines[0].line), 'a pick on its own look, on a variant without the part, is named and reads back the same', `${lines[0].line}\n -> ${lines[0].back}`);
   ok(lines[1].back === lines[1].line && /mark\.style=ring/.test(lines[1].line), 'SILENT: a pick off its own look, on a variant without the part, is named and reads back the same', `${lines[1].line}\n -> ${lines[1].back}`);
+  { const v = thin(LAB.baseDefaults(def)); v.parts.mark = 'ring'; def.start = LAB.text('onlypart', v).split('\n'); }
+  /* the view saved as text and read back over the defaults: the mark's look in every mode, and the text again */
+  const reload = function (v) {
+    const text = LAB.text('onlypart', v), got = LAB.parseBlock(text, 'onlypart'), w = got && got.v;
+    const looks = (x) => modes.map((m) => LAB.styleOf('onlypart', LAB.modeView(x, m), 'mark')).join(',');
+    return { want: looks(v), got: w ? looks(w) : 'null', same: !!w && LAB.text('onlypart', w) === text, text };
+  };
+  ok(LAB.defaultsOf('onlypart', mode).parts.mark === 'ring', 'SILENT: start lines that pick ring on thin give the defaults that pick');
+  { const v = LAB.defaultsOf('onlypart', mode); v.parts.mark = 'dot'; const r = reload(v);
+    ok(r.got === r.want && r.same, 'a pick on its own look, under defaults that pick another, reloads as picked', `${r.want} -> ${r.got}\n${r.text}`); }
+  /* a hash that names the variant clears the picks: the defaults' pick must not come back on reload */
+  { const v = LAB.readHash(def, LAB.defaultsOf('onlypart', mode), 'v=thin'), r = reload(v);
+    ok(!v.parts.mark && r.got === r.want && r.same, 'a view with no pick, under defaults that pick one, reloads with none', `${r.want} -> ${r.got}\n${r.text}`); }
+  if (modes.length > 1) {
+    /* one mode draws the mark on its own look (ring, the same as the defaults' pick), the other does not draw it */
+    const v = LAB.readHash(def, LAB.defaultsOf('onlypart', mode), 'v=thin'); LAB.flat(LAB.stash(v), modes[1]); v.variant = 'wide'; LAB.flat(LAB.stash(v), mode);
+    const r = reload(v);
+    ok(r.got === r.want && r.same, 'a view with no pick reloads with none when one mode draws the part on the look the defaults pick', `${r.want} -> ${r.got}\n${r.text}`);
+  }
   delete LAB.defs().onlypart;
 }
 

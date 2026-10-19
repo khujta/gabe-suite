@@ -3,7 +3,7 @@ name: gabe-lab
 description: "A block lab for tuning an existing app's UI with its owner. Claude maps the app's blocks (regions of a screen the owner names), captures the running app, and builds one static page per block: a matrix of variants by densities, a Focus view beside the app as it ships, a Components view of every look, and a settings rail for the app state, layout, shape, look and fields. The owner copies one complete line per layout and pastes it back; a tool turns the lines into rulings, a dated log and a port checklist. Pages open from disk with no server, so it fits any web app."
 when_to_use: "Redesign or declutter an existing web UI by looking at real variants before touching code; compare layouts and densities for the regions of a screen; let the owner decide field by field what shows, folds or hides; record those decisions as lines a port can follow. Not for a single mockup (gabe-mockup), a flow audit (gabe-ux) or a design from a blank page."
 metadata:
-  version: 0.1.2
+  version: 0.1.3
   status: "v0.1: block lab, matrix, focus, components, screen composer, capture, rulings. The layout composer with presets and narrated walkthroughs are not built."
   method: "Capture the running app, draw every variant from the capture only, let the owner tune and paste complete lines, rule them, port from a checklist, recapture"
 ---
