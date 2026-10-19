@@ -2709,3 +2709,40 @@ kept through a reload. The judge stays silent on the page and fires on 20 doctor
 hub ×2 · outline · rail · order ×2 · all · ends · frame ×2 · sw · shared · each · tests · record · words · kept). The generator's refusal fires on a
 function declared twice and stays silent on the page and on two nested functions of one name. The page 9.74 → 9.77 MB; `_ae-gate.js` 148
 lines, `_ae-gate.css` 23. The page is current (--check).
+
+## D-142 — The element lab: every universe kind a Gabe Lab block with a page of its own; all-endpoints frozen at D-141
+Date: 2026-10-19 · Input: his messages of 2026-10-19, dictated: the ask ("All endpoints web, we won't touch it for now anymore … extract what
+we have in the examples section and create different subsections on a page emulating this other page", archie's `ui-reorg/blocks/topbar.html`),
+his rulings on plan v2, his message on the skill ("we created a skill that emulates this … It's called Gabe Lab from this point forward … Once we
+do that, we revise the plan, and then we proceed with the creation of the KLAB for this part of our development"), and his answer at Gate 1
+("forget about clusters I meant something that is variable inside entities. About the rest, we can continue with your suggestions, including
+the one for the pasted line D125, D129, D130, and D136. We can convert them all at once").
+Decision, his — **one page per kind**: "Each one of the sections has its own dedicated page … the page remains easier to load instead of having a
+big blob." **The entity joins**: "The entity joins this page, yes, it does." This replaces D-029's clause "The entity one, we will work on that
+separately"; D-029's one kind at a time stands. **One by one**: "It doesn't matter, but we will go one by one." **Route and type, the map first**:
+"We are missing something to be generated in the code map for route and type. If so, we should tackle that right away … and then take care of the
+UI part." **Gabe Lab is the engine.** **No clusters**: "When I mentioned clusters, I meant subgroups inside the entities, but I just realized that
+that is variable, so no need to have them created." **His pasted lines (D-125, D-129, D-130, D-136) are converted once** to the kit's grammar.
+Read as: "KLAB" is Gabe Lab, dictated. "Your suggestions" are plan v3's answers: Gate 1 holds — 25 blocks and the nine moved blocks' 38 states;
+map-first covers the provider and the prompt too (M4, M5, each right before its page); the cluster's arc (M3) and its block are dropped.
+Consequence: the lab is a Gabe Lab lab at `docs/design/element-lab/`. 25 blocks, ids in the kit's grammar — moved from the frozen page:
+`ending` (`end` is a kit class) · `table` · `schema` · `function` · `test` · `gate` · `hook` · `request-state` · `server-state` (in-flight state
+split by lifetime, D-069's words); new: `endpoint` · `middleware` · `flag` · `provider` · `prompt` · `web-call` · `view` · `component` · `store` ·
+`module` · `route` · `type` · `unknown` · `entity` · `external` · `unclaimed`. A moved block's states are its cases in the frozen page, read from
+the page's data: ending success · refusal · validation · framework · uncaught; table reads · writes · reads and writes; schema in · out · in,
+nested · out, nested; function accessor · caller · pure · gate · none; test act · check · arrange · service · helper; gate limiter · scheme · login
+· rule · own · down · branch · catch · switch; hook fetcher · none; request state · dependency value; server state setting once · built once ·
+cache. A new block's states are set at the start of its own round. The loop is the skill's: Gate 1 (this), capture, the spike (function),
+Gate 2, the other moved blocks, then one kind at a time — tuning rounds (Gate 3) and `rule.mjs` writing the ruling. The port steps (7–9)
+belong to carrying the cards into the Gabe Universe station, a later arc.
+Chosen alone, overrule any (plan v3, artifact `LKHgkGnYa6ZZk5vjD5VoiG`): the kit as it ships first, a kit gap built in `skills/gabe-lab` only
+when the spike hits it (nine named: element picker · data-only blocks · his old lines · grouped icon links · a hover that shows a value · the
+index loading the core once · text size · Gallery as a view · rail card names) · his four widths dynamic · shorter · compact · tight are the
+kit's density dial, every part at priority 1 so no width hides one (D-026) · the frozen page is the capture's Today, and its `AE_DATA`, lifted
+once, is a shared core plus a data file per kind (Gabe Lab's "draw only from the capture" widens to "or from data generated from the map, never
+typed") · M1 route and M2 type run after Gate 2 and before any new kind · the spike is the function (the kind he finished last) · storage
+`gabe-elab` · an external table is one entity's key into another's table (13 pairs, 4 tables) · request state and server state, not "process
+state".
+Frozen: `../workflow-panel/all-endpoints.html` at `cc53e9ab`, 9,773,212 bytes, sha256
+`6d3e3cc58b6edad0e61767daac8068fe6e2bd6db683e3606f8519c911c3ec8e2`; its generator, pieces and probe are not edited — `git diff --quiet` on
+that folder is the proof. His reads of D-139, D-140 and D-141 move to the lab's pages.

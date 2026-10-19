@@ -1,10 +1,16 @@
 # Where loop 1 stands
 
 One page, rewritten (never appended) whenever the position moves. Read it before `method.md` (the method) and
-`decisions.md` (every ruling, D-001 … D-141). Updated 2026-10-18 · on `graft-adoption`, **committed
+`decisions.md` (every ruling, D-001 … D-142). Updated 2026-10-19 · on `graft-adoption`, **committed
 locally, not pushed** (his rule: "All this work can remain local for now. Just committed.").
 
 ## In plain words
+
+**Now (2026-10-19): all-endpoints is FROZEN at D-141; the work moves to the element lab (D-142).** Every universe kind becomes a
+Gabe Lab block with a page of its own, at `../element-lab/` (the `gabe-lab` skill: capture, blocks, lines, rulings). Gate 1 holds:
+25 blocks, the nine moved blocks' 38 states. Next: scaffold and capture the frozen page as the lab's Today, lift its data per kind,
+then the function spike to Gate 2. M1 route and M2 type follow Gate 2. Plan: artifact `LKHgkGnYa6ZZk5vjD5VoiG`. His reads of
+D-139 … D-141 move to the lab's pages. What follows below is the frozen page's history.
 
 Loop 1 is the API endpoint card. Its display half lives on ONE page, `../workflow-panel/all-endpoints.html` (gustify @
 `05007957`, frozen feed). On 2026-09-30 he read that page as a HUMAN and dictated 23 items of feedback (D-066): much that was clear
