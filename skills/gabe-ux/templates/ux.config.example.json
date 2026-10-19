@@ -1,0 +1,21 @@
+{
+ "product": "acme",
+ "scope": "web app",
+ "audience": "users and admins",
+ "foot": "web app, desktop first",
+ "source_note": "mapped from the code and the guide's captures (test accounts and a stubbed admin world)",
+ "mapped_from": "the routes and components in <code>web/src</code> and from the guide's captures (desktop, 1280 wide)",
+ "scope_note": "Scope: the web app only; first-time use on a desktop browser, with phone differences noted per flow.",
+ "captures": "the guide",
+ "guide_link": {"href": "../guide/{}.html", "label": "how it works, in the guide"},
+ "stills": "../guide",
+ "frame_sheets": "../guide-sheets",
+ "frame_tile": [520, 628, 6],
+ "logo": "",
+ "groups": [
+  {"label": "Start here", "tone": "g-now", "items": ["overview", "yardstick"]},
+  {"label": "Adding purchases", "tone": "g-board", "items": ["F01", "F02"]},
+  {"label": "Running acme · admin", "tone": "g-code", "items": ["F03"]}
+ ],
+ "flow_icons": {"F01": "image", "F02": "type", "F03": "shield-check"}
+}

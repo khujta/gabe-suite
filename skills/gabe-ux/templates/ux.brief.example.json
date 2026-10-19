@@ -1,0 +1,52 @@
+{
+ "product": "acme",
+ "repo": "/absolute/path/to/the/app/repo",
+ "codebase": "React web app in web/src: file routes in web/src/routes, components in web/src/components/<area>/, UI strings in web/src/lib/i18n.ts.",
+ "language": "Spanish (es-CL)",
+ "platform": "desktop web, 1280 wide",
+ "app_context": "A personal expense tracker, a mobile-first PWA in Spanish. People scan paper receipts with AI, type purchases by hand, browse their spending and share it with a partner. Admins approve access requests.",
+ "hard_rules": [
+  "Never open private/ (the operator's private photos)."
+ ],
+ "code_search": "Code search: ask the codebase map first (mcp__gabe-map__find, touches, who_calls, outline; load them with ToolSearch). The map is a floor; grep is the proof of absence.",
+ "architecture": [
+  "One editor component for every add/edit; never a second editor.",
+  "Primitives live in web/src/components/ui/; reuse them."
+ ],
+ "evidence": [
+  "The user guide built from the live app: <guide-dir>/<slug>/txt/NN-*.txt (prose quoting the on-screen labels), stills <guide-dir>/<slug>/shots/*.jpg, each clip's frames as a 3x2 contact sheet <sheets-dir>/<slug>/<clip>.jpg.",
+  "Earlier audits, for prior[]: docs/analysis/<earlier-audit>.md. Check each against today's code before calling it still-true."
+ ],
+ "operator_quote": "Our flows feel like too many interactions, and they assume people notice things the app never says.",
+ "rubric_domain": "credible guidance for personal-finance and data-entry apps (NN/g on forms, GOV.UK Design System check-answers and confirmation patterns)",
+ "groups": [
+  {"key": "capture", "flows": [
+   {"id": "F01", "title": "Scan one receipt", "guide": "add-purchase", "actor": "user",
+    "start": "Signed in, on the home screen, a paper receipt in hand",
+    "goal": "The receipt becomes a saved purchase with the right merchant, total and items",
+    "hints": "web/src/routes/transactions.new.tsx, web/src/components/transactions/"},
+   {"id": "F02", "title": "Type a purchase by hand", "guide": "add-purchase", "actor": "user",
+    "start": "Signed in, on the home screen, a cash purchase with no receipt",
+    "goal": "The purchase is saved with merchant, total and category",
+    "hints": "web/src/routes/transactions.new.tsx"}
+  ]},
+  {"key": "admin", "flows": [
+   {"id": "F03", "title": "Admin: let a new person in", "guide": "admin-access", "actor": "admin",
+    "start": "An admin, signed in; a newcomer has asked for access",
+    "goal": "The request is approved and the newcomer can sign in",
+    "hints": "web/src/routes/admin.tsx, web/src/components/admin/"}
+  ]}
+ ],
+ "bench": [
+  {"key": "bench-capture", "scope": "CAPTURE",
+   "tasks": [
+    {"task": "Scan one receipt into an expense", "flows": ["F01"]},
+    {"task": "Add an expense by hand", "flows": ["F02"]}
+   ],
+   "apps": "Expensify, Zoho Expense, Dext, Wave, YNAB, Spendee, Wallet by BudgetBakers"},
+  {"key": "bench-admin", "scope": "ADMIN",
+   "tasks": [{"task": "Admin approves a waitlisted user and reviews who has access", "flows": ["F03"]}],
+   "apps": "Clerk waitlist, Auth0, Firebase Authentication console, Slack workspace join requests"}
+ ],
+ "limits": "desktop first, KLM is expert error-free time, benchmarks from help pages, web app only"
+}
