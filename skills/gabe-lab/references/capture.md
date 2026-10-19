@@ -38,6 +38,7 @@ window.LAB_SNAP = {
   app, captured_at, sha /* string|null */, dirty /* bool */, spec_hash /* 8 hex of the parsed config */,
   attr,                            // the attribute name the capture used (the kit follows it)
   viewport: { width, height },
+  mode,                            // document.compatMode of the first captured state: "CSS1Compat" (standards) or "BackCompat" (quirks)
   html: { cls, style, attrs },     // attrs: every <html> attribute except class and style (lang, data-theme, ...)
   body: { cls, style, attrs },     // the same for <body>
   tokens: { font, heading, bg, fg, muted, surface, border, accent, accentFg, radius, mono },   // all eleven, computed strings
@@ -49,7 +50,7 @@ window.LAB_SNAP = {
 };
 ```
 
-`html` and `body` and the tokens come from the first captured state. The page writes `html.attrs` and `body.attrs` onto the Today wrappers so rules like `html[data-theme=dark]` still match. `spec_hash` lets the tools notice a capture older than its config: `scaffold --update` prints `warning: capture is older than capture.config.json — rerun capture` and `check` prints the same as a `note:` (neither fails; the hash is of the parsed JSON, so whitespace edits do not count, any key edit does).
+`html` and `body` and the tokens come from the first captured state. The page writes `html.attrs` and `body.attrs` onto the Today wrappers so rules like `html[data-theme=dark]` still match. `spec_hash` lets the tools notice a capture older than its config: `scaffold --update` prints `warning: capture is older than capture.config.json — rerun capture` and `check` prints the same as a `note:` (neither fails; the hash is of the parsed JSON, so whitespace edits do not count, any key edit does). A `mode` of `BackCompat` (the app's page has no `<!doctype html>`) makes `capture`, `scaffold --update` and `check` each print a note that the lab draws the app in standards mode; a capture made before `mode` existed prints nothing.
 
 ## `capture.config.json`
 
@@ -207,6 +208,7 @@ State these limits to the owner when they matter, and do not let a block pretend
 - **Shadow DOM** and **iframes**: not serialised.
 - **The top layer** (`<dialog>` opened modal, popovers made with the popover API): not captured as a layer. Use a `swap` fragment if the thing lives inside a region, or leave it out and mark it unreachable.
 - **`:hover`, `:focus` and `:active`**: the page is made still with the mouse parked, so those states are never in a capture. Their rules remain in the CSS but no state shows them.
+- **Quirks mode**: a page with no `<!doctype html>` renders in quirks mode, and a shadow root takes the lab page's standards mode, so Today and the variants draw it in standards mode. What quirks mode changes (a line holding only an inline block loses its line height, percentage heights, table cells) can differ by a pixel or more; the tools print a note when the capture recorded quirks mode.
 - **`vh`/`vw` lengths** refer to the lab window, not the capture viewport.
 - **`<use href>` sprites** and font icons are not harvested as icons (the markup keeps them, and they draw if the sprite is in the page markup).
 - **One viewport** for the whole capture. A responsive app is captured at one width; capture a second lab for another.

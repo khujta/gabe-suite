@@ -105,6 +105,16 @@ export function captureStaleNote(labDir) {
   return 'capture is older than capture.config.json — rerun capture';
 }
 
+/* the app's document mode (LAB_SNAP.mode): a shadow root takes the lab page's standards mode, so a quirks page cannot be drawn as it renders */
+export const QUIRKS_NOTE = 'the app renders in quirks mode (its page has no <!doctype html>), the lab in standards mode, the only mode a shadow root has: what quirks mode changes (a line holding only an inline block loses its line height, percentage heights, table cells) can differ from the app by a pixel or more in Today and the variants';
+
+/** null unless the capture recorded a quirks-mode app (LAB_SNAP.mode "BackCompat"); a capture made before LAB_SNAP.mode existed says nothing */
+export function quirksNote(labDir) {
+  const snapFile = path.join(labDir, 'capture', 'snapshot.js');
+  if (!fs.existsSync(snapFile)) return null;
+  return /"mode":\s*"BackCompat"/.test(fs.readFileSync(snapFile, 'utf8').slice(0, 4000)) ? QUIRKS_NOTE : null;
+}
+
 /** null when the lab's capture.attr agrees with the attribute the capture used (LAB_SNAP.attr); else the line to print.
  * labCfg is the raw LAB_CONFIG; compared only when it names capture.attr (the kit follows the capture's own otherwise), and not for a capture made before LAB_SNAP.attr existed. */
 export function attrMismatchNote(labDir, labCfg) {

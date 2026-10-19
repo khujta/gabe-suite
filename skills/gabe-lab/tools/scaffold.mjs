@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readConfig, captureStaleNote, attrMismatchNote } from './lines.mjs';
+import { readConfig, captureStaleNote, attrMismatchNote, quirksNote } from './lines.mjs';
 import { MARK, pageHtml } from './scaffold-pages.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -208,9 +208,10 @@ function main() {
 
   if (!fs.existsSync(path.join(labDir, 'capture', 'snapshot.js'))) warn('capture/snapshot.js is missing: pages open without a capture; run tools/capture.mjs, then rerun scaffold with --update');
   else {
-    const stale = captureStaleNote(labDir), mism = attrMismatchNote(labDir, cfg);
+    const stale = captureStaleNote(labDir), mism = attrMismatchNote(labDir, cfg), quirks = quirksNote(labDir);
     if (stale) warn(stale);
     if (mism) warn(mism);
+    if (quirks) warn(quirks);
   }
   if (cfg.capture && cfg.capture.base && String(cfg.capture.base).replace(/\/+$/, '') !== 'capture') warn(`lab.config.js capture.base is "${cfg.capture.base}", but the capture folder is always capture/ (remove capture.base)`);
   for (const b of blocks) writePage(labDir, `${b.id}.html`, pageHtml(labDir, cfg, 'block', b), args.force);

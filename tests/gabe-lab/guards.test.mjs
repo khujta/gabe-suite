@@ -207,7 +207,15 @@ console.log("scaffold --update warns about a mismatched attr and a stale capture
 {
   const { lab } = demoCopy("guards-warn");
   let r = tool("scaffold.mjs", [lab, "--update"]);
-  ok(r.code === 0 && !/attr mismatch|older than/.test(r.out), "SILENT: the demo gives neither warning", r.out);
+  ok(r.code === 0 && !/attr mismatch|older than|quirks mode/.test(r.out), "SILENT: the demo gives none of the warnings (its capture predates LAB_SNAP.mode)", r.out);
+  const snapFile = path.join(lab, "capture", "snapshot.js"), snap0 = read(snapFile);
+  write(snapFile, snap0.replace(' "viewport": {', ' "mode": "CSS1Compat",\n "viewport": {'));
+  r = tool("scaffold.mjs", [lab, "--update"]);
+  ok(r.code === 0 && !/quirks mode/.test(r.out), "SILENT: a capture of a standards-mode app (LAB_SNAP.mode CSS1Compat) gives no quirks warning", r.out);
+  write(snapFile, snap0.replace(' "viewport": {', ' "mode": "BackCompat",\n "viewport": {'));
+  r = tool("scaffold.mjs", [lab, "--update"]);
+  ok(r.code === 0 && /warning: the app renders in quirks mode \(its page has no <!doctype html>\)/.test(r.out), "FIRES: scaffold --update warns that a quirks-mode app (LAB_SNAP.mode BackCompat) is drawn in standards mode", r.out);
+  write(snapFile, snap0);
   const cfgFile = path.join(lab, "lab.config.js");
   write(cfgFile, read(cfgFile).replace("capture: {}", 'capture: { attr: "data-testid" }'));
   r = tool("scaffold.mjs", [lab, "--update"]);

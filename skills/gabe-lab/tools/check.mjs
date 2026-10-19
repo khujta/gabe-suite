@@ -19,7 +19,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { loadLab, captureStaleNote } from './lines.mjs';
+import { loadLab, captureStaleNote, quirksNote } from './lines.mjs';
 import { makeRecorder } from './check-lib.mjs';
 import { checkBlock } from './check-block.mjs';
 import { checkRegistry, checkGenerated, checkIndex, checkScreen } from './check-pages.mjs';
@@ -60,6 +60,8 @@ const { rows, rec, guard } = makeRecorder();
 const notes = [];
 const stale = captureStaleNote(labDir);
 if (stale) notes.push(stale);
+const quirks = quirksNote(labDir);
+if (quirks) notes.push(quirks);
 if (/^(gabe-lab|my-app-lab)$/.test(config.storage)) notes.push(`storage "${config.storage}" is a key the skill ships: every lab opened from disk shares one localStorage, so another lab with the same key would adopt this lab's picks - give this lab its own storage key in lab.config.js`);
 const browser = await chromium.launch();
 try {

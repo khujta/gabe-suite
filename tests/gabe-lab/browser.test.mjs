@@ -155,6 +155,7 @@ if (which === 'capture-guards') {
   const js = read(path.join(lab, 'capture', 'snapshot.js')), css = read(path.join(lab, 'capture', 'snapshot.css'));
   const sn = snap(path.join(lab, 'capture', 'snapshot.js'));
   eq(sn.attr, 'data-qa', 'the snapshot records the attribute it was captured with (LAB_SNAP.attr)');
+  ok(sn.mode === 'CSS1Compat' && !/quirks mode/.test(r.out), 'SILENT: a page with a doctype is recorded in standards mode (LAB_SNAP.mode CSS1Compat), with no quirks note', sn.mode);
   ok(Object.keys(sn.states).join() === 'typical' && sn.skipped.length === 0, 'the state was captured, nothing skipped', sn.skipped.join('; '));
   ok(!/onerror|onclick/i.test(js), 'on* attributes (onerror, onclick) are stripped from the capture');
   ok(!/javascript:/i.test(js), 'javascript: URLs are stripped');
@@ -192,6 +193,12 @@ if (which === 'capture-guards') {
   write(cfgFile, JSON.stringify(cfg, null, 1));
   const f3 = tool('capture.mjs', [lab], { timeout: 300000 });
   ok(f3.code === 1 && /FAIL skipped: css: inline sheet \d+: rule "\.ins" lost a var\(\) shorthand and its source rule was not found/.test(f3.out), 'FIRES: a damaged rule with no source fails the capture and names the selector', f3.out.slice(-500));
+  /* a page with no doctype renders in quirks mode, which the lab's shadow roots cannot: the capture records it and says so */
+  write(path.join(root, 'app', 'quirks.html'), HOSTILE_APP.replace('<!doctype html>', ''));
+  cfg.app.url = '../app/quirks.html';
+  write(cfgFile, JSON.stringify(cfg, null, 1));
+  const f4 = tool('capture.mjs', [lab], { timeout: 300000 });
+  ok(f4.code === 0 && snap(path.join(lab, 'capture', 'snapshot.js')).mode === 'BackCompat' && /capture: note: the app renders in quirks mode/.test(f4.out), 'FIRES: a page with no doctype is recorded in quirks mode (LAB_SNAP.mode BackCompat) and the run says the lab draws it in standards mode', f4.out.slice(-500));
   finish();
 }
 
@@ -384,6 +391,12 @@ if (which === 'check-guards') {
   write(path.join(shared, 'lab.config.js'), read(path.join(shared, 'lab.config.js')).replace('storage: "tidy-lab"', 'storage: "my-app-lab"'));
   r = quick(shared, 'card');
   ok(r.code === 0 && /note: storage "my-app-lab" is a key the skill ships/.test(r.out), 'a storage key the skill ships (my-app-lab, gabe-lab) prints a note: labs opened from disk share one localStorage', r.out.slice(-300));
+
+  const { lab: quirky } = demoCopy('cg-quirks');
+  const qs = path.join(quirky, 'capture', 'snapshot.js');
+  write(qs, read(qs).replace(' "viewport": {', ' "mode": "BackCompat",\n "viewport": {'));
+  r = quick(quirky, 'card');
+  ok(r.code === 0 && /note: the app renders in quirks mode \(its page has no <!doctype html>\)/.test(r.out), 'FIRES: a capture of a quirks-mode app prints a note (check still passes): Today and the variants draw in standards mode', r.out.slice(-400));
 
   const good = tool('check.mjs', [DEMO_LAB, '--quick', '--block', 'topbar', '--out', tmp('cg-ok')], { timeout: 300000 });
   ok(good.code === 0 && !/note:/.test(good.out), 'SILENT: the untouched demo passes with no note', good.out.slice(-300));

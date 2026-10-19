@@ -56,7 +56,7 @@ export function clearMarks() {
 /* a = { kind: 'state'|'frag', root, ignore[], redact[], anchored, regions[], shows, trigger, inject[], attr,
  *       anchoredForce: true|false|null, icons: {selector, nameFrom}|null }
  * -> { kind: 'state'|'overlay'|'swap'|'none', html, refs[], anchored, region, triggerRect, why,
- *      htmlInfo, bodyInfo, icons } */
+ *      htmlInfo, bodyInfo, mode, icons }   mode: document.compatMode, 'CSS1Compat' (standards) or 'BackCompat' (quirks) */
 export function grab(a) {
   const refs = [];
   const secrets = [];
@@ -232,7 +232,7 @@ export function grab(a) {
     if (!roots.length) return { kind: 'none', why: 'root "' + a.root + '" not found', refs: [], icons, secrets: [] };
     return {
       kind: 'state', html: roots.map(ser).join(''), refs, icons, secrets,
-      htmlInfo: info(document.documentElement), bodyInfo: info(document.body),
+      htmlInfo: info(document.documentElement), bodyInfo: info(document.body), mode: document.compatMode,
     };
   }
 
