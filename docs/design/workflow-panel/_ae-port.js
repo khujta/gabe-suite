@@ -25,7 +25,7 @@
     var b0 = el("div", "ptbody"); box.appendChild(b0);
     if (!c) { b0.className = "ptidle"; b0.appendChild(el("span", null, xCurrent(k) ? PW.empty : XS.col[k].role ? XW.ctl.noneRole : XW.ctl.none)); box.setAttribute("data-state", "empty"); return box; }   /* nothing to pick: the column's own sentence, not "pick one" */
     box.setAttribute("data-state", "drawn"); box.setAttribute("data-ptid", it.id); box.setAttribute("data-ptep", it.ep);
-    PFV[k][v](b0, c, it, S0, XS.col[k].look); pfHovTag(b0, k, c, it); box._pt = pfTailor(b0, k, v); if (b0._post) b0._post(); pfDgSw(box._pt, blk); pfHovOff(box._pt, pfLook(k, v)); return box; }   /* D-105: each field one hover */
+    PFV[k][v](b0, c, it, S0, XS.col[k].look); if (PSK[k]) b0.style.setProperty("--fn-c", pfKCol(k, c, it)); pfHovTag(b0, k, c, it); box._pt = pfTailor(b0, k, v); if (b0._post) b0._post(); pfDgSw(box._pt, blk); pfHovOff(box._pt, pfLook(k, v)); return box; }   /* D-105: each field one hover */
   /* D-130, his: "the lanes one, the top-to-bottom one, and the machine one to be available … the three buttons … in the same line … on the right side, at the end of that row" — the diagram's title row switches its style; LAYOUT still offers all eight */
   var PDGON = ["lane", "down", "machine"], PDGONK = { fn: ["hub", "outline", "rail"] };   /* D-136: a function's three, his (the hub my pick, dashed; the outline; the rail down its chain) */
   function pfDgSw(D, blk) { var d = D.secs.filter(function (x) { return !x.off && x.node.classList.contains("ptdiag"); })[0], h = d && d.node.querySelector(":scope > .ptsec"); if (!h) return;
@@ -464,6 +464,7 @@
   function pfRowName(q, rs) { if (PF.ctl.rows[q]) return PF.ctl.rows[q]; var t = rs.map(function (r) { var x = r.querySelector(".k"); return x ? x.textContent.trim() : ""; });
     return t[0] && t.every(function (x) { return x === t[0]; }) ? t[0] : PF.r[q] || q; }
   function pfTailor(b, k, v) { var T = pfLook(k, v), secs = pfUnits(b), by = {}, nat = [], D = { k: k, v: v, secs: [], name: T.name };
+    pfSecHds(b, k);   /* D-140: every kind's sections striped, iconed and carded as a function's */
     secs.forEach(function (s) { var q0 = s.getAttribute("data-ps"), q = q0, n = 2; while (by[q]) q = q0 + "-" + n++; s.setAttribute("data-ps", q); by[q] = s; nat.push(q); });
     pfMerge(nat, T.order).forEach(function (q) { var s = by[q], R = pfRowsOf(s), off = T.off.indexOf(q) >= 0,
         d = { key: q, name: s.getAttribute("data-pn") || q, kind: R.ks.length ? "rows" : s.classList.contains("ptlines") ? "lines" : s.classList.contains("pttab") ? "tab" : "other", off: off, rows: [], seq: s.hasAttribute("data-seq"),   /* D-115: before · checks · gives are rows now */
@@ -480,7 +481,7 @@
     var ob = f && f.querySelector(".ptbody"), st = ob ? ob.scrollTop : 0, cs = c ? c.scrollTop : 0;   /* D-111, his: "the portrait always goes back to the top section every time I make that change" — a change keeps both where they were scrolled */
     if (f) f.replaceWith(nf); if (c) { var nc = pfCtl(k, blk, nf); c.replaceWith(nc); nc.scrollTop = cs; } var nb = nf.querySelector(".ptbody"); if (nb && st) nb.scrollTop = st; }
   function pfPut(k, v, blk, f) { var T = pfLook(k, v); f(T); XS.pt[k + ":" + v] = T; xSave(); pfRe(k, blk); }
-  function pfSecIco(d, z) { var fi = d.node && d.node.querySelector(":scope > .ptsec > .fnsi svg"); if (fi) { fi = fi.cloneNode(true); fi.style.width = fi.style.height = (z || 13) + "px"; return fi; }   /* D-135: a section with an icon of its own */
+  function pfSecIco(d, z) { var fi = d.node && d.node.querySelector(PSIQ); if (fi) { fi = fi.cloneNode(true); fi.style.width = fi.style.height = (z || 13) + "px"; return fi; }   /* D-135: a section with an icon of its own */
     return xSvg(d.node && d.node.classList.contains("ptdiag") ? "target" : d.kind === "lines" || (d.node && d.node.classList.contains("ptlines")) ? "journey" : d.kind === "tab" ? "model" : d.kind === "rows" ? "doc" : "info", z || 13, "currentColor"); }
   function pfChipB(cls, icon, name, key, vars, data) { var A = XW.act[key], obj = fill(A.obj, vars), b = el("button", "expc " + cls); b.type = "button"; b.setAttribute("aria-label", A.verb + " " + obj);
     b.setAttribute("data-tip", "exctl"); b.setAttribute("data-verb", A.verb); b.setAttribute("data-obj", obj); if (icon) b.appendChild(icon); b.appendChild(el("span", null, name)); b.draggable = true;
@@ -680,14 +681,27 @@
     return F; };
   /* ══ D-135 · A SECTION'S TITLE HOVERS A CARD (his: "in both titles … we need some hover information about the title itself. This will probably be a constant for the titles"):
      the section's own icon and its name, what it holds in one line, then a line for each kind of link it shows with how many — a call in the body, FastAPI's Depends, a binding ══ */
+  /* ══ D-140 · EVERY KIND'S SECTIONS AS A FUNCTION'S. His: "based on the modifications we have done on endings and functions let's do same kind of changes and enable
+     options to customize the other elements" — first, what needs no choice of content: each section of a table, a schema, a test, a gate, a hook and an in-flight value
+     takes D-135's stripe, title icon and title card, by what it holds: what reaches the element (in), what the element reaches (out), its own work (own, in the colour its
+     glyph wears). A table's section has no title line, its header row its names: the icon and the card sit on the header's first cell. Its facts, a pattern and the tests
+     stay plain, as a function's Record and Tests do ══ */
+  var PSK = { table: { fields: "own", out: "out", "in": "in", uq: "own" }, schema: { fields: "own" }, test: { proves: "out", steps: "out" },
+    gate: { before: "in", checks: "own", gives: "out" }, hook: { screens: "in", before: "in", sends: "out", checks: "own", react: "own", refresh: "out", gives: "out" }, inf: { before: "in", checks: "own", reads: "out", gives: "out" } };
+  var PSIQ = ":scope > .ptsec > .fnsi svg, :scope > .rctab > .rcth > .c-f > .fnsi svg";
+  function pfKCol(k, c, it) { return k === "table" ? c.ec || "var(--accent)" : k === "schema" ? EX.col.kind.schema : k === "test" || k === "inf" ? xKindCol(k, c) : k === "gate" ? EX.col.opc.gate : k === "hook" ? EX.col.hrole[it.role] || EX.col.kind.hook : null; }   /* the colour its glyph wears (pfGlyph) */
+  function pfSecHds(b, k) { var M = PSK[k]; if (!M) return;
+    [].forEach.call(b.querySelectorAll(".exptsec[data-ps]"), function (s) { var q = M[s.getAttribute("data-ps")], h; if (!q || s.hasAttribute("data-fnsk")) return; s.setAttribute("data-fnsk", q);
+      h = s.querySelector(":scope > .ptsec") || s.querySelector(":scope > .rctab > .rcth > .c-f"); if (!h) return;
+      var i = el("span", "fnsi"); i.appendChild(fnIco(FNSI[q], 14)); h.insertBefore(i, h.firstChild); h.setAttribute("data-tip", "ptsec"); }); }
   function pfSecSubject(t) { var f = t.closest(".expf"), s = t.closest(".exptsec"), q = s && (s.getAttribute("data-ps") || "").replace(/-\d+$/, ""), k = f && f.getAttribute("data-pt"); if (!s || !(((PF.sh || {})[k] || {})[q])) return null;
     return { t: t, ik: null, key: null, ck: "ptsec", bk: k, c: null, it: null, X: {}, P: { name: "", kind: "", b: [], c: [], g: [], n: "" }, foot: null, bench: true, ps: q, sec: s }; }
-  CDSPEC.ptsec = function (S0) { var s = S0.sec, H = PF.sh, rs = [].filter.call(s.children, function (r) { return r.classList.contains("rcrow"); }), ic = s.querySelector(":scope > .ptsec > .fnsi svg");
+  CDSPEC.ptsec = function (S0) { var s = S0.sec, H = PF.sh, rs = [].filter.call(s.children, function (r) { return r.classList.contains("rcrow"); }), ic = s.querySelector(PSIQ);
     var F = { name: s.getAttribute("data-pn") || S0.ps, kind: H.kind, ident: [cdLine("plain", "info", H[S0.bk][S0.ps])], chips: [], count: null, marks: [], joins: [], facts: [], foot: null, countIcon: "layers", glyph: ic ? ic.cloneNode(true) : cdSvg("doc", null, 16), aboutTop: true };
     F.glyph.setAttribute("width", 16); F.glyph.setAttribute("height", 16);
     if (/^(callers|calls)$/.test(S0.ps)) { var n = { calls: 0, depends: 0, binds: 0 }; rs.forEach(function (r) { var g = r.querySelector(".fnrel"); if (r.getAttribute("data-row") !== "route" && !r.hasAttribute("data-fnl0")) n[g ? g.getAttribute("data-rel") : "calls"]++; });
       Object.keys(n).forEach(function (q) { if (n[q]) F.ident.push(cdLine("rel", q === "calls" ? xSvg("function", 14, "currentColor") : fnIco(FNREL[q], 14), dgN(H.rel[q], n[q]))); }); }
-    else if (rs.length) F.ident.push(cdLine("rows", "layers", dgN(H.rows, rs.length)));
+    else { if (!rs.length) rs = s.querySelectorAll(":scope > .rctab > .fld, :scope > .krow"); if (rs.length) F.ident.push(cdLine("rows", "layers", dgN(H.rows, rs.length))); }   /* D-140: a table's lines, a lane's keys */
     return F; };
   var PFV = { table: { record: pfTblRecord, shape: pfTblShape, wheel: pfTblWheel, keys: pfTblKeys }, schema: { record: pfSchRecord }, fn: { over: fnOver, calls: fnCalls, data: fnData, decides: fnDecides, tests: fnProof, record: pfFnRecord },
     end: { exit: pfExit, way: pfEndWay, answer: pfEndAnswer, proof: pfEndProof }, test: { "case": pfCase }, gate: { record: pfGate }, hook: { record: pfHook }, inf: { record: pfInf } };

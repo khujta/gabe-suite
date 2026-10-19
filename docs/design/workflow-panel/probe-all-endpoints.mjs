@@ -5508,6 +5508,53 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       const fired = BRK.map(([rule, f]) => { const Q = cp(R); f(Q); return [rule, J(judge(Q)) === J([rule])]; });
       ok(!BJ.length && fired.every((x) => x[1]), 'D-139 · the judge stays silent on every real read and fires on each doctored one, naming only the rule broken: ' + fired.map((x) => x[0]).join(' · '), fired.filter((x) => !x[1]));
       ok(!errs.length, 'D-139 · the clicks raised no error', errs.slice(0, 3)); await open(PAGE); }
+    /* ══ D-140 · his: "based on the modifications we have done on endings and functions let's do same kind of changes and enable options to customize the other elements".
+       First what needs no choice of content. By real clicks on POST /cooking/sessions, the first element of each of the six other kinds, in every view: each section that
+       holds what reaches the element, what the element reaches or its own work wears D-135's stripe (teal in, purple out, its own in the colour the element's glyph wears in
+       the head), its title icon in the stripe's colour and its title card (the section's name, its plain line, its rows counted); a table section's sit on its header's
+       first cell. Its facts, a pattern and the tests stay plain, as a function's Record and Tests do. The six kinds' pills are round; the ending's stay as they were, his to
+       rule (D-134). The judge stays silent on the page and fires on reads doctored to break each rule ══ */
+    { const EP = 'POST /cooking/sessions', F = '#exact .expf ', J = JSON.stringify, KS = ['table', 'schema', 'test', 'gate', 'hook', 'inf'], C = { in: 'rgb(45, 212, 191)', out: 'rgb(192, 132, 252)' };   /* D-135's teal and purple */
+      /* what each section holds, written here apart from the page */
+      const HOLD = { table: { fields: 'own', out: 'out', in: 'in', uq: 'own' }, schema: { fields: 'own' }, test: { proves: 'out', steps: 'out' }, gate: { before: 'in', checks: 'own', gives: 'out' },
+        hook: { screens: 'in', before: 'in', sends: 'out', checks: 'own', react: 'own', refresh: 'out', gives: 'out' }, inf: { before: 'in', checks: 'own', reads: 'out', gives: 'out' } };
+      const dgN = (Q, n) => (n === 1 ? Q.one : Q.many).replace('{n}', n), base = (q) => String(q).replace(/-\d+$/, '');
+      const rd = () => p.evaluate(() => { const f = document.querySelector('#exact .expf'), CD = window.__allepCard, W = (s) => (s || '').replace(/\s+/g, ' ').trim(), sv = f.querySelector('.expfhd .pti svg');
+        return { glyph: sv ? getComputedStyle(sv).color : null, pills: [...new Set([...f.querySelectorAll('.ptbody .cdpill')].map((x) => getComputedStyle(x).borderTopLeftRadius))],
+          secs: [...f.querySelectorAll('.ptbody .exptsec')].map((s) => { const cs = getComputedStyle(s), h = s.querySelector(':scope > .ptsec, :scope > .rctab > .rcth > .c-f'), tip = h && h.getAttribute('data-tip') === 'ptsec' ? h : null, ic = h && h.querySelector(':scope > .fnsi svg');
+            let card = null; if (tip) { const S0 = CD.subject(tip), d = document.createElement('div'); d.innerHTML = (S0 && CD.make(S0.ck, S0)) || ''; const c = d.querySelector('.cdc');
+              card = c && { ck: c.getAttribute('data-card'), is: +c.getAttribute('data-card-issues'), name: W((c.querySelector('.cdh b') || {}).textContent), glyph: !!c.querySelector('.cdh .cdg svg'), plain: [...d.querySelectorAll('.cdl[data-ln="plain"]')].map((x) => W(x.textContent)), rows: [...d.querySelectorAll('.cdl[data-ln="rows"]')].map((x) => W(x.textContent)) }; }
+            const n = [].filter.call(s.children, (x) => x.classList.contains('rcrow')).length || s.querySelectorAll(':scope > .rctab > .fld, :scope > .krow').length;
+            return { ps: s.getAttribute('data-ps'), pn: s.getAttribute('data-pn'), sk: s.getAttribute('data-fnsk'), ico: !!ic, icol: ic ? getComputedStyle(ic).color : null, bw: parseFloat(cs.borderLeftWidth), bs: cs.borderLeftStyle, bc: cs.borderLeftColor, card, n }; }) }; });
+      const R = { end: [] }, T = {};
+      for (const k of KS) { const pk = await p.evaluate(([k, EP]) => { const r = window.__allep.data.rows.find((x) => x.id === EP); return (r.ex[k] || [])[0] ? r.ex[k][0][0] : null; }, [k, EP]); T[k] = pk; if (!pk) continue;
+        await p.evaluate((ep) => window.__allep.pick(ep), EP); await p.waitForTimeout(250); await tailor(k); await p.evaluate(([k, id]) => window.__allepEx.pick(k, id), [k, pk]); await p.waitForTimeout(250);
+        R[k] = {}; for (const v of await p.$$eval(F + '.ptv', (xs) => xs.map((x) => x.getAttribute('data-pv')))) { await p.click(F + '.ptv[data-pv="' + v + '"]'); await p.waitForTimeout(220); await p.mouse.move(5, 5); R[k][v] = await rd(); } }
+      { const ek = await p.evaluate((EP) => { const r = window.__allep.data.rows.find((x) => x.id === EP); return (r.ex.end || []).map((x) => x[0]); }, EP); await tailor('end');
+        for (const id of ek.slice(0, 4)) { await p.evaluate((id) => window.__allepEx.pick('end', id), id); await p.waitForTimeout(220); R.end.push(...(await rd()).pills); } }
+      /* the judge */
+      const judge = (R) => { const bad = [], add = (q) => { if (!bad.includes(q)) bad.push(q); };
+        KS.forEach((k) => { let seen = 0; Object.values(R[k] || {}).forEach((W) => { W.secs.forEach((s) => { const q = base(s.ps), want = (HOLD[k] || {})[q];
+            if (want) { seen++; const col = want === 'in' ? C.in : want === 'out' ? C.out : W.glyph;
+              if (s.sk !== want || s.bw !== 3 || s.bs !== 'solid' || s.bc !== col) add('stripe');
+              if (!s.ico || s.icol !== col) add('icon');
+              const c = s.card; if (!c || c.ck !== 'ptsec' || c.is !== 0 || !c.glyph || c.name !== s.pn || J(c.plain) !== J([PF.sh[k][q]]) || J(c.rows) !== J(s.n ? [dgN(PF.sh.rows, s.n)] : [])) add('card'); }
+            else if (s.sk || s.bw || s.ico || s.card) add('plain'); });
+            if (W.pills.some((x) => x !== '999px')) add('pills'); }); if (!seen) add('seen'); });
+        if (!R.end.length || R.end.includes('999px')) add('end');
+        return bad; };
+      const BJ = judge(R), cp = (o) => JSON.parse(JSON.stringify(o)), sec = (W, q) => W.secs.find((s) => base(s.ps) === q);
+      const BRK = [['stripe', (R) => { sec(R.gate.record, 'before').sk = 'out'; }], ['stripe', (R) => { sec(R.table.keys, 'out').bc = C.in; }], ['icon', (R) => { sec(R.hook.record, 'react').ico = false; }],
+        ['card', (R) => { sec(R.inf.record, 'reads').card.plain = []; }], ['card', (R) => { sec(R.table.record, 'fields').card.rows = []; }], ['plain', (R) => { sec(R.gate.record, 'tests').bw = 3; }],
+        ['plain', (R) => { sec(R.schema.record, 'about').card = { ck: 'ptsec' }; }], ['pills', (R) => { R.hook.record.pills.push('0px'); }], ['end', (R) => { R.end.push('999px'); }],
+        ['seen', (R) => { R.schema.record.secs = R.schema.record.secs.filter((s) => base(s.ps) !== 'fields'); }]];
+      const fired = BRK.map(([rule, f]) => { const Rc = cp(R); try { f(Rc); } catch (e) { return [rule, false]; } return [rule, J(judge(Rc)) === J([rule])]; });
+      const all = KS.flatMap((k) => Object.values(R[k] || {}).flatMap((W) => W.secs)), st = all.filter((s) => s.sk), by = (q) => st.filter((s) => s.sk === q).length;
+      ok(KS.every((k) => T[k]) && !BJ.length,
+        'D-140 · on ' + EP + ' the first element of each of the six other kinds (' + KS.join(' · ') + '), every view: ' + st.length + ' sections striped by what they hold (' + by('in') + ' in · ' + by('out') + ' out · ' + by('own') + ' its own, in its glyph\'s colour), each with its icon and title card (a table\'s on its header\'s first cell); ' + (all.length - st.length) + ' stay plain (its facts, a pattern, the tests); the six kinds\' pills round, the ending\'s as they were',
+        { BJ, T: Object.keys(T).filter((k) => !T[k]), bad: all.filter((s) => s.sk && !s.card).map((s) => s.ps).slice(0, 6) });
+      ok(fired.every((x) => x[1]), 'D-140 · the judge stays silent on every real read and fires on each doctored one, naming only the rule broken: ' + fired.map((x) => x[0]).join(' · '), fired.filter((x) => !x[1]));
+      ok(!errs.length, 'D-140 · the clicks raised no error', errs.slice(0, 3)); await open(PAGE); }
     ok(!errs.length, 'D-098 · D-099 · the clicks raised no error', errs.slice(0, 3)); }
   await labp.close(); }
 }

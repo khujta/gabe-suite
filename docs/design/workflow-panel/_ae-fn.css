@@ -18,7 +18,7 @@
 /* every label an L-number: its column as narrow as one (his: "if L0 is constant, as are L1, L2 … that will reduce the space we allocate for that column's width") */
 #sec-ex .expf .exptsec.fnlv:is([data-lay="beside"], [data-lay="col2"]) > .rcrow > .k { width: 3ch; white-space: nowrap; overflow-wrap: normal; }
 /* a status a pill, as the head draws one (his: "The return codes are generally shown not in squares but in peels" — pills); no status, before the name, a dashed one */
-#sec-ex #exact[data-k="fn"] .expf .cdpill { border-radius: 999px; padding: 3px 9px; }
+#sec-ex #exact:not([data-k="end"]) .expf .cdpill { border-radius: 999px; padding: 3px 9px; }   /* D-140: every kind's but the ending's, still his to rule (D-134) */
 #sec-ex .expf .cdpill.fnnost { background: none; border: 1px dashed color-mix(in srgb, var(--muted) 70%, transparent); color: var(--muted); }
 #sec-ex .expf .dgcv[data-dgfor="fn"] .fndots { display: inline-grid; align-items: center; justify-items: center; gap: 6px; max-width: 100%; }   /* a test's dots: one group, never one dot alone on a line */
 #sec-ex .expf .dgcv[data-dgfor="fn"] .fndots > .dgmore { grid-column: 1 / -1; }
@@ -31,6 +31,8 @@
 #sec-ex .expf .exptsec[data-ps][data-fnsk="via"] { --fnsk-c: var(--fn-out); border-left-style: dashed; }
 #sec-ex .expf .exptsec[data-fnsk] > .ptsec { display: flex; align-items: center; gap: 6px; cursor: help; }
 #sec-ex .expf .exptsec[data-fnsk] > .ptsec > .fnsi { display: inline-flex; flex: none; color: var(--fnsk-c); }
+#sec-ex .expf .exptsec[data-fnsk] > .rctab > .rcth > .c-f { display: inline-flex; align-items: center; gap: 6px; cursor: help; }   /* D-140: a table section's title is its header's first cell */
+#sec-ex .expf .exptsec[data-fnsk] > .rctab > .rcth > .c-f > .fnsi { display: inline-flex; flex: none; color: var(--fnsk-c); }
 #sec-ex .expf .fnrel { --fnrel-c: var(--fn-dep); display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 2px 6px; border-radius: 4px; font: 600 11px/1.2 var(--font-sans, inherit); font-style: normal;
   color: var(--fnrel-c); border: 1px solid color-mix(in srgb, var(--fnrel-c) 55%, transparent); background: color-mix(in srgb, var(--fnrel-c) 12%, transparent); }
 #sec-ex .expf .fnrel[data-rel="binds"] { --fnrel-c: var(--fn-bind); }

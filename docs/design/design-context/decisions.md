@@ -2650,3 +2650,22 @@ its clause) and the views' judges (the six). D-139's block rebuilds the one line
 the endpoint's data, and finds it word for word on post_start_session and start_session; the judge stays silent on both real reads and
 fires on each of 15 doctored copies, naming only the rule broken (views · over ×2 · line ×2 · data · chain ×2 · story ×2 · deep · switch ·
 gone · words · apple). The page is current (--check).
+
+## D-140 — Every kind's sections as a function's: stripe, title icon, title card; the six kinds' pills round
+Date: 2026-10-18 · Input: his message, typed: "we are done with functions card and portrait. based on the modifications we have done on endings
+and functions let's do same kind of changes and enable options to customize the other elements".
+Read as: "the other elements" are the six kinds left: table, schema, test, gate, hook, in-flight value. Of the 36 things endings and functions
+gained (D-100 … D-139), about 15 already work on every kind (the tailoring tabs, a field's card, the copy line, the skins); the rest were written
+for one kind. Two layers: first what needs no choice of content, on all six at once; then one kind a round, its views and its Overview diagram,
+in his D-133 order — the kinds that happen first (gate, hook, test), the data elements last (table, schema, in-flight value). Where a row's chips
+sit (D-134) moves to each kind's round: these kinds' rows hold no name with chips beside it, as a function's call does.
+Consequence: each section of the six kinds takes D-135's stripe, title icon and title card by what it holds — what reaches the element (in,
+teal: a gate's before, a hook's screens and before, a value's before, a table pointed at by), what the element reaches (out, purple: a gate's
+gives, a hook's sends, refresh and gives, a value's reads and gives, a test's proves and steps, a table points at), its own work (own, in the
+colour its glyph wears in the head: a gate's checks, a hook's checks and react, a value's checks, a table's and a schema's fields, a table's
+unique keys). A table section has no title line, its header row its names: the icon and the card sit on the header's first cell. Its facts,
+a pattern and the tests stay plain, as a function's Record and Tests do. Each title card: the section's name, its plain line, its rows
+counted (a table's lines, a lane's keys). The six kinds' status pills are round; the ending's stay square, his to rule (D-134).
+Proof: the D-140 block 3 passed · 0 failed — on POST /cooking/sessions the first element of each kind, every view: 21 sections striped (5 in ·
+9 out · 7 own, each own stripe the head glyph's colour), each with its icon and card; 7 plain; the judge fires on 10 doctored copies, naming
+only the rule broken. D-135 4 · 0 and D-133 6 · 0 unchanged. The page is current (--check). The full probe runs once with the gate's round.
