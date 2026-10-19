@@ -9,7 +9,7 @@
  *   capture-guards capture against a scratch app with hostile markup and secrets: event handlers, javascript: URLs, frames stripped, secrets gone,
  *                  attr recorded, inject in steps, css.exclude; a failed setup or an unreachable app keeps the previous capture
  *   kit-capture    the kit in a real page: sanitize, string islands, chain markers, the three "drew nothing" notes, the overlay
- *                  Today, the matrix caption, a lab with one skin and one icon set
+ *                  Today, the matrix caption, a lab with one skin and one icon set, LAB.after on a block page, All lines and Screen
  *   check-guards   check.mjs FIRES on a stale page, an attr mismatch, a state key the capture lacks, an undeclared field, a
  *                  missing icon; SILENT on the untouched demo
  * Screenshots and records go under the system temp dir, never into a repo. */
@@ -329,6 +329,32 @@ if (which === 'kit-capture') {
       ok(fit.n === 6 && (fit.w === 0 || (fit.sw <= fit.cw + 1 && fit.over <= 1)), `six density buttons fit their segment at ${w}px wide`, JSON.stringify(fit));
       await sp.close();
     }
+
+    /* LAB.after runs after every redraw of a page that draws blocks, once its islands are filled: a block page (SILENT
+       on the old kit too), All lines and Screen (FIRE on a kit that runs it only on block pages) */
+    const { lab: aft } = demoCopy('kit-after');
+    fs.appendFileSync(path.join(aft, 'card.js'), '\nLAB.after.push(function () { var s = document.getElementById("bl-stage"); (window.__after = window.__after || []).push({ kids: s ? s.children.length : 0, raw: s ? s.querySelectorAll(".bl-island:not([data-bl-hyd])").length : -1, hyd: s ? s.querySelectorAll(".bl-island[data-bl-hyd]").length : -1 }); });\n');
+    const runs = (pg) => pg.evaluate(() => window.__after || []);
+    const last = (r) => r[r.length - 1] || {};
+    const ap = await open(aft, 'card.html');
+    const a0 = await runs(ap);
+    ok(a0.length >= 1 && last(a0).raw === 0 && last(a0).hyd >= 1, 'SILENT: a block page runs LAB.after once its islands are filled', JSON.stringify(a0));
+    await ap.close();
+    const ip = await open(aft, 'index.html');
+    const i0 = await runs(ip);
+    await ip.click('[data-bl-skin]:not(.on)');
+    await ip.waitForTimeout(200);
+    const i1 = await runs(ip);
+    ok(i0.length === 1 && last(i0).kids > 0 && last(i0).raw === 0 && i1.length === 2, 'All lines runs LAB.after after it draws, and again after a skin switch', JSON.stringify({ i0, i1 }));
+    ok(ip.errs.length === 0, 'All lines with a hook: no console error', ip.errs.join(' | '));
+    await ip.close();
+    const sp2 = await open(aft, 'screen.html');
+    const s0 = await runs(sp2);
+    await sp2.click('[data-bl-sview][data-v=today]');
+    await sp2.waitForTimeout(200);
+    const s1 = await runs(sp2);
+    ok(s0.length === 1 && last(s0).kids > 0 && s1.length === 2 && last(s1).hyd >= 1 && last(s1).raw === 0, 'Screen runs LAB.after after it draws, and after Today, once its island is filled', JSON.stringify({ s0, s1 }));
+    await sp2.close();
   } finally { await browser.close(); }
   finish();
 }

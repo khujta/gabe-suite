@@ -74,6 +74,7 @@
       stage.innerHTML = indexHtml().__html;
       LAB.hydrate(stage);
       S.fitAll();
+      S.runAfter();
     };
     draw();
     document.addEventListener("click", function (e) {
@@ -131,6 +132,7 @@
       LAB.hydrate(stage);
       $$(".bl-screen-area > *", stage).forEach(function (el) { el.setAttribute("inert", ""); });
       S.fitAll();
+      S.runAfter();
     };
     draw();
     var open = function (a) { var id = a.getAttribute("data-bl-area"); if (id) location.href = id + ".html"; };

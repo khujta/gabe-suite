@@ -97,6 +97,8 @@ Neither page has a rail.
 
 **Screen** (`screen.html`, present when `lab.config.js` has `screen`): a CSS grid at `width` px; `areas` and `place` map grid areas to blocks. **Your picks** draws every block from its saved lines; **Today** shows the captured screen as it ships (with a State switch when the capture has several). Click an area to open that block's page. See `config.md` for the keys.
 
+Both pages run each block's `LAB.after` hooks after every redraw, as a block page does, so a block that puts live nodes back into its islands draws them here too (`block-contract.md`, "After a redraw").
+
 ## Themes and skins
 
 The lab's chrome has a dark and a light set (`theme: "dark" | "light" | "auto"`); `auto` follows the system. The chrome's six card accents (layout, shape, look, fields, lines, order) are chosen so card titles keep at least 4.5:1 contrast in both themes (`check` measures it). A **skin** is the format a block page draws in: `today` is the app as it ships; `apple` ships in the kit. A skin never changes data or fields. It is a stylesheet scoped to `.bv-skin-<id>` (see `config.md`).

@@ -179,6 +179,8 @@ The primitives read the app's captured tokens, so a variant looks like the app w
 
 For titles use the app's heading face: `font-family: var(--app-heading)` in the block's CSS, or the kit's `.bv-title`, `.bv-sec-h` and `.bv-big`, which read `--bv-head` (the captured `heading` token, else the body font). The block's CSS file is linked into its page by `scaffold --update`: **create `<id>.css`, then run `scaffold --update`**, or the block draws unstyled (and `check` fails, naming the file).
 
+**After a redraw: `LAB.after`.** A list of functions the kit runs after every redraw of a page that draws blocks (a block page, All lines and Screen), once `LAB.hydrate` has filled every island and the pieces are fitted. A block that must reach into what it drew (say, to put back a live node of the app's own code where its island holds a copy, so the node keeps its listeners) pushes one function, once, with `LAB.after.push(fn)`, and finds its pieces under `#bl-stage`. A hook that throws is caught and the page goes on. On All lines and Screen the pieces are drawings with no rail: `LAB.view()` is null there and `LAB.setOpt` does nothing.
+
 ## The `ctx` members
 
 `ctx` is built per drawing and records what the drawing read, so hovering a look in Components can light the rail controls that change it.

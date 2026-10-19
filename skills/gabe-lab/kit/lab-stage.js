@@ -17,8 +17,10 @@
   var cssq = function (s) { return typeof CSS !== "undefined" && CSS.escape ? CSS.escape(String(s)) : String(s).replace(/["\\\]]/g, "\\$&"); };
   var st = function () { return LAB._st; };
 
-  /* work to run after every redraw of a block page (a piece's own hook never stops the page) */
+  /* work to run after every redraw of a page that draws blocks (a block page, All lines, Screen), once the stage is
+     hydrated and fitted; a piece's own hook never stops the page */
   LAB.after = [];
+  S.runAfter = function () { LAB.after.forEach(function (fn) { try { fn(); } catch (e) { /* the page goes on */ } }); };
 
   /* ---------- page chrome ---------- */
   /* LAB_CONFIG.theme on <html>: dark and light are fixed, auto follows the system (no attribute) */
@@ -112,7 +114,7 @@
     fitAll();
     R.depsAgain();
     if (cellBack) { var cb = $('#bl-stage [data-bl-pcell="' + cssq(cellBack[0]) + '"][data-v="' + cssq(cellBack[1]) + '"]'); if (cb) cb.focus({ preventScroll: true }); }
-    LAB.after.forEach(function (fn) { try { fn(); } catch (e) { /* a piece's own hook never stops the page */ } });
+    S.runAfter();
     LAB.writeHash(V);
     /* saved only once it differs from the recommended lines, so opening a page is not a pick */
     LAB.persist(def.id, V);
