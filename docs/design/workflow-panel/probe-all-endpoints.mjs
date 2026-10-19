@@ -4025,7 +4025,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
      By real clicks and real picks. ══ */
   { await open(PAGE); await p.evaluate((ep) => window.__allep.pick(ep), 'DELETE /me'); await p.waitForTimeout(450);
     const CW = D.words.ex, RW = CW.row, PW = CW.portrait, PF = CW.pf, KS = D.ex.kinds;
-    const PTV = { table: ['record', 'shape', 'wheel', 'keys'], schema: ['record'], fn: ['over', 'calls', 'data', 'decides', 'record', 'tests'] /* CHANGED D-137: Run · Explain · Stats after Calls; CHANGED D-139: the three gone, his six */, end: ['exit', 'way', 'answer', 'proof'], test: ['case'], gate: ['record'], hook: ['record'], inf: ['record'] }, LAB = ['table', 'schema', 'fn', 'end', 'test'];   /* CHANGED 2026-10-12 (D-106): an ending has Way · Answer · Proof beside the lab's Exit. CHANGED D-133: a function has Overview · Calls · Data · Decides beside the lab's Record, and opens on Overview, drawn from the bench */
+    const PTV = { table: ['record', 'shape', 'wheel', 'keys'], schema: ['record'], fn: ['over', 'calls', 'data', 'decides', 'record', 'tests'] /* CHANGED D-137: Run · Explain · Stats after Calls; CHANGED D-139: the three gone, his six */, end: ['exit', 'way', 'answer', 'proof'], test: ['case'], gate: ['over', 'order', 'shared', 'record', 'tests'] /* CHANGED D-141: a gate's five, opening on Overview */, hook: ['record'], inf: ['record'] }, LAB = ['table', 'schema', 'fn', 'end', 'test'];   /* CHANGED 2026-10-12 (D-106): an ending has Way · Answer · Proof beside the lab's Exit. CHANGED D-133: a function has Overview · Calls · Data · Decides beside the lab's Record, and opens on Overview, drawn from the bench */
     const st = () => p.evaluate(() => { const r = document.getElementById('exact'), f = r && r.querySelector('.expf'); return { k: r && r.getAttribute('data-k'), ctl: document.querySelectorAll('#sec-ex .exctl').length,
       inGrid: document.querySelectorAll('#exgrid .exctl, #exgrid .exline, #exgrid .extabs, #exgrid .excol[data-clone]').length,
       active: [...document.querySelectorAll('#exgrid .excol[data-active="true"]')].map((c) => c.getAttribute('data-k')), pressed: [...document.querySelectorAll('#exgrid .extailor[aria-pressed="true"]')].map((b) => b.closest('.excol').getAttribute('data-k')),
@@ -4076,7 +4076,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
     /* the table's four views, by real clicks on the frame's squares; the view is kept through a reload */
     await p.selectOption('#exact .exkind', 'table'); await p.waitForTimeout(180);
     const tc = await p.evaluate(() => { const D0 = window.__allep.data.ex.cat, id = document.querySelector('#exact .excol[data-clone] .blk').getAttribute('data-exid'), c = D0[id]; return { id, cols: c.cols.length, more: (c.more || []).length, fks: (c.fks || []).length, fkCols: c.cols.filter((f) => (c.fks || []).some((x) => x[0] === f[0])).length }; });
-    const rec = await p.evaluate(() => { const f = document.querySelector('#exact .expf'), t = f.querySelector('.rctab'); return { flds: f.querySelectorAll('.rctab .fld[data-col]').length, heads: [...t.querySelectorAll('.rcth > span')].map((s) => s.childNodes[0].textContent.trim()),
+    const rec = await p.evaluate(() => { const f = document.querySelector('#exact .expf'), t = f.querySelector('.rctab'); return { flds: f.querySelectorAll('.rctab .fld[data-col]').length, heads: [...t.querySelectorAll('.rcth > span')].map((s) => [...s.childNodes].filter((n) => !(n.classList && n.classList.contains('fnsi')))[0].textContent.trim()) /* CHANGED D-140: the first cell leads with its section's icon */,
       fko: [...f.querySelectorAll('.rctab .fld.fk .fko')].map((e) => Math.round(e.getBoundingClientRect().height)), fits: t.scrollWidth <= t.clientWidth + 1, types: [...f.querySelectorAll('.rctab .fld .ft')].map((e) => getComputedStyle(e).fontFamily === getComputedStyle(f.querySelector('.rctab .fld .fn')).fontFamily) }; });
     ok(rec.flds === tc.cols + tc.more && JSON.stringify(rec.heads) === JSON.stringify([PF.cols.fields, PF.cols.fk, PF.cols.type]) && rec.fko.length === tc.fkCols && rec.fko.every((h) => h < 24) && rec.fits && rec.types.every(Boolean),
       'D-099 · the table\'s Record on ' + tc.id + ': ' + rec.flds + ' fields under ' + rec.heads.join(' · ') + ', each foreign key on one line, the three columns inside the frame, every type in the record\'s font (the page\'s .out rule no longer reaches a key)', { tc, rec });
@@ -4376,7 +4376,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       for (const k of window.__allep.data.ex.kinds) { const sel = document.querySelector('#exact .exkind'); sel.value = k; sel.dispatchEvent(new Event('change')); await new Promise((r) => setTimeout(r, 30)); n[k] = 0; of[k] = 0;
         for (const ep of eps) { window.__allep.pick(ep); await new Promise((r) => setTimeout(r, 15)); const epOwn = strs(Object.keys(C).filter((i) => i.startsWith(ep + '|')).map((i) => C[i])), all = X.items(k); of[k] += all.length;
           for (const it of (k === 'end' ? all : all.filter((x, i) => i < CAP || C[x.id].nokey))) { X.pick(k, it.id); n[k]++;
-            for (const pv of (k === 'fn' ? ['record', 'over'] : [null])) { if (pv) { document.querySelector('#exact .expf .ptv[data-pv="' + pv + '"]').click(); await new Promise((r) => setTimeout(r, 0)); }   /* CHANGED D-135: a function's facts are Record's, its diagram the Overview's — both read, the Overview left open */
+            for (const pv of (k === 'fn' || k === 'gate' ? ['record', 'over'] : [null])) {   /* CHANGED D-141: a gate's facts are Record's, its Overview its own */ if (pv) { document.querySelector('#exact .expf .ptv[data-pv="' + pv + '"]').click(); await new Promise((r) => setTimeout(r, 0)); }   /* CHANGED D-135: a function's facts are Record's, its diagram the Overview's — both read, the Overview left open */
             const q = document.querySelector('#exact .expf');
             if (!q || q.getAttribute('data-state') !== 'drawn') { bad.push([it.id, 'state']); continue; }
             if (C[it.id].nokey && pv !== 'over') { nokey++; if (q.innerText.includes(NK)) nokeySaid++; }
@@ -5022,7 +5022,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       for (const k of Object.keys(PF5)) { const all = [], has = {}; D.rows.forEach((r) => (r.ex[k] || []).forEach((e) => { if (has[e[0]]) return; has[e[0]] = 1; all.push([r.id, e[0], !PRE[k] || PRE[k](D.ex.cat[e[0]] || {}, e)]); }));
         const ids = all.filter((x) => x[2]).concat(all.filter((x) => !x[2])).slice(0, 80); let n = 0;
         for (const [ep, id] of ids) { if (seen[k] && (sec[k] || !SEC5[k])) break; n++; await p.evaluate((x) => window.__allep.pick(x), ep); await p.waitForTimeout(200); await tailor(k); await p.evaluate(([kk, i]) => window.__allepEx.pick(kk, i), [k, id]); await p.waitForTimeout(200);
-          if (k === 'fn') { await p.click('#exact .expf .ptv[data-pv="record"]'); await p.waitForTimeout(150); }
+          if (k === 'fn' || k === 'gate') { await p.click('#exact .expf .ptv[data-pv="record"]'); await p.waitForTimeout(150); }   /* CHANGED D-141: a gate opens on Overview too */
           const q = await rd(); if (!q) continue; const rk = q.rows.map((x) => x.k), sk = q.secs.map((x) => x[0]);
           if (!seen[k] && NEED[k].every((x) => rk.includes(x))) seen[k] = Object.assign(q, { ep });
           if (SEC5[k] && !sec[k] && SEC5[k].every((x) => sk.includes(x))) sec[k] = q; }
@@ -5516,7 +5516,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
        rule (D-134). The judge stays silent on the page and fires on reads doctored to break each rule ══ */
     { const EP = 'POST /cooking/sessions', F = '#exact .expf ', J = JSON.stringify, KS = ['table', 'schema', 'test', 'gate', 'hook', 'inf'], C = { in: 'rgb(45, 212, 191)', out: 'rgb(192, 132, 252)' };   /* D-135's teal and purple */
       /* what each section holds, written here apart from the page */
-      const HOLD = { table: { fields: 'own', out: 'out', in: 'in', uq: 'own' }, schema: { fields: 'own' }, test: { proves: 'out', steps: 'out' }, gate: { before: 'in', checks: 'own', gives: 'out' },
+      const HOLD = { table: { fields: 'own', out: 'out', in: 'in', uq: 'own' }, schema: { fields: 'own' }, test: { proves: 'out', steps: 'out' }, gate: { before: 'in', checks: 'own', gives: 'out', plain: 'own', ahead: 'in', next: 'out', eps: 'out', ents: 'out' } /* CHANGED D-141: its one line, the gates before and after it, who shares it */,
         hook: { screens: 'in', before: 'in', sends: 'out', checks: 'own', react: 'own', refresh: 'out', gives: 'out' }, inf: { before: 'in', checks: 'own', reads: 'out', gives: 'out' } };
       const dgN = (Q, n) => (n === 1 ? Q.one : Q.many).replace('{n}', n), base = (q) => String(q).replace(/-\d+$/, '');
       const rd = () => p.evaluate(() => { const f = document.querySelector('#exact .expf'), CD = window.__allepCard, W = (s) => (s || '').replace(/\s+/g, ' ').trim(), sv = f.querySelector('.expfhd .pti svg');
@@ -5539,7 +5539,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
               if (s.sk !== want || s.bw !== 3 || s.bs !== 'solid' || s.bc !== col) add('stripe');
               if (!s.ico || s.icol !== col) add('icon');
               const c = s.card; if (!c || c.ck !== 'ptsec' || c.is !== 0 || !c.glyph || c.name !== s.pn || J(c.plain) !== J([PF.sh[k][q]]) || J(c.rows) !== J(s.n ? [dgN(PF.sh.rows, s.n)] : [])) add('card'); }
-            else if (s.sk || s.bw || s.ico || s.card) add('plain'); });
+            else if (s.sk || s.ico || s.card || (q === 'gself' ? s.bw !== 2 : s.bw)) add('plain'); /* CHANGED D-141: the gate in its Order framed 2px all round, never striped */ });
             if (W.pills.some((x) => x !== '999px')) add('pills'); }); if (!seen) add('seen'); });
         if (!R.end.length || R.end.includes('999px')) add('end');
         return bad; };
@@ -5551,10 +5551,148 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       const fired = BRK.map(([rule, f]) => { const Rc = cp(R); try { f(Rc); } catch (e) { return [rule, false]; } return [rule, J(judge(Rc)) === J([rule])]; });
       const all = KS.flatMap((k) => Object.values(R[k] || {}).flatMap((W) => W.secs)), st = all.filter((s) => s.sk), by = (q) => st.filter((s) => s.sk === q).length;
       ok(KS.every((k) => T[k]) && !BJ.length,
-        'D-140 · on ' + EP + ' the first element of each of the six other kinds (' + KS.join(' · ') + '), every view: ' + st.length + ' sections striped by what they hold (' + by('in') + ' in · ' + by('out') + ' out · ' + by('own') + ' its own, in its glyph\'s colour), each with its icon and title card (a table\'s on its header\'s first cell); ' + (all.length - st.length) + ' stay plain (its facts, a pattern, the tests); the six kinds\' pills round, the ending\'s as they were',
+        'D-140 · on ' + EP + ' the first element of each of the six other kinds (' + KS.join(' · ') + '), every view: ' + st.length + ' sections striped by what they hold (' + by('in') + ' in · ' + by('out') + ' out · ' + by('own') + ' its own, in its glyph\'s colour), each with its icon and title card (a table\'s on its header\'s first cell); ' + (all.length - st.length) + ' stay plain (its facts, a pattern, the tests, a gate\'s diagram, the gate framed in its Order); the six kinds\' pills round, the ending\'s as they were',
         { BJ, T: Object.keys(T).filter((k) => !T[k]), bad: all.filter((s) => s.sk && !s.card).map((s) => s.ps).slice(0, 6) });
       ok(fired.every((x) => x[1]), 'D-140 · the judge stays silent on every real read and fires on each doctored one, naming only the rule broken: ' + fired.map((x) => x[0]).join(' · '), fired.filter((x) => !x[1]));
       ok(!errs.length, 'D-140 · the clicks raised no error', errs.slice(0, 3)); await open(PAGE); }
+    /* ══ D-141 · his: "based on the modifications we have done on endings and functions let's do same kind of changes and enable options to customize the other elements" — the
+       gate's round. By real clicks on POST /cooking/sessions (the first gate of each of its nine roles) and POST /setup/complete (sixty gates: its first, its middle, its last):
+       a gate's portrait offers five views, Overview · Order · Shared · Record · Tests. The order a request meets an endpoint's gates is written here apart from the page: by
+       level (the app's middleware, login, another dependency, FastAPI's check of the input, the handler, a function it calls), a switch first in its level, a catch last, the
+       handler's catches after every call's, the bench's order breaking a tie. Against it: the one line (its kind and level, where it runs, what it counts, picks or gives, its
+       place, how many endpoints have it, its tests), the diagram's nearest gate each side in the hub (my pick) and the outline, the rail's levels and marks down to the gate,
+       Order's rows — the nearest three each side (my pick dashed) with the rest counted, all of them, or only those that can end the request — the gate framed between, an
+       arrow in and an arrow out. Shared: the endpoints the same gate guards (its kind and what names it in the code), by part of the product (my pick), this one first, or each
+       on its own. Tests: the ending's proof of its tests. Record: the lab's sections, as they were. No word leaks a token; a switch is kept through a reload. The judge stays
+       silent on the page and fires on reads doctored to break each rule ══ */
+    { const F = '#exact .expf ', J = JSON.stringify, GT = PF.gt, Y = GT.l, FX = PF.fx, FIVE = ['over', 'order', 'shared', 'record', 'tests'], STY = ['hub', 'outline', 'rail'], NEAR = 3, MARKS = 8, CUT = 40,
+        LV = ['app', 'login', 'dep', 'input', 'own', 'call'], C = { in: 'rgb(45, 212, 191)', out: 'rgb(192, 132, 252)' }, RX = /[{}]|undefined|\bnull\b|NaN|\[object/,
+        OL = { pv: 'gprev', wy: 'gwhere', ck: 'gcond', an: 'ggive', nx: 'gnext', sh: 'gshare', ts: 'gtests', fl: null }, REC = ['about', 'before', 'checks', 'gives', 'tests'];
+      const fw = (s, x) => String(s).replace(/\{(\w+)\}/g, (m, k) => (x[k] != null ? x[k] : m)), dgN = (Q, n) => fw(n === 1 ? Q.one : Q.many, { n }), S = (W, q) => W.secs.find((s) => s.ps === q);
+      const join = (a, cap = 4) => { a = a.filter((x, i) => x && a.indexOf(x) === i); if (a.length > cap) a = a.slice(0, cap).concat([fw(FX.more, { n: a.length - cap })]); return a.length < 2 ? a.join('') : a.slice(0, -1).join(FX.sep) + FX.and + a[a.length - 1]; };
+      const cut = (s, n) => { s = String(s).replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).replace(/[\s·,;:]+$/, '') + '…' : s; };
+      /* the truth from the page's data alone: an endpoint's gates in the order a request meets them, each its words, the statuses it can end the request with, its tests, the endpoints that have the same gate */
+      const truth = (EP) => p.evaluate(([EP, LV]) => { const D0 = window.__allep.data, C0 = D0.ex.cat, S0 = D0.ex.str, WX = D0.words.ex, FAM = D0.words.enc.fam, r = D0.rows.find((x) => x.id === EP), G = (r.ex || {}).gate || [];
+        const lv = (e) => e[2].gl || 'input', rank = (e) => { const q = lv(e); let i = LV.indexOf(q); if (i < 0) i = LV.length; return e[1] === 'catch' && q === 'own' ? LV.length * 3 : i * 3 + (e[1] === 'switch' ? 0 : e[1] === 'catch' ? 2 : 1); };
+        const key = (e) => { const c = C0[e[0]] || {}; return e[1] + '|' + (c.key || c.raw || c.n || e[0]); }, KS = {};
+        D0.rows.forEach((x) => ((x.ex || {}).gate || []).forEach((e) => { const L = KS[key(e)] || (KS[key(e)] = []); if (!L.some((y) => y[0] === x.id)) L.push([x.id, x.ent || null]); }));
+        const sts = (e) => { const o = e[2], s = []; if (o.effs) o.effs.forEach((k) => { const ec = C0[EP + '|' + k]; if (ec && !s.includes(ec.st)) s.push(ec.st); }); else if (o.st != null) s.push(o.st); else if (o.st0 != null) s.push(o.st0);
+          if (s.length || (e[1] === 'catch' && o.outcome && o.outcome !== 'translate')) return s; return o.answers && o.answers.length ? o.answers : []; };
+        const ord = G.map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]);
+        return { ent: r.ent || null, bench: G.map((e) => e[0]), g: ord.map((e, i) => { const o = e[2], c = C0[e[0]] || {}, q = lv(e);
+          return { id: e[0], role: e[1], rn: ((WX.roles.gate || {})[e[1]] || {}).name || e[1], nm: String(c.n || e[0]), lv: q, ln: q === 'input' ? WX.pf.gt.lv.input.name : ((FAM.gdl.vals || {})[q] || {}).name || q, i,
+            sts: sts(e).map(String), tests: [...new Set(o.tests || [])].length, sh: KS[key(e)] || [], hasFn: o.fn != null, fn: o.fn != null && S0[o.fn] ? String(S0[o.fn]).split('::').pop() : null, place: o.place || null,
+            lim: o.lim || null, types: o.types || null, impl: o.impl || [], refs: (o.refs || []).length, gv: o.gv || null }; }) }; }, [EP, LV]);
+      /* the line the page must say */
+      const line = (t, n) => { const q = [], nm = t.nm, w = t.hasFn ? t.fn : t.place;
+        q.push(fw(/^[aeiou]/i.test(t.rn) ? Y.isAn : Y.is, { role: t.rn, level: t.ln }));
+        if (t.role === 'rule') { if (t.place) q.push(fw(Y.body, { v: t.place })); } else if (w && !nm.includes(w)) q.push(fw(Y.runs, { v: w }));
+        if (t.lim && !nm.includes(String(t.lim[0]))) q.push(fw(Y.lim, { n: t.lim[0], secs: t.lim[1] }));
+        if (t.types && !nm.includes(t.types)) q.push(fw(Y.types, { v: t.types }));
+        if (t.role === 'switch') { if (t.impl.length) q.push(fw(Y.impl, { v: join(t.impl) })); else if (t.refs) q.push(dgN(Y.refs, t.refs)); }
+        if (t.sts.length) q.push(fw(t.gv === 'translates' ? Y.translates : Y.refuses, { v: join(t.sts) })); else if (Y[t.gv]) q.push(Y[t.gv]);
+        q.push(fw(Y.order, { i: t.i + 1, n })); q.push(dgN(Y.eps, Math.max(1, t.sh.length))); q.push(t.tests ? dgN(Y.tests, t.tests) : Y.noTest);
+        return nm + ' ' + join(q, 99) + FX.stop; };
+      const view = async (v) => { await p.click(F + '.ptv[data-pv="' + v + '"]'); await p.waitForTimeout(280); await p.mouse.move(5, 5); };
+      const sw = async (q, v) => { await p.click(F + '.pfsw[data-sw="' + q + '"] [data-swv="' + v + '"]'); await p.waitForTimeout(280); await p.mouse.move(5, 5); };
+      const sty = async (v) => { await p.click(F + '.ptdgsw [data-pdg="' + v + '"]'); await p.waitForTimeout(380); await p.mouse.move(5, 5); };
+      const at = async (EP, id) => { await p.evaluate((ep) => window.__allep.pick(ep), EP); await p.waitForTimeout(300); await tailor('gate'); await p.evaluate((id) => window.__allepEx.pick('gate', id), id); await p.waitForTimeout(280); };
+      /* what a view shows: its sections (stripe, frame, the arrow into it, rows, hints), the one line, the switches (on *, my pick ~ and its border), the diagram (style, its nodes' words, edges, the outline's captions, the rail's levels and marks), every text */
+      const rd = () => p.evaluate(() => { const f = document.querySelector('#exact .expf'), b = f.querySelector('.ptbody'), W = (s) => (s || '').replace(/\s+/g, ' ').trim(), cv = b.querySelector('.dgcv'), A = (n, q) => (n ? n.getAttribute(q) : null);
+        const row = (r) => ({ row: A(r, 'data-row'), gid: A(r, 'data-gid'), ep: A(r, 'data-ep'), ent: A(r, 'data-ent'), k: W((r.querySelector('.k') || {}).textContent), nm: W((r.querySelector('.fnnm') || {}).textContent),
+          pills: [...r.querySelectorAll('.cdpill')].map((x) => W(x.textContent)), chips: [...r.querySelectorAll('.rcchip')].map((x) => W(x.textContent)), v: W((r.querySelector('.v') || {}).textContent) });
+        const sec = (s) => { const cs = getComputedStyle(s), bf = getComputedStyle(s, '::before'); return { ps: A(s, 'data-ps'), sk: A(s, 'data-fnsk'), rows: [...s.querySelectorAll(':scope > .rcrow')].map(row), hints: [...s.querySelectorAll(':scope > .exhint')].map((h) => W(h.textContent)),
+          bw: ['Top', 'Right', 'Bottom', 'Left'].map((q) => parseFloat(cs['border' + q + 'Width'])), bs: cs.borderTopStyle, arrow: bf.content && bf.content !== 'none' && bf.content !== 'normal' ? bf.borderLeftColor : null }; };
+        const nb = (q) => { const r = cv && cv.querySelector('.rcrow[data-row="' + q + '"]'); return r ? { w: A(r, 'data-dgw'), none: r.classList.contains('dgnone'), v: W((r.querySelector('.v') || {}).textContent) } : null; };
+        const text = [], tx = (s) => { s = W(s); if (s) text.push(s); };   /* a name broken at its <wbr>s read whole */
+        b.querySelectorAll('*').forEach((e) => { if ([...e.children].every((c) => c.tagName === 'WBR')) tx(e.textContent); else e.childNodes.forEach((c) => { if (c.nodeType === 3) tx(c.nodeValue); }); });
+        return { views: [...f.querySelectorAll('.ptv')].map((x) => A(x, 'data-pv')), secs: [...b.querySelectorAll(':scope > .exptsec')].map(sec), line: W((b.querySelector('.exptsec[data-ps="plain"] .rcrow.fxline .v') || {}).textContent),
+          sws: [...f.querySelectorAll('.pfsw[data-sw]')].map((s) => [A(s, 'data-sw'), [...s.querySelectorAll('[data-swv]')].map((x) => A(x, 'data-swv') + (A(x, 'aria-checked') === 'true' ? '*' : '') + (A(x, 'data-pick') === 'true' ? '~' + getComputedStyle(x).borderTopStyle : ''))]),
+          dg: cv && { st: A(cv, 'data-dgm'), set: A(cv.closest('.ptdiag'), 'data-dgset'), styles: [...f.querySelectorAll('.ptdgsw [data-pdg]')].map((x) => A(x, 'data-pdg') + (A(x, 'aria-checked') === 'true' ? '*' : '')),
+            arrows: cv.querySelectorAll('.dge .dga').length, rel: cv.querySelectorAll('.dge .dgr').length, flow: cv.querySelectorAll('.dge .dgf').length, kinds: [...new Set([...cv.querySelectorAll('.rcrow')].map((r) => A(r, 'data-dgk')))],
+            c: W((cv.querySelector('.rcrow.dgc .dgfnn') || {}).textContent), cw: A(cv.querySelector('.rcrow.dgc'), 'data-dgw'), prev: nb('gprev'), next: nb('gnext'), share: nb('gshare'),
+            caps: [...cv.querySelectorAll('.dgol')].map((z) => [A(z, 'data-z'), W((z.querySelector(':scope > .dgcap') || {}).textContent)]), lvls: [...cv.querySelectorAll('.rcrow[data-row="glvl"]')].map((r) => W((r.querySelector('.v') || {}).textContent)),
+            marks: [...cv.querySelectorAll('.dgrp')].map((z) => ({ on: z.classList.contains('on'), m: [...z.querySelectorAll('.rcrow[data-row="gmark"]')].map((r) => A(r, 'data-dgw')), more: W((z.querySelector(':scope > .dgmore') || {}).textContent) })) }, text }; });
+      /* a text that breaks the rule is a leak unless the code's own words make it: an endpoint's path, a gate's name or condition (whole, or cut short with …) */
+      const leaks = (texts) => p.evaluate(([texts, src]) => { const R0 = new RegExp(src), D0 = window.__allep.data;
+        const own = window.__d141own || (window.__d141own = [...new Set(D0.rows.flatMap((r) => [r.id, r.id.split(' ').slice(1).join(' ')]).concat(Object.values(D0.ex.cat).flatMap((c) => [c.n, c.raw])).filter((x) => typeof x === 'string' && x))].sort((a, b) => b.length - a.length));
+        return texts.filter((t) => { if (!R0.test(t)) return false; let s = t; own.forEach((x) => { if (s.includes(x)) s = s.split(x).join(''); }); if (!R0.test(s)) return false; const c0 = t.replace(/…$/, ''); return !(t.endsWith('…') && own.some((x) => x.startsWith(c0))); }); }, [texts, RX.source]);
+      /* every view of a gate, the diagram's three styles, each switch both ways, back to the picks */
+      const readGate = async (EP, T0, t) => { await at(EP, t.id); const o = { ep: EP, me: T0.ent, g: T0.g, n: T0.g.length, t };
+        await view('over'); o.over = await rd(); await sty('outline'); o.outline = await rd(); await sty('rail'); o.rail = await rd(); await sty('hub');
+        await view('order'); o.near = await rd(); await sw('gnear', 'all'); o.all = await rd(); await sw('gwhich', 'ends'); o.ends = await rd(); await sw('gnear', 'near'); await sw('gwhich', 'all');
+        await view('shared'); o.ent = await rd(); await sw('gshare', 'all'); o.each = await rd(); await sw('gshare', 'ent');
+        await view('tests'); o.tests = await rd(); await view('record'); o.record = await rd();
+        o.leak = await leaks([].concat(...['over', 'outline', 'rail', 'near', 'all', 'ends', 'ent', 'each', 'tests', 'record'].map((q) => o[q].text))); ['over', 'outline', 'rail', 'near', 'all', 'ends', 'ent', 'each', 'tests', 'record'].forEach((q) => delete o[q].text); return o; };
+      const R = [];
+      for (const EP of ['POST /cooking/sessions', 'POST /setup/complete']) { const T0 = await truth(EP), n = T0.g.length, pick = [], seen = {};
+        if (EP === 'POST /cooking/sessions') T0.bench.forEach((id) => { const t = T0.g.find((g) => g.id === id); if (!seen[t.role]) { seen[t.role] = 1; pick.push(t); } }); else pick.push(T0.g[0], T0.g[n >> 1], T0.g[n - 1]);
+        for (const t of pick) R.push(await readGate(EP, T0, t)); }
+      /* a switch kept through a reload */
+      const iD = R.findIndex((o) => o.t.role === 'down'), swq = (W, q) => (W.sws.find((s) => s[0] === q) || [q, []])[1], K = {};
+      await at(R[iD].ep, R[iD].t.id); await view('order'); await sw('gnear', 'all'); K.set = swq(await rd(), 'gnear');
+      await p.reload(); await p.waitForFunction('window.__allep && window.__allep.ready', { timeout: 20000 }); await at(R[iD].ep, R[iD].t.id); await view('order'); K.kept = swq(await rd(), 'gnear'); await sw('gnear', 'near');
+      /* the judge */
+      const judge = (R, K) => { const bad = [], add = (q) => { if (!bad.includes(q)) bad.push(q); }, ids = (s) => (s ? s.rows.map((r) => r.gid) : null), nm3 = (g) => [g.nm, g.rn, g.ln].join(' · ');
+        R.forEach((o) => { const t = o.t, pre = o.g.slice(0, t.i), post = o.g.slice(t.i + 1);
+          if (J(o.over.views) !== J(FIVE)) add('views');
+          if (J(o.over.secs.map((s) => s.ps)) !== '["plain","diagram"]' || S(o.over, 'plain').sk !== 'own') add('over');
+          if (o.over.line !== line(t, o.n)) add('line');
+          const H = o.over.dg;
+          if (!H || H.st !== 'hub' || H.set !== STY.join(' ') || J(H.styles) !== J(['hub*', 'outline', 'rail']) || H.c !== cut(t.nm, CUT) || H.cw !== (t.nm.length > CUT ? t.nm : null)
+            || (pre.length ? !H.prev || H.prev.none || H.prev.w !== nm3(pre[pre.length - 1]) : !H.prev || !H.prev.none || H.prev.v !== GT.first0)
+            || (post.length ? !H.next || H.next.none || H.next.w !== nm3(post[0]) : !H.next || !H.next.none || H.next.v !== GT.last0)
+            || !H.share || H.share.v !== (t.sh.length > 1 ? dgN(GT.eps, t.sh.length) : GT.alone0) || H.arrows < 2 || H.rel < 2 || !['dgGate', 'gtAhead', 'gtWhere', 'gtNext', 'gtShared', 'gtTests'].every((k) => H.kinds.includes(k))) add('hub');
+          const O = o.outline.dg, zs = O ? O.caps.map((c) => c[0]) : [];
+          if (!O || O.st !== 'outline' || O.arrows || O.rel || O.flow || J(O.styles) !== J(['hub', 'outline*', 'rail']) || !['pv', 'wy', 'nx', 'sh', 'ts'].every((z) => zs.includes(z))
+            || O.caps.some(([z, c]) => !(z in OL) || c !== (OL[z] ? PF.dg.ol[OL[z]] : ''))) add('outline');
+          const Rl = o.rail.dg, by = {}; pre.forEach((g) => (by[g.lv] = by[g.lv] || []).push(g)); const lvs = LV.filter((q) => by[q] && q !== t.lv).concat([t.lv]);
+          if (!Rl || Rl.st !== 'rail' || J(Rl.styles) !== J(['hub', 'outline', 'rail*']) || Rl.flow < 1 || J(Rl.lvls) !== J(lvs.map((q) => o.g.find((g) => g.lv === q).ln)) || J(Rl.marks.map((z) => z.on)) !== J(lvs.map((q, i) => i === lvs.length - 1))
+            || Rl.marks.some((z, i) => { const A0 = by[lvs[i]] || []; return J(z.m) !== J(A0.slice(-MARKS).map((g) => g.nm + ' · ' + g.rn)) || z.more !== (A0.length > MARKS ? fw(GT.dg.before, { n: A0.length - MARKS }) : ''); })) add('rail');
+          const ord = (W, a, b, ha, hb) => { const s1 = S(W, 'ahead'), s0 = S(W, 'gself'), s2 = S(W, 'next');
+            return J(W.secs.map((s) => s.ps)) === '["ahead","gself","next"]' && s1.sk === 'in' && s2.sk === 'out' && !s0.sk && J(ids(s1)) === J(a.map((g) => g.id)) && J(ids(s2)) === J(b.map((g) => g.id)) && J(ids(s0)) === J([t.id])
+              && J(s1.hints) === J(ha) && J(s2.hints) === J(hb) && !s0.hints.length
+              && [[s1, 'gprev'], [s0, 'gself'], [s2, 'gnext']].every(([s, k]) => s.rows.every((r) => { const g = o.g.find((x) => x.id === r.gid); return g && r.row === k && r.k === g.ln && r.nm === g.nm && J(r.chips) === J([g.rn]) && J(r.pills) === J(g.sts); })); };
+          const pc = Math.max(0, pre.length - NEAR), qc = Math.max(0, post.length - NEAR), pe = pre.filter((g) => g.sts.length), qe = post.filter((g) => g.sts.length);
+          if (!ord(o.near, pre.slice(pc), post.slice(0, post.length - qc), pc ? [fw(GT.earlier, { n: pc })] : pre.length ? [] : [GT.first], qc ? [fw(GT.later, { n: qc })] : post.length ? [] : [GT.last])) add('order');
+          if (!ord(o.all, pre, post, pre.length ? [] : [GT.first], post.length ? [] : [GT.last])) add('all');
+          if (!ord(o.ends, pe, qe, pe.length ? [] : [pre.length ? GT.noEnds : GT.first], qe.length ? [] : [post.length ? GT.noEnds : GT.last])) add('ends');
+          const g0 = S(o.near, 'gself'), nx = S(o.near, 'next');
+          if (!g0 || J(g0.bw) !== '[2,2,2,2]' || g0.bs !== 'solid' || g0.arrow !== C.in || !nx || nx.arrow !== C.out) add('frame');
+          if (J(swq(o.near, 'gnear')) !== J(['near*~dashed', 'all']) || J(swq(o.near, 'gwhich')) !== J(['all*~dashed', 'ends']) || J(swq(o.ent, 'gshare')) !== J(['ent*~dashed', 'all'])
+            || J(swq(o.all, 'gnear')) !== J(['near~dashed', 'all*']) || J(swq(o.ends, 'gwhich')) !== J(['all~dashed', 'ends*']) || J(swq(o.each, 'gshare')) !== J(['ent~dashed', 'all*'])) add('sw');
+          const here = (x) => (x[0] === o.ep ? 0 : 1), E = (x) => (x[1] === o.me ? '' : x[1] || '~');
+          const A = t.sh.map((x, i) => [x, i]).sort((a, b) => here(a[0]) - here(b[0]) || (E(a[0]) < E(b[0]) ? -1 : E(a[0]) > E(b[0]) ? 1 : a[1] - b[1])).map((x) => x[0]);
+          const G = [], gi = {}; A.forEach((x) => { const q = x[1] || PF.none; if (!(q in gi)) { gi[q] = G.length; G.push([q, []]); } G[gi[q]][1].push(x[0]); });
+          const se = S(o.ent, 'ents'), sa = S(o.each, 'eps'), alone = J(t.sh.length < 2 ? [GT.alone] : []);
+          if (J(o.ent.secs.map((s) => s.ps)) !== '["ents"]' || se.sk !== 'out' || J(se.hints) !== alone || se.rows.some((r, i) => !G[i] || !r.v.includes(G[i][1][0]))
+            || J(se.rows.map((r) => [r.row, r.ent, r.k, r.nm, r.chips.includes(GT.here)])) !== J(G.map(([q, L]) => ['gent', q, q, dgN(GT.eps, L.length), L.includes(o.ep)]))) add('shared');
+          if (J(o.each.secs.map((s) => s.ps)) !== '["eps"]' || sa.sk !== 'out' || J(sa.hints) !== alone || J(sa.rows.map((r) => [r.row, r.ep, r.k, r.chips.includes(GT.here)])) !== J(A.map((x) => ['gep', x[0], x[1] || PF.none, x[0] === o.ep]))) add('each');
+          const ts = S(o.tests, 'sum'), tl = S(o.tests, 'tests'), tr = ts && ts.rows.find((r) => r.row === 'tests');
+          if (J(o.tests.secs.map((s) => s.ps)) !== J(t.tests ? ['sum', 'tests'] : ['sum']) || !tr || tr.v !== (t.tests ? String(t.tests) : GT.noTests) || (t.tests && tl.rows.length !== t.tests)) add('tests');
+          const rp = o.record.secs.map((s) => s.ps);
+          if (rp[0] !== 'about' || rp[rp.length - 1] !== 'tests' || !rp.includes('checks') || rp.some((q, i) => !REC.includes(q) || (i && REC.indexOf(q) <= REC.indexOf(rp[i - 1])))) add('record');
+          if (o.leak.length) add('words'); });
+        if (J(K.set) !== J(['near~dashed', 'all*']) || J(K.kept) !== J(K.set)) add('kept');
+        return bad; };
+      const BJ = judge(R, K), cp = (o) => JSON.parse(JSON.stringify(o)), M = 10;
+      const BRK = [['views', (R) => { R[0].over.views.pop(); }], ['over', (R) => { S(R[0].over, 'plain').sk = 'in'; }], ['line', (R) => { R[iD].over.line += ' x'; }],
+        ['hub', (R) => { R[iD].over.dg.prev.w = R[iD].over.dg.next.w; }], ['hub', (R) => { R[9].over.dg.prev.none = false; }], ['outline', (R) => { R[iD].outline.dg.caps.find((c) => c[0] === 'pv')[1] = PF.dg.ol.gnext; }],
+        ['rail', (R) => { R[M].rail.dg.marks[0].m.pop(); }], ['order', (R) => { S(R[iD].near, 'ahead').rows.reverse(); }], ['order', (R) => { S(R[M].near, 'ahead').hints = []; }], ['all', (R) => { S(R[M].all, 'ahead').rows.pop(); }],
+        ['ends', (R) => { S(R[iD].ends, 'next').rows.pop(); }], ['frame', (R) => { S(R[iD].near, 'gself').bw[0] = 3; }], ['frame', (R) => { S(R[iD].near, 'next').arrow = C.in; }],
+        ['sw', (R) => { R[iD].near.sws.find((s) => s[0] === 'gnear')[1] = ['near*', 'all']; }], ['shared', (R) => { S(R[iD].ent, 'ents').rows.reverse(); }], ['each', (R) => { S(R[iD].each, 'eps').rows[0].chips = []; }],
+        ['tests', (R) => { S(R[iD].tests, 'tests').rows.pop(); }], ['record', (R) => { R[0].record.secs.reverse(); }], ['words', (R) => { R[0].leak.push('{n} gates'); }], ['kept', (R, K) => { K.kept = ['near*~dashed', 'all']; }]];
+      const fired = BRK.map(([rule, f]) => { const Rc = cp(R), Kc = cp(K); try { f(Rc, Kc); } catch (e) { return [rule, false]; } return [rule, J(judge(Rc, Kc)) === J([rule])]; });
+      const D = R[iD], Md = R[M];
+      ok(R.length === 12 && iD >= 0 && !BJ.length,
+        'D-141 · ' + R.length + ' gates by real clicks (on POST /cooking/sessions one of each kind — ' + R.slice(0, 9).map((o) => o.t.rn).join(' · ') + '; on POST /setup/complete its first, middle and last of ' + Md.n + '), each in five views (' + FIVE.map((v) => PF.v[v].name).join(' · ') + '): the one line as the order written here says it — "' + D.over.line + '"; the hub and the outline name its nearest gate each side, the rail runs ' + Md.rail.dg.lvls.join(' → ') + ' to the gate; Order the nearest ' + NEAR + ' each side (' + S(Md.near, 'ahead').hints.concat(S(Md.near, 'next').hints).join(', ') + '), all ' + S(Md.all, 'ahead').rows.length + ' before, or the ' + S(Md.ends, 'ahead').rows.length + ' that can end the request, the gate framed between; Shared ' + S(D.ent, 'ents').rows.length + ' parts of the product (' + S(D.ent, 'ents').rows.map((r) => r.ent + ' ' + r.nm.split(' ')[0]).join(', ') + '), this one first, or ' + S(D.each, 'eps').rows.length + ' endpoints each on its own; Tests its proof; Record as the lab drew it; no token leaks; Order\'s switch kept through a reload',
+        { BJ, n: R.length, iD, leak: [...new Set(R.flatMap((o) => o.leak))].slice(0, 12) });
+      ok(fired.every((x) => x[1]), 'D-141 · the judge stays silent on every real read and fires on each doctored one, naming only the rule broken: ' + fired.map((x) => x[0]).join(' · '), fired.filter((x) => !x[1]));
+      /* the generator refuses a top-level function declared twice in one script: the later wins on hoisting (this round's diagram took the moments grid's gdCond, and every gate card there lost its name) */
+      const DUP = JSON.parse(execFileSync('python3', ['-c', 'import importlib.util as u, json, sys\ns = u.spec_from_file_location("g", sys.argv[1]); m = u.module_from_spec(s); s.loader.exec_module(m)\n'
+        + 'print(json.dumps([m.dup_fns(open(sys.argv[2]).read()), m.dup_fns("<script>\\n  function a() {}\\n  function a() {}\\n</script>"), m.dup_fns("<script>\\n  function a() {\\n    function r() {}\\n  }\\n  function b() {\\n    function r() {}\\n  }\\n</script>")]))', GEN, PAGE], { cwd: HERE }).toString());
+      ok(J(DUP) === '[[],["a"],[]]', 'D-141 · the generator refuses a top-level function declared twice in one script (the later wins on hoisting: this round\'s diagram took the moments grid\'s gdCond, and every gate card there lost its name) — silent on the page, firing on a function declared twice, silent on two nested functions of one name', DUP);
+      ok(!errs.length, 'D-141 · the clicks raised no error', errs.slice(0, 3)); await open(PAGE); }
     ok(!errs.length, 'D-098 · D-099 · the clicks raised no error', errs.slice(0, 3)); }
   await labp.close(); }
 }

@@ -2669,3 +2669,43 @@ counted (a table's lines, a lane's keys). The six kinds' status pills are round;
 Proof: the D-140 block 3 passed · 0 failed — on POST /cooking/sessions the first element of each kind, every view: 21 sections striped (5 in ·
 9 out · 7 own, each own stripe the head glyph's colour), each with its icon and card; 7 plain; the judge fires on 10 doctored copies, naming
 only the rule broken. D-135 4 · 0 and D-133 6 · 0 unchanged. The page is current (--check). The full probe runs once with the gate's round.
+
+## D-141 — A gate's portrait in views: Overview (the one line, the diagram in his three styles), Order, Shared, Record, Tests
+Date: 2026-10-18 · Input: his message of D-140, typed: "we are done with functions card and portrait. based on the modifications we have done
+on endings and functions let's do same kind of changes and enable options to customize the other elements".
+Read as: layer 2, the first kind's round in his D-133 order (gate → hook → test, then table → schema → in-flight value): the gate gets what
+the function got in D-133 … D-139 — views where the lab drew one, an Overview that opens on one line and then a diagram in his three styles,
+and a switch for each choice a view makes, my pick first and dashed.
+Consequence: THE VIEWS — Overview · Order · Shared · Record · Tests, opening on Overview. No Decides: a gate IS a decision, and the Record's
+before · checks · gives already say what it decides. OVERVIEW — the one line: its name, its kind and level, where it runs (a field rule: the
+body it checks), what it counts (a limiter's requests per seconds, when its name does not say it), what it picks between (a switch), the
+statuses it refuses or translates with (else its word), its place ("is number 13 of the 21 gates a request meets here"), how many endpoints
+have it, its tests. Then the diagram in his three styles, as a function's (D-136): the hub, my pick — the gate in the middle; the nearest gate
+before it, its condition and its file above; where it runs and what it gives beside it; the nearest gate after it, who else has it and its
+tests under it. The outline — a short tree, the gate first. The rail — a track down the request's levels from the route to the gate, the gates
+before it marks on their level (eight a level, the rest counted), the gate lit on its own level, last. ORDER — the gates a request meets on
+this endpoint before it and after it, each its glyph, name, kind and statuses, its level the label; the gate framed between them in its colour,
+an arrow in (teal) and one out (purple). Two switches on the title: the nearest three each side, the rest counted "+n earlier" · "+n later"
+(my pick: at sixty gates, POST /setup/complete, the list ran 58 rows), or all of them; every gate, or only those that can end the request.
+SHARED — the endpoints the same gate guards (the same kind and what names it in the code: a limiter's key, a login function, a guard's
+condition, a field rule): by part of the product (my pick: its endpoints counted, its statuses, the endpoints listed under it) or each endpoint
+on its own (its part, statuses, tests); this one first, marked "this one", then its part, then the rest by part. TESTS — the ending's proof,
+in cells as a function's. RECORD — the lab's approximation, as it was. The order a request meets the gates is the levels' — the app's
+middleware, login, another dependency, FastAPI's check of the input, the handler, a function it calls — a switch first in its level (it decides
+what runs), a catch last (it waits for an error from below), the handler's catches after every call's, the bench's order breaking a tie.
+Stripes (D-135): the one line its own, the gates before it in, after it and Shared out; the framed gate and the diagram plain. The rows of
+Order and Shared hold a name with chips beside it, so the chips' place (D-134) is offered there, the row's end my pick. A view's card names
+the gate's own Overview and Tests.
+Caught on the way: the diagram's condition node was first named gdCond, the name of the moments grid's own function that words each gate
+card; the page inlines every piece into one scope, a later declaration wins, and every gate card in BY MOMENT lost its name (the full
+probe's D-069 and R-03 failed on it). Renamed gdCheck; the generator now refuses a top-level function declared twice in one script.
+Proof: the full probe 1160 passed · 0 failed (its first run, 1153 · 5, caught the collision and three stale readers), with pins changed in D-099 (the gate's five views, opening on Overview; the table's header read past
+D-140's icon), D-131 and D-105 (a gate's Record clicked and swept as a function's, so D-127 still finds the gate's role and level words;
+the sweep now reads the gate's Overview too) and D-140 (its new sections' stripes; the framed gate a 2px frame, never a stripe). D-141's block writes the request order apart from the page and judges 12 gates — one of
+each of POST /cooking/sessions' nine roles, the first, middle and last of POST /setup/complete's sixty — in every view: the one line word for
+word, the nearest gate each side in the hub and the outline, the rail's levels and marks, Order's rows in its three settings with their hints,
+the frame and its two arrows, the switches and their dashed picks, Shared both ways, Tests, Record's sections, no token leaked, Order's switch
+kept through a reload. The judge stays silent on the page and fires on 20 doctored copies, naming only the rule broken (views · over · line ·
+hub ×2 · outline · rail · order ×2 · all · ends · frame ×2 · sw · shared · each · tests · record · words · kept). The generator's refusal fires on a
+function declared twice and stays silent on the page and on two nested functions of one name. The page 9.74 → 9.77 MB; `_ae-gate.js` 148
+lines, `_ae-gate.css` 23. The page is current (--check).

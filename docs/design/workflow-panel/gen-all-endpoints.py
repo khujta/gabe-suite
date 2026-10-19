@@ -61,6 +61,7 @@ MACH_JS, MACH_CSS = HERE / "_ae-mach.js", HERE / "_ae-mach.css"              # D
 FN_JS, FN_CSS = HERE / "_ae-fn.js", HERE / "_ae-fn.css"                      # D-133 — a function's portrait in views, its Overview a diagram in the ending's zones
 RUN_JS, RUN_CSS = HERE / "_ae-run.js", HERE / "_ae-run.css"                  # D-137 — a function run step by step, with drill-down
 FNX_JS = HERE / "_ae-fnx.js"                                                 # D-137 · D-139 — a function in one line (the Overview) and its run, told (the Call chain)
+GATE_JS, GATE_CSS = HERE / "_ae-gate.js", HERE / "_ae-gate.css"            # D-141 — a gate's portrait in views: its Overview diagram, its order, the endpoints it guards, its tests
 APPLE_CSS = HERE / "_ae-apple.css"                                          # D-137 — the after look on the whole page, as D-110 dressed the card and the portrait
 DEF_FORMS = Path("~/.cache/gabe-map-baselines/lab-input/forms.json")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -72,6 +73,19 @@ import _ae_bench as BENCH  # noqa: E402  (D-071 — the examples bench, his L-23
 import _ae_truth as TRUTH  # noqa: E402  (round-1 review F1a — readings corrected once, before any block reads the facts)
 import _ae_run as RUN  # noqa: E402  (D-137 — each function's walk, step by step, read from the code at the map's commit)
 import _ae_sec as SEC  # noqa: E402  (D-084 — the Security row: its home facts, the marks to the facts that live in other rows)
+
+
+def dup_fns(html: str) -> list:
+    """D-141: the top-level functions declared twice in one script block — the later wins on hoisting, so the first one's callers run it
+    (the gate diagram's gdCond took the moments grid's, and every gate card there lost its name)."""
+    out = []
+    for blk in re.findall(r"<script[^>]*>(.*?)</script>", html, re.S):
+        seen = set()
+        for n in TOPFN.findall(blk):
+            if n in seen and n not in out:
+                out.append(n)
+            seen.add(n)
+    return out
 
 
 def die(msg: str) -> None:
@@ -106,6 +120,7 @@ def tilde(p: Path) -> str:
 NUMWORD = re.compile(r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|dozen)\b", re.I)
 QUOTED = re.compile(r"“[^”]*”")
 TOKEN = re.compile(r"\{[a-z]\w*\}", re.I)
+TOPFN = re.compile(r"^  function (\w+)\(", re.M)                         # D-141 — a top-level function of the page's one scope
 BANNED = re.compile(r"\b(door|doors|lock|locks)\b", re.I)                   # D-018 — the agent's own strings
 SWEEP_SKIP = {"cmd", "fields"}          # a shell command, quoted as the machine needs it · code-map field ids (a column id may hold a number)
 
@@ -4422,12 +4437,14 @@ def build(argv: list) -> tuple:
                       ("/*__BENCHJS__*/", ex_js.replace("</", "<\\/")),
                       ("<!--__CARDLOOK__-->", '<style id="cardlook">\n' + CARD_CSS.read_text(encoding="utf-8").replace("</", "<\\/") + "\n</style>"),
                       ("/*__CARDJS__*/", CARD_JS.read_text(encoding="utf-8").replace("</", "<\\/")),
-                      ("<!--__PORTLOOK__-->", '<style id="portlook">\n' + (PORT_CSS.read_text(encoding="utf-8") + "\n" + KNOB_CSS.read_text(encoding="utf-8") + "\n" + DGM_CSS.read_text(encoding="utf-8") + "\n" + MACH_CSS.read_text(encoding="utf-8") + "\n" + FN_CSS.read_text(encoding="utf-8") + "\n" + RUN_CSS.read_text(encoding="utf-8") + "\n" + APPLE_CSS.read_text(encoding="utf-8")).replace("</", "<\\/") + "\n</style>"),
-                      ("/*__PORTJS__*/", (PORT_JS.read_text(encoding="utf-8") + "\n" + KNOB_JS.read_text(encoding="utf-8") + "\n" + DGM_JS.read_text(encoding="utf-8") + "\n" + MACH_JS.read_text(encoding="utf-8") + "\n" + FN_JS.read_text(encoding="utf-8") + "\n" + RUN_JS.read_text(encoding="utf-8") + "\n" + FNX_JS.read_text(encoding="utf-8")).replace("</", "<\\/")),
+                      ("<!--__PORTLOOK__-->", '<style id="portlook">\n' + (PORT_CSS.read_text(encoding="utf-8") + "\n" + KNOB_CSS.read_text(encoding="utf-8") + "\n" + DGM_CSS.read_text(encoding="utf-8") + "\n" + MACH_CSS.read_text(encoding="utf-8") + "\n" + FN_CSS.read_text(encoding="utf-8") + "\n" + RUN_CSS.read_text(encoding="utf-8") + "\n" + GATE_CSS.read_text(encoding="utf-8") + "\n" + APPLE_CSS.read_text(encoding="utf-8")).replace("</", "<\\/") + "\n</style>"),
+                      ("/*__PORTJS__*/", (PORT_JS.read_text(encoding="utf-8") + "\n" + KNOB_JS.read_text(encoding="utf-8") + "\n" + DGM_JS.read_text(encoding="utf-8") + "\n" + MACH_JS.read_text(encoding="utf-8") + "\n" + FN_JS.read_text(encoding="utf-8") + "\n" + RUN_JS.read_text(encoding="utf-8") + "\n" + FNX_JS.read_text(encoding="utf-8") + "\n" + GATE_JS.read_text(encoding="utf-8")).replace("</", "<\\/")),
                       ("/*__DATA__*/null", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"))):
         if mark not in html:
             die("template marker missing: " + mark)
         html = html.replace(mark, val)
+    if dup_fns(html):
+        die(f"functions declared twice in one script — the later one wins and the first one's callers get it: {dup_fns(html)}")
     summary = (f"{out.name} · {tok['app']} @ {head} · {len(rows)} of {len(keys)} endpoints · {len(cols)} columns ({tok['nR3']} rated {tok['rTop']}) "
                f"under {len(blocks)} blocks · alarm families {len(families)} · forms {tok['formsSha']} · {len(html)} bytes"
                f"\nD-053 · {d53['endings']} endings in time order · {d53['checks']} checks on their ending's row ({d53['joined']} joined by the class"

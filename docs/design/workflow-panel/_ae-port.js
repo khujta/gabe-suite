@@ -676,7 +676,7 @@
     return pfTailor(b0, k, v).secs.filter(function (d) { return !d.off; }).map(function (d) { return [d, d.node.querySelectorAll(".rcrow, .fld, .shcell, .wseg, .krow").length]; }); }
   CDSPEC.ptview = function (S0) { var k = S0.bk, v = S0.pv, src = !PTLAB[k] ? fill(PW.approx, { kind: XW.kinds[k].name }) : PTLABV[k] && PTLABV[k].indexOf(v) < 0 ? PF.src.bench : PF.src.lab;
     var F = { name: pfVName(k, v), kind: PF.view, ident: [], chips: [], count: null, marks: [], joins: [], facts: [], foot: null, countIcon: "layers", glyph: xSvg(PF.v[v].icon, 16, "currentColor"), aboutTop: true };
-    F.ident.push(cdLine("plain", "info", PF.v[v].plain)); var ls = cdLine("src", "doc", src); ls.setAttribute("data-page", ""); F.ident.push(ls);
+    F.ident.push(cdLine("plain", "info", (PF.vk || {})[k + ":" + v] || PF.v[v].plain));   /* D-141: a kind that draws a view its own way says so */ var ls = cdLine("src", "doc", src); ls.setAttribute("data-page", ""); F.ident.push(ls);
     pfViewSecs(k, v, S0.pf).forEach(function (q) { var l = cdLine("sec", pfSecIco(q[0], 14), q[0].name + (q[1] ? " · " + q[1] : "")); l.setAttribute("data-page", ""); F.ident.push(l); });
     return F; };
   /* ══ D-135 · A SECTION'S TITLE HOVERS A CARD (his: "in both titles … we need some hover information about the title itself. This will probably be a constant for the titles"):

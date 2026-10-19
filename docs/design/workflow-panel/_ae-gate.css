@@ -1,0 +1,23 @@
+/* D-141 · a gate's portrait in views: its Overview diagram in the function's zones (_ae-dgm.css, _ae-fn.css), its Order with the gate framed between, its tests as dots */
+#sec-ex .expf .dgcv[data-dgfor="gate"] .rcrow.dgc .dgfnn { font: 700 12.5px/1.25 var(--font-mono); text-align: center; overflow-wrap: anywhere; }
+#sec-ex .expf .dgcv[data-dgfor="gate"][data-dgm="rail"] .rcrow.dgc > .v { flex-wrap: wrap; }
+#sec-ex .expf .exptsec.ptdiag > .dgcv[data-dgfor="gate"][data-dgm="rail"] { grid-template-columns: 14px max-content minmax(0, 1fr); }   /* a level's name is words, not an L-number */
+#sec-ex .expf .exptsec.ptdiag > .dgcv[data-dgfor="gate"][data-dgm="rail"]:not(:has(> .dgrh:not(.dgx))) { grid-template-columns: 14px 0 minmax(0, 1fr); }
+#sec-ex .expf .dgcv[data-dgfor="gate"][data-dgm="rail"] > .dgrp { flex-flow: row wrap; align-items: center; gap: 4px 6px; }   /* the gates before it at a level, marks in a row */
+#sec-ex .expf .dgcv[data-dgfor="gate"] .fndots { display: inline-grid; align-items: center; justify-items: center; gap: 6px; max-width: 100%; }
+#sec-ex .expf .dgcv[data-dgfor="gate"] .fndots > .dgmore { grid-column: 1 / -1; }
+/* ORDER: the gates before it, one arrow into the gate framed in its colour, one arrow out of it into the gates after (2px frame + 11px = a section's 3px stripe + 10px) */
+#sec-ex .expf .ptbody[data-gord] > .exptsec[data-ps="gself"] { --gt-f: var(--fn-c, var(--accent)); position: relative; margin: 30px 0; padding: 7px 10px 9px 11px; border: 2px solid var(--gt-f); border-radius: 8px;
+  background: color-mix(in srgb, var(--gt-f) 8%, var(--card)); }
+#sec-ex .expf .ptbody[data-gord] > .exptsec[data-ps="gself"] > .rcrow { border-top: 0; }
+#sec-ex .expf .ptbody[data-gord] > .exptsec[data-ps="gself"] > .rcrow .fnnm { font-weight: 700; }
+#sec-ex .expf .ptbody[data-gord] > .exptsec[data-ps="gself"] + .exptsec[data-ps="next"] { position: relative; }
+#sec-ex .expf .ptbody[data-gord] > .exptsec[data-ps="ahead"] + .exptsec[data-ps="gself"]::before,
+#sec-ex .expf .ptbody[data-gord] > .exptsec[data-ps="gself"] + .exptsec[data-ps="next"]::before { content: ""; position: absolute; left: 50%; top: -26px; height: 17px; border-left: 2px solid var(--fn-in); transform: translateX(-1px); }
+#sec-ex .expf .ptbody[data-gord] > .exptsec[data-ps="ahead"] + .exptsec[data-ps="gself"]::after,
+#sec-ex .expf .ptbody[data-gord] > .exptsec[data-ps="gself"] + .exptsec[data-ps="next"]::after { content: ""; position: absolute; left: 50%; top: -10px; border: 6px solid transparent; border-top: 7px solid var(--fn-in); border-bottom: 0; transform: translateX(-6px); }
+#sec-ex .expf .ptbody[data-gord] > .exptsec[data-ps="gself"] + .exptsec[data-ps="next"]::before { border-left-color: var(--fn-out); }
+#sec-ex .expf .ptbody[data-gord] > .exptsec[data-ps="gself"] + .exptsec[data-ps="next"]::after { border-top-color: var(--fn-out); }
+#sec-ex .expf .exptsec[data-ps="ahead"] > .exhint, #sec-ex .expf .exptsec[data-ps="next"] > .exhint { margin: 4px 0; }
+/* SHARED: an endpoint by its method and path; a part of the product's endpoints a line of their own */
+#sec-ex .expf .rcrow:is([data-row="gep"], [data-row="gent"]) .fnnm .exmth { margin-right: 2px; }
