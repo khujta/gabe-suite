@@ -301,8 +301,11 @@
     var head = ["block:" + def.id].concat(named ? ["mode=" + mode] : [], ["variant=" + v.variant, "density=" + v.density, "icons=" + v.icons, "skin=" + (v.skin || skinIds()[0])]);
     (def.options || []).forEach(function (o) { if (!o.noLine && v.opts[o.id] !== o.def && (!o.only || o.only.indexOf(variant.id) >= 0)) head.push(o.id + "=" + v.opts[o.id]); });
     if (v.order) head.push("order=" + v.order);
+    /* a part the variant does not draw is named only when its pick is off the variant's own look: the reader keeps no
+       other, so naming one would not read back */
     (def.parts || []).forEach(function (p) {
-      if (!p.only || p.only.indexOf(variant.id) >= 0 || (v.parts && v.parts[p.id])) head.push(p.id + ".style=" + _.styleOf(def, variant, v, p.id));
+      var pick = v.parts && v.parts[p.id];
+      if (!p.only || p.only.indexOf(variant.id) >= 0 || (pick && pick !== _.baseStyle(variant, p))) head.push(p.id + ".style=" + _.styleOf(def, variant, v, p.id));
     });
     var drawn = function (f) { return !f.only || f.only.indexOf(variant.id) >= 0; };
     var pins = def.fields.filter(function (f) { return has(v.fields, f.id); }).map(function (f) { return f.id + "=" + v.fields[f.id]; })

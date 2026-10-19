@@ -34,7 +34,7 @@ block:list mode=comfortable variant=two-line density=3 icons=line skin=today sep
 | `icons=`, `skin=` | the icon set and the skin (see `config.md`) |
 | `separators=zebra` | an option, written only when it differs from its default and (if it has `only`) the variant uses it. Options with `noLine: true` are never written |
 | `order=…` | the arrangement of the Order card (`region/region`, parts split by `,`); written only when it is not the block's recommended one |
-| `priority.style=chip` | the look of a part. Written for every part the variant draws, so the line is complete |
+| `priority.style=chip` | the look of a part. Written for every part the variant draws, so the line is complete; for a part the variant does not draw (`only`), only a pick off the variant's own look |
 | `\| pinned:` | the fields the owner pinned (show, fold or hide) and `more=hide`. Everything else follows the density |
 | `\| auto:` | what the density gives every other field. Lint only: the loader ignores it, so a later change of a field's priority moves the field, not the old line |
 | `# …` | a comment from the first `#` that follows a space (or starts the line) to the end. Stripped |

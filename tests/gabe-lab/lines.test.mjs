@@ -122,6 +122,24 @@ lintCases(demo, false);
   const errs = demo.errors.slice(before);   /* the sandbox's console.error lands in loaded.errors */
   ok(errs.length >= 1 && /Bad_Id/.test(errs[0]) && !demo.LAB.defs().Bad_Id, 'FIRES: an illegal block id is named on console.error and not registered');
 }
+/* a part drawn only by some variants, picked on one that does not draw it: a pick on the variant's own look reads back as
+   no pick, so the line must not name it; a pick off that look must still be named */
+{
+  const { LAB } = demo, mode = demo.config.modeIds[0], before = demo.errors.length, none = function () { return null; };
+  LAB.block({ id: 'onlypart', title: 'Only part', states: [{ key: 'typical', label: 'Typical' }], extract: function () { return {}; },
+    fields: [{ id: 'f', label: 'F', prio: 1 }],
+    parts: [{ id: 'mark', name: 'Mark', only: ['wide'], styles: [{ id: 'dot', name: 'Dot', rec: true }, { id: 'ring', name: 'Ring' }], draw: none }],
+    variants: [{ id: 'wide', name: 'Wide', rec: true, render: none }, { id: 'thin', name: 'Thin', render: none }] });
+  const lines = ['dot', 'ring'].map((pick) => {
+    const v = LAB.baseDefaults(LAB.defs().onlypart); LAB.flat(LAB.stash(v), mode); v.variant = 'thin'; v.parts.mark = pick; LAB.stash(v);
+    const line = LAB.line('onlypart', v, mode), got = LAB.parseLine(line);
+    return { line, back: got && LAB.line('onlypart', LAB.modeView(got.v, mode), mode) };
+  });
+  ok(demo.errors.length === before && !!LAB.defs().onlypart, 'a block with a part only some variants draw registers with 0 errors', demo.errors.slice(before).join(' | '));
+  ok(lines[0].back === lines[0].line && !/mark\.style/.test(lines[0].line), 'a pick on its own look, on a variant without the part, is left out of the line and reads back the same', `${lines[0].line}\n -> ${lines[0].back}`);
+  ok(lines[1].back === lines[1].line && /mark\.style=ring/.test(lines[1].line), 'SILENT: a pick off its own look, on a variant without the part, is named and reads back the same', `${lines[1].line}\n -> ${lines[1].back}`);
+  delete LAB.defs().onlypart;
+}
 
 console.log('a single-mode lab');
 {
