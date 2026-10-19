@@ -1,0 +1,307 @@
+# The block contract
+
+A block is one region of the app, written as one browser file `<lab-dir>/<id>.js` that calls `LAB.block({ … })` once. The file is ES5 (`var`, `function`; no arrows, template strings, classes or modules) because the pages open from disk. This page lists every key the kit reads and every `ctx` member it provides, as implemented. The demo's `examples/demo/lab/list.js` is the worked example at the end; `topbar.js` is the shortest block to copy from (it covers captured, overlay and derived states, fields, parts, three variants, an option and the Order card, and sets `today: true` where the app draws that variant or look; it does not use `gallery`, `start`, `art`, `orderSuggest` or `orderOnly`). `scaffold --new-block <id> "<Title>"` starts a block from `templates/block.example.js`.
+
+`LAB.block` validates the definition and reports every violation by name through `console.error` (and `LAB.problems`). `check` fails on any console error, so a violation is a failed check. An illegal block id, or an empty `variants` list, returns `null` and registers nothing. Everything else registers, with the faults named.
+
+**Declare what you read.** A block that calls `ctx.state`, `ctx.on`, `ctx.f` or `ctx.fi` with a field id that is not in `fields` (the reserved `more` is fine), `ctx.o` with an option id that is not in `options`, or `ctx.c` with a part id that is not in `parts`, logs one error per block and id (`<block>: field 'x' is drawn but not declared in fields`). The draw still happens, but the rail has no control for it, so the owner could never pin it: add it to the list.
+
+## Ids
+
+| What | Grammar | Also |
+|---|---|---|
+| block id | `^[a-z][a-z0-9-]*$` | unique in the lab; the page is `<id>.html`. Not a name the kit styles: every piece root carries the class `bv-<id>`, so an id equal to a kit class (`bar`, `chip`, `tabs`, `row`, `banner`, `title`, `meter`, … about 80 of them) would draw the kit's own rule on your piece. `LAB.block` reports it (`id collides with the kit's own class bv-bar … pick a different id, such as "bar-block"`) and so does `bv-<id>-<variant>`; an id shaped like `i-<icon set>` or `skin-<skin>` is refused too. The list is `LAB._.reservedIds` |
+| field, part, option, variant, look, state key, order entry | `^[a-z0-9][a-z0-9.-]*$` | unique within their list; state keys may hold dots |
+| option and field ids | not `mode variant density icons skin order more` | never equal to each other; never end in `.style` (a line would read that as a part look) |
+| option value ids | same slug grammar | `def` must be one of the values |
+
+## `LAB.block` keys
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `id` | string | required | see above |
+| `title` | string | the id | the block's name in the top bar, rail and index |
+| `what` | string | "" | one line for the rail's info hover card: what the region is for |
+| `icon` | string | `icon` of the block's entry in `lab.config.js`, else `square-dashed` | an icon name for the rail head |
+| `width` | number, `{density: px}`, or `function(d, opts)` | 360 | px the variants are drawn at; a map uses the nearest density at or below |
+| `todayWidth` | same shapes | `width` | px Today is drawn at (the app's own width) |
+| `mxCols` | integer ≥ 1 | the density count | matrix columns per row; capped at the density count |
+| `states` | list, at least 1 | required | the captured moments the Preview row offers; the first is the default |
+| `today` | `function(doc, v)` → Element, or `{el, chain: false}` | the first element of the state | the captured element Today shows. Today wraps it in clones of its ancestors so descendant selectors match (the clones carry no padding, margin, border or size of their own); return `{el: element, chain: false}` to draw it without them |
+| `extract` | `function(doc, v, key)` → data or null | required | DOM to plain data |
+| `fields` | list | `[]` | what the block can show |
+| `parts` | list | `[]` | pieces with several looks (the Components view lists them) |
+| `variants` | list, at least 1 | required | whole layouts |
+| `options` | list | `[]` | choices that are neither fields nor looks |
+| `order`, `orderRec`, `orderSuggest`, `orderRecWhy`, `orderSuggestWhy`, `orderOnly`, `heads` | see Order | none | the Order card |
+| `icons` | icon-set id | the first configured set | the block's default icon set |
+| `art` | `{id, name, about}` | none | an icon set only this block draws |
+| `start` | list of line strings | none | the block's opening lines; a ruling wins over them |
+| `gallery`, `galleryWord` | `function(doc, V)` → `[{label, data}]`, string | none | Focus also draws the variant once per instance, under "Every <word>" |
+
+`today` here is a function that returns the captured element. It is a different thing from the `today: true` flag on a variant or look and the `today: "hide"` state on a field. Those two are flags the port checklist reads (see "What `rule.mjs` reads").
+
+## States
+
+```js
+states: [
+  { key: "typical", label: "A normal inbox", group: "Capture", icon: "eye" },
+  { key: "long-title", label: "Typical, a very long title", group: "Derived", icon: "type",
+    base: "typical", derive: function (doc) { /* change the freshly parsed copy */ } }
+]
+```
+
+- `key` is a captured state key, a captured fragment key (an overlay or swap), or a new key built with `base` + `derive`. `LAB.doc(key)` looks in that order: state, fragment, derived. The rail lists only the states the capture can supply, and the page opens on the first state the capture has.
+- `derive(doc)` receives a fresh parse of the base state's markup. Change it the way the app draws that case (set a text, remove nodes). The block, Today and the lines all read the one derived state. `base` must name a state of this block or a captured state, and `derive` needs `base`.
+- A fragment key holds only the added layer. A block whose extract needs the page around it borrows it: `LAB.doc("typical")` (the demo's top bar does this for its `user-menu` overlay). `LAB.docWith(stateKey, fragKey)` returns a fresh document with the fragment applied (an overlay appended, a swap replacing its region).
+- `group` puts states in one row of the rail. `icon` is a kit icon name; `glyph` is an svg inner string or `@name`. Without either the state gets a monogram.
+- List the failure and empty states. A lab that previews only the default hides the hard case.
+
+## `extract(doc, v, key)`
+
+Turns the captured document into plain data (strings, numbers, booleans, arrays, objects). Return `null` when the state has no such block. A cell that shows nothing says why, and carries `data-bl-why` with the cause: `missing` ("Not in this capture: <state key>": the capture has no such state), `empty` ("<Block> drew nothing for <state>.", with a hint to check that the selector attribute matches the capture: `extract` returned null, or the markup drew nothing) or `error` ("Extract failed: <message>"). A throw is caught and logged once per block and state. `check` quotes the cause in its failure line.
+
+The document is parsed by `DOMParser` and detached: **read attributes and text only**. There is no layout and no computed style, so no `getBoundingClientRect`, no `getComputedStyle`, no `offsetWidth`. `v` is the view; options read through `v.opts` are recorded, so a change of option redraws the data and lights the option in the rail. Never write values into the data that the capture does not hold.
+
+The captured markup has already been cleaned by `LAB.sanitize` (scripts, frames, `on*` handlers, `javascript:` URLs removed), so `extract` never sees runnable markup.
+
+Helpers (they read the attribute the capture marks parts with: `capture.attr` in `lab.config.js` when it is set, else the attribute the capture recorded in `snapshot.js`, else `data-testid`; the demo's is `data-qa`):
+
+| Call | Returns |
+|---|---|
+| `LAB.q(root, id)` | the first element whose capture attribute equals `id`, or null. A trailing `*` means "starts with" |
+| `LAB.qa(root, id)` | an array of all of them |
+| `LAB.t(el)` | its text, whitespace collapsed, `""` for null |
+| `LAB.tq(root, id)` | `LAB.t(LAB.q(root, id))` |
+| `LAB.leaves(el)` | the words an element shows: one string per descendant holding its own text, in order; svg, style and script skipped |
+| `LAB.num(s)` | the first number in a string: `"12 open"` is 12, `"5,092ms"` is 5092, `"2.4k"` is 2400, `"1.5M"` is 1500000, `"3 Months"` is 3 (a `k` or `M` multiplies only when no letter follows); null when there is none |
+| `LAB.sel(id)` | the selector string behind `q` |
+
+Patterns from the demo's `list.js`:
+
+```js
+function rowOf(el) {
+  var chk = LAB.q(el, "task-check"), due = LAB.q(el, "task-due"), pr = LAB.q(el, "task-priority");
+  var cls = pr ? " " + (pr.getAttribute("class") || "") + " " : "";
+  var level = / high /.test(cls) ? "high" : / medium /.test(cls) ? "medium" : / low /.test(cls) ? "low" : "";
+  return {
+    id: el.getAttribute("data-id") || "",
+    selected: el.getAttribute("aria-selected") === "true",
+    done: !!chk && chk.hasAttribute("checked"),
+    title: LAB.tq(el, "task-title"),
+    tags: LAB.qa(el, "task-tag").map(function (t) { return LAB.t(t); }),
+    due: due ? LAB.t(due) : "",
+    over: !!due && / over /.test(" " + (due.getAttribute("class") || "") + " "),
+    level: level
+  };
+}
+```
+
+- State flags come from attributes (`aria-selected`, `checked`, `hidden`) or from a class tested with spaces around it. Bits the app gives no capture id are read by class or tag, still attributes and text only.
+- A value the capture lacks becomes a state word in the data's consumer ("no due date", "unassigned"), not `0`.
+- `LAB.num(more)` reads "4 more" as 4; the rest of the string (`more.replace(/^\s*[\d.,]+\s*/, "")`) keeps the app's own word.
+
+## Fields
+
+```js
+{ id: "overdue", label: "Overdue count", group: "Summary", prio: 2, isNew: true,
+  about: "Not in the app yet: how many drawn tasks are past their date, counted from the capture." }
+```
+
+| Key | Meaning |
+|---|---|
+| `id`, `label` | `label` defaults to the id. The rail shows `short` when given, else `label` without a trailing "(…)" |
+| `group` | the band in the Fields card; default "Fields" |
+| `prio` | integer from 1 (default: the density count). The field shows at density ≥ `prio`, folds at `prio` = density + 1, hides past that |
+| `isNew` | the app does not draw it today: a `new` tag in the rail, "Needs code" in Focus, `needs code` in the port checklist |
+| `only` | variant ids; the field exists only for them (not counted, not in the line for the others) |
+| `today` | `"show"`, `"fold"` or `"hide"`: what the app does with it now. Default `hide` when `isNew`, else `show` |
+| `about` | the hover text |
+
+A variant may override priorities: `prio: { assignee: 2 }`, or `prio: function (opts) { return {…}; }` for a variant whose room depends on an option. The owner's pin (`show`, `fold`, `hide`) beats any priority. The reserved field `more` is the "+ more" row; it takes only `auto` or `hide` (`more=hide`).
+
+## Parts and looks
+
+A part is a piece with several looks the owner can pick (priority as flag, chip or dot).
+
+```js
+{ id: "priority", name: "Priority", field: "priority", what: "How a task's priority is shown.", width: 220, minD: 2,
+  styles: [
+    { id: "flag", name: "Flag", summary: "A flag and the word, tinted: as the app draws it.", sketch: [[1, 2]] },
+    { id: "chip", name: "Chip", rec: true, summary: "A chip with a shape mark and the word.", sketch: [[3]] },
+    { id: "dot",  name: "Dot",  summary: "A shape and the first letter: H, M or L.", sketch: [[1, 1]] }
+  ],
+  draw: sampled(cPrio) }
+```
+
+| Key | Meaning |
+|---|---|
+| `field` | the field the part carries; its row lights with the part, and Focus says when the part folds or hides |
+| `styles` | at least one look: `{id, name, rec?, summary, glyph?, sketch?, today?}`. At most one `rec` |
+| `draw(d, ctx)` | draws the part from the block's data in the look `ctx.c(partId)` returns. Return null when there is nothing to draw |
+| `width` | px the part is drawn at in Components (default: the block width) |
+| `minD` | the least density Components draws it at. Without it, a part whose fields fold at density 1 draws as a bare "+N more" and its looks look empty |
+| `has(d)` | tells Components a state shows the part only in passing; it prefers a state where `has` is true |
+| `only` | variant ids that draw this part; other variants draw their own, and Components says so |
+
+Which look is drawn: the owner's pick, else the variant's own `parts: { pid: lookId }`, else the look marked `rec`, else the first. A part's `draw` also serves `ctx.part(pid)`, so variants reuse it. When the data is a list (rows), write the cell as a plain function shared by the variants and let the part's own `draw` show it on a few sample rows, as the demo's `sampled(cell)` does.
+
+## Variants
+
+```js
+{ id: "two-line", name: "Two lines", rec: true,
+  summary: "The title on top, its date, owner and tags in a quiet line below; priority at the right.",
+  about: "Gives a long title the full width and moves the small facts underneath, so the row reads in one glance.",
+  prio: { assignee: 2 },
+  sketch: [[1, 5, 2], [0, 3, 2], [1, 5, 2], [0, 3, 2]],
+  render: function (d, ctx) { /* return markup */ } }
+```
+
+| Key | Meaning |
+|---|---|
+| `rec` | the ★ variant. At most one; the first variant stands in when none is marked |
+| `summary` | the hover line. Give a reason and a cost |
+| `about` | the longer story in Focus (falls back to `summary`) |
+| `prio` | priority overrides (map, or function of the options) |
+| `parts` | this variant's own look per part |
+| `width` | same shapes as the block's; falls back to it |
+| `glyph`, `sketch` | how the variant looks on the rail; one of them, else a monogram |
+| `today` | `true` marks the variant that is the app as it ships (read by `rule.mjs`) |
+| `render(d, ctx)` | returns the markup |
+
+`render` returns a `LAB.h` node, a `LAB.raw` string, or an array of them. A plain string is escaped. Whatever `ctx.more()` has left unplaced is appended after `render`.
+
+## Markup helpers
+
+`LAB.h("div.cls.other", {attr: value}, child, …)` builds markup. Strings are escaped; a node from `LAB.h` or `LAB.raw` is trusted; `null`, `false` and `""` are skipped; arrays flatten; `true` makes a boolean attribute; `class` in the attributes merges with the selector's classes. `LAB.ui` holds shared primitives styled by `kit/lab.css`: `tone chip dot bar kv tile sec btn spark meter ring blocks10 word cells tabs`. `LAB.ui.chip(text, tone, icon)` returns null for empty text; tones are `ok info warn bad`. `LAB.ui.tabs(list, look, {open, key})` draws tabs the stage switches; `LAB.toggleFold` folds sections that carry `data-bl-fold`.
+
+The primitives read the app's captured tokens, so a variant looks like the app with no CSS of its own. A block that needs more ships `<id>.css`, loaded after the skins, and may use `--bv-panel --bv-text --bv-dim --bv-surface --bv-border --bv-accent --bv-on-accent --bv-well --bv-hair --bv-ok --bv-warn --bv-bad --bv-info --bv-r --bv-font --bv-mono`. Prefix the block's classes (`.ls-` for the list) so they never collide with the lab's `bl-` and `bv-` classes, and keep the block id off the kit's own class names (see Ids). A piece's root carries `bv bv-<block> bv-<block>-<variant> bv-d<n> bv-i-<icons> bv-skin-<skin>`.
+
+For titles use the app's heading face: `font-family: var(--app-heading)` in the block's CSS, or the kit's `.bv-title`, `.bv-sec-h` and `.bv-big`, which read `--bv-head` (the captured `heading` token, else the body font). The block's CSS file is linked into its page by `scaffold --update`: **create `<id>.css`, then run `scaffold --update`**, or the block draws unstyled (and `check` fails, naming the file).
+
+## The `ctx` members
+
+`ctx` is built per drawing and records what the drawing read, so hovering a look in Components can light the rail controls that change it.
+
+| Member | Returns / does |
+|---|---|
+| `ctx.d` | the density number (1 to N) |
+| `ctx.variant` | the variant id |
+| `ctx.icons` | the icon-set id |
+| `ctx.v` | a deep copy of the view (mode, skin, previewed state, pins) |
+| `ctx.stateKey` | the previewed state's key |
+| `ctx.piece` | the block id |
+| `ctx.o(optId)` | the option's current value |
+| `ctx.c(partId)` | the look id picked for the part |
+| `ctx.state(fid)` | `"show"`, `"fold"` or `"hide"` for the field. `String(ctx.state)` is the previewed state key |
+| `ctx.on(fid)` | true when the field's state is `show` |
+| `ctx.f(fid, node)` | the node if the field shows; nothing if it hides; if it folds, the node is parked for `ctx.more()`. A null, false or empty node returns null. `data-bl-f="fid"` is added to the node's first opening tag (hyphenated custom tags and leading whitespace are fine) |
+| `ctx.fi(fid, node)` | the same for a field drawn once per list item. A fold cannot park N copies, so it folds to the item's tooltip and the drawer line says "On hover: <field>" once |
+| `ctx.more(word?)` | the "+N more" disclosure of the parked fields, plus the hover line. Idempotent: a second call draws nothing, so a variant and its frame can both call it. Draws nothing when the owner pinned `more=hide` |
+| `ctx.arrange(list, opt)` | the parts in the owner's regions (see Order) |
+| `ctx.ic(name, opt)` | an icon in the chosen set. `opt`: `size`, `bare` (no tinted square), `always` (draw even when the set is "none"), `tone`, `art` (image path for the block's own set). `always` + `bare` draws the same line icon in every set |
+| `ctx.part(pid)` | that part drawn from the same data in its picked look |
+| `ctx.captured(el, opt)` | an element of the capture replayed in the app's own CSS, inside an isolation island |
+| `ctx.deps` | what the drawing read: `{f, c, o, ic, d, variant, order}` (for the kit) |
+
+`ctx.f` on a node that is not an element string (a text, an array) still works; the mark goes on the first opening tag of the rendered html.
+
+## Options
+
+```js
+options: [
+  { id: "separators", name: "Row dividers", def: "lines", values: [
+    ["lines", "Lines", "A hairline between rows, as the app draws it."],
+    ["zebra", "Zebra", "Every other row tinted, no lines."],
+    ["none", "None", "No dividers; the spacing does the work."] ] }
+]
+```
+
+`values` are `[id, label, about?, glyph?]`. An option whose every value has a glyph is drawn as a title over icons; otherwise as words. `only: [variantIds]` shows the option, and writes it in the line, only while one of those variants is picked. `noLine: true` keeps a lab-only preview choice (a menu open, say) out of the lines. `card: "order"` draws the option inside the Order card (a region look). The line carries `id=value` only when the value differs from `def`.
+
+## Order, regions and `ctx.arrange`
+
+```js
+order: [ { id: "header", label: "Heading", field: "list-title", icon: "type", what: "…" }, … ],
+orderRec: "header/summary/rows,footer",
+heads: { 1: "Heading", 2: "Content" }
+```
+
+- `order` lists the parts that move (an entry may be a bare id). `field` ties a chip to a field row; `icon` and `what` dress the chip.
+- The arrangement is one string: regions split by `/`, the parts in a region by `,`. `orderRec` is the block's recommended regions and the page's opening arrangement; `"one"` means the variant's own order as one list. `orderSuggest` adds a "Suggested groups" button. `orderRecWhy` and `orderSuggestWhy` are their hover text. `orderOnly` limits the Order card to some variants.
+- `ctx.arrange([[id, node, corner?], …], opt)` is called from `render` with every part the variant can place, drawn or not. With no arrangement it returns the nodes in the order given. With one, it returns `div.bv-regions.bv-rg-<look>` holding a `section.bv-region` per region (attributes `data-bv-region`, `data-bv-at`, `data-bv-has`), with a title from `heads[place]` or `opt.head(region, corners)`. `opt.look` names the class (default `card`). `opt.wrap(regions, corners)` lets the variant draw the regions itself; each region has `ids`, `at` and `body`. A third list element, `corner`, rides in the region title or right-aligned over its part.
+- **A horizontal strip (a top bar, a toolbar, a row of tabs) needs `opt.wrap`.** Without it each region is a vertical card (with the title `heads` gives it), and a strip reads as a stack. `wrap` receives the regions and returns the markup; it also runs for a single region (One list), so the strip survives every arrangement. Draw each region's `body` in a row yourself:
+
+```js
+function arranged(d, ctx) {
+  return ctx.arrange([["brand", brandNode(d, ctx)], ["search", ctx.part("search")], ["account", ctx.part("account")]], {
+    wrap: function (regions) {
+      return regions.map(function (r) { return h("div.tb-region", { class: "tb-at-" + r.at }, r.body); });   /* r.ids, r.at, r.body */
+    }
+  });
+}
+```
+
+```css
+.bv-topbar .tb-bar { display: flex; align-items: center; gap: 12px; }
+.bv-topbar .tb-region { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.bv-topbar .tb-region:first-child { flex: 1 1 auto; }   /* the first region takes the room left over */
+```
+
+  The demo's `topbar.js` does exactly this; its third variant lays itself out and never calls `ctx.arrange`.
+- A variant that lays itself out and never calls `ctx.arrange` keeps its own order, and the Order card says so.
+
+The Order card is shared by every layout; the arrangement is written as `order=header/summary/rows,footer` and left out when it equals `orderRec`.
+
+## Sketches and glyphs
+
+Every rail control that stands for a variant, look, mode, density, icon set, skin or state is drawn as a glyph, and a glyph is never blank. Precedence: `glyph` (svg inner markup, or `"@lucide-name"`), then `sketch`, then a monogram of the name.
+
+A `sketch` is a wireframe made of rows, top to bottom. Each row is a run of left-aligned bars whose widths are relative units on one scale shared by all rows (a row summing to 5 fills the width); `0` is a small gap.
+
+```js
+sketch: [[1, 5, 2, 2, 1], [1, 4, 2, 2, 1]]       // two table-like rows: box, title, two small cells, a badge
+sketch: [[3], [1, 5, 2], [1, 4, 2]]              // a heading, then two rows
+sketch: { dir: "col", rows: [[1], [4]] }         // columns left to right, each a stack of bars by relative height
+sketch: { frame: false, rows: [[2, 2]] }         // no outline
+```
+
+Densities, modes, icon sets, skins and the three views have generic glyphs from the kit; a config item may carry its own `glyph` or `sketch`.
+
+## Icons
+
+`LAB.svg(name, size)` looks in this order: icons the block registered with `LAB.icons({ name: "<svg inner>" })` (or `{ vb: "0 0 20 20", d: "<inner>" }` for a non-24 box), the capture's own icons (harvested at capture time), then the kit's set of 178 lucide icons. Some lucide renames resolve (`home`, `edit`, `filter`, `alert-triangle`, `more-horizontal`). `check` fails on a missing icon (`LAB.missingIcons()`). `node <skill>/tools/icons.mjs [filter] [<lab-dir>]` prints the names (the kit's, and with a lab dir the capture's too). Add kit icons with `build-icons.mjs` (see `config.md`); a missing icon fails `check` with `missing icon: <name> (block <id>). Add it with LAB.icons({ "<name>": "<svg inner markup>" }) in <id>.js, or into the kit with …`.
+
+## What `rule.mjs` reads
+
+Only these flags decide the port checklist: field `today` (default `show`, `hide` for `isNew`), a variant with `today: true` (or id `today`), a look with `today: true` (or id `today`), and `isNew`. Set them to what the app does now: the demo's three blocks flag the variant that is the app (`rows`, `panel`, `classic`) and, per part, the look the app draws, so its checklist says `restructure: …` and `build look … (the app draws … today)` instead of "compare by hand". With none, the checklist says "compare by hand" instead of guessing.
+
+## Worked example: the demo's `list.js`
+
+The Tidy task list: heading and count, one row per task, the "N more" button. It has 6 states, 12 fields, 3 parts, 3 variants, 1 option and 4 order entries, in 298 lines.
+
+1. **States.** Four captured (`typical empty busy error`) and two derived from `typical`: `long-title` rewrites the first row's title and removes its tags; `unplanned` removes the date and owner of rows 2 and 3. No capture is needed for the derived two.
+2. **Extract.** `rowOf` (above) per `task-row`; the block-level data holds `state` (`list`, `busy`, `empty` or `error`, decided from the skeleton rows, the empty node and the visible banner), the title and count words, `rows`, `moreN` from `LAB.num` and the app's `moreWord`.
+3. **Fields.** Twelve in four groups (Header, Row, Footer, Summary). `overdue` and `progress` are `isNew`: counted from the captured rows, drawn by the lab, flagged "Needs code".
+4. **Cells.** `prioNode`, `dueNode`, `tagsNode` take the look from `ctx.c(partId)` and branch on it; `cPrio = function (r, ctx) { return ctx.fi("priority", prioNode(r, ctx.c("priority"), ctx)); }` gates each one per row, so a folded priority becomes the row's tooltip and the drawer reads "On hover: Priority".
+5. **Parts.** `priority`, `due`, `tags`, three looks each, each `draw` is `sampled(cell)`: the cell on three sample rows. `minD` is 2, 2 and 3, the density at which each part has words to compare.
+6. **Frame.** All three variants share `frame(d, ctx, rowsFn)`, which returns `h("div.ls", ctx.arrange([["header", …], ["summary", …], ["rows", …], ["footer", …]], { look: "line" }))`. List-level fields use `ctx.f` (a fold lands in the footer's `ctx.more()`); per-row fields use `ctx.fi`. The footer shows fewer rows at lean densities and adds the hidden ones to the app's own "N more".
+7. **Variants.** `rows` is the app today (`today: true`, `parts: { priority: "flag", due: "date", tags: "pills" }`, one line per task; the looks `flag`, `date` and `pills` carry `today: true` too); `two-line` is ★ with `prio: { assignee: 2 }`; `grouped` puts High, Medium and Low headings above the rows when the Priority field shows and falls back to a flat list when it does not.
+8. **Option and order.** `separators` (Lines, Zebra, None) and an `order` of header, summary, rows, footer with `orderRec: "header/summary/rows,footer"`.
+
+With two layouts (compact at density 1, comfortable at density 3) the opening lines are:
+
+```
+block:list mode=compact variant=two-line density=1 icons=line skin=today priority.style=chip due.style=text tags.style=text | auto: list-title=show count=fold new-task=show check=show title=show priority=fold due=fold tags=hide assignee=fold overflow=show overdue=fold progress=hide
+block:list mode=comfortable variant=two-line density=3 icons=line skin=today priority.style=chip due.style=text tags.style=text | auto: list-title=show count=show new-task=show check=show title=show priority=show due=show tags=show assignee=show overflow=show overdue=show progress=show
+```
+
+To port this pattern to another app: replace the states and the extract, rewrite the field list from what the owner sees in the region, give each repeating cell a `ctx.fi`, keep the shared frame, and keep one variant that draws the app as it is. Then run `check --block <id>`.
+
+## A new block, in order
+
+1. `node <skill>/tools/scaffold.mjs <lab-dir> --new-block <id> "<Title>"` (adds the config entry and a skeleton block file).
+2. Replace `states` and `extract`; keep `today` unless the root is not the first element.
+3. Write fields, then parts, then variants (the `today: true` one first). If the block has a `<id>.css`, run `scaffold --update` once it exists.
+4. `~/.local/bin/heavy node <skill>/tools/check.mjs <lab-dir> --block <id> --shots`; read the screenshots; fix every named failure.
+5. Show the owner (GATE 2 for the first block).

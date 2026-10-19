@@ -1,0 +1,121 @@
+{
+  "_doc": "capture.config.json: how tools/capture.mjs reaches each state and fragment of YOUR app. JSON has no comments, so every key is explained by a sibling \"_doc\"-style key. scaffold writes a MINIMAL config (app.url, attr, one state) and leaves this file as the reference: copy a section from here when you need it. Only app.url and states are required. Run: node tools/capture.mjs <lab-dir> (under ~/.local/bin/heavy on a machine that has it).",
+
+  "app": {
+    "_doc": "name appears in the snapshot and the captured stamp. url is what the browser opens: an http(s) URL, a file:// URL, or a path RELATIVE TO THIS FILE (resolved against the lab folder, so ../app/index.html works). dir (relative to this file) is where git is asked for the commit and dirty flag; default is the app file's folder for file:// apps, none for http. git:false skips the git lookup (sha null, dirty false). storageState is a Playwright storage-state file (a logged-in session) relative to this file.",
+    "name": "My app",
+    "url": "http://localhost:3000/",
+    "dir": "../",
+    "git": true,
+    "storageState": null
+  },
+
+  "attr": "data-testid",
+  "_attr_doc": "The attribute your app marks its parts with. A selector written \"@name\" means [attr=\"name\"] and \"@name*\" means [attr^=\"name\"]; any other string is a CSS selector as written. Blocks read the same attribute (lab.config.js capture.attr). If the app has none, use the inject rules below to add one at capture time. Must be an attribute name (letters, digits, - _ : .) and not class or style; the capture writes the name into capture/snapshot.js (LAB_SNAP.attr) and the lab warns when lab.config.js capture.attr says something else.",
+
+  "viewport": { "width": 1440, "height": 900 },
+  "_viewport_doc": "One viewport per capture. @media rules are frozen at this width (see css.freezeMedia), so Today renders as captured whatever the lab window's width.",
+
+  "colorScheme": "light",
+  "_colorScheme_doc": "light | dark: what prefers-color-scheme answers while capturing. Default light.",
+  "locale": "en-US",
+  "timezone": "UTC",
+  "timeoutMs": 10000,
+  "_timeoutMs_doc": "Default wait for every step and for a fragment's \"shows\" element. A fragment may override it with its own timeoutMs.",
+
+  "root": "body",
+  "_root_doc": "What a STATE serialises: a CSS selector (every match, joined) or \"body\" (every child of <body> except scripts and ignoreAdded). Use the app's mount element (for example #root) to keep portals and toasts out of states. A state may override it with its own root.",
+
+  "ignoreAdded": ["[data-sonner-toaster]", "section[aria-label^='Notifications']"],
+  "_ignoreAdded_doc": "Selectors never serialised: toast containers and other transient layers. Matches inside a captured element are removed from the copy; matches added to <body> while a fragment opens are not counted as the fragment.",
+
+  "anchoredSelector": "[data-radix-popper-content-wrapper], [data-popper-placement], .MuiPopper-root",
+  "_anchoredSelector_doc": "An overlay fragment whose added <body> element matches (or contains) this is recorded anchored:true: it is positioned against its trigger, so a replay moves it with the trigger. Change it to your UI library's popper wrapper. A fragment may force it with anchored:true|false.",
+
+  "regionRoots": ["@toolbar", "@sidebar"],
+  "_regionRoots_doc": "Selectors of regions an inline popover or tab replaces wholesale. A fragment whose \"shows\" element is not in an added <body> layer but sits inside one of these is recorded as kind:\"swap\" holding that region's whole markup.",
+
+  "inject": [
+    { "selector": ".card-title", "value": "card-title-{i}", "attr": "data-testid" }
+  ],
+  "_inject_doc": "For apps without a selector attribute: before every capture, set attr (default = attr above) to value on every element matching selector; {i} is the match's index. Mutates the live page only. The rules run after every goto and reload, whenever the page changes while a step waits, and before any step whose selector uses @name, so \"@card-title-0\" works in wait and click steps as well as in blocks, trigger and shows.",
+
+  "privacy": {
+    "_doc": "redact rules run on the COPY before it is written, and on the attributes of <html> and <body> (every attribute there; names that look like a session, token, secret, password or csrf are dropped outright). Input values are serialised, except that a password input and an autocomplete cc-* input never keep theirs (the field is drawn empty and the run warns). Scripts, frames, objects, inline on* handlers and javascript: URLs are stripped from the copy. Redact rules: {selector, attr, with} sets that attribute where it exists; {selector, with} replaces the element's text; {textRegex, flags, with, attrs} rewrites text nodes and the listed attributes (default value, title, aria-label, placeholder, alt).",
+    "redact": [
+      { "selector": "@account-menu-trigger", "attr": "title", "with": "Account" },
+      { "textRegex": "[\\w.+-]+@[\\w-]+\\.[\\w.]+", "with": "user@example.com" }
+    ]
+  },
+
+  "tokens": {
+    "_doc": "Optional selector per look token. Each token is read from computed style: font (font-family), bg, fg, muted (colour), surface (background), border (colour), accent (background; accentFg and radius come from the same element), accentFg (colour), radius, mono (font-family). heading (font-family) is the first visible h1/h2/h3, else the body font. Without a selector the capture guesses: the first button with a real background is the accent, the first card-like element is the surface. The run prints every token with the element it came from and warns when a guess fell back (an app with no filled button gets a default blue accent): set the selector here, or the value in lab.config.js tokens. A region with its own palette (a dark bar, a mono face) still needs a <block>.css.",
+    "accent": "@primary-action"
+  },
+
+  "icons": {
+    "_doc": "How to harvest the app's icons so variants can draw them. selector finds the <svg>; nameFrom is attr:<attribute> or class:<prefix> (class:lucide- turns class=\"lucide lucide-bell\" into bell). The svg's inner markup is stored; a viewBox other than 0 0 24 24 is kept.",
+    "selector": "svg[data-icon]",
+    "nameFrom": "attr:data-icon"
+  },
+
+  "css": {
+    "_doc": "freezeMedia (default true): every @media rule that matches at the capture viewport is unwrapped, every other one dropped, so Today is the same at any lab width. remToPx (default true): rem lengths become px using the app's root font size, because a shadow tree measures rem against the lab page. Viewport units (vh, vw) are left alone and refer to the lab window.",
+    "freezeMedia": true,
+    "remToPx": true,
+    "exclude": [],
+    "_exclude_doc": "A list of CSS selectors: a <style> or <link> element that matches one is left out of snapshot.css. Use it for styles a script injects at run time with a random id, which make two captures of the same page differ, for example [\"style[id^='mermaid-']\", \"svg[id^='mermaid-'] style\"]. The run says how many sheets it left out."
+  },
+
+  "settle": {
+    "_doc": "How the page is made still before a read: park the mouse (no hover tooltips), wait for transient elements to leave, then wait delayMs; fragmentDelayMs is the wait after a fragment opens (animations).",
+    "parkMouse": [5, 5],
+    "waitGoneSelectors": ["[data-sonner-toaster]"],
+    "waitGoneTimeoutMs": 3000,
+    "delayMs": 400,
+    "fragmentDelayMs": 350
+  },
+
+  "setup": [],
+  "_setup_example": [{ "hook": "login", "args": {} }, { "goto": "/" }],
+  "_setup_doc": "Steps run once after the first page load: log in, seed data. Put steps in setup (the _setup_example above is a login through a hook exported by capture.hooks.mjs; copy templates/capture.hooks.example.mjs next to this file first). A setup step that fails FAILS the capture: exit 1, the step is named, nothing is written and the previous capture stays. A step in a state or fragment that fails marks that entry skipped; assert (below) then fails the run unless allowSkipped lists it. Step vocabulary (every step is one object; add \"optional\": true to ignore a failure, \"timeout\": ms to override): {goto: url|#hash (relative to app.url)} {reload: true} {click: sel | {selector, position:{x,y}}} {fill: sel, value} {press: key, on?: sel} {hover: sel} {select: sel, value | label} {upload: sel, file: path relative to this file} {wait: sel | {selector, state} | {gone: sel} | {count: sel, n | min} | {text: sel, contains | regex} | {fn: js expression} | {ms: n}} {eval: js expression, use an IIFE for statements} {hook: name, args} (an async function exported by capture.hooks.mjs).",
+
+  "states": [
+    {
+      "key": "typical",
+      "label": "What the owner reads in the state picker",
+      "tags": { "data": "normal" },
+      "root": "#root",
+      "ready": "@page-title",
+      "steps": [
+        { "goto": "/" },
+        { "wait": "@page-title" }
+      ]
+    }
+  ],
+  "_states_doc": "key matches ^[a-z0-9][a-z0-9.-]*$ (dots allowed: list.dense). label and tags are shown in the lab; tags are free key/value pairs. steps reach the state from wherever the previous state left the page (add a goto to start fresh). ready (optional) is a selector that must be visible before the read. root (optional) overrides the top-level root for this state.",
+
+  "fragments": [
+    {
+      "key": "account-menu",
+      "label": "Account menu",
+      "state": "typical",
+      "trigger": "@account-menu-trigger",
+      "shows": "@account-menu",
+      "open": [{ "click": "@account-menu-trigger" }],
+      "close": "escape",
+      "anchored": null,
+      "timeoutMs": 10000
+    }
+  ],
+  "_fragments_doc": "A fragment is one thing a click opens (menu, popover, dialog, tab). It is captured right after its state, from that state. markBefore runs first: every <body> child present then is marked, so what the open step ADDS is the fragment. shows must become visible (CSS selector or @name). trigger is the element clicked; its rectangle is stored so an anchored overlay can follow it. open defaults to a click on trigger; close defaults to Escape, or give steps. kind is derived: \"overlay\" (new <body> layer) or \"swap\" (inside a regionRoots element); neither means the fragment is skipped with the reason.",
+
+  "assert": {
+    "_doc": "Checked after the files are written; any failure exits 1. states / fragments default to every key in this file. allowSkipped: false (default) fails on any skipped entry; true allows all; or a list of keys (prefix match) that may be skipped. minFragments and minIcons are floors.",
+    "states": ["typical"],
+    "fragments": ["account-menu"],
+    "minFragments": 1,
+    "minIcons": 1,
+    "allowSkipped": false
+  }
+}

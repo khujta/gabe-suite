@@ -72,7 +72,7 @@ The map generators and their surfaces are documented in their design records, no
 | Ideas considered, not built | `docs/design/suite-backlog.md` | — |
 | Archived skills | `docs/design/trim-ledger.md` | — |
 
-## Capabilities (31 skills)
+## Capabilities (32 skills)
 
 | Skill | Version | Purpose |
 |---|---|---|
@@ -91,6 +91,7 @@ The map generators and their surfaces are documented in their design records, no
 | **gabe-imagine** | 1.4.1 | Understanding carried visually: instrument pages with gates |
 | **gabe-init** | 2.3.10 | Project setup: `.kdbp/`, the KDBP hooks, project type, maturity (human-initiated) |
 | **gabe-kdbp** | 1.0.3 | MCP server: a project's `.kdbp/` lifecycle state as read-only tools |
+| **gabe-lab** | 0.1.0 | Block lab for tuning an existing app's UI with its owner: captured Today, variant × density matrix, focus, components, a settings rail; decisions come back as lines, rulings and a port checklist |
 | **gabe-lens** | 2.6.0 | Cognitive translation: analogies, maps, constraint boxes, the plain line |
 | **gabe-map** | 1.5.0 | MCP server: the project's committed codebase map as seventeen tools |
 | **gabe-meme** | 1.2.0 | Persona-matched meme generation and surface wit |

@@ -1,0 +1,53 @@
+/* The task list block's own styling. It reads only the app tokens (--bv-*, mapped by lab.css from --app-*), the density
+   variables (--gap --pad --row --fs, roomiest at d1) and the shared primitives, so it follows the app's look and every skin. */
+.bv-list .ls { display: flex; flex-direction: column; min-width: 0; }
+.bv-list .ls > .bv-regions { gap: calc(var(--gap) * 1.1); }
+.bv-list .ls-head { display: flex; align-items: center; gap: var(--gap); min-width: 0; }
+.bv-list .ls-h { margin: 0; font-family: var(--app-heading); font-size: calc(var(--fs) * 1.45); font-weight: 650; letter-spacing: -0.01em; line-height: 1.2; }
+.bv-list .ls-count { color: var(--bv-dim); white-space: nowrap; }
+.bv-list .ls-new { margin-left: auto; }
+.bv-list .ls-sum { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap); }
+.bv-list .ls-prog { display: inline-flex; align-items: center; gap: 6px; color: var(--bv-dim); white-space: nowrap; }
+.bv-list .ls-prog .bv-meter { width: 72px; margin: 0; }
+
+.bv-list .ls-rows { display: flex; flex-direction: column; min-width: 0; }
+.bv-list .ls-row { display: flex; align-items: center; gap: var(--gap); padding: calc(var(--row) + 3px) 6px; border-radius: 6px; min-width: 0; }
+.bv-list .ls-row > * { flex: none; }
+.bv-list .ls-row > .ls-title, .bv-list .ls-row > .ls-main { flex: 1 1 0; min-width: 0; }
+.bv-list .ls-sep-lines .ls-row + .ls-row, .bv-list .ls-sep-lines .ls-group + .ls-group > .bv-sec-h { border-top: 1px solid var(--bv-border); }
+.bv-list .ls-sep-zebra .ls-row:nth-of-type(even) { background: var(--bv-well); }
+.bv-list .ls-row.ls-sel { background: color-mix(in srgb, var(--bv-accent) 11%, var(--bv-panel)); }
+.bv-list .ls-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bv-list .ls-done .ls-title { font-weight: 400; color: var(--bv-dim); text-decoration: line-through; }
+.bv-list .ls-box { display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1.5px solid var(--bv-border); border-radius: 4px; background: var(--bv-panel); }
+.bv-list .ls-box.on { background: var(--bv-accent); border-color: var(--bv-accent); color: var(--bv-on-accent); }
+.bv-list .ls-two { align-items: flex-start; }
+.bv-list .ls-two > .ls-box { margin-top: 2px; }
+.bv-list .ls-main { display: flex; flex-direction: column; gap: 2px; }
+.bv-list .ls-two .ls-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.bv-list .ls-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; color: var(--bv-dim); font-size: calc(var(--fs) - 1px); }
+.bv-list .ls-group { display: flex; flex-direction: column; }
+.bv-list .ls-group > .bv-sec-h { padding: calc(var(--row) + 4px) 6px 2px; }
+.bv-list .ls-n { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.bv-list .ls-prio { display: inline-flex; align-items: center; gap: 4px; font-size: calc(var(--fs) - 1px); font-weight: 600; white-space: nowrap; }
+.bv-list .ls-p-high { color: var(--bv-bad); } .bv-list .ls-p-medium { color: var(--bv-warn); } .bv-list .ls-p-low { color: var(--bv-ok); }
+.bv-list .ls-pdot { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--bv-dim); }
+.bv-list .ls-due, .bv-list .ls-duetxt { display: inline-flex; align-items: center; gap: 4px; color: var(--bv-dim); font-size: calc(var(--fs) - 1px); white-space: nowrap; }
+.bv-list .ls-due.bv-bad, .bv-list .ls-duetxt.bv-bad { color: var(--bv-bad); font-weight: 600; }
+.bv-list .ls-tags { display: inline-flex; gap: 4px; }
+.bv-list .ls-tag { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; font-size: 11.5px; border-radius: 999px; background: var(--bv-well); color: var(--bv-dim); white-space: nowrap; }
+.bv-list .ls-tagtxt { color: var(--bv-dim); font-size: calc(var(--fs) - 1px); white-space: nowrap; }
+.bv-list .ls-who { display: inline-flex; align-items: center; gap: 6px; font-size: calc(var(--fs) - 1px); white-space: nowrap; }
+.bv-list .ls-ava { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 10.5px; font-weight: 700; color: var(--bv-accent); background: color-mix(in srgb, var(--bv-accent) 18%, var(--bv-panel)); }
+.bv-list .ls-sample { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--row) + 4px); }
+
+.bv-list .ls-foot { display: flex; flex-direction: column; align-items: center; gap: var(--gap); }
+.bv-list .ls-foot .bv-more { align-self: stretch; }
+.bv-list .ls-overflow { color: var(--bv-accent); border-style: dashed; background: transparent; }
+.bv-list .ls-empty { display: grid; justify-items: center; gap: 6px; padding: 26px 12px; color: var(--bv-dim); text-align: center; }
+.bv-list .ls-empty b { color: var(--bv-text); font-size: calc(var(--fs) * 1.1); }
+.bv-list .ls-skel { display: flex; align-items: center; gap: 12px; padding: calc(var(--row) + 4px) 6px; }
+.bv-list .ls-skel i { display: block; height: 12px; border-radius: 6px; background: var(--bv-well); }
+.bv-list .ls-skel i:nth-child(2) { flex: none; }
+.bv-list .ls-err { margin-bottom: var(--row); }

@@ -1,0 +1,372 @@
+/* gabe-lab kit - lab-rail.js: the settings rail (part 2 of 2: lab-rail-cards.js builds the cards, this file assembles them).
+ *
+ * LAB.rail() is the rail's markup for the page's block and view (LAB._st = { def, V, render }, set by lab-stage.js).
+ * This file also owns the rail's behaviours, wired once by LAB._.rail.wire():
+ *   - hover cards: one floating card beside the rail, after a short rest (at once while one is showing);
+ *   - what changes a component: the Components cell (or a marked field) under the pointer lights the rail controls it
+ *     consulted; a lit control out of the rail's view is scrolled to once the pointer rests (450 ms);
+ *   - the Order card: a part dragged between regions, or moved with the arrow keys;
+ *   - the card folds (no redraw) and the drawer toggle on narrow screens.
+ * Clicks on the rail's pick controls are the stage's (lab-stage.js). Needs lab-rail-cards.js. ES5 on purpose. */
+(function () {
+  "use strict";
+  var W = typeof window !== "undefined" ? window : globalThis;
+  var LAB = W.LAB, _ = LAB && LAB._, R = _ && _.rail;
+  if (!R || !R.card) throw new Error("lab-rail.js needs lab-rail-cards.js loaded before it");
+  var h = LAB.h, find = _.find, esc = _.esc, MORE = _.MORE;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var cssq = function (s) { return typeof CSS !== "undefined" && CSS.escape ? CSS.escape(String(s)) : String(s).replace(/["\\\]]/g, "\\$&"); };
+  var st = function () { return LAB._st; };
+
+  /* ---------- the rail ---------- */
+  LAB.rail = function () {
+    var s = st(), def = s.def, V = s.V, variant = find(def.variants, V.variant) || def.variants[0];
+    return [R.headBar(def), R.previewHead(def, V), R.layoutCard(def, V), R.shapeCard(def, V, variant), R.orderCard(def, V, variant),
+      R.lookCard(def, V, variant), R.fieldsCard(def, V, variant), R.linesCard(def, V)];
+  };
+
+  /* ---------- hover cards ---------- */
+  var TIP = null, TIPEL = null, TIPWAIT = 0, TIPLEFT = 0;
+  function tipShow(el) {
+    if (!el || !el.isConnected) return;
+    if (!TIP) { TIP = document.createElement("div"); TIP.id = "bl-tip"; TIP.setAttribute("role", "tooltip"); document.body.appendChild(TIP); }
+    var t = el.getAttribute("data-tip"), b = el.getAttribute("data-tip-b");
+    TIP.innerHTML = (t ? "<b>" + esc(t) + "</b>" : "") + (b ? "<p>" + esc(b) + "</p>" : "");
+    TIP.classList.add("on");
+    var r = el.getBoundingClientRect(), rail = el.closest("#bl-rail"), bw = TIP.offsetWidth, bh = TIP.offsetHeight;
+    var x = rail ? rail.getBoundingClientRect().right + 10 : Math.max(8, Math.min(r.left, innerWidth - bw - 8));
+    var y = rail ? r.top + r.height / 2 - bh / 2 : r.bottom + 8;
+    y = Math.max(8, Math.min(y, innerHeight - bh - 8));
+    TIP.style.left = x + "px"; TIP.style.top = y + "px";
+    TIP.style.setProperty("--ay", Math.max(10, Math.min(bh - 10, r.top + r.height / 2 - y)) + "px");
+    TIP.classList.toggle("bl-tip-side", !!rail);
+    if (TIPEL && TIPEL !== el) TIPEL.removeAttribute("aria-describedby");
+    el.setAttribute("aria-describedby", "bl-tip");
+    TIPEL = el;
+  }
+  function tipHide() {
+    clearTimeout(TIPWAIT);
+    if (TIP && TIP.classList.contains("on")) { TIP.classList.remove("on"); TIPLEFT = Date.now(); }
+    if (TIPEL) TIPEL.removeAttribute("aria-describedby");
+    TIPEL = null;
+  }
+  function tipOver(el) {
+    if (el === TIPEL) return;
+    clearTimeout(TIPWAIT);
+    if (!el) return tipHide();
+    var warm = TIPEL || Date.now() - TIPLEFT < 500;
+    if (warm) tipShow(el); else TIPWAIT = setTimeout(function () { tipShow(el); }, 300);
+  }
+  LAB.tip = { show: tipShow, hide: tipHide };
+
+  /* ---------- what changes a component ----------
+     The Components view's cell under the pointer (or keyboard focus) lights the rail controls it consulted: its look, its
+     fields, the other parts' looks it draws, the options, the icon set, the density, the variant - and, fainter, the skin
+     and the previewed state, which change every part. The light stays while the pointer crosses to the rail, so a lit
+     control can be scrolled to and clicked, and comes back on the same cell after a redraw. In the matrix a field under the
+     pointer lights its own row; in Focus it lights its row, the fields around it and the parts that draw it, in their look,
+     and after a short rest scrolls the rail to them. */
+  var DEPKEY = null, DEPHERE = null, DEPROLL = 0, FOCUSMAP = null;
+  var DEPCLS = ["bl-dep", "bl-dep-all", "bl-dep-look", "bl-dep-here"];
+  /* the Focus view's parts by the fields they read, each drawn once in its look; rebuilt after each redraw */
+  function focusMap() {
+    if (FOCUSMAP) return FOCUSMAP;
+    FOCUSMAP = {};
+    var s = st(), def = s.def, V = s.V, v = find(def.variants, V.variant) || def.variants[0], d0 = LAB.extractWith(def.id, V, V.state);
+    (def.parts || []).forEach(function (p) {
+      if (p.only && p.only.indexOf(v.id) < 0) return;
+      var el = null;
+      try { el = d0 && !d0.__error ? LAB.drawPart(def, v, p, _.styleOf(def, v, V, p.id), d0, V.density, V) : null; } catch (e) { el = null; }
+      var fs = el ? Object.keys(el.deps.f).filter(function (f) { return f !== MORE; }) : [];
+      if (p.field && fs.indexOf(p.field) < 0) fs.push(p.field);
+      fs.forEach(function (f) { (FOCUSMAP[f] = FOCUSMAP[f] || []).push(p); });
+    });
+    return FOCUSMAP;
+  }
+  function depsRoll() {
+    clearTimeout(DEPROLL);
+    DEPROLL = setTimeout(function () {
+      var r = $("#bl-rail");
+      if (!r || r.offsetParent === null) return;
+      var box = r.getBoundingClientRect();
+      var hits = $$(".bl-dep-here", r).filter(function (x) { return x.offsetParent; });
+      var seen = hits.some(function (x) { var b = x.getBoundingClientRect(); return b.bottom > box.top + 8 && b.top < box.bottom - 8; });
+      var to = hits.filter(function (x) { return x.matches(".bl-field"); })[0] || hits[0];
+      if (to && !seen) to.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 450);
+  }
+  function depsClear() {
+    DEPCLS.forEach(function (c) { $$("#bl-rail ." + c).forEach(function (x) { x.classList.remove(c); }); });
+    $$("#bl-rail .bl-card-h[data-deps]").forEach(function (x) { x.removeAttribute("data-deps"); });
+  }
+  function depsShow(cell, fid, around) {
+    var s = st(), V = s.V, def = s.def;
+    var key = cell ? cell.getAttribute("data-bl-pcell") + ":" + cell.getAttribute("data-v") : null;
+    fid = fid || null;
+    if (key === DEPKEY && fid === DEPHERE) return;
+    clearTimeout(DEPROLL);
+    depsClear();
+    DEPKEY = key; DEPHERE = fid;
+    var r = $("#bl-rail");
+    if (!r) return;
+    var lit = function (sel, cls) { $$(sel, r).forEach(function (x) { x.classList.add(cls || "bl-dep"); }); };
+    var away = 0;
+    if (cell) {
+      cssProbe(cell);
+      var dp = null;
+      try { dp = JSON.parse(cell.getAttribute("data-bl-deps") || "null"); } catch (e) { dp = null; }
+      if (!dp) return;
+      lit('.bl-part[data-bl-prow="' + cssq(dp.part) + '"]');
+      lit('[data-bl-part="' + cssq(dp.part) + '"][data-v="' + cssq(dp.look) + '"]', "bl-dep-look");
+      dp.c.forEach(function (c) { lit('.bl-part[data-bl-prow="' + cssq(c) + '"]'); });
+      dp.f.forEach(function (f) { lit('.bl-field[data-bl-row="' + cssq(f) + '"]'); });
+      /* fields this part reads that the current shape leaves out of the rail */
+      away = dp.f.filter(function (f) { return !$('.bl-field[data-bl-row="' + cssq(f) + '"]', r); }).length;
+      dp.o.forEach(function (o) { lit('[data-bl-rrow="opt:' + cssq(o) + '"]'); });
+      dp.x.forEach(function (x) { lit('[data-bl-rrow="' + x + '"]'); });
+      lit('[data-bl-rrow="skin"]', "bl-dep-all"); lit('[data-bl-rrow="state"]', "bl-dep-all");
+    }
+    if (fid) lit('.bl-field[data-bl-row="' + cssq(fid) + '"]', "bl-dep-here");
+    if (fid && !cell && V.view === "focus") {
+      var fm = focusMap(), v = find(def.variants, V.variant) || def.variants[0];
+      [fid].concat(around || []).forEach(function (f, i) {
+        if (i) lit('.bl-field[data-bl-row="' + cssq(f) + '"]');
+        (fm[f] || []).forEach(function (p) {
+          lit('.bl-part[data-bl-prow="' + cssq(p.id) + '"]', p.field === fid ? "bl-dep-here" : "bl-dep");
+          lit('[data-bl-part="' + cssq(p.id) + '"][data-v="' + cssq(_.styleOf(def, v, V, p.id)) + '"]', "bl-dep-look");
+        });
+      });
+    }
+    /* each card says how many of its controls are lit, folded or scrolled away */
+    $$(".bl-card", r).forEach(function (c) {
+      var n = $$(".bl-dep, .bl-dep-here", c).length, hd = $(".bl-card-h", c), more = away && hd.getAttribute("data-bl-railfold") === "fields" ? " · " + away + " in other shapes" : "";
+      if (n || more) hd.setAttribute("data-deps", n + " lit" + more);
+    });
+  }
+  function depsOver(t, x, y) {
+    var stage = $("#bl-stage"), V = st().V;
+    if (!stage || !stage.contains(t)) return;
+    var cell = t.closest("[data-bl-deps]"), box = cell || t.closest(".bl-cell") || t.closest(".bl-live"), here = t.closest("[data-bl-f]");
+    /* in Components the light stays until another cell takes it or Escape clears it, so the pointer can cross the labels and gaps */
+    if (!cell && V.view === "parts") return;
+    if (here && box && !box.contains(here)) here = null;
+    /* a cell's drawing is inert, so the pointer passes through it: the field under the pointer is the smallest marked box holding it */
+    if (!here && box) {
+      var best = Infinity;
+      $$("[data-bl-f]", box).forEach(function (m) {
+        var r = m.getBoundingClientRect(), a = r.width * r.height;
+        if (a > 0 && a < best && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) { best = a; here = m; }
+      });
+    }
+    /* the fields holding the one under the pointer light too, fainter */
+    var around = [];
+    for (var up = here && here.parentElement && here.parentElement.closest("[data-bl-f]"); up && box && box.contains(up); up = up.parentElement && up.parentElement.closest("[data-bl-f]")) {
+      var uf = up.getAttribute("data-bl-f");
+      if (uf !== here.getAttribute("data-bl-f") && around.indexOf(uf) < 0) around.push(uf);
+    }
+    var was = DEPHERE;
+    depsShow(cell, here ? here.getAttribute("data-bl-f") : null, around);
+    if (!cell && V.view === "focus" && DEPHERE && DEPHERE !== was) depsRoll();
+  }
+  /* after a redraw the rail was rebuilt: light the same cell and field again, where the new stage still has them */
+  R.depsAgain = function () {
+    var dk = DEPKEY ? DEPKEY.split(":") : null, dh = DEPHERE;
+    var again = dk ? $('#bl-stage [data-bl-pcell="' + cssq(dk[0]) + '"][data-v="' + cssq(dk[1]) + '"]') : null;
+    DEPKEY = DEPHERE = null; FOCUSMAP = null;
+    if (dh && !$('#bl-stage [data-bl-f="' + cssq(dh) + '"]')) dh = null;
+    if (again || dh) depsShow(again, dh);
+  };
+  R.depsShow = depsShow;
+
+  /* What a part's wrapper classes change, tried on a hidden copy of the hovered cell's part: each density it would draw at,
+     each other variant's and icon set's class (.bv-dN, .bv-<block>-<variant>, .bv-i-<set>). A class that changes the copy's
+     sizes or colours makes the part depend on that control, though its drawing never asked. Stylesheets linked from disk
+     cannot be read (file:// throws on cssRules), so the copy is the test. */
+  var SIGPROPS = ["fontSize", "lineHeight", "fontWeight", "fontFamily", "letterSpacing", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+    "rowGap", "columnGap", "display", "color", "backgroundColor", "borderTopWidth", "borderTopColor", "gridTemplateColumns", "width", "height", "fill", "stroke"];
+  function sigOf(root) {
+    var els = [root].concat(Array.prototype.slice.call(root.querySelectorAll("*"), 0, 400));
+    return els.map(function (el) { var cs = getComputedStyle(el); return SIGPROPS.map(function (k) { return cs[k]; }).join("|") + "|" + el.offsetWidth + "x" + el.offsetHeight; }).join("\n");
+  }
+  function cssProbe(cell) {
+    if (cell.hasAttribute("data-bl-css")) return;
+    cell.setAttribute("data-bl-css", "");
+    var s = st(), def = s.def, V = s.V, dp = null, w = $(".bv-part", cell);
+    try { dp = JSON.parse(cell.getAttribute("data-bl-deps") || "null"); } catch (e) { dp = null; }
+    if (!dp || !w) return;
+    var copy = w.cloneNode(true), x = dp.x;
+    copy.classList.add("bl-probe"); copy.setAttribute("aria-hidden", "true");
+    w.parentNode.appendChild(copy);
+    var base = sigOf(copy);
+    var now = function (re) { return Array.prototype.filter.call(copy.classList, function (c) { return re.test(c); })[0]; };
+    var moves = function (from, to) {
+      if (!from || from === to) return false;
+      copy.classList.replace(from, to);
+      var changed = sigOf(copy) !== base;
+      copy.classList.replace(to, from);
+      return changed;
+    };
+    var dNow = now(/^bv-d\d+$/), vNow = "bv-" + def.id + "-" + V.variant, iNow = now(/^bv-i-[\w-]+$/);
+    var dens = (cell.getAttribute("data-bl-dens") || "").split(",").filter(Boolean);
+    if (x.indexOf("density") < 0 && dens.some(function (n) { return moves(dNow, "bv-d" + n); })) x.push("density");
+    if (x.indexOf("variant") < 0 && def.variants.some(function (v) { return v.id !== V.variant && moves(vNow, "bv-" + def.id + "-" + v.id); })) x.push("variant");
+    if (x.indexOf("icons") < 0 && LAB.iconSetsFor(def).some(function (k) { return k.id !== V.icons && moves(iNow, "bv-i-" + k.id); })) x.push("icons");
+    copy.remove();
+    cell.setAttribute("data-bl-deps", JSON.stringify(dp));
+  }
+
+  /* ---------- the Order card: drag, drop, arrows ---------- */
+  /* where a dragged part would land: { gap: i } - a new region before region i (the last row: after them all) - or
+     { region, index }, before the chip under the pointer's half */
+  function dropAt(e) {
+    var el = e.target.closest && e.target.closest("#bl-rail [data-bl-gap], #bl-rail [data-bl-region]");
+    if (!el) return null;
+    if (el.hasAttribute("data-bl-gap")) return { gap: +el.getAttribute("data-bl-gap"), el: el };
+    var ri = el.getAttribute("data-bl-region");
+    if (ri === "new") return { gap: R.orderRs.length, el: el };
+    var chips = $$("[data-bl-item]", el), k = chips.length;
+    for (var i = 0; i < chips.length; i++) { var b = chips[i].getBoundingClientRect(); if (e.clientY < b.top + b.height / 2) { k = i; break; } }
+    return { region: +ri, index: k, el: el, before: chips[k] || null };
+  }
+  function dropMark(at) {
+    $$(".bl-drop-on, .bl-drop-before, .bl-drop-end").forEach(function (x) { x.classList.remove("bl-drop-on", "bl-drop-before", "bl-drop-end"); });
+    if (!at) return;
+    at.el.classList.add("bl-drop-on");
+    if (at.region != null) (at.before || at.el).classList.add(at.before ? "bl-drop-before" : "bl-drop-end");
+  }
+  var regionsCopy = function () { return R.orderRs.map(function (r) { return r.slice(); }); };
+  var setOrder = function (rs) { var s = st(); s.V.order = _.orderNorm(s.def, _.orderStr(rs)); s.render(); };
+  function orderMove(id, at) {
+    var rs = regionsCopy(), from = null;
+    rs.forEach(function (r, ri) { var k = r.indexOf(id); if (k >= 0) from = [ri, k]; });
+    if (!from) return;
+    /* the part leaves its region first; an emptied region stays in place until the end, so every index still holds */
+    rs[from[0]].splice(from[1], 1);
+    if (at.gap != null) rs.splice(at.gap, 0, [id]);
+    else rs[at.region].splice(at.region === from[0] && from[1] < at.index ? at.index - 1 : at.index, 0, id);
+    setOrder(rs);
+  }
+  /* a part a step up or down: across into the next region at its edge; down past the last part, a region of its own */
+  function orderStep(id, dir) {
+    var rs = regionsCopy(), ri = -1, k = -1;
+    rs.forEach(function (r, i) { var j = r.indexOf(id); if (j >= 0) { ri = i; k = j; } });
+    if (ri < 0) return;
+    var r = rs[ri];
+    if (dir < 0) {
+      if (k > 0) { r.splice(k, 1); r.splice(k - 1, 0, id); }
+      else if (ri > 0) { r.splice(k, 1); rs[ri - 1].push(id); }
+      else return;
+    } else if (k < r.length - 1) { r.splice(k, 1); r.splice(k + 1, 0, id); }
+    else if (ri < rs.length - 1) { r.splice(k, 1); rs[ri + 1].unshift(id); }
+    else if (r.length > 1) { r.splice(k, 1); rs.push([id]); }
+    else return;
+    setOrder(rs);
+  }
+  R.orderMove = orderMove; R.orderStep = orderStep;
+
+  /* ---------- listeners (once per page) ---------- */
+  var WIRED = false;
+  R.wire = function () {
+    if (WIRED || typeof document === "undefined") return;
+    WIRED = true;
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      /* a rail card folds to its header and stays folded on every block page (this browser only); no redraw, so the stage,
+         the rail's focus and a half-pasted Load box stay as they are */
+      var rf = t.closest && t.closest("[data-bl-railfold]");
+      if (rf) {
+        var folded = R.toggleFold(rf.getAttribute("data-bl-railfold"));
+        rf.setAttribute("aria-expanded", folded ? "false" : "true");
+        rf.parentNode.classList.toggle("bl-card-folded", folded);
+        rf.nextElementSibling.hidden = folded;
+        return tipHide();
+      }
+      var tg = t.closest && t.closest('[data-bl-act="rail-toggle"]');
+      if (tg) {
+        var rail = $("#bl-rail"), open = rail.classList.toggle("bl-rail-open");
+        tg.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+    });
+    /* a field row in the rail lights its markup on the stage; a control with a story shows its hover card */
+    document.addEventListener("mouseover", function (e) {
+      tipOver(e.target.closest && e.target.closest("[data-tip]"));
+      var row = e.target.closest && e.target.closest("[data-bl-row]");
+      $$(".bl-hl").forEach(function (x) { x.classList.remove("bl-hl"); });
+      var stage = $("#bl-stage");
+      if (row && stage) $$('[data-bl-f="' + cssq(row.getAttribute("data-bl-row")) + '"]', stage).forEach(function (x) { x.classList.add("bl-hl"); });
+    });
+    /* what changes the component under the pointer: once a frame at most */
+    var depWait = 0, depLast = null;
+    var depGo = function (e) { if (e && e.target && e.target.closest) depsOver(e.target, e.clientX, e.clientY); };
+    document.addEventListener("mousemove", function (e) {
+      /* leading and trailing: the first move of a burst is read at once, and the last one when the frame ends, so a quick
+         flick that stops on a field lights it */
+      if (depWait) { depLast = e; return; }
+      depGo(e);
+      depWait = setTimeout(function () { depWait = 0; var l = depLast; depLast = null; depGo(l); }, 16);
+    });
+    /* the Order card: a part dragged to its place in a region, between two regions, or onto the last row */
+    var DRAG = null;
+    document.addEventListener("dragstart", function (e) {
+      var it = e.target.closest && e.target.closest("#bl-rail [data-bl-item]");
+      if (!it) return;
+      DRAG = it.getAttribute("data-bl-item");
+      try { e.dataTransfer.setData("text/plain", DRAG); e.dataTransfer.effectAllowed = "move"; } catch (x) { /* the drop reads DRAG */ }
+      /* the gaps open a tick later: Chrome drops a drag whose page moves under it inside dragstart */
+      setTimeout(function () {
+        if (!DRAG) return;
+        it.classList.add("bl-item-drag");
+        document.body.classList.add("bl-dragging");
+        tipHide();
+      }, 0);
+    });
+    var undrag = function () { DRAG = null; document.body.classList.remove("bl-dragging"); dropMark(null); $$(".bl-item-drag").forEach(function (x) { x.classList.remove("bl-item-drag"); }); };
+    document.addEventListener("dragend", undrag);
+    document.addEventListener("dragover", function (e) {
+      if (!DRAG) return;
+      var at = dropAt(e);
+      dropMark(at);
+      if (at) { e.preventDefault(); try { e.dataTransfer.dropEffect = "move"; } catch (x) { /* a mark is enough */ } }
+    });
+    document.addEventListener("drop", function (e) {
+      if (!DRAG) return;
+      var at = dropAt(e), id = DRAG;
+      undrag();
+      if (!at) return;
+      e.preventDefault();
+      orderMove(id, at);
+    });
+    document.addEventListener("keydown", function (e) {
+      var it = e.target.closest && e.target.closest("#bl-rail [data-bl-item]");
+      if (it && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); orderStep(it.getAttribute("data-bl-item"), e.key === "ArrowUp" ? -1 : 1); return; }
+      if (e.key === "Escape") { tipHide(); depsShow(null, null); }
+    });
+    document.documentElement.addEventListener("mouseleave", tipHide);
+    /* a keyboard focus shows the card at once; a click's focus does not */
+    document.addEventListener("focusin", function (e) {
+      var el = e.target.closest && e.target.closest("[data-tip]");
+      if (el && e.target.matches(":focus-visible")) tipShow(el);
+      if (e.target.matches && e.target.matches("[data-bl-deps]")) depsShow(e.target, null);
+    });
+    document.addEventListener("focusout", tipHide);
+    var rail = $("#bl-rail");
+    if (rail) rail.addEventListener("scroll", function () {
+      if (TIPEL && TIPEL.contains(document.activeElement)) tipShow(TIPEL); else tipHide();
+    }, { passive: true });
+  };
+  R.tipHide = tipHide;
+
+  /* the focused rail control, as a selector that finds it again after the redraw */
+  var FOCUS_ATTRS = ["data-bl-set", "data-bl-opt", "data-bl-field", "data-bl-part", "data-bl-act", "data-bl-railfold", "data-bl-item"];
+  R.focusKey = function (r) {
+    var a = document.activeElement;
+    if (!a || !r.contains(a)) return null;
+    if (a.matches(".bl-paste")) return ".bl-paste";
+    for (var i = 0; i < FOCUS_ATTRS.length; i++) {
+      var n = FOCUS_ATTRS[i], v = a.getAttribute(n);
+      if (v !== null) return "[" + n + '="' + cssq(v) + '"]' + (a.hasAttribute("data-v") ? '[data-v="' + cssq(a.getAttribute("data-v")) + '"]' : "");
+    }
+    return null;
+  };
+})();

@@ -35,7 +35,7 @@ Skills and hooks for understanding, reviewing, deciding, and shipping — with a
 | **Gabe Mockup** | `/gabe-mockup` | UX/mockup execution — legacy HTML recipes plus React-first Storybook modes |
 | **Gabe Docs** | _(consulted)_ | Documentation house style — CommonMark, Mermaid library, per-well diagram recommendations (used by `/gabe-init`, `/gabe-commit`) |
 
-### Command Surface (31 skills)
+### Command Surface (32 skills)
 
 Every capability is one skill under `skills/<name>/` — the skill name gives the slash
 invocation (`skills/gabe-plan/` ⇒ `/gabe-plan`). Each SKILL.md is a lean core that loads
@@ -59,6 +59,7 @@ covers the full KDBP lifecycle from project init through ship:
 | `/gabe-imagine` | Give it a context — a concept, an app, a use case, a phenomenon, a code map — and it dissects the material (seats, spheres, gravity worlds), proposes representations ranked critical/recommended/nice-to-have, asks, then builds command-center pages: component-led, register-voiced captions under a hard surface budget, assets lifted from the pattern libraries before anything is invented. Five floor grammars by material shape; console or article pages, or a published artifact |
 | `/gabe-kdbp` | The .kdbp lifecycle state as 7 read-only MCP tools (kdbp_snapshot · phase_context · review_target · next_beat · verify_commands · pending_row_preview · ledger_row_preview); status / register / probe |
 | `/gabe-init` | Project setup — creates `.kdbp/`, installs hooks, selects project type + maturity |
+| `/gabe-lab` | Block lab for an existing app's UI — captures the running app, draws each block the owner names as a matrix of variants × densities beside the app as it ships, a Focus and a Components view, and a settings rail (app state, layout, shape, order, look, fields); the owner copies one complete line per layout back, `rule.mjs` turns the lines into rulings, a dated log and a port checklist. Static pages that open from disk |
 | `/gabe-lens` | Cognitive translation — analogies, constraint boxes, Gabe Blocks |
 | `/gabe-map` | The codebase map as 17 MCP tools (who_calls · touches · owner_of · cases_for · entity_context · entity_shape · map_status · find · outline · center_overview · blast_radius · map_census · map_diff · center_status · review_drift · trace · gates); status / register / probe |
 | `/gabe-meme` | Oblique-meme generation — persona-matched visual metaphors via memegen.link, verified PNGs, punch-up only; + surface-wit mode for rendered HTML surfaces (absorbed gabe-quip) |
@@ -125,6 +126,7 @@ For complex plans, `/gabe-plan` may also create a self-contained HTML review art
 | Find gaps in a design | `/gabe-roast [perspective] [target]` |
 | Find where short-sighted users get lost or trapped | `/gabe-myopic [target]` |
 | Measure whether an app's flows cost too many taps or assume people notice things | `/gabe-ux [app or flows]` |
+| Tune the blocks of an existing UI with the owner (variants, densities, fields, looks) and take the decisions back as lines | `/gabe-lab [blocks]` |
 | Assess a change | `/gabe-assess [change]` |
 | Create or manage a plan (with tier picker) | `/gabe-plan [goal]` |
 | Execute the current phase | `/gabe-execute` |

@@ -1,0 +1,99 @@
+/* gabe-lab skin: Apple (rail > Skin > Apple; the line carries skin=apple). One shared format over every variant and
+   every component look, read off Apple's Human Interface Guidelines: the system font stack and its text styles, a 4pt
+   rhythm, concentric radii (card 12, inner 8, controls 6), sentence-case labels, hairline separators, translucent fills
+   for tracks and wells, a segmented control with a lifted segment, a prominent button for the likely action only, and
+   status that never rests on colour alone. Colours are not replaced: fills, hairlines and the lifted segment are mixed
+   from the app's own tokens (--app-fg over --app-bg), so the skin sits on a light app as well as on a dark one.
+   The engine adds .bv-skin-apple to a piece's root; Today carries no class and is untouched.
+   Specificity: every selector below is wrapped in :where(), so a rule weighs exactly what the lab.css primitive it
+   restyles weighs and wins by loading later (the piece root is weightless in lab.css for the same reason); a block's
+   own rule, loaded after this file, keeps its say.
+   Only the shared primitives (bv-*) are styled here; a block that wants an Apple look for its own parts ships that in
+   its own CSS. */
+
+/* ---------- the root: type, radius, and the working colours of the skin ---------- */
+:where(.bv-skin-apple) {
+  --ap-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --ap-round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --ap-mono: var(--app-mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+  --ap-fill: color-mix(in srgb, var(--bv-text) 13%, transparent);   /* controls and tracks */
+  --ap-fill2: color-mix(in srgb, var(--bv-text) 8%, transparent);   /* quieter wells */
+  --ap-sep: color-mix(in srgb, var(--bv-text) 14%, transparent);    /* hairlines between rows */
+  --ap-thumb: color-mix(in srgb, var(--bv-text) 20%, var(--bv-panel)); /* a segmented control's selected segment */
+  --ap-link: color-mix(in srgb, var(--bv-accent) 82%, var(--bv-text)); /* the accent as text, kept legible */
+  --ap-hd: calc(var(--fs) + 2px); --ap-hd2: calc(var(--fs) + 4px);
+  --bv-border: color-mix(in srgb, var(--bv-text) 16%, transparent);
+  font-family: var(--ap-font); line-height: 1.3; letter-spacing: -0.08px; -webkit-font-smoothing: antialiased;
+  border-color: color-mix(in srgb, var(--bv-text) 9%, transparent); border-radius: 12px;
+}
+
+/* ---------- type: numerals in the rounded face, labels in sentence case at the small styles (capitals shout, and
+   Apple labels a value, it does not announce it) ---------- */
+:where(.bv-skin-apple) .bv-big { font-family: var(--ap-round); font-weight: 600; letter-spacing: 0; }
+:where(.bv-skin-apple) .bv-sub { font-size: 11px; }
+:where(.bv-skin-apple) .bv-sentence { font-size: var(--fs); line-height: 1.4; }
+:where(.bv-skin-apple) :is(.bv-k, .bv-sec-h) { text-transform: none; letter-spacing: 0.06px; }
+:where(.bv-skin-apple) .bv-k { font-size: 11px; font-weight: 500; }
+:where(.bv-skin-apple) .bv-sec-h { font-size: 11px; font-weight: 600; }
+:where(.bv-skin-apple) .bv-tbl th { font-size: 11px; font-weight: 500; letter-spacing: 0.06px; text-transform: none; border-bottom-color: var(--bv-border); }
+:where(.bv-skin-apple) .bv-acc > summary { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--bv-text); }
+:where(.bv-skin-apple) .bv-word { padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06px; text-transform: none; }
+:where(.bv-skin-apple) .bv-kbd { font: 500 10px/16px var(--ap-mono); background: var(--ap-fill); border-color: transparent; }
+/* one icon weight beside 12-13pt text */
+:where(.bv-skin-apple) .bv-svg { stroke-width: 1.75; }
+
+/* ---------- hairlines: the separators are the system's, drawn from the text colour ---------- */
+:where(.bv-skin-apple) :is(.bv-tbl td, .bv-kv) { border-bottom-color: var(--ap-sep); }
+:where(.bv-skin-apple) .bv-acc { border-top-color: var(--ap-sep); }
+:where(.bv-skin-apple) .bv-more { border-top: 1px solid var(--ap-sep); }
+:where(.bv-skin-apple) .bv-callout { border-left-color: var(--bv-dim); }
+
+/* ---------- chips, tiles and icon tiles: a translucent fill, concentric corners; a tone's own tint (lab.css) stays ---------- */
+:where(.bv-skin-apple) .bv-chip { padding: 2px 8px; font-size: 11px; background: var(--ap-fill); }
+:where(.bv-skin-apple) .bv-tile { border-radius: 8px; background: var(--ap-fill2); }
+:where(.bv-skin-apple) .bv-ict { border-radius: 6px; }
+:where(.bv-skin-apple) .bv-banner { border-radius: 10px; }
+
+/* ---------- gauges: a translucent track and a solid fill; discrete segments fill whole ---------- */
+:where(.bv-skin-apple) :is(.bv-bar, .bv-meter) { background: var(--ap-fill); }
+:where(.bv-skin-apple) .bv-meter > i { background: var(--bv-dim); }
+:where(.bv-skin-apple) .bv-blocks10 > i { border-radius: 2px; background: var(--ap-fill); }
+:where(.bv-skin-apple) .bv-mring .bg { stroke: var(--ap-fill); }
+:where(.bv-skin-apple) .bv-c-idle { fill: var(--ap-fill2); }
+
+/* ---------- buttons: a bezel with a press state; the prominent one for the likely action only ---------- */
+:where(.bv-skin-apple) .bv-btn { background: var(--ap-fill); border-color: transparent; border-radius: 6px; box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--bv-text) 14%, transparent); font-weight: 500; transition: background-color 0.12s; }
+:where(.bv-skin-apple) .bv-btn:hover { background: color-mix(in srgb, var(--bv-text) 20%, transparent); }
+:where(.bv-skin-apple) .bv-btn:active { background: color-mix(in srgb, var(--bv-text) 28%, transparent); }
+/* the accent can sit near 3:1 under its label, so the prominent label is semibold (the bold-text rule) */
+:where(.bv-skin-apple) .bv-btn.bv-pri { color: var(--bv-on-accent); background: var(--bv-accent); border-color: transparent; box-shadow: none; font-weight: 600; }
+:where(.bv-skin-apple) .bv-btn.bv-pri:hover { background: color-mix(in srgb, var(--bv-accent) 88%, var(--bv-on-accent)); }
+:where(.bv-skin-apple) .bv-btn.bv-pri:active { background: color-mix(in srgb, var(--bv-accent) 80%, var(--bv-text)); }
+:where(.bv-skin-apple) .bv-btn.bv-ghost { color: var(--bv-dim); background: transparent; box-shadow: none; }
+:where(.bv-skin-apple) .bv-btn.bv-ghost:hover { color: var(--bv-text); background: var(--ap-fill2); }
+:where(.bv-skin-apple) :is(.bv-btn, .bv-link, .bv-tab):focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--bv-accent) 50%, transparent); }
+:where(.bv-skin-apple) .bv-link { color: var(--ap-link); text-decoration: none; }
+:where(.bv-skin-apple) .bv-link:hover { text-decoration: underline; }
+
+/* ---------- segmented controls: a filled track, a lifted segment, equal widths ---------- */
+:where(.bv-skin-apple) .bv-tabbar { padding: 2px; border-radius: 7px; background: var(--ap-fill); }
+:where(.bv-skin-apple) .bv-tab { font-size: 12px; border-radius: 5px; }
+:where(.bv-skin-apple) .bv-tab.on { background: var(--ap-thumb); box-shadow: 0 1px 2px color-mix(in srgb, #000 30%, transparent); font-weight: 600; }
+:where(.bv-skin-apple) .bv-tabs-underline .bv-tabbar { background: none; border-radius: 0; }
+:where(.bv-skin-apple) .bv-tabs-underline .bv-tab.on { background: none; box-shadow: none; }
+:where(.bv-skin-apple) .bv-tabs-pills .bv-tabbar { background: none; }
+:where(.bv-skin-apple) .bv-tabs-pills .bv-tab { border-color: transparent; background: var(--ap-fill2); }
+:where(.bv-skin-apple) .bv-tabs-pills .bv-tab.on { color: var(--bv-panel); background: var(--bv-text); border-color: transparent; box-shadow: none; }
+
+/* ---------- disclosure ---------- */
+:where(.bv-skin-apple) .bv-more > summary { font-size: 12px; }
+:where(.bv-skin-apple) .bv-more-n { color: var(--ap-link); font-weight: 600; }
+:where(.bv-skin-apple) .bv-more-hover { font-size: 11px; }
+
+/* ---------- the settings the material answers to ---------- */
+@media (prefers-contrast: more) {
+  :where(.bv-skin-apple) { --bv-border: color-mix(in srgb, var(--bv-text) 55%, transparent); --ap-sep: color-mix(in srgb, var(--bv-text) 40%, transparent); --bv-dim: color-mix(in srgb, var(--bv-text) 85%, var(--bv-panel)); border-color: color-mix(in srgb, var(--bv-text) 55%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.bv-skin-apple) .bv-btn { transition: none; }
+}

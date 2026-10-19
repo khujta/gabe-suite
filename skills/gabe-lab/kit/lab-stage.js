@@ -1,0 +1,293 @@
+/* gabe-lab kit - lab-stage.js: the page. The top bar, the redraw, the events, Copy, and LAB.boot(id).
+ *
+ * A block page is #bl-top + #bl-rail + #bl-stage. LAB.boot(id) reads the block's saved lines (a hash in the URL then sets what
+ * it names), wires the document once, and draws. Every pick re-draws the whole page from the view V (LAB._st.V) - the rail,
+ * the stage, the top bar - then puts back the rail's scroll, the focused control and a half-pasted Load box, and saves
+ * the block's lines in this browser. Pieces and Today are drawn into the DOM through LAB.island, so LAB.hydrate runs after
+ * every write. The picks are the stage's, the hover cards, deps and the Order drag are lab-rail.js's.
+ * Needs lab-rail.js and lab-stage-views.js. ES5 on purpose: pages open from disk. */
+(function () {
+  "use strict";
+  var W = typeof window !== "undefined" ? window : globalThis;
+  var LAB = W.LAB, _ = LAB && LAB._, R = _ && _.rail, S = _ && _.stage;
+  if (!R || !R.wire || !S || !S.matrix || !LAB.rail) throw new Error("lab-stage.js needs lab-rail.js and lab-stage-views.js loaded before it");
+  var h = LAB.h, find = _.find, has = _.has;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var cssq = function (s) { return typeof CSS !== "undefined" && CSS.escape ? CSS.escape(String(s)) : String(s).replace(/["\\\]]/g, "\\$&"); };
+  var st = function () { return LAB._st; };
+
+  /* work to run after every redraw of a block page (a piece's own hook never stops the page) */
+  LAB.after = [];
+
+  /* ---------- page chrome ---------- */
+  /* LAB_CONFIG.theme on <html>: dark and light are fixed, auto follows the system (no attribute) */
+  LAB.chrome = function () {
+    if (typeof document === "undefined") return;
+    var t = LAB.config().theme, root = document.documentElement;
+    if (t === "dark" || t === "light") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme");
+    if (!$("#bl-live")) {
+      var live = document.createElement("div");
+      live.id = "bl-live"; live.className = "bl-sr"; live.setAttribute("aria-live", "polite"); live.setAttribute("role", "status");
+      document.body.appendChild(live);
+    }
+  };
+  var say = function (msg) { var el = $("#bl-live"); if (el) { el.textContent = ""; el.textContent = msg; } };
+
+  /* the capture's stamp: "captured <date> - <sha>", the one item the bar lets shrink */
+  var stamp = function () {
+    var c = LAB.captured();
+    if (!c) return "no capture";
+    return "captured " + (c.captured_at ? String(c.captured_at).slice(0, 10) : "?") + (c.sha ? " · " + c.sha + (c.dirty ? "*" : "") : "");
+  };
+  /* every block the bar links: the config's, then any registered one the config forgot */
+  var navBlocks = function () {
+    var cfg = LAB.config(), out = cfg.blocks.map(function (b) { return { id: b.id, title: b.title }; });
+    Object.keys(LAB.defs()).forEach(function (k) { if (!find(out, k)) out.push({ id: k, title: LAB.def(k).title }); });
+    return out;
+  };
+  /* active: a block id, "index", "screen", or a config page's href */
+  LAB.topBar = function (active, asHtml) {
+    var cfg = LAB.config(), s = st(), def = s && s.def, V = s && s.V, onBlock = !!(def && V && def.id === active);
+    var link = function (href, title, on, key) { return h("a", { href: href, class: on ? "on" : "", "data-piece": key, "aria-current": on ? "page" : null }, title); };
+    var bar = h("div.bl-topin",
+      h("span.bl-brand", cfg.brand),
+      h("nav.bl-pieces", { "aria-label": "Blocks and pages" }, navBlocks().map(function (b) { return link(b.id + ".html", b.title, b.id === active, b.id); }),
+        link("index.html", LAB.str("allLines"), active === "index", "index"),
+        cfg.screen ? link("screen.html", LAB.str("screen"), active === "screen", "screen") : null,
+        cfg.pages.map(function (p) { return link(p.href, p.title, p.href === active, p.href); })),
+      onBlock ? h("div.bl-seg", { role: "group", "aria-label": "View" },
+        h("button", { type: "button", class: V.view === "matrix" ? "on" : "", "data-bl-set": "view", "data-v": "matrix" }, LAB.str("matrix")),
+        h("button", { type: "button", class: V.view === "focus" ? "on" : "", "data-bl-set": "view", "data-v": "focus" }, LAB.str("focus")),
+        (def.parts || []).length ? h("button", { type: "button", class: V.view === "parts" ? "on" : "", "data-bl-set": "view", "data-v": "parts" }, LAB.str("components")) : null) : null,
+      onBlock && V.view === "focus" ? h("label.bl-tog", h("input", { type: "checkbox", "data-bl-toggle": "today", checked: V.today }), LAB.str("todayBeside")) : null,
+      onBlock ? h("label.bl-tog", h("input", { type: "checkbox", "data-bl-toggle": "marks", checked: V.marks }), LAB.str("markFields")) : null,
+      h("span.bl-cap", { title: stamp() }, stamp()));
+    return asHtml === false ? bar : bar.__html;
+  };
+  /* a labelled group of buttons (the index and the screen use it); list is [[value, label, title?]] */
+  LAB.seg = function (k, list, cur, attr, label) {
+    return h("div.bl-seg.bl-seg-wrap", { role: "group", "aria-label": label || k }, list.map(function (x) {
+      var a = { type: "button", class: String(x[0]) === String(cur) ? "on" : "", "data-v": x[0] };
+      a[attr || "data-bl-set"] = k;
+      if (x[2]) a.title = x[2];
+      return h("button", a, x[1]);
+    }));
+  };
+  /* a page of the lab that is not a block (a notes page, say): the lab's chrome and its top bar */
+  LAB.page = function (active) {
+    LAB.chrome();
+    var top = $("#bl-top");
+    if (top) top.innerHTML = LAB.topBar(active);
+    R.wire();
+  };
+
+  /* ---------- the redraw ---------- */
+  var fitAll = function () { S.fitAll(); };
+  LAB.fitAll = fitAll;
+  function stageHtml(def, V) {
+    if (V.view === "parts" && (def.parts || []).length) return S.partsView(def, V);
+    if (V.view === "focus") return S.focus(def, V);
+    return S.matrix(def, V);
+  }
+  function render() {
+    var s = st(), def = s.def, V = s.V;
+    LAB.stash(V);
+    R.tipHide();
+    LAB.clearIslands();
+    $("#bl-top").innerHTML = LAB.topBar(def.id);
+    /* a look picked from the keyboard keeps its cell focused across the redraw */
+    var act = document.activeElement, cellBack = act && act.matches && act.matches("#bl-stage [data-bl-pcell]") ? [act.getAttribute("data-bl-pcell"), act.getAttribute("data-v")] : null;
+    var r = $("#bl-rail"), keep = r.scrollTop, back = R.focusKey(r), paste = $(".bl-paste", r), pasted = paste ? paste.value : "", bad = paste ? paste.classList.contains("bl-bad") : false;
+    r.innerHTML = _.kids(LAB.rail(), []).join("");
+    r.scrollTop = keep;
+    var np = $(".bl-paste", r);
+    if (np && pasted) { np.value = pasted; if (bad) np.classList.add("bl-bad"); }
+    $$(".bl-seg button, .bl-var", r).forEach(function (b) { b.setAttribute("aria-pressed", b.classList.contains("on") ? "true" : "false"); });
+    if (back) { var again = $(back, r); if (again) again.focus({ preventScroll: true }); }
+    var stage = $("#bl-stage");
+    stage.innerHTML = stageHtml(def, V).__html;
+    LAB.hydrate(stage);
+    document.body.classList.toggle("bl-marks", !!V.marks);
+    fitAll();
+    R.depsAgain();
+    if (cellBack) { var cb = $('#bl-stage [data-bl-pcell="' + cssq(cellBack[0]) + '"][data-v="' + cssq(cellBack[1]) + '"]'); if (cb) cb.focus({ preventScroll: true }); }
+    LAB.after.forEach(function (fn) { try { fn(); } catch (e) { /* a piece's own hook never stops the page */ } });
+    LAB.writeHash(V);
+    /* saved only once it differs from the recommended lines, so opening a page is not a pick */
+    LAB.persist(def.id, V);
+  }
+  LAB.render = function () { if (st() && st().def) render(); };
+
+  /* ---------- picks ---------- */
+  function set(k, v) {
+    var s = st(), V = s.V, cfg = LAB.config();
+    if (k === "density") v = +v;
+    if (k === "state" && find(s.def.states.map(function (x) { return { id: x.key }; }), v)) V.state = v;
+    else if (k === "variant" && find(s.def.variants, v)) V.variant = v;
+    else if (k === "density" && v >= 1 && v <= cfg.N) V.density = v;
+    else if (k === "icons" && find(LAB.iconSetsFor(s.def), v)) V.icons = v;
+    else if (k === "view" && (v === "matrix" || v === "focus" || (v === "parts" && (s.def.parts || []).length))) V.view = v;
+    else if (k === "skin" && find(cfg.skins, v)) { V.skin = v; LAB.setLabSkin(v); }
+    else if (k === "mode" && find(cfg.modes, v)) { LAB.flat(LAB.stash(V), v); LAB.setLabMode(v); }
+    render();
+  }
+  /* a control drawn inside a block that sets what the rail sets (a menu's layout switch picks its variant) */
+  LAB.set = function (k, v) { if (st() && st().def) set(k, v); };
+  /* ...and one that sets a rail option, so the line keeps it */
+  LAB.setOpt = function (id, v) { var s = st(); if (!s || !s.def) return; s.V.opts[id] = v; render(); };
+  LAB.view = function () { return st() && st().V ? JSON.parse(JSON.stringify(st().V)) : null; };
+  LAB.counts = function (vid, d) { var s = st(); return _.counts(s.def, find(s.def.variants, vid) || s.def.variants[0], d, s.V); };
+
+  /* ---------- Copy ---------- */
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) { /* the line stays visible to copy by hand */ }
+    ta.remove();
+  }
+  LAB.copy = function (text, btn) {
+    var done = function () {
+      say(LAB.str("copied"));
+      if (!btn) return;
+      var lab = btn.querySelector("span") || btn, was = btn.getAttribute("data-label") || lab.textContent;
+      btn.setAttribute("data-label", was);
+      lab.textContent = LAB.str("copied");
+      setTimeout(function () { lab.textContent = was; }, 1200);
+    };
+    try {
+      navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text); done(); });
+    } catch (e) { legacyCopy(text); done(); }
+  };
+
+  /* ---------- Load: pasted lines, by block ---------- */
+  /* This page's lines apply here, each line setting its own mode; another block's go after its saved lines (this page has
+     not loaded that block, and its page reads them in turn, so they land as a paste there would). With none for this page,
+     the first other block's page opens, in the mode its last line names - or the one nearest its density. */
+  /* a line's name=value token, the value in the id grammar the config validates mode and skin ids with (dots allowed) */
+  var VALUE = _.SLUG_RE.source.replace(/^\^|\$$/g, "");
+  function tokenOf(line, name) { return new RegExp("(?:^|\\s)" + name + "=(" + VALUE + ")(?=\\s|$)").exec(line); }
+  function load() {
+    var s = st(), def = s.def, cfg = LAB.config(), ta = $(".bl-paste");
+    var by = {}, order = [], skin = null;
+    LAB.splitLines(ta.value).forEach(function (l) {
+      var m = /^block:([a-z][a-z0-9-]*)\b/.exec(l), sk = tokenOf(l, "skin");
+      if (!m || !(find(cfg.blocks, m[1]) || LAB.def(m[1]))) return;
+      if (!by[m[1]]) { by[m[1]] = []; order.push(m[1]); }
+      by[m[1]].push(l);
+      if (sk && find(cfg.skins, sk[1])) skin = sk[1];
+    });
+    if (!order.length) { ta.classList.add("bl-bad"); say("No lines for any block of this lab"); return; }
+    order.forEach(function (id) { if (id !== def.id) { var was = LAB.store.get(id); LAB.store.set(id, (was ? was + "\n" : "") + by[id].join("\n")); } });
+    if (skin) LAB.setLabSkin(skin);
+    if (!by[def.id]) {
+      var last = by[order[0]][by[order[0]].length - 1], lm = tokenOf(last, "mode"), ld = /\bdensity=(\d+)\b/.exec(last);
+      var mode = lm && find(cfg.modes, lm[1]) ? lm[1] : ld ? LAB.nearestMode(+ld[1]) : LAB.labMode();
+      LAB.setLabMode(mode);
+      location.href = order[0] + ".html";
+      return;
+    }
+    var got = LAB.parseBlock(by[def.id].join("\n"), def.id, s.V);
+    if (!got) { ta.classList.add("bl-bad"); return; }
+    s.V = LAB.flat(got.v, got.mode);
+    s.V.state = s.V.state || def.states[0].key;
+    if (skin) s.V.skin = skin;
+    LAB.setLabMode(got.mode); LAB.setLabSkin(s.V.skin);
+    ta.value = "";
+    render();
+    var also = order.filter(function (id) { return id !== def.id; });
+    if (also.length) $(".bl-paste").placeholder = "Also saved for " + also.map(function (id) { var b = find(cfg.blocks, id); return b ? b.title : id; }).join(", ");
+  }
+
+  /* ---------- events (once per page) ---------- */
+  var WIRED = false;
+  function wire() {
+    if (WIRED) return;
+    WIRED = true;
+    R.wire();
+    document.addEventListener("click", function (e) {
+      var s = st(), t = e.target;
+      if (!s || !s.def || !t.closest) return;
+      var V = s.V, def = s.def;
+      var tab = t.closest("[data-bl-tab]");
+      if (tab) {
+        var box = tab.closest("[data-bl-tabs]"), id = tab.getAttribute("data-bl-tab");
+        if (!box) return;
+        /* only this set's own tabs and panes: a set drawn inside a pane keeps its own; every button for that tab lights,
+           so a pane's own Back / Next moves the bar's mark too */
+        $$("[data-bl-tab]", box).forEach(function (b) {
+          if (b.closest("[data-bl-tabs]") !== box) return;
+          var on = b.getAttribute("data-bl-tab") === id;
+          b.classList.toggle("on", on);
+          if (b.getAttribute("role") === "tab") b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        $$("[data-bl-pane]", box).forEach(function (p) { if (p.closest("[data-bl-tabs]") === box) p.classList.toggle("on", p.getAttribute("data-bl-pane") === id); });
+        return;
+      }
+      var fold = t.closest("[data-bl-fold]");
+      if (fold) return LAB.toggleFold(fold);
+      var b = t.closest("[data-bl-set],[data-bl-opt],[data-bl-field],[data-bl-cell],[data-bl-part],[data-bl-pcell],[data-bl-act]");
+      if (!b) return;
+      if (b.hasAttribute("data-bl-set")) return set(b.getAttribute("data-bl-set"), b.getAttribute("data-v"));
+      if (b.hasAttribute("data-bl-opt")) { V.opts[b.getAttribute("data-bl-opt")] = b.getAttribute("data-v"); return render(); }
+      var pid = b.getAttribute("data-bl-part") || b.getAttribute("data-bl-pcell");
+      if (pid) {
+        /* a look clicked is a pick even when this variant draws it anyway: the looks are shared by every mode, so the
+           other modes' variants take it too (Recommended gives every part back to its variant) */
+        V.parts[pid] = b.getAttribute("data-v");
+        return render();
+      }
+      if (b.hasAttribute("data-bl-field")) {
+        var fid = b.getAttribute("data-bl-field"), sv = b.getAttribute("data-v");
+        if (sv === "auto") delete V.fields[fid]; else V.fields[fid] = sv;
+        return render();
+      }
+      if (b.hasAttribute("data-bl-cell")) { V.variant = b.getAttribute("data-bl-cell"); V.density = +b.getAttribute("data-d"); V.view = "focus"; return render(); }
+      var a = b.getAttribute("data-bl-act");
+      if (a === "copy") { LAB.copy(LAB.textOf(def, V), b); }
+      else if (a === "rec") { var d = LAB.defaults(def); V.modes = d.modes; LAB.flat(V, V.mode); V.icons = d.icons; V.opts = d.opts; V.parts = d.parts; V.order = d.order; render(); }
+      else if (a === "order-groups") { V.order = _.orderNorm(def, def.orderSuggest); render(); }
+      else if (a === "order-reset") { V.order = _.orderNorm(def, "one"); render(); }
+      else if (a === "order-rec") { V.order = ""; render(); }
+      else if (a === "clear") { V.fields = {}; render(); }
+      else if (a === "load") load();
+    });
+    document.addEventListener("change", function (e) {
+      var s = st(), k = e.target.getAttribute && e.target.getAttribute("data-bl-toggle");
+      if (k && s && s.V) { s.V[k] = e.target.checked; render(); }
+    });
+    document.addEventListener("keydown", function (e) {
+      var s = st();
+      if (!s || !s.V || !e.target.matches) return;
+      if (e.key === "Escape" && s.V.view === "focus" && !e.target.matches("input,textarea")) set("view", "matrix");
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-bl-cell],[data-bl-pcell]")) { e.preventDefault(); e.target.click(); }
+    });
+    window.addEventListener("resize", fitAll);
+    /* images and fonts settle after the first draw and move what a cell cuts */
+    window.addEventListener("load", fitAll);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  }
+  LAB._wire = wire;
+
+  /* ---------- entry point: a block page ---------- */
+  LAB.boot = function (id) {
+    LAB.chrome();
+    var def = LAB.def(id);
+    if (!def) {
+      var msg = 'LAB.boot: block "' + id + '" is not registered (is its script loaded, and does it call LAB.block?)';
+      _.report(msg);
+      var stage = $("#bl-stage");
+      if (stage) stage.innerHTML = h("p.bl-dim", msg).__html;
+      return;
+    }
+    /* the first state the capture has: a lab opened on a capture that lacks the block's default state still draws */
+    var V = LAB.readHash(def, LAB.savedView(id));
+    if (!LAB.doc(V.state)) {
+      var first = def.states.filter(function (x) { return LAB.doc(x.key); })[0];
+      if (first) V.state = first.key;
+    }
+    LAB._st = { def: def, V: V, render: render };
+    wire();
+    render();
+  };
+})();

@@ -1,0 +1,122 @@
+# `lab.config.js`
+
+The project's own settings for the lab. `scaffold` creates it from `templates/lab.config.example.js` once and never overwrites it. Every page loads it first; it assigns `window.LAB_CONFIG`. Only `blocks` matters at the start (and `storage`, which must be your own: see below); every other key has a default, which the kit fills in. Mistakes are reported on the console, once, by name (`LAB_CONFIG: …`), and `check` fails on them. The demo's `examples/demo/lab/lab.config.js` is a small working one (Tidy).
+
+```js
+window.LAB_CONFIG = {
+  brand: "Tidy block lab",
+  storage: "tidy-lab",
+  blocks: [
+    { id: "topbar", title: "Top bar", icon: "panel-top" },
+    { id: "list", title: "Task list", icon: "list" },
+    { id: "card", title: "Task card", icon: "layout-grid" }
+  ],
+  densities: ["Lean", "Standard", "Rich"],
+  modes: [
+    { id: "compact", name: "Compact", density: 1, about: "A dense inbox: only what you scan for." },
+    { id: "comfortable", name: "Comfortable", density: 3, about: "A roomy inbox: the full picture per task." }
+  ],
+  capture: {},
+  theme: "auto",
+  screen: { width: 1280, columns: "1fr 340px", rows: "auto 1fr", areas: ["topbar topbar", "list card"], place: { topbar: "topbar", list: "list", card: "card" } }
+};
+```
+
+## Keys
+
+| Key | Default | Meaning |
+|---|---|---|
+| `brand` | `"Block lab"` | the wordmark in the top bar and the `<title>` prefix of every page |
+| `storage` | `"gabe-lab"` | the `localStorage` namespace: block lines at `<storage>:<blockId>`, lab-wide picks at `<storage>::<key>`. No colon or space. **Set one that is unique to this lab.** Pages opened from disk (`file://`) share one storage across every lab on the machine, so labs with the same key silently adopt each other's picks. `scaffold` writes a key of its own into a new lab: the project folder's name plus `-lab-` and 4 hex of the lab's path (`tidy-lab-3f2a`). The default `gabe-lab`, the template's `my-app-lab` and the demo's `tidy-lab` are taken, and `check` notes the shipped ones; a lab copied by hand keeps its source's key, so give the copy a new one |
+| `blocks` | `[]` | one entry per block, in nav order: `{ id, title, icon?, files? }`. `id` matches `^[a-z][a-z0-9-]*$` and names the files `<id>.js` (registers the block with `LAB.block`), `<id>.css` (optional, loaded after the skins) and `<id>.html` (generated). `icon` is a kit icon name for the rail head. `files` lists extra scripts or styles that block needs, loaded after its own; a file that does not exist is skipped with a warning at scaffold time. Add one with `scaffold <lab-dir> --new-block <id> "<Title>"` |
+| `pages` | `[]` | extra links after All lines and Screen: `[{ href: "notes.html", title: "Notes" }]` |
+| `densities` | `["Glance","Compact","Balanced","Full"]` | 2 to 6 names for the density dial. **The first is the least detail** (density 1 shows only the fields of priority 1, in the roomiest type); the last shows everything. More than 6 are cut to 6; fewer than 2 are rejected and the default is used |
+| `modes` | one mode `default` | the layouts: `[{ id, name, density, about }]`. `density` is where that layout starts on the dial, 1 to the density count. One mode hides the Layout card and drops `mode=` from every line. A mode id is a slug |
+| `iconSets` | `line`, `tint`, `none` | how icons are drawn: `{ id, name, about, glyph?, sketch? }`. The kit knows `line` (outline), `tint` (outline in a toned square) and `none` (words only) by id; any other id draws as a line set unless a block adds its own with `art` |
+| `skins` | `today`, `apple` | formats every block page can draw in: `{ id, name, about, css?, glyph?, sketch? }`. A skin with `css` has that file linked on every page, after `kit/lab.css` and before the blocks' styles. The first skin is the default |
+| `capture` | `{ base: "capture/" }` | `attr` is the attribute the app marks its parts with (what `LAB.q` reads). **Leave it out**: the kit follows the attribute the capture recorded (`capture.config.json` `attr`, written to `capture/snapshot.js`), else `data-testid`. Name it only to force one; a name that differs from the snapshot's is reported once (`lab.config.js` against `capture/snapshot.js`), `scaffold --update` warns, and `check` fails, because every cell would read empty. It must be an attribute name, not `class` or `style`. `base` is where `capture/` lives relative to the pages (a trailing slash is added); the capture tool always writes `<lab-dir>/capture/`, so leave `base` alone (`scaffold` warns when it is anything else) |
+| `theme` | `"dark"` | the lab's own chrome: `"dark"`, `"light"` or `"auto"` (follows the system) |
+| `tokens` | `{}` | overrides for the app tokens the capture recorded: `font heading bg fg muted surface border accent accentFg radius mono`. A value here beats the captured one. `heading` becomes `--app-heading` (the font a block's titles use; it falls back to `font`). Set these when the capture's table (see `capture.md`, Tokens) warned that a guess fell back |
+| `screen` | none | the whole-screen composer. Leave it out for no Screen page. See below |
+| `strings` | the defaults below | the words the lab says, overridden |
+
+An unknown key is ignored. A bad value is reported and replaced by the default.
+
+### `screen`
+
+```js
+screen: {
+  width: 1280,                         // px the grid is drawn at, then scaled to fit
+  columns: "1fr 340px",                // grid-template-columns
+  rows: "auto 1fr",                    // grid-template-rows
+  areas: ["topbar topbar", "list card"],   // grid-template-areas, one string per row; "." is empty
+  place: { topbar: "topbar", list: "list", card: "card" }   // area name -> block id
+}
+```
+
+An area with no block says so on the page; a block that fails to draw shows "could not be drawn" and the rest still draw. Each area is clickable and opens that block's page. **Your picks** uses each block's saved lines in the current layout and skin, and its first captured state (the page also has a State switch); **Today** shows the captured screen as it ships.
+
+### `strings`
+
+The kit's words, overridable one by one:
+
+`copy` Copy, `copied` Copied, `copyLines` Copy lines, `copyAll` Copy every line, `pasteTo` "paste back to Claude", `recommended` Recommended, `ruled` Ruled, `clearPins` Clear pins, `load` Load, `pastePlaceholder` "Paste lines to load them", `noCapture` "Not in this capture", `todayCaption` "the app as it ships, not your picks", `todayWord` Today, `untouched` "# recommended, untouched", `ruledUntouched` "# ruled, untouched", `allLines` All lines, `screen` Screen, `matrix` Matrix, `focus` Focus, `components` Components, `todayBeside` "Today beside", `markFields` "Mark fields", `needsCode` "Needs code", `more` more, `rulingNote` "The owner's ruling", `cut` "cut — open in Focus" (the mark on a Matrix cell whose piece is taller than its cell).
+
+## Density names
+
+`densities` names the dial. The words are the owner's: use the ones the app's people would say (Lean, Standard, Rich). The kit says "density" in the rail; the names show on the buttons' hover cards and in the Matrix headers. A field's `prio` is a number from 1 to the count, the lowest density at which it shows.
+
+## Layouts
+
+A layout is a named preset (not a viewport) that keeps its own variant, density and pins for every block. Two is the usual number: a dense one and a roomy one. Name them for how the owner thinks of the use (Compact, Comfortable), give each its starting density, and write one sentence in `about`. If the owner wants one decision for the whole app, use one mode.
+
+## Skins
+
+A skin is a stylesheet that restyles the shared primitives (`bv-*` classes) for every variant, so the owner can see the same decision in another format. It changes no data and no field.
+
+1. Add `{ id: "paper", name: "Paper", about: "Soft borders, serif headings", css: "paper.css" }` to `skins`.
+2. In `paper.css`, scope every rule to `.bv-skin-paper` and wrap the selectors in `:where()` so a rule weighs what the primitive weighs and wins by loading later; a block's own rule, loaded after the skins, keeps its say:
+
+```css
+:where(.bv-skin-paper) .bv-chip { border-radius: 3px; background: color-mix(in srgb, var(--bv-text) 10%, transparent); }
+:where(.bv-skin-paper) .bv-sec-h { font-family: Georgia, serif; text-transform: none; }
+```
+
+3. Use the tokens (`--bv-panel --bv-text --bv-dim --bv-surface --bv-border --bv-accent …`) rather than colours, so the skin sits on a light app and a dark one. The Today skin carries no class and is never touched. The piece root carries `bv-skin-<id>`.
+4. Rerun `scaffold --update` so the pages link the file (`check` fails with `pages are stale` or `<file> exists but is not linked` until you do). A new skin id is valid in lines (`skin=paper`) immediately. The kit's `kit/skins/apple.css` is the worked example; do not edit it in a lab.
+
+Keep text at 10px or more and never carry a state in colour alone (see `rail-and-views.md`).
+
+## Icon sets
+
+`iconSets` decides how every block draws `ctx.ic(...)` icons: `line`, `tint`, `none`. To add one that is a different set of drawings (a block's own image set), the block declares `art: { id, name, about }` and passes `{ art: "assets/x.svg" }` to `ctx.ic`; the set then appears in that block's Look card only. Generating the images is out of scope.
+
+## Adding icons
+
+Icons are looked up in this order: icons the block registered, the capture's own (harvested), the kit's set of 178 lucide icons (`kit/lab-icons.js`). To see the names: `node <skill>/tools/icons.mjs [filter] [<lab-dir>]` lists the kit's names, narrowed by a substring filter, and with a lab dir also the icons the capture harvested. `check`'s missing-icon failure points at the same two fixes below.
+
+- **For one block:** `LAB.icons({ "tidy-bird": "<path d='…'/>" })` at the top of its file (the inner markup of a 24x24 outline icon; `{ vb: "0 0 20 20", d: "…" }` for another box).
+- **For the kit:** the kit's set is generated from an installed `lucide-react` (its ISC licence text travels with the file):
+
+```
+node <skill>/tools/build-icons.mjs <lucide-react-dir> --add smile,bike [--out <file>]
+node <skill>/tools/scaffold.mjs <lab-dir> --update
+```
+
+`<lucide-react-dir>` is the package folder (with `package.json`, `LICENSE` and `dist/esm/icons/`). The tool keeps the names already in the kit, adds yours, follows a renamed icon to its real file, and exits 1 when a name cannot be found. Without `--out` it writes the skill's own `kit/lab-icons.js`, so the change reaches every lab at its next `scaffold --update`. `check` fails on any icon a block asks for that no table holds, and names it.
+
+## Themes
+
+The chrome has a dark and a light set of tokens (`--bl-*`) picked by `theme`. `auto` follows `prefers-color-scheme`. The block pieces do not follow the chrome: they take the app's own tokens from the capture, so a dark app looks dark inside a light chrome. Card accents are tuned to keep contrast in both chrome themes.
+
+## Files the config points at
+
+```
+lab.config.js        this file (project-owned)
+<id>.js  <id>.css    one block each (project-owned)
+paper.css            a skin's css, wherever `css` points (project-owned)
+capture/             written by capture
+kit/                 written by scaffold from <skill>/kit
+```
+
+**A page links a block's `<id>.css` and its `files` only when `scaffold --update` has run since the file existed.** Create or remove `<id>.css` (or edit `files`) and rerun `scaffold --update`, or the block draws unstyled. `check` fails on it by name: `<file> exists but is not linked from <page> — run scaffold --update`, and `pages are stale — run scaffold --update: <page>` when a generated page differs from what scaffold would write now.

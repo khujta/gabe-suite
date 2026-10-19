@@ -1,0 +1,51 @@
+{
+  "_doc": "How tools/capture.mjs reaches each state and fragment of the Tidy demo app. Full key reference: references/capture.md. app.url is relative to THIS file.",
+  "app": { "name": "Tidy", "url": "../app/index.html", "git": false },
+  "attr": "data-qa",
+  "viewport": { "width": 1280, "height": 800 },
+  "root": "#app",
+  "anchoredSelector": ".pop-anchor",
+  "regionRoots": ["@topbar", "@task-list", "@task-card"],
+  "tokens": { "accent": "@new-task" },
+  "icons": { "selector": "svg[data-icon]", "nameFrom": "attr:data-icon" },
+  "privacy": {
+    "redact": [
+      { "textRegex": "[\\w.+-]+@[\\w-]+\\.[\\w.]+", "with": "user@example.com" }
+    ]
+  },
+  "states": [
+    {
+      "key": "typical", "label": "A normal inbox: twelve open tasks, the first one selected",
+      "tags": { "tasks": "12", "selected": "first" },
+      "steps": [{ "goto": "#typical" }, { "wait": "@task-row" }]
+    },
+    {
+      "key": "empty", "label": "Nothing to do: no tasks",
+      "tags": { "tasks": "0" },
+      "steps": [{ "goto": "#empty" }, { "wait": "@list-empty" }]
+    },
+    {
+      "key": "busy", "label": "Loading: skeleton rows",
+      "tags": { "tasks": "loading" },
+      "steps": [{ "goto": "#busy" }, { "wait": "@task-skeleton" }]
+    },
+    {
+      "key": "error", "label": "The list failed to load: banner with Retry",
+      "tags": { "tasks": "error" },
+      "steps": [{ "goto": "#error" }, { "wait": "@error-banner" }]
+    }
+  ],
+  "fragments": [
+    {
+      "key": "user-menu", "label": "User menu (opens under the avatar)", "state": "typical",
+      "trigger": "@avatar", "shows": "@user-menu",
+      "open": [{ "click": "@avatar" }], "close": "escape"
+    },
+    {
+      "key": "filter-popover", "label": "Filter popover (inside the top bar)", "state": "typical",
+      "trigger": "@filter-button", "shows": "@filter-popover",
+      "open": [{ "click": "@filter-button" }], "close": "escape"
+    }
+  ],
+  "assert": { "states": ["typical", "empty", "busy", "error"], "fragments": ["user-menu", "filter-popover"], "minFragments": 2, "minIcons": 8, "allowSkipped": false }
+}

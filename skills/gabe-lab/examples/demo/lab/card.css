@@ -1,0 +1,49 @@
+/* The task card block's own styling. It reads only the app tokens (--bv-*, mapped by lab.css from --app-*), the density
+   variables (--gap --pad --row --fs, roomiest at d1) and the shared primitives, so it follows the app's look and every skin. */
+.bv-card .cd { display: flex; flex-direction: column; gap: calc(var(--gap) * 1.1); min-width: 0; }
+.bv-card .cd-head { display: flex; flex-direction: column; gap: calc(var(--gap) * 0.6); }
+.bv-card .cd-title { margin: 0; font-family: var(--app-heading); font-size: calc(var(--fs) * 1.35); font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.bv-card .cd-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.bv-card .cd-tag { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; font-size: 11.5px; border-radius: 999px; background: var(--bv-well); color: var(--bv-dim); white-space: nowrap; }
+.bv-card .cd-h3 { margin: 0 0 var(--row); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--bv-dim); }
+
+.bv-card .cd-kvs { display: flex; flex-direction: column; }
+.bv-card .cd-kvs .bv-kv { grid-template-columns: 90px minmax(0, 1fr); align-items: center; }
+.bv-card .cd-kvs .bv-kv > .bv-k { color: var(--bv-dim); }
+.bv-card .cd-kvs .bv-kv > .bv-v { text-align: left; font-weight: 400; }
+.bv-card .cd-select { display: inline-flex; align-items: center; gap: 8px; padding: 2px 8px; border: 1px solid var(--bv-border); border-radius: var(--bv-r); background: var(--bv-panel); }
+.bv-card .cd-prio { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.bv-card .cd-p-high { color: var(--bv-bad); } .bv-card .cd-p-medium { color: var(--bv-warn); } .bv-card .cd-p-low { color: var(--bv-ok); }
+.bv-card .cd-due { display: inline-flex; align-items: center; gap: 4px; color: var(--bv-dim); }
+.bv-card .cd-due.bv-bad { color: var(--bv-bad); font-weight: 600; }
+.bv-card .cd-who { display: inline-flex; align-items: center; gap: 6px; }
+.bv-card .cd-ava { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 10.5px; font-weight: 700; color: var(--bv-accent); background: color-mix(in srgb, var(--bv-accent) 18%, var(--bv-panel)); }
+.bv-card .cd-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bv-card .cd-tiles .bv-big { font-size: calc(var(--fs) * 1.35); line-height: 1.2; }
+
+.bv-card .cd-desc { color: color-mix(in srgb, var(--bv-text) 82%, var(--bv-panel)); }
+.bv-card .cd-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bv-card .cd-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.bv-card .cd-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--row); }
+.bv-card .cd-list li { display: flex; align-items: center; gap: 8px; }
+.bv-card .cd-list li.cd-done span:last-child { color: var(--bv-dim); text-decoration: line-through; }
+.bv-card .cd-box { flex: none; display: inline-grid; place-items: center; width: 15px; height: 15px; border: 1.5px solid var(--bv-border); border-radius: 4px; background: var(--bv-panel); }
+.bv-card .cd-box.on { background: var(--bv-accent); border-color: var(--bv-accent); color: var(--bv-on-accent); }
+.bv-card .cd-prog { display: flex; align-items: center; gap: 8px; color: var(--bv-dim); font-size: calc(var(--fs) - 0.5px); }
+.bv-card .cd-prog .bv-meter { flex: 1; margin: 0; height: 6px; }
+.bv-card .cd-track { flex: 1; height: 8px; border-radius: 999px; background: var(--bv-well); overflow: hidden; }
+.bv-card .cd-track i { display: block; height: 100%; background: var(--bv-accent); }
+.bv-card .cd-ringrow { color: var(--bv-text); }
+.bv-card .cd-comments { display: flex; align-items: center; gap: 6px; color: var(--bv-dim); }
+.bv-card .cd-draft { min-height: 3.1em; padding: 6px 8px; border: 1px solid var(--bv-border); border-radius: var(--bv-r); background: var(--bv-panel); overflow-wrap: anywhere; }
+.bv-card .cd-draft.cd-ph { color: var(--bv-dim); }
+.bv-card .cd-reply { display: flex; flex-direction: column; gap: var(--row); }
+.bv-card .cd-reply .cd-draft { min-height: 0; }
+.bv-card .cd-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.bv-card .cd-brief { gap: var(--gap); }
+.bv-card .cd-band { display: flex; flex-direction: column; gap: calc(var(--gap) * 0.6); margin: calc(var(--pad) * -1) calc(var(--pad) * -1) 0; padding: var(--pad); border-radius: calc(var(--bv-r) + 1px) calc(var(--bv-r) + 1px) 0 0; background: color-mix(in srgb, var(--bv-accent) 11%, var(--bv-panel)); border-bottom: 1px solid var(--bv-border); }
+
+.bv-card .cd-empty { display: grid; justify-items: center; gap: 8px; padding: 36px 12px; color: var(--bv-dim); text-align: center; }
+.bv-card .cd-skel { display: flex; flex-direction: column; gap: 12px; padding: 4px 0; }
+.bv-card .cd-skel i { display: block; height: 14px; border-radius: 6px; background: var(--bv-well); }

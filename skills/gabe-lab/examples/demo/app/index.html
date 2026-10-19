@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" class="tidy-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidy</title>
+<link rel="stylesheet" href="tidy.css">
+</head>
+<body>
+<div id="app" class="shell" data-qa="app">
+  <header class="topbar" data-qa="topbar">
+    <a class="brand" href="#typical" data-qa="brand"><span data-ic="check-circle"></span><span class="brand-name">Tidy</span></a>
+    <label class="search" data-qa="search">
+      <span data-ic="search"></span>
+      <input type="search" placeholder="Search tasks" aria-label="Search tasks" data-qa="search-input">
+    </label>
+    <div class="tb-right">
+      <div class="filter-wrap" data-qa="filter-wrap">
+        <button type="button" class="ghost" id="filter-btn" aria-haspopup="dialog" aria-expanded="false" data-qa="filter-button"><span data-ic="filter"></span>Filter<span data-ic="chevron-down"></span></button>
+        <div class="popover" id="filter-pop" role="dialog" aria-label="Filter tasks" data-qa="filter-popover" hidden>
+          <h3>Show tasks</h3>
+          <label class="opt"><input type="checkbox" name="f" value="mine" data-qa="filter-mine"> Assigned to me</label>
+          <label class="opt"><input type="checkbox" name="f" value="week" data-qa="filter-week"> Due this week</label>
+          <label class="opt"><input type="checkbox" name="f" value="high" data-qa="filter-high"> High priority only</label>
+          <div class="pop-actions"><button type="button" class="ghost" data-qa="filter-clear">Clear</button><button type="button" data-qa="filter-apply">Apply</button></div>
+        </div>
+      </div>
+      <button type="button" class="icon-btn bell" aria-label="Notifications" data-qa="bell"><span data-ic="bell"></span><span class="badge" data-qa="bell-count">3</span></button>
+      <button type="button" class="icon-btn avatar-btn" id="avatar-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu" data-qa="avatar"><img class="avatar" src="avatar.svg" alt="Ana Reyes" title="ana.reyes@acme-corp.com" width="28" height="28"></button>
+    </div>
+  </header>
+  <div class="main">
+    <main class="list" data-qa="task-list">
+      <div class="list-head">
+        <h1 data-qa="list-title">Inbox</h1>
+        <span class="count" data-qa="list-count"></span>
+        <button type="button" class="primary" data-qa="new-task"><span data-ic="plus"></span>New task</button>
+      </div>
+      <div class="banner" role="alert" data-qa="error-banner" hidden>
+        <span data-ic="alert-triangle"></span>
+        <div class="banner-text"><strong>Couldn't load your tasks.</strong> Check your connection and try again.</div>
+        <button type="button" class="ghost" data-qa="retry"><span data-ic="refresh-cw"></span>Retry</button>
+      </div>
+      <div class="list-body" data-qa="list-body"></div>
+    </main>
+    <aside class="card" data-qa="task-card"></aside>
+  </div>
+</div>
+<script src="tidy.js"></script>
+</body>
+</html>

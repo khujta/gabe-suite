@@ -1,0 +1,88 @@
+# Lessons
+
+Rules and anti-patterns for building and running a block lab. Each is a rule, then the reason. Where a rule has a check in `check.mjs`, the kit holds it; otherwise it is yours to hold. Examples use the demo app, Tidy.
+
+## Method
+
+- **Start from the owner's felt problem and a real screen.** Why: "the inbox is too busy" points at regions; "build a lab" points at nothing.
+- **Macro before micro.** Map the coarse regions of the screen first, then parts and fields inside one block. Why: moving or trimming regions first leaves the per-block labs a smaller surface to redesign.
+- **Spike one block, show it, then build the rest.** Why: a first pass built across every block, aimed at the wrong target, has to be redone in full.
+- **Open each round with 2 to 4 candidates, one marked ★, each with a reason that includes its cost.** Why: a recommendation without its trade-off is a sales line, and a preset nobody chose must not be built.
+- **Code starts from a recorded line, not from chat prose.** Why: a ruled line is checkable; a paragraph of preferences is not.
+- **When the owner cannot decide, make it an option, keep every candidate built, and let the owner pick later.** When the owner decides, trim the page to the picks. Why: an option is cheap to change; a ruling made under doubt reverses.
+- **Honour a requested grouping as the default, not as a possibility.** The Order card opens on the block's recommended regions. Why: a grouping that has to be switched on first reads as not done.
+- **When two layouts differ only because one was not touched, give both the setting.** Ask when the owner tunes one layout. Why: a pin set in one layout leaves the other drawing the field the owner just removed.
+- **Surface app bugs the build finds as "app finding, not changed here", with the cause.** Do not draw around them in the lab. Why: a lab behaviour that masks a bug hides it from the port.
+- **Cite standards by quote, not gloss.** A rule taken from a style guide names its page and puts the guide's own sentence in quotes; anything else says paraphrase. Why: a paraphrase presented as a quotation is invented evidence.
+- **Review a new lab with separate lenses** (nothing lost, standards fidelity, user journeys, lab code) and check each finding against the code before acting. Why: one reviewer misses what another finds, and an unchecked finding can be wrong.
+
+## Honesty
+
+- **Values come from the capture, never from typing.** Why: a lab that shows numbers the app would never show is worse than none.
+- **A field the app does not draw today is `isNew`:** tagged `new` in the rail, listed under "Needs code" in Focus, `needs code` in the checklist. Lab-invented copy counts too. Why: the port must know what needs building; no variant may imply a capability the app lacks.
+- **Absent data says so in words**: "no due date", "unassigned", "absent: no capture stages it". Never a bare 0 or dash. Why: a 0 reads as a value.
+- **Cover every case a user can hit, failures included**: empty, loading, failed, over a limit, a very long text. List the cases the sample cannot reach and say why. Why: a lab showing only the default hides the hard case.
+- **Today is the unedited captured app, in the app's own CSS, beside the variant, captioned "the app as it ships, not your picks".** A skin never changes it. Why: when Today is touched, the owner reads it as their own picks, and Focus and Components then appear to disagree.
+- **Keep a variant that is the app today** and mark it `today: true` (and the looks and field states: the demo does, per part). Why: without it the checklist cannot tell a change from a keep.
+- **Check what a caption or `about` claims against the capture or the code.** A caption says only what the app does. Why: a story that claims behaviour the app does not have has to be redrawn.
+- **Keep an experimental option for comparison, label it ("not recommended", "today's layout"), never make it the default.** Why: the owner can still compare without it being built by accident.
+- **Do not let a fallback lower quality silently.** If a block cannot draw something, it says so in the cell. Why: the cell's "Extract failed" or "Not in this capture" is a finding; a quietly different drawing is a lie.
+- **Read what the capture printed.** The token table, the skipped list and the privacy warnings are findings, not noise. Why: a guessed accent or a leaked address is invisible in the pages until someone looks for it.
+
+## The rail
+
+- **Encode, do not list.** A field is a mark, a row of four buttons and a hover card with its words; settings sit in folding cards that show the current choice as glyphs. Why: a listing of every setting at once is too much to read.
+- **Every word that is not a title goes on hover; a group always shows its title.** Why: atomic fields must read as atomic, and groups without titles are unreadable.
+- **An option with a glyph per value draws as a title over icons, default marked, name on hover.** Why: it reads like Look, so the owner does not learn a second control.
+- **Preview states are icon buttons with names in the hover card.** Why: a row of long labels pushes the rail off the screen.
+- **Copy is reachable from every view.** A sticky head bar holds the block name and Copy. Why: in Focus the Your lines card is several screens below the stage.
+- **Hovering connects stage and rail.** Hovering a cell or field lights every rail control that can change it; the rail scrolls only after a rest, only when nothing lit is in view, never while the pointer crosses the stage, never on redraw. Why: a control that is lit out of view, or a rail that jumps under the pointer, is worse than no light.
+- **Compute dependencies from instrumented reads, plus a class test on a hidden copy. Never declare them by hand.** Why: a sweep of hundreds of clicks finds misses a declared list would have missed, and a stylesheet from disk cannot be read.
+- **Region styling is by quiet background fill, not coloured borders;** titles name what the region holds and corners carry a state mark. Why: coloured borders compete with the content.
+- **Standardise repeated rows** (label left, value right, mark, meter). A long rule collapses to one row with a short name, an info glyph and the full rule on hover. Why: a long rule that takes three rows breaks the layout.
+- **When something is unmet, the warning mark changes in every place it appears** (warning tone, not the neutral one). Why: a mark that changes in one place and not another reads as two different things.
+- **Previews and picks must be clickable and change the stage at once.** Test with real clicks. Why: a pick whose candidates do not change when clicked is useless.
+- **Draw a control only when it has a choice.** One icon set, one skin or one mode gets no row, no card, no segment. Why: a control with a single option invites a click that does nothing.
+
+## Lines and rulings
+
+- **Lines are complete**: every option, every look the variant draws, pins, then the auto states. Never a diff against defaults. Why: a diff cannot tell a choice from a default once the lab's recommendation changes.
+- **Settings are per layout (variant, density, pins); icons, looks, options, skin and order are shared.** A look clicked applies to every layout; a pasted line changes only what it shows differently. Why: the owner wants real layouts, and one set scaled by density cannot give a panel a different variant for each.
+- **The "+ more" row is pinnable** (`more=hide`). Why: with it hidden, folded fields are drawn nowhere on the block and only the Fields card lists them, which is a layout choice the owner makes on purpose.
+- **Never edit `rulings.js` by hand; never leave ruled lines only in prose.** Put them in `rulings.js` through `rule.mjs` (or in `start` lines) and in the decision log. Why: lines held only in plan prose leave blocks opening on lab defaults while the index shows no owner pick.
+- **A ruling entry says Chosen, Over, Breaks if, and Port,** and names what would reverse it. An earlier decision a ruling reverses is named in `--note` and in the entry. Why: standing decisions must be re-asserted, not silently undone.
+- **Update the probes in the same round as any change to a block's opening configuration** (its opening line, its variant count). Why: otherwise the regression run fails for the wrong reason.
+- **Give each lab its own `storage` key.** Why: labs opened from disk share one `localStorage`, so two labs with the same key read each other's lines.
+
+## Visuals and accessibility
+
+- **Text is 10px or more in any skin; icon-only controls have names for screen readers; a mark that carries state uses shape as well as colour.** Why: a floor from the platform guidelines, asserted by the probe.
+- **Never autoplay motion or sound; respect reduced motion.** Why: motion the reader did not ask for is a barrier for some readers.
+- **Test phone width.** At 390px nothing scrolls sideways and shapes do not change (a square button must not become a pill). Why: shrinking layouts quietly change controls.
+- **Only one element of the chrome may shrink,** the capture stamp; test the header at 1440 and 390. Why: with two shrinking items, a tenth nav link can collapse Matrix, Focus and Components to nothing.
+- **A piece shrunk to fit its cell fits inside the cell's padding, not its edge; a piece its box is sized to is not zoomed.** Why: otherwise a right edge is cut, or a piece drawn at 458px in a 460px box blurs its hairlines.
+- **A captured svg with an intrinsic height inside a flex container must have its height follow its viewBox.** Why: it shrinks to the column width while its height stays, pushing content hundreds of pixels down.
+- **Namespace each layer's CSS classes, and keep a block id off the kit's own class names.** Why: two layers sharing a class put links where they cannot be clicked, and a block id equal to a kit class draws the kit's rule on the piece.
+- **Do the first format pass (a new skin) on one block, have the owner look, then apply it to the rest.** Why: a skin applied everywhere first is redone everywhere if it is off target.
+- **Mark what is cut.** A piece taller than its cell says "cut — open in Focus". Why: a silently clipped cell looks like the whole drawing.
+
+## Testing
+
+- **The page opens from disk with no server and the probe asserts 0 page errors.** Why: that is the acceptance, and a server hides file:// failures.
+- **Capture with a real browser, not a re-implementation of the app's formatting.** Why: a node script would have to re-derive each component's output.
+- **Scratch Playwright configs set `outputDir` outside the project.** Why: the default wipes the project's results folder at the start of a run and destroys untracked evidence.
+- **Verify pixels or outcomes, not names.** A check of an animation diffs the pixels or the measured output. Why: frames that differ by a few pixels pass a check that only sees the frame names change.
+- **Drag handlers do not mutate the DOM inside `dragstart`:** open the drop gaps one tick later, and test with real mouse drags. Why: Chrome cancels a drag whose page moves under it.
+- **A queued or animated move cancels any pending move on the same part.** Why: a pending frame lands on the wrong item.
+- **Crawl every drawn text once before recording or captioning anything from it.** Why: a crawl finds duplicated words and sentences starting in lower case from concatenated data strings.
+- **Heavy checks run serially, browser jobs behind a lock.** Why: a parallel burst on a constrained machine can exhaust it.
+- **Commit lab work regularly.** Why: a lab's blocks, pages and probes left untracked are lost with the working tree.
+
+## Scale
+
+- **Put an explicit out-of-scope list and a size or time check on the lab.** When one block exceeds its budget, stop and report. Why: once the core is done, side requests (tours, voices, artwork, maths) can take far more time than block tuning, each contained to the lab and so easy to wave through.
+- **One code file stays under about 800 lines;** split a block with `files`. Why: a 1,500-line engine file accepted as a prototype becomes the thing everything else waits on.
+- **Cost a matrix before drawing it** (for instance 250 combinations), draw the dimension that differs, share stages across things that behave alike, and mark approximations with a visible symbol. Why: one more dimension can multiply the work by an order of magnitude.
+- **Keep the asset budget visible.** Estimate size before recording or generating many files and report it. Why: a set of assets can triple in size before anyone picks one.
+- **Scope gate before new kinds of page.** Ask: is this a block the owner named, a variant, a look, a field? If not, it is outside v0.1: note it and ask. Why: see the first rule of this section.
+- **The kit is never patched in a lab.** A kit defect is fixed in the skill's source and reinstalled, then `scaffold --update`; a workaround for one project belongs in the block file. Why: a patched copy is overwritten at the next update and hides the defect from every other lab.
