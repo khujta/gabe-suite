@@ -254,6 +254,19 @@ if (which === 'kit-capture') {
     ok(/data-bl-why="missing"/.test(r.missing) && /Not in this capture: no-such-state/.test(r.missing), 'a state the capture lacks: data-bl-why=missing, naming the key', r.missing);
     ok(/data-bl-why="error"/.test(r.error) && /Extract failed: boom/.test(r.error), 'an extract that threw: data-bl-why=error with the message', r.error);
     ok(pg.errs.length === 0, 'the page raised no console error while all this ran', pg.errs.join(' | '));
+    /* an island draws in the app's colour scheme and language, not the lab's (here dark, lang en): the demo app's own (light,
+       en) are kept; an app that declares neither gets the page defaults (normal, no language) */
+    const sc = await pg.evaluate(async () => {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      const one = async () => { document.body.insertAdjacentHTML('beforeend', LAB.island('<p class="zz-scheme">x</p>').__html); LAB.hydrate(document.body);
+        await new Promise((res) => setTimeout(res, 100));
+        const hosts = document.querySelectorAll('.bl-island'), r = hosts[hosts.length - 1].shadowRoot, p = r.querySelector('.zz-scheme');
+        return { scheme: getComputedStyle(p).colorScheme, locale: getComputedStyle(p).getPropertyValue('-webkit-locale') }; };
+      const lab = getComputedStyle(document.body).colorScheme, own = await one();
+      LAB_SNAP.html.cls = ''; delete LAB_SNAP.html.attrs.lang;
+      return { lab, own, bare: await one() }; });
+    ok(sc.lab === 'dark' && sc.own.scheme === 'light' && sc.own.locale === '"en"', "SILENT: an island keeps the app's own colour scheme and language (light, en) under the lab's dark", JSON.stringify(sc));
+    ok(sc.bare.scheme === 'normal' && sc.bare.locale === 'auto', "an island of an app that declares no scheme or language draws in neither of the lab's (normal, auto)", JSON.stringify(sc));
     await pg.close();
 
     /* the overlay's Today draws the menu, and the matrix caption names the state by its label */
