@@ -2746,3 +2746,23 @@ state".
 Frozen: `../workflow-panel/all-endpoints.html` at `cc53e9ab`, 9,773,212 bytes, sha256
 `6d3e3cc58b6edad0e61767daac8068fe6e2bd6db683e3606f8519c911c3ec8e2`; its generator, pieces and probe are not edited — `git diff --quiet` on
 that folder is the proof. His reads of D-139, D-140 and D-141 move to the lab's pages.
+
+## D-143 — The element lab's capture: the frozen bench as 63 states, its data lifted into 27 files
+Date: 2026-10-19 · Input: D-142 (Gate 1 holds; the lab follows the skill's loop) · Step 2 of the Gabe Lab loop, mine.
+Consequence: `../element-lab/` is scaffolded (kit 0.1.0) and captured. The capture drives the frozen page's own bench through its API
+(`window.__allepEx`): for each moved block's case it picks the first element drawn in that role, renders, measures the card at the four
+widths into attributes (`data-lab-w-dynamic` … `data-lab-w-tight`, the px the frozen CSS gives at 1440), then prunes the page to the one
+column and its portrait. 63 states: the 38 cases, plus the function's five views (calls · data · decides · record · tests) per role (25),
+so the function's views need no fragment. Snapshot 1.90 MB; 0 skipped, 0 fragments. The lab's config: brand "Element lab", storage
+`gabe-elab`, the densities his four widths in his words (most compact · compact · shorter · dynamic), one layout (`bench`), and the frozen
+page's catalog light tokens as overrides — the capture guessed the accent from a near-white button (rgb 251 252 253, radius 50%) and fell
+back on the surface; those two are findings, so the tokens are named from `capture/snapshot.css`, not typed. 0 icons were harvested: the
+blocks draw through islands in the page's own CSS.
+The data: `gen/harvest.py` reads the frozen page (refuses unless its sha256 is D-142's pin) and splits `AE_DATA` into a shared core and a
+file per kind (catalogue · examples · hover records; the function adds its runs and exits) — 27 files, 5,532,230 bytes, each a script
+(`window.ELAB_DATA[name] = …`) so a page opened from disk loads it. 3,222,466 bytes no kind page reads stay unwritten. The proof: the files
+read back, plus the unwritten rest, merge into the page's data byte for byte (80 endpoints, 2,749 elements). `--doctor`: eight tampered
+copies fire (a duplicate, a wrong-kind catalogue entry, a wrong-kind hover record, a record in two files, a missing record, a key outside
+the order, …), the clean one stays silent — 9/9.
+Found, not fixed (a kit round owes it): `LAB.docWith` swaps by `LAB.q(doc, region)` while the capture stores a resolved selector, so a
+swap fragment never lands; the demo's fixtures hide it. The views-as-states route avoids it here.
