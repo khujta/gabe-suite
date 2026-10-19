@@ -6,8 +6,8 @@
 Each function's body is read at the map's own commit (`git show <head>:<file>` in the checkout `src`), and every statement that matters
 becomes a STEP in the order Python runs it: a dependency FastAPI runs before the body, a call into a function of the app (its arguments'
 calls first), a check that refuses, an error it raises, an `except` that turns an error raised below into a status, a read or a write
-(the map's own steps), a save (flush, commit, rollback), the answer it serializes, what it returns. A step names the code's line; the walk
-keeps the body's lines, so the page can show the code beside the step.
+(the map's own steps), a save (flush, commit, rollback), the answer it serializes, what it returns. A step names the code's line. The page
+keeps no line of the code itself (D-139: the Run's code view is gone; the run, told says each step in words).
 
 WHAT IS JOINED. A call is a function of the app when the map's call edges from this function name it (the station's fn_edges, by the
 called name), when the forms feed says the callee is reached from here, or when its name is one function's alone. A map fact — a refusal,
@@ -24,7 +24,6 @@ import re
 import subprocess
 from pathlib import Path
 
-SRC_CAP = 160                                   # a line of code kept for the page, cut past this (a hover shows the step's own)
 LOOPS = (ast.For, ast.AsyncFor, ast.While)
 STATUS_RE = re.compile(r"HTTP_(\d{3})_")
 
@@ -208,7 +207,7 @@ def _blocks(ctx) -> list:
 
 
 def walks(am: dict, fj: dict, lv: dict, src: Path, head: str) -> tuple:
-    """({function key: walk}, the build's line). A walk: {at, end, src: [lines], steps: [...], tries: {line: [[line, names]]}, args: [[name, type]]}; a step:
+    """({function key: walk}, the build's line). A walk: {at, end, steps: [...], tries: {line: [[line, names]]}, args: [[name, type]]}; a step:
     {l, k, …} with k one of dep · call · check · catch · raise · read · write · save · answer · ret · swallow"""
     S = Source(src, head)
     FI = am.get("function_insight") or {}
@@ -413,7 +412,7 @@ def walks(am: dict, fj: dict, lv: dict, src: Path, head: str) -> tuple:
         T["edges"] += len(mine)
         T["edges_placed"] += len(mine & named)
         T["fns"] += 1
-        out[K] = {"at": at, "end": end, "src": [ln.rstrip()[:SRC_CAP] for ln in lines[at - 1:end]], "steps": steps}
+        out[K] = {"at": at, "end": end, "steps": steps}
         if W.tries:
             out[K]["tries"] = {str(t): h for t, h in W.tries.items()}
         if args:

@@ -60,7 +60,7 @@ DGM_JS, DGM_CSS = HERE / "_ae-dgm.js", HERE / "_ae-dgm.css"                  # D
 MACH_JS, MACH_CSS = HERE / "_ae-mach.js", HERE / "_ae-mach.css"              # D-120 — the diagram's machine style: the endpoint in perspective, the ending its stop
 FN_JS, FN_CSS = HERE / "_ae-fn.js", HERE / "_ae-fn.css"                      # D-133 — a function's portrait in views, its Overview a diagram in the ending's zones
 RUN_JS, RUN_CSS = HERE / "_ae-run.js", HERE / "_ae-run.css"                  # D-137 — a function run step by step, with drill-down
-FNX_JS = HERE / "_ae-fnx.js"                                                 # D-137 — a function explained, and measured against every function
+FNX_JS = HERE / "_ae-fnx.js"                                                 # D-137 · D-139 — a function in one line (the Overview) and its run, told (the Call chain)
 APPLE_CSS = HERE / "_ae-apple.css"                                          # D-137 — the after look on the whole page, as D-110 dressed the card and the portrait
 DEF_FORMS = Path("~/.cache/gabe-map-baselines/lab-input/forms.json")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -3607,9 +3607,12 @@ def key_index(fj: dict, am: dict, feeds: dict) -> dict:
     # round-1 review F20 · CR-30: what a function does in its author's words — its docstring's first sentence — and the type it returns
     fninfo = {k: (first_sentence(v.get("doc")), v.get("returns") if v.get("returns") not in (None, "", "None", "\u2014") else None)
               for k, v in (am.get("function_insight") or {}).items() if isinstance(v, dict)}
+    # D-139 (his "only go for the B option for now"): the portrait reads the map's own function record first — the tables its own body reads and
+    # writes, and the class it answers with — never the example station's levels copy, which another run made (D-138: 1 of 1,351 pills wrong)
+    fnacc = {k: v["access"] for k, v in (am.get("function_insight") or {}).items() if isinstance(v, dict) and isinstance(v.get("access"), dict)}
     return {"m2t": m2t, "node_t": node_t, "schemas": schemas, "short": short, "settings": settings, "nAlias": len(m2t), "nAliasC4": n_c4,
             "c4tables": set(node_t.values()), "WRITE": WRITE_OPS,
-            "acts": acts, "actCalls": act_calls, "fnlines": fnlines, "fninfo": fninfo,
+            "acts": acts, "actCalls": act_calls, "fnlines": fnlines, "fninfo": fninfo, "fnacc": fnacc,
             "flags": (set(am.get("flags") or {}) | flags) - settings, "unkeyed": set(), "names": set()}
 
 

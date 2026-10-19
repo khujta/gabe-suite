@@ -105,8 +105,8 @@
   /* the functions it calls in a box inside the function, fixed (D-138, his: "We will use the first one, and that will be the default. No possibility of changing to the other layouts") */
   function fnNestIn(b) { var me = b.querySelector(':scope > .exptsec[data-ps="self"]'), cs = b.querySelector(':scope > .exptsec[data-ps="calls"]'); if (me && cs) me.appendChild(cs); }   /* once tailored: LAYOUT orders and hides the three as it does any */
 
-  /* ── OVERVIEW: the diagram alone (D-135, his: "Let's separate the record and the overview … leave in the overview only the diagram. The record is good as a section by itself") ── */
-  function fnOver(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "over"); fnDiagram(b, c, it, S0, L); }
+  /* ── OVERVIEW: the diagram (D-135, his: "leave in the overview only the diagram. The record is good as a section by itself"), the one line on top (D-139, his: "For In One Line, we can put it in the Overview") ── */
+  function fnOver(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "over"); b.style.setProperty("--fn-c", fnCol(c)); fxPlain(b, c, it); fnDiagram(b, c, it, S0, L); }
   /* ── the RECORD's: what it is, the tables it touches, the functions it calls, its patterns, the tests through it ── */
   function fnRec(b, c, it, L) { var o = it.o; fnFacts(b, c, it, true);
     if ((o.ops || []).length) { var t = pfTab(b, [PF.cols.tables, PF.cols.chan, PF.r.model], o.ops.length, L, null, "tables", PF.sec.tables);
@@ -131,7 +131,8 @@
     var s2 = fnSecHd(fnSecCp(pfSec(b, "calls", PF.sec.calls, cs.length || null), cp), "calls");
     cs.forEach(function (q) { var K = xT(q[0]), cc = fnCat(K), e = fnItem(it, K, o.lv == null ? null : o.lv + 1), lv = e && e[2].lv != null ? fill(Y.lvl, { n: e[2].lv }) : PF.none;   /* D-134: each its level, as who calls it; off the walk, none */
       var r = pfVoc(pfRow(s2, "call", fnGlyph(cc), fnV(cp, xWrap(el("span"), xFnName(K) || PF.none), cc.role ? pfChip(cc.role, fnCol(cc)) : null, [fnRelTag(q[2])].concat(fnPills(fnCallSt(it, q)))), lv), "rel", q[2]); if (r) r.setAttribute("data-call", xFnName(K) || ""); });
-    if (!cs.length) fnHint(s2, c.nokey ? XW.face.noKey : Y.noCalls); [].forEach.call(b.querySelectorAll(":scope > .exptsec"), fnLvK); }
+    if (!cs.length) fnHint(s2, c.nokey ? XW.face.noKey : Y.noCalls); [].forEach.call(b.querySelectorAll(":scope > .exptsec"), fnLvK);
+    fxStory(b, it, S0); }   /* D-139, his: "In Call Chain, we can maybe put the information for the run": the run, told, last (_ae-fnx.js) */
   /* ── DATA: whether it commits, the tables it reads or writes itself (each its mark on the strip), the tables its calls reach ── */
   function fnData(b, c, it, S0, L) { b.classList.add("ptrec"); pfVt(b, "fn", "data"); b.style.setProperty("--fn-c", fnCol(c)); var o = it.o, Y = PF.fn, ops = o.ops || [], cp = fnCp("data");
     if (c.commits) pfVoc(pfRow(b, "commits", pfIco("key", 14, EX.col.opc.write), PF.commits), "commits", "1");

@@ -3609,7 +3609,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       return { name: WXD.kinds.fn.name, label: 'glyph · role', pills: [WXD.roles.fn[role].name], has: [WRH.fn[role]].concat(shown, [WRH.fn.refuses, String(o.chk[0][0]), SD[o.chk[0][1]], D.words.ex.tip.fn.commit]), not: [c.n, 'api/cooking.py'], marks: o.ops.length,
         items: { file: { has: [c.file, 'line ' + c.at.split(':')[1], c.n], label: 'file' }, via: { has: [WXD.face.handler, WXD.tip.fn.inHandler, c.file], label: 'where' },
           /* D-104: the handler is MVC's controller — its chip's card says what the pattern is and the handler's role in it */
-          pat: { has: [D.words.ex.pat.p.mvc.plain, D.words.ex.pat.p.mvc.roles.controller.plain, D.words.ex.pat.card.view], label: D.words.ex.parts.fn.pat.name, name: D.words.ex.pat.p.mvc.name } }, mark: [], distinct: 0 }; },
+          pat: { has: [D.words.ex.pat.p.mvc.plain, D.words.ex.pat.p.mvc.roles.controller.plain, D.words.ex.pat.card.view], label: D.words.ex.parts.fn.pat.name, name: D.words.ex.pat.p.mvc.name } }, mark: [], distinct: o.ops.length /* CHANGED D-139: the map's record gives the handler its read of user_dietary_profile, a mark of its own */ }; },
     test: () => { const { c, o, role } = T0('test'), q = c.calls, st = c.state === 'pass' ? WRH.test.pass : WRH.test.fail;
       return { name: WXD.kinds.test.name, label: 'glyph · result', pills: [c.state === 'pass' ? 'pass' : 'fail', '201'], has: [st, WRH.test.proves], not: [c.n, 'test_cooking_photos'], marks: q.length,
         items: { file: { has: [c.file, 'line ' + c.line, c.cid, c.n], label: 'file', draw: true } }, mark: [[0, [q[0][1], WXD.roles.test.arrange.name, String(q[0][6][0]), q[0][4]]], [2, [q[2][1], WXD.roles.test.act.name, '201', 'Authorization', 'recipe_title']]], distinct: q.length }; },
@@ -4025,7 +4025,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
      By real clicks and real picks. ══ */
   { await open(PAGE); await p.evaluate((ep) => window.__allep.pick(ep), 'DELETE /me'); await p.waitForTimeout(450);
     const CW = D.words.ex, RW = CW.row, PW = CW.portrait, PF = CW.pf, KS = D.ex.kinds;
-    const PTV = { table: ['record', 'shape', 'wheel', 'keys'], schema: ['record'], fn: ['over', 'calls', 'run', 'explain', 'stats', 'data', 'decides', 'record', 'tests'] /* CHANGED D-137: Run · Explain · Stats after Calls */, end: ['exit', 'way', 'answer', 'proof'], test: ['case'], gate: ['record'], hook: ['record'], inf: ['record'] }, LAB = ['table', 'schema', 'fn', 'end', 'test'];   /* CHANGED 2026-10-12 (D-106): an ending has Way · Answer · Proof beside the lab's Exit. CHANGED D-133: a function has Overview · Calls · Data · Decides beside the lab's Record, and opens on Overview, drawn from the bench */
+    const PTV = { table: ['record', 'shape', 'wheel', 'keys'], schema: ['record'], fn: ['over', 'calls', 'data', 'decides', 'record', 'tests'] /* CHANGED D-137: Run · Explain · Stats after Calls; CHANGED D-139: the three gone, his six */, end: ['exit', 'way', 'answer', 'proof'], test: ['case'], gate: ['record'], hook: ['record'], inf: ['record'] }, LAB = ['table', 'schema', 'fn', 'end', 'test'];   /* CHANGED 2026-10-12 (D-106): an ending has Way · Answer · Proof beside the lab's Exit. CHANGED D-133: a function has Overview · Calls · Data · Decides beside the lab's Record, and opens on Overview, drawn from the bench */
     const st = () => p.evaluate(() => { const r = document.getElementById('exact'), f = r && r.querySelector('.expf'); return { k: r && r.getAttribute('data-k'), ctl: document.querySelectorAll('#sec-ex .exctl').length,
       inGrid: document.querySelectorAll('#exgrid .exctl, #exgrid .exline, #exgrid .extabs, #exgrid .excol[data-clone]').length,
       active: [...document.querySelectorAll('#exgrid .excol[data-active="true"]')].map((c) => c.getAttribute('data-k')), pressed: [...document.querySelectorAll('#exgrid .extailor[aria-pressed="true"]')].map((b) => b.closest('.excol').getAttribute('data-k')),
@@ -4183,7 +4183,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
     const fnq = await p.evaluate(() => { const f = document.querySelector('#exact .expf'); return { secs: [...f.querySelectorAll('.ptbody > .exptsec')].map((s) => s.getAttribute('data-ps')), lay: [...f.querySelectorAll('.ptbody > .exptsec')].map((s) => s.getAttribute('data-lay')), order: [...document.querySelectorAll('#exact .expctl .ptsrow')].map((r) => r.getAttribute('data-ps')) }; });
     await p.selectOption('#exact .exkind', 'end'); await p.waitForTimeout(200); await p.evaluate((id) => window.__allepEx.pick('end', id), inv[0]); await p.waitForTimeout(150);
     await p.click('#exact .expctl .exptreset'); await p.waitForTimeout(150); const q5 = await pq();
-    ok(JSON.stringify(q4.secs) === JSON.stringify(q3.secs) && q4.lay.facts === 'above' && JSON.stringify(fnq.secs) === '["diagram"]' && JSON.stringify(fnq.lay) === '["hub"]' && JSON.stringify(fnq.order) === JSON.stringify(fnq.secs)   /* CHANGED D-133: a function opens on its Overview, its diagram in its own first style, never the ending's · CHANGED D-135: the diagram alone, Record a view of its own · CHANGED D-136: its first style the hub, his */
+    ok(JSON.stringify(q4.secs) === JSON.stringify(q3.secs) && q4.lay.facts === 'above' && JSON.stringify(fnq.secs) === '["plain","diagram"]' && fnq.lay[1] === 'hub' && JSON.stringify(fnq.order) === JSON.stringify(fnq.secs)   /* CHANGED D-133: a function opens on its Overview, its diagram in its own first style, never the ending's · CHANGED D-135: the diagram alone, Record a view of its own · CHANGED D-136: its first style the hub, his · CHANGED D-139: the one line on top of it */
        && JSON.stringify(q5.secs) === '["diagram","before"]' && q5.lay.diagram === 'machine' && q5.lay.before === 'lines3' && q5.where === null && !q5.key.length,   /* CHANGED D-130: the default is his Overview, not the probe's saved look */
       'D-100 · CHANGED D-130 · a reload keeps the ending\'s portrait as he left it; the function\'s keeps its own (' + fnq.secs.join(' · ') + '); back to the default by a real click puts his Overview back (' + q5.secs.join(' · ') + ')', { q4: q4.secs, fnq, q5: q5.secs, lay5: q5.lay });
     /* every kind on the first endpoint with all eight kinds: its record taken apart the same way — sections the controls list in the portrait's order; a table's wheel has none to order, and says so */
@@ -5050,7 +5050,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
        the calls that can end the request, its raises; LAYOUT offers the function's seven styles and no machine, the title row top to bottom (my pick, dashed) · rail · lanes;
        each real click redraws, no node leaves the canvas; every field hovers one plain line and no word is left unfilled. The judge stays silent on the page and fires on reads
        doctored to break each rule ══ */
-    { const FV = ['over', 'calls', 'data', 'decides', 'record', 'tests'], FV9 = ['over', 'calls', 'run', 'explain', 'stats', 'data', 'decides', 'record', 'tests'] /* CHANGED D-137: the views offered; FV the six this judge reads, D-137 reads the other three */, FS =   /* CHANGED D-134: and its Tests · CHANGED D-136: Tests the last; his three styles, the hub my pick */ ['hub', 'outline', 'rail'], ON3 = ['hub', 'outline', 'rail'], EP = 'POST /cooking/sessions', F = '#exact .expf ',
+    { const FV = ['over', 'calls', 'data', 'decides', 'record', 'tests'], FV9 = ['over', 'calls', 'data', 'decides', 'record', 'tests'] /* CHANGED D-139: his six again; CHANGED D-137: the views offered; FV the six this judge reads, D-137 reads the other three */, FS =   /* CHANGED D-134: and its Tests · CHANGED D-136: Tests the last; his three styles, the hub my pick */ ['hub', 'outline', 'rail'], ON3 = ['hub', 'outline', 'rail'], EP = 'POST /cooking/sessions', F = '#exact .expf ',
         WANT = { caller: 'post_start_session', gate: 'AuthContext.require_household', accessor: 'start_session', pure: 'concurrent_cook_cap_for_tier', none: 'get_idempotency_key', deep: 'FirebaseTokenVerifier.verify', unmapped: 'assert_recipe_allergen_safe', nokey: 'derive_restrictions' },
         ROWS = ['route', 'caller', 'calledby', 'call', 'table', 'below', 'refuse', 'callst', 'raise'];
       /* the truth, from the page's data alone: the chain walked up the levels by the name each level says called, the calls' functions breadth-first once each */
@@ -5073,7 +5073,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       /* the judge: what a function's five views must say, against the truth */
       const judge = (t, R) => { const bad = [], O = R.over, dg = O && O.dg, c = R.calls.rows, d = R.data.rows, x = R.decides.rows;
         if (JSON.stringify(O.views) !== JSON.stringify(FV9)) bad.push('views'); if (R.first !== 'over' || O.t1 !== PF.v.over.name) bad.push('opens');
-        if (JSON.stringify(O.secs) !== '["diagram"]') bad.push('over-secs');   /* CHANGED D-135: the diagram alone (his: "leave in the overview only the diagram") */
+        if (JSON.stringify(O.secs) !== '["plain","diagram"]') bad.push('over-secs');   /* CHANGED D-135: the diagram alone (his: "leave in the overview only the diagram") · CHANGED D-139: the one line on top (his: "For In One Line, we can put it in the Overview") */
         if (!dg || dg.st !== 'hub' || dg.fr !== 'fn' || dg.set !== FS.join(' ') || JSON.stringify(dg.mid) !== JSON.stringify([t.n]) || dg.route !== (t.h ? 1 : 0) || dg.callers !== Math.min(t.ch, 1) || dg.out) bad.push('diagram');   /* CHANGED D-136: the hub's slot holds the one that calls it, the rest a count */
         if (c.route !== (t.h ? 1 : 0) || c.caller !== t.ch || c.calledby !== (!t.h && !t.ch && t.by ? 1 : 0) || c.call !== t.calls) bad.push('calls');
         if (d.table !== t.ops || d.below !== t.below) bad.push('data');
@@ -5216,7 +5216,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
        for the Start Session, or formatted in an indented way … with the titles"): a box of their own — fixed, no switch (CHANGED D-138, his: "No possibility of changing to the other layouts") — no line above the function, no dotted one;
        the Overview holds the diagram alone ══ */
     { const EP = 'POST /cooking/sessions', F = '#exact .expf ', WANT = { caller: 'post_start_session', dep: 'get_auth_context', deep: 'FirebaseTokenVerifier.verify', accessor: 'start_session' },
-        SK = { callers: 'in', calls: 'out', tables: 'own', below: 'via', own: 'own', through: 'via', raises: 'raise' }, VS = { calls: ['callers', 'calls'], data: ['tables', 'below'], decides: ['own', 'through', 'raises'] },
+        SK = { callers: 'in', calls: 'out', tables: 'own', below: 'via', own: 'own', through: 'via', raises: 'raise', story: 'own' }, VS = { calls: ['callers', 'calls', 'story'] /* CHANGED D-139: the run, told closes it */, data: ['tables', 'below'], decides: ['own', 'through', 'raises'] },
         dgN = (Q, n) => (n === 1 ? Q.one : Q.many).replace('{n}', n);
       /* the truth, from the page's data alone: the chain walked up by the name each level says called; each link's kind as the walk records it */
       const T = await p.evaluate(([EP, W]) => { const D0 = window.__allep.data, S = D0.ex.str, C = D0.ex.cat, A = (D0.rows.find((x) => x.id === EP).ex.fn) || [], out = {};
@@ -5257,14 +5257,14 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
         if (J(up.map((r) => r.rel)) !== J(t.up) || J(dn.map((r) => r.rel)) !== J(t.calls.map((x) => x[1])) || (me[0] || {}).rel !== t.self || [...up, ...dn, ...me].some((r) => (r.rel ? r.word !== PF.fn.rel[r.rel] || r.voc !== 'rel|' + r.rel : r.word != null || r.voc != null))
           || R.record.lvl !== t.self || J(R.record.rec) !== J(t.calls.map((x) => x[1]))) bad.push('tags');
         const dg = R.over.dg; if (!dg || J(dg.fn) !== J([t.self]) || J(dg.up) !== J(t.up.slice(-1)) || J(dg.calls) !== J(t.calls.slice(0, 6).map((x) => x[1]))) bad.push('diagram');   /* CHANGED D-136: the hub draws the nearest caller */
-        if (J(R.over.secs.map((s) => s.ps)) !== '["diagram"]') bad.push('over');
+        if (J(R.over.secs.map((s) => s.ps)) !== '["plain","diagram"]') bad.push('over');   /* CHANGED D-139: the one line on top */
         const want = (W, q) => ({ in: [W.C.in, 'solid'], out: [W.C.out, 'solid'], via: [W.C.out, 'dashed'], own: [W.C.fn, 'solid'], raise: [W.C.fn, 'solid'] })[q], striped = (W, s) => { const w = want(W, s.sk); return s.bs === w[1] && s.bc === w[0] && s.bw >= 3; };
         Object.entries(VS).forEach(([v, qs]) => qs.forEach((q) => { const s = sec(R[v], q); if (!s || s.sk !== SK[q] || s.tip !== 'ptsec' || !s.ico) bad.push('titles'); else if (!striped(R[v], s)) bad.push('stripes'); }));   /* CHANGED D-136: what it calls keeps its stripe inside the function too */
         /* CHANGED D-136 · D-138 · the function's frame holds what it calls: a box of its own, the one way, no switch on the title line;
            never a line above the function's row, never a dotted one; who calls it and the function one column (D-134), the calls a column of their own, further in */
         const xs = (q) => q.rows.map((r) => r.x).filter((x) => x != null), one = (a) => a.length && Math.max(...a) - Math.min(...a) <= 1;
         const framed = (W, nm) => { const sf = sec(W, 'self'), ca = sec(W, 'callers'), cl = sec(W, 'calls'); if (!sf || !ca || !cl) return false; const inner = cl.box.t >= sf.box.t && cl.box.b <= sf.box.b + 0.5 && cl.box.r <= sf.box.r + 0.5;
-          return W.nest && W.nm === nm && J(W.secs.map((q) => q.ps)) === '["callers","self","calls"]' && cl.in === 'self' && J(W.sw) === '[]' && sf.rows.length === 1 && sf.rows[0].nm === t.n && sf.rows[0].btw === 0
+          return W.nest && W.nm === nm && J(W.secs.map((q) => q.ps)) === '["callers","self","calls","story"]' /* CHANGED D-139: the run, told last */ && cl.in === 'self' && J(W.sw) === '[]' && sf.rows.length === 1 && sf.rows[0].nm === t.n && sf.rows[0].btw === 0
             && sf.box.t > ca.box.b + 10 && inner && sf.bb >= 1.5 && sf.frame === W.C.fn && !W.secs.some((q) => q.bts === 'dotted') && !!W.arrow && W.arrow.col === W.C.in && W.arrow.h > 8
             && one([...xs(ca), ...xs(sf)]) && one(xs(cl)) && Math.min(...xs(cl)) > sf.rows[0].x + 8
             && cl.box.l > sf.box.l + 4 && cl.bts === 'solid' && cl.bt > 0 && cl.bt <= 1.5; };
@@ -5305,7 +5305,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
        tables one line on top in every skin; each pattern its pieces with the function's own lit; every card's ⓘ lines last, muted, under a line — but a section's, a view's
        and a control's, whose ⓘ line is what one hovers them for (my reading, his to overrule) ══ */
     { const EP = 'POST /cooking/sessions', EPC = 'POST /cooking/sessions/{session_id}/complete', F = '#exact .expf ', J = (x) => JSON.stringify(x), H = 'post_start_session',
-        HIS = ['over', 'calls', 'data', 'decides', 'record', 'tests'], HIS9 = ['over', 'calls', 'run', 'explain', 'stats', 'data', 'decides', 'record', 'tests'] /* CHANGED D-137: the views offered; HIS the six read here */, DG = ['hub', 'outline', 'rail'], TOP = ['ptsec', 'ptview', 'knob'], SUM = ['tests', 'npass', 'corpus', 'statuses'], SKINS = ['lab', 'grp', 'apple'],
+        HIS = ['over', 'calls', 'data', 'decides', 'record', 'tests'], HIS9 = ['over', 'calls', 'data', 'decides', 'record', 'tests'] /* CHANGED D-137: the views offered; HIS the six read here; CHANGED D-139: the six are all of them */, DG = ['hub', 'outline', 'rail'], TOP = ['ptsec', 'ptview', 'knob'], SUM = ['tests', 'npass', 'corpus', 'statuses'], SKINS = ['lab', 'grp', 'apple'],
         WANT = [[EP, H], [EP, 'start_session'], [EP, 'get_auth_context'], [EP, 'FirebaseTokenVerifier.verify'], [EPC, 'post_complete']];
       /* the truth, from the page's data alone: each table a function's calls reach and the named functions it goes through, each with its kind (the walk down its calls, as
          D-134 rebuilds it); feed-wide, the functions any table is reached through, by kind; each function's patterns (MVC's controller on a handler, the rest the feed's) */
@@ -5397,7 +5397,7 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       const fired = BRK.map(([rule, f]) => { const Rc = cp(R); try { f(Rc); } catch (e) { return [rule, false]; } return [rule, J(judge(Rc)) === J([rule])]; });
       ok(!BJ.length && fired.every((x) => x[1]), 'D-136 · the judge stays silent on every real read and fires on each doctored one, naming only the rule broken: ' + fired.map((x) => x[0]).join(' · '), fired.filter((x) => !x[1]));
       /* his paste of the handler's Call chain (2026-10-17): a fresh look's copy line is it word for word — no clause for how the functions it calls sit, one way now (CHANGED D-138) */
-      const HC = 'examples · the portrait · function · Call chain · sections who calls it (name beside): the route → this function (name beside): L0 → functions it calls (name beside): functions it calls · not drawn — · the chips at the row\'s end (your choice)';
+      const HC = 'examples · the portrait · function · Call chain · sections who calls it (name beside): the route → this function (name beside): L0 → functions it calls (name beside): functions it calls → the run, told (name beside): steps · not drawn — · the chips at the row\'s end · the story of its own steps (your choice)';   /* CHANGED D-139: the run, told closes the Call chain, its switch its own steps */
       const line = () => p.evaluate(() => (document.querySelector('#exact .exptline') || {}).textContent || ''), bare = (l) => l.replace(/ \([^()]*\)$/, '');
       await open(PAGE, 'default'); await at(EP, H); await view('calls'); const L0 = await line(), nsw = await p.$$eval(F + '.ptvt .fnnsw, ' + F + '[data-fnnest]', (xs) => xs.length);
       ok(bare(L0) === bare(HC) && L0.endsWith(' (' + D.words.copy.pick + ')') && nsw === 0,
@@ -5410,103 +5410,104 @@ const tailor = async (k) => { if (await p.$(CT(k))) return; const s0 = '#exgrid 
       const PB = []; for (const [rule, cut, put, read] of PG) { const BP = path.join(SCRATCH, 'brk-d136-' + rule + '.html'); fs.writeFileSync(BP, SRC.split(cut).join(put)); await open(BP, 'default'); PB.push([rule, SRC.split(cut).length === 2, one(rule, await read())]); }
       ok(PB.every((x) => x[1] && x[2]), 'D-136 · copies of the page fail the judge there: cards that keep their ⓘ lines on top (hover), functions-through whose pill takes no kind\'s colour (via), grp tables that keep their own line under the section\'s (record)', PB);
       ok(!errs.length, 'D-136 · the clicks raised no error', errs.slice(0, 3)); await open(PAGE); }
-    /* ══ D-137 · his: "let's apply the same apple design … to the other components, go wild with options for metrics or simulation stats and explanation about functions; we were
-       far off the target (simulations should go step by step and allow drill down)". By real clicks on POST /cooking/sessions: a function's portrait gains Run · Explain · Stats
-       after Calls; the Run plays every ending its handler's walk reaches, one pill each, and names the one no step reaches (the server's 500) without playing it; it opens on its
-       last step, steps one at a time from the first, steps into a call (one deeper), over it (back at its depth) and out of it; each of its four styles draws the step it is on;
-       its switches show my pick dashed; picking an ending plays it to that status. Explain says what start_session does, what it leaves to others and when it ends — line 129's
-       raise counted as the 404 its caller turns it into. Stats measures it against every function with a walk, the numbers derived here apart from the page. Under the Apple skin
-       the rest of the page dresses too: large titles, segmented rails and tabs, inset grouped tables, the picked card outlined in system blue, and the dark ground on dark. The
-       judge stays silent on the page and fires on reads doctored to break each rule ══ */
-    { const EP = 'POST /cooking/sessions', F = '#exact .expf ', H = 'post_start_session', A2 = 'start_session', RV = ['run', 'explain', 'stats'], RX = /[{}]|undefined|\bnull\b|NaN|\[object/,
-        SW = { rsty: ['steps', 'code', 'card', 'lanes'], drill: ['inline', 'zoom', 'flat'], ahead: ['dim', 'show', 'hide'], open: ['end', 'start'], rstat: ['line', 'tiles', 'ledger', 'off'] }, J = JSON.stringify;
-      /* the truth, from the page's data alone: the endpoint's endings and their statuses; each function's walk — its steps, its calls and tables — and how many functions have a walk */
-      const T = await p.evaluate(([EP, NS]) => { const D0 = window.__allep.data, C = D0.ex.cat, RN = D0.ex.run || {}, r = D0.rows.find((x) => x.id === EP), out = { ends: ((r.d && r.d.exits && r.d.exits.items) || []).map((x) => String(x[2])), fn: {} };
-        out.walks = Object.keys(RN).filter((k) => /^fn:/.test(k)).length;
-        NS.forEach((n) => { const e = (r.ex.fn || []).find((x) => (C[x[0]] || {}).n === n); if (!e) return; const W = RN[e[0]] || RN['fn:' + e[0].replace(/^fn:/, '')]; if (!W) { out.fn[n] = { id: e[0], walk: false }; return; }
-          const cs = {}, tb = {}; W.steps.forEach((s) => { if (s.k === 'call' && s.fn) cs[s.fn] = 1; if ((s.k === 'read' || s.k === 'write') && s.t) tb[s.t] = 1; });
-          const c = C[e[0]] || {}; out.fn[n] = { id: e[0], walk: true, steps: W.steps.length, calls: Object.keys(cs).length, tables: Object.keys(tb).length, lines: c.lines != null ? c.lines : W.end - W.at + 1,
-            raises: W.steps.filter((s) => s.k === 'raise').map((s) => s.l) }; });
+    /* ══ D-139 · his: "I think we can record what we could gain here and only go for the B option for now … keep the In One Line section and the one for Run, where it tells
+       every check passes … In the end, we will end up with the tabs of Overview and Call Chain. In Call Chain, we can maybe put the information for the run … For In One Line,
+       we can put it in the Overview. Then we will have the Data tab, Decides, Record, and Tests". By real clicks on POST /cooking/sessions: a function's portrait offers his six
+       views and nothing of the Run, Explain or Stats is left on the page; the Overview opens on the one line, then the diagram. The line says what the map's own record of the
+       function says, read here from the archmap file apart from the page (the tables it reads and writes, the class it answers with), with its calls, what FastAPI runs
+       first, its commit (a commit step, the walk agreeing; the map's flag counts a flush too), what it is handed and the statuses it and its calls can end the request with
+       from the page's data. The Data tab's own tables are the map's record (the one pill
+       the levels copy had wrong, the dietary profile read, now right). The Call chain ends on the run, told, every check passes: a numbered line a step, its own steps or each
+       call's one level down too (my pick dashed). The page keeps no line of the code. The Apple look on the rest of the page stays as D-137 built it. The judge stays silent on
+       the page and fires on reads doctored to break each rule ══ */
+    { const EP = 'POST /cooking/sessions', F = '#exact .expf ', H = 'post_start_session', A2 = 'start_session', SIX = ['over', 'calls', 'data', 'decides', 'record', 'tests'], RX = /[{}]|undefined|\bnull\b|NaN|\[object/, J = JSON.stringify, FX = PF.fx, Y = PF.fx.l;
+      const fw = (s, x) => String(s).replace(/\{(\w+)\}/g, (m, k) => (x[k] != null ? x[k] : m)), cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s), rwOf = (q) => (q === 'w' ? 'w' : q === 'rw' || q === 'wr' ? 'rw' : 'r');
+      const join = (a, cap = 4) => { a = a.filter((x, i) => x && a.indexOf(x) === i); if (a.length > cap) a = a.slice(0, cap).concat([fw(FX.more, { n: a.length - cap })]); return a.length < 2 ? a.join('') : a.slice(0, -1).join(FX.sep) + FX.and + a[a.length - 1]; };
+      /* the map's own record of each function, read from the archmap file: its tables, its commit, the class it answers with */
+      const AMF = JSON.parse(fs.readFileSync(ARCHMAP, 'utf8')).function_insight || {};
+      /* the truth from the page's data: each function's calls (by FastAPI's Depends or not), what it is handed, the statuses it and its calls can end the request with; the endpoint's success */
+      const T = await p.evaluate(([EP, NS]) => { const D0 = window.__allep.data, S = D0.ex.str, C = D0.ex.cat, RN = D0.ex.run || {}, r = D0.rows.find((x) => x.id === EP), A = r.ex.fn || [], out = { fn: {} };
+        const item = (K, L) => { const xs = A.filter((x) => x[0] === K); return xs.find((x) => x[2].lv === L) || xs[0]; }, nx = (o) => (o.lv == null ? null : o.lv + 1), nm = (i) => String(S[i]).split('::').pop();
+        const sub = (self, roots) => { const seen = { [self]: 1 }, got = [], q = roots.slice(); while (q.length) { const [K, L] = q.shift(), x = item(K, L); if (!x || seen[x[0]]) continue; seen[x[0]] = 1; got.push(x); (x[2].calls || []).forEach((c0) => q.push([S[c0[0]], nx(x[2])])); } return got; };
+        out.ok = ((r.d && r.d.exits && r.d.exits.items) || []).filter((x) => x[0] === 'success').map((x) => String(x[2])); out.src = Object.values(RN).filter((W) => 'src' in W).length; out.walks = Object.keys(RN).length;
+        NS.forEach((n) => { const e = A.find((x) => (C[x[0]] || {}).n === n); if (!e) return; const o = e[2], c = C[e[0]] || {}, st = {}, add = (m) => { if (m != null) st[m] = 1; }, own = (x) => { (x.chk || []).forEach((g) => add(g[0])); (x.rz || []).forEach((z) => (z || []).forEach(add)); };
+          own(o); (o.calls || []).forEach((c0) => { (c0[1] || []).forEach(add); sub(e[0], [[S[c0[0]], nx(o)]]).forEach((x) => own(x[2])); });
+          const W = RN[e[0]];
+          out.fn[n] = { id: e[0], q: e[0].replace(/^fn:/, ''), n: c.n, ret: c.ret || null, doc: c.doc || null, walk: !!W, args: W ? (W.args || []).map((a) => a[0]) : [], st: Object.keys(st).sort(), cm: !!c.commits, wcm: !!W && W.steps.some((s) => s.k === 'save' && s.op === 'commit'),
+            dep: (o.calls || []).filter((c0) => c0[2] === 'depends').map((c0) => nm(c0[0])), calls: (o.calls || []).filter((c0) => c0[2] !== 'depends').map((c0) => nm(c0[0])) }; });
         return out; }, [EP, [H, A2]]);
+      /* the map flags a function that only flushes as one that commits (its commit verbs are commit and flush): on the walks, the ones it flags that commit, and the ones that only flush */
+      const FL = await p.evaluate((MC) => { const RN = window.__allep.data.ex.run || {}, o = { map: 0, commit: 0, flush: 0 }; MC.forEach((q) => { const W = RN['fn:' + q]; if (!W) return; o.map++; const sv = (op) => W.steps.some((s) => s.k === 'save' && s.op === op); if (sv('commit')) o.commit++; else if (sv('flush')) o.flush++; }); return o; },
+        Object.keys(AMF).filter((k) => ((AMF[k] || {}).access || {}).commits));
+      /* the line the page must say: the map's record for its tables and its answer; its commit as the page keeps it (a commit step, never a flush: N3-19), the walk agreeing; the page's data for the rest */
+      const line = (t) => { const a = (AMF[t.q] || {}).access || {}, ops = a.ops || [], tb = (x) => ops.filter((o) => rwOf(o.rw).includes(x)).map((o) => o.table), ans = ((a.serializes || []).find((z) => z.cls) || {}).cls, q = [];
+        if (t.args.length) q.push(fw(Y.takes, { v: join(t.args) })); if (t.dep.length) q.push(fw(Y.first, { v: join(t.dep) })); if (t.calls.length) q.push(fw(Y.calls, { v: join(t.calls) }));
+        if (tb('r').length) q.push(fw(Y.reads, { v: join(tb('r')) })); if (tb('w').length) q.push(fw(Y.writes, { v: join(tb('w')) })); if (t.cm) q.push(Y.commits);
+        if (ans) q.push(fw(Y.answers, { v: ans })); else if (t.ret) q.push(fw(Y.returns, { v: cut(t.ret, 40) })); if (t.st.length) q.push(fw(Y.ends, { v: join(t.st, 6) }));
+        return t.n + ' ' + (q.length ? join(q, 99) : Y.none) + FX.stop; };
+      const own = (t) => (((AMF[t.q] || {}).access || {}).ops || []).map((o) => [o.table, rwOf(o.rw).toUpperCase()]);
       const view = async (v) => { await p.click(F + '.ptv[data-pv="' + v + '"]'); await p.waitForTimeout(260); await p.mouse.move(5, 5); };
       const at = async (n) => { await p.evaluate((ep) => window.__allep.pick(ep), EP); await p.waitForTimeout(300); await tailor('fn'); await p.evaluate((id) => window.__allepEx.pick('fn', id), T.fn[n].id); await p.waitForTimeout(250); };
       const skin = async (sk, th) => { await p.evaluate((sk) => localStorage.setItem('gabe:allep:knob:v1', JSON.stringify({ skin: sk, lit: 'off' })), sk); await p.reload(); await p.waitForFunction('window.__allep && window.__allep.ready', { timeout: 20000 });
         if (th) await p.evaluate((t) => document.documentElement.setAttribute('data-theme', t), th); };
-      const cmd = async (k) => { await p.click(F + '.rnb[data-cmd="' + k + '"]'); await p.waitForTimeout(90); };
       const sw = async (q, v) => { await p.click(F + '.pfsw[data-sw="' + q + '"] [data-swv="' + v + '"]'); await p.waitForTimeout(260); await p.mouse.move(5, 5); };
-      /* where the Run is: the counter, the tick it is on and each tick's depth, the trace drawn, the endings offered */
-      const rr = () => p.evaluate(() => { const f = document.querySelector('#exact .expf'), q = (s) => [...f.querySelectorAll(s)], tk = q('.rntk'), W = (s) => (s || '').replace(/\s+/g, ' ').trim();
-        return { pv: f.getAttribute('data-pv'), views: q('.ptv').map((x) => x.getAttribute('data-pv')), cnt: W((f.querySelector('.rncnt') || {}).textContent), n: tk.length, now: tk.findIndex((t) => t.getAttribute('data-s') === 'now'),
-          past: tk.filter((t) => t.getAttribute('data-s') === 'past').length, d: tk.map((t) => +t.style.getPropertyValue('--d')), ev: q('.rnev[data-s="now"]').length,
-          ends: q('.rnendb:not(.rnun)').map((x) => W(x.querySelector('.cdpill') && x.querySelector('.cdpill').textContent)), un: q('.rnendb.rnun').map((x) => [W(x.textContent), x.disabled]),
-          on: q('.rnendb.on').length, pick: q('.rnendb[data-pick="true"]').map((x) => getComputedStyle(x).borderTopStyle + (x.classList.contains('on') ? '+on' : '')), endnm: W((f.querySelector('.rnendnm') || {}).textContent),
-          last: W((f.querySelector('.rnst[data-st="ending"] .cdpill, .rnst[data-st="ending"] b') || {}).textContent), sty: (f.querySelector('.rntr') || {}).getAttribute && f.querySelector('.rntr').getAttribute('data-sty'),
-          src: q('.rnsrc .rnsl[data-now]').length, card: q('.rncard').length, lanes: q('.rnln .rnlc').length, crumbs: q('.rncrumbs').length, led: q('.rnled').length, fr: q('.rnfr').length,
-          frOpen: (() => { const nw = f.querySelector('.rnev[data-s="now"]'), fr = nw && nw.closest('.rnfr'); return nw ? [nw.getClientRects().length > 0, fr ? +fr.getAttribute('data-d') : -1, +nw.getAttribute('data-d')] : null; })(),
-          sws: q('.pfsw[data-sw]').map((s) => [s.getAttribute('data-sw'), [...s.querySelectorAll('[data-swv]')].map((b) => b.getAttribute('data-swv') + (b.getAttribute('data-pick') === 'true' ? '*' + getComputedStyle(b).borderTopStyle : ''))]) }; });
-      /* a text that breaks the rule is a leak unless it is the code's own words: a step's value or a source line of a walk (a returned f-string keeps its braces) */
+      /* what a view shows: its sections in the page's order (one inside another read too), each its stripe and its parent; the one line, the docstring; the story's head and rows; the switches; Data's own tables */
+      const rd = () => p.evaluate(() => { const f = document.querySelector('#exact .expf'), b = f.querySelector('.ptbody'), W = (s) => (s || '').replace(/\s+/g, ' ').trim(), sec = (q) => b.querySelector('.exptsec[data-ps="' + q + '"]'), st = sec('story');
+        const hd = st && st.querySelector(':scope > .ptsec'), h = hd && hd.cloneNode(true); if (h) h.querySelectorAll('.pfsw, .fnsi').forEach((x) => x.remove());
+        return { pv: f.getAttribute('data-pv'), views: [...f.querySelectorAll('.ptv')].map((x) => [x.getAttribute('data-pv'), x.getAttribute('aria-label')]  /* a tab is its icon; its name, its label */),
+          secs: [...b.querySelectorAll('.exptsec')].filter((s) => !s.parentElement.closest('.ptdiag')).map((s) => [s.getAttribute('data-ps'), s.getAttribute('data-fnsk'), (s.parentElement.closest('.exptsec') || { getAttribute: () => null }).getAttribute('data-ps')]),
+          line: W((b.querySelector('.exptsec[data-ps="plain"] .rcrow.fxline .v') || {}).textContent), doc: W((b.querySelector('.exptsec[data-ps="plain"] .rcrow[data-row="doc"] .v') || {}).textContent),
+          head: W(h && h.textContent), story: st ? [...st.querySelectorAll(':scope > .rcrow')].map((r) => [r.getAttribute('data-d'), W((r.querySelector(':scope > .k') || {}).textContent), W(r.querySelector('.v').textContent), W((r.querySelector('.cdpill') || {}).textContent)]) : [],
+          sws: [...f.querySelectorAll('.pfsw[data-sw]')].map((s) => [s.getAttribute('data-sw'), [...s.querySelectorAll('[data-swv]')].map((x) => x.getAttribute('data-swv') + (x.getAttribute('data-pick') === 'true' ? '*' + getComputedStyle(x).borderTopStyle : ''))]),
+          tables: [...b.querySelectorAll('.exptsec[data-ps="tables"] > .rcrow[data-row="table"]')].map((r) => [W(r.querySelector('.v').textContent), W((r.querySelector('.rcchip') || {}).textContent)]) }; });
+      /* a text that breaks the rule is a leak unless it is the code's own words: a step's value of a walk (a returned f-string keeps its braces) */
       const words = () => p.evaluate((src) => { const R = new RegExp(src), f = document.querySelector('#exact .expf .ptbody'), tw = document.createTreeWalker(f, NodeFilter.SHOW_TEXT), bad = [], N = (s) => String(s).replace(/["']/g, "'").replace(/\s+/g, ' ');
-        const own = window.__d137own || (window.__d137own = Object.values(window.__allep.data.ex.run || {}).flatMap((W) => (W.src || []).concat(...(W.steps || []).map((s) => Object.values(s).filter((v) => typeof v === 'string')))).filter((v) => R.test(v)).map(N)); let nd;
-        while ((nd = tw.nextNode())) { if (nd.parentElement.closest('.rnsrc, code, .rncd, .rnct')) continue; const s = N(nd.nodeValue), t = s.trim(); if (R.test(s) && !own.some((x) => x.includes(t))) bad.push(s.slice(0, 60)); } return bad; }, RX.source);
-      await open(PAGE, 'default'); await skin('grp'); const R = { tok: [] };
-      /* the Run on the handler: opens finished, steps one at a time, into · over · out, its endings */
-      await at(H); await view('run'); R.open = await rr(); R.tok.push(...(await words()).map((s) => 'run ' + s));
-      await cmd('rnFirst'); R.first = await rr(); for (let i = 0; i < 3; i++) await cmd('rnInto'); R.three = await rr();
-      const di = R.first.d.findIndex((d, i) => i + 1 < R.first.d.length && R.first.d[i + 1] > d);   /* the first step whose next one is deeper: a call the run steps into */
-      R.di = di; await p.click(F + '.rntk:nth-child(' + (di + 1) + ')'); await p.waitForTimeout(120); R.atCall = await rr(); await cmd('rnOver'); R.over = await rr();
-      await p.click(F + '.rntk:nth-child(' + (di + 1) + ')'); await p.waitForTimeout(120); await cmd('rnInto'); R.into = await rr(); await cmd('rnOut'); R.out = await rr();
-      await p.click(F + '.rntk:nth-child(' + (di + 2) + ')'); await p.waitForTimeout(120); R.inFr = await rr();
-      for (const s of SW.rsty.slice(1)) { await sw('rsty', s); R['s-' + s] = await rr(); } await sw('rsty', 'steps'); await sw('drill', 'zoom'); R.zoom = await rr(); await sw('drill', 'inline'); await sw('rstat', 'ledger'); R.ledger = await rr(); await sw('rstat', 'line');
-      const i404 = R.open.ends.indexOf('404'); if (i404 >= 0) { await p.click(F + '.rnendb:not(.rnun):nth-child(' + (i404 + 1) + ')'); await p.waitForTimeout(300); R.e404 = await rr(); }
-      /* Explain on start_session: its box, the raise on its line counted as the status the Run plays it to */
-      await at(A2); await view('explain'); R.tok.push(...(await words()).map((s) => 'explain ' + s));
-      R.ex = await p.evaluate(() => { const f = document.querySelector('#exact .expf'), W = (s) => (s || '').replace(/\s+/g, ' ').trim();
-        return { secs: [...f.querySelectorAll('.ptbody > .exptsec')].map((s) => s.getAttribute('data-ps')), k: ['does', 'not', 'when'].map((q) => f.querySelectorAll('[data-fxk="' + q + '"]').length),
-          when: [...f.querySelectorAll('[data-fxk="when"]')].map((r) => [r.getAttribute('data-row'), W((r.querySelector('.cdpill') || {}).textContent)]), story: f.querySelectorAll('.exptsec[data-ps="story"] > .rcrow').length,
-          qa: f.querySelectorAll('.exptsec[data-ps="qa"] > .rcrow').length }; });
-      /* Stats on start_session: each metric's number as the page shows it, and the base it ranks against */
-      await view('stats'); R.tok.push(...(await words()).map((s) => 'stats ' + s));
-      R.st = await p.evaluate(() => { const f = document.querySelector('#exact .expf'), W = (s) => (s || '').replace(/\s+/g, ' ').trim(), m = {};
-        f.querySelectorAll('.exptsec[data-ps="metrics"] > .rcrow').forEach((r) => { m[r.getAttribute('data-row').replace(/^m-/, '')] = W((r.querySelector('.fsn') || {}).textContent); });
-        const h = f.querySelector('.exptsec[data-ps="metrics"] > .ptsec'); return { m, head: W(h && h.textContent), secs: [...f.querySelectorAll('.ptbody > .exptsec')].map((s) => s.getAttribute('data-ps')), fsty: f.querySelector('.exptsec[data-ps="metrics"]').getAttribute('data-fsty') }; });
-      R.fs = {}; for (const s of ['tiles', 'rings', 'hist', 'bars']) { await sw('fsty', s); R.fs[s] = await p.evaluate(() => { const x = document.querySelector('#exact .expf .exptsec[data-ps="metrics"]'); return [x.getAttribute('data-fsty'), x.querySelectorAll(':scope > .rcrow').length]; }); }
-      /* the Apple look on the rest of the page, light and dark; the lab's look keeps its pill titles */
+        const own = window.__d139own || (window.__d139own = Object.values(window.__allep.data.ex.run || {}).flatMap((W) => [].concat(...(W.steps || []).map((s) => Object.values(s).filter((v) => typeof v === 'string')))).filter((v) => R.test(v)).map(N)); let nd;
+        while ((nd = tw.nextNode())) { if (nd.parentElement.closest('code')) continue; const s = N(nd.nodeValue), t = s.trim(); if (R.test(s) && !own.some((x) => x.includes(t))) bad.push(s.slice(0, 60)); } return bad; }, RX.source);
+      /* nothing of the three tabs left: their classes on the page, their words, their switches */
+      const gone = () => p.evaluate(() => ({ dom: document.querySelectorAll('.rnv, .fxv, .fsv, .rndeck, .rntk, .rnendb, .fsring, .fxpills').length, sw: [...document.querySelectorAll('.pfsw[data-sw]')].map((s) => s.getAttribute('data-sw')).filter((q) => q !== 'xdeep').length,
+        words: ['run', 'explain', 'stats'].filter((v) => (window.__allep.data.words.ex.pf.v || {})[v]).length + ('fs' in window.__allep.data.words.ex.pf ? 1 : 0) + Object.keys(window.__allep.data.words.ex.act || {}).filter((k) => /^rn/.test(k)).length }));
+      await open(PAGE, 'default'); await skin('grp'); const R = { tok: [], fn: {} };
+      for (const n of [H, A2]) { const Q = R.fn[n] = {}; await at(n); await view('over'); Q.over = await rd(); R.tok.push(...(await words()).map((s) => n + ' over ' + s));
+        await view('calls'); Q.calls = await rd(); R.tok.push(...(await words()).map((s) => n + ' calls ' + s)); await sw('xdeep', 'one'); Q.one = await rd(); R.tok.push(...(await words()).map((s) => n + ' one ' + s)); await sw('xdeep', 'own');
+        await view('data'); Q.data = await rd(); for (const v of ['decides', 'record', 'tests']) await view(v); Q.gone = await gone(); }
+      /* the Apple look on the rest of the page, light and dark; the lab's look keeps its pill titles (D-137's, kept) */
       const look = () => p.evaluate(() => { const cs = (s) => { const e = document.querySelector(s); return e ? getComputedStyle(e) : null; }, h2 = cs('#sec-board .sec-head h2'), op = cs('#sec-board .rgrp .opts'), th = cs('#sec-board table.grid thead th'), tb = cs('#exact .expctl .extabs'), ac = cs('#exgrid .excol[data-active="true"]'), bd = getComputedStyle(document.body);
         return { h2bg: h2 && h2.backgroundColor, h2fs: h2 && h2.fontSize, h2tt: h2 && h2.textTransform, opr: op && op.borderRadius, opbg: op && op.backgroundColor, thbf: th && (th.backdropFilter || th.webkitBackdropFilter), tbr: tb && tb.borderRadius, tbbg: tb && tb.backgroundColor,
           acol: ac && ac.outlineColor, body: bd.backgroundColor, font: bd.fontFamily.split(',')[0] }; });
       await skin('apple'); await p.evaluate((ep) => window.__allep.pick(ep), EP); await p.waitForTimeout(300); R.apple = await look(); await skin('apple', 'dark'); await p.evaluate((ep) => window.__allep.pick(ep), EP); await p.waitForTimeout(300); R.dark = await look();
       await skin('lab'); await p.evaluate((ep) => window.__allep.pick(ep), EP); await p.waitForTimeout(300); R.lab = await look(); await skin('grp');
-      /* the judge: what the three views and the look must say, against the truth */
-      const judge = (R) => { const bad = [], o = R.open, N = o.n, nE = T.ends.length;
-        if (J(o.views) !== J(['over', 'calls', 'run', 'explain', 'stats', 'data', 'decides', 'record', 'tests'])) bad.push('views');
-        if (o.ends.length + o.un.length !== nE || J(o.un.map((x) => x[0])) !== J(['500']) || !o.un.every((x) => x[1]) || J(o.ends.concat(o.un.map((x) => x[0])).slice().sort()) !== J(T.ends.slice().sort()) || o.on !== 1 || J(o.pick) !== J(['dashed+on'])) bad.push('endings');
-        if (!N || o.now !== N - 1 || o.past !== N - 1 || o.cnt.indexOf(String(N)) < 0 || o.ev !== 1 || !/^\d{3}$/.test(o.last)) bad.push('finished');
-        if (R.first.now !== 0 || R.first.past !== 0 || R.three.now !== 3 || R.three.past !== 3 || R.three.ev !== 1) bad.push('steps');
-        const d0 = R.first.d[R.di]; if (R.di < 0 || R.into.now !== R.di + 1 || R.into.d[R.into.now] !== d0 + 1 || R.over.now <= R.di + 1 || R.over.d[R.over.now] > d0 || R.out.now <= R.into.now || R.out.d[R.out.now] >= d0 + 1 || !R.inFr.frOpen || !R.inFr.frOpen[0] || R.inFr.frOpen[1] !== d0 + 1 || R.inFr.frOpen[2] !== d0 + 1) bad.push('drill');
-        if (R['s-code'].src !== 1 || R['s-card'].card !== 1 || R['s-lanes'].lanes !== N || R.zoom.crumbs < 1 || R.ledger.led !== 1 || ['code', 'card', 'lanes'].some((s) => R['s-' + s].sty !== s)) bad.push('styles');
-        if (Object.entries(SW).some(([q, vs]) => { const s = (o.sws.find((x) => x[0] === q) || [])[1]; return !s || J(s.map((v) => v.replace(/\*.*/, ''))) !== J(vs) || !s[0].endsWith('*dashed') || s.slice(1).some((v) => v.includes('*')); })) bad.push('switches');
-        if (!R.e404 || !R.e404.endnm.startsWith('404') || R.e404.now !== R.e404.n - 1 || R.e404.last !== '404') bad.push('pick');
-        const t2 = T.fn[A2], w129 = R.ex.when.find((x) => x[0] === 'when-129');
-        if (J(R.ex.secs) !== J(['plain', 'box', 'story', 'qa']) || R.ex.k.some((n) => !n) || !w129 || w129[1] !== '404' || R.ex.story < 3 || R.ex.qa < 5) bad.push('explain');
-        if (!R.st.head.includes(String(T.walks)) || R.st.m.steps !== String(t2.steps) || R.st.m.calls !== String(t2.calls) || R.st.m.tables !== String(t2.tables) || R.st.m.lines !== String(t2.lines) || Object.keys(R.st.m).length !== 10
-          || J(R.st.secs) !== J(['metrics', 'endings', 'kinds']) || R.st.fsty !== 'bars' || Object.entries(R.fs).some(([s, v]) => v[0] !== s || v[1] !== 10)) bad.push('stats');
-        if (R.tok.length) bad.push('words');
+      /* the judge: what the six views must say, against the truth */
+      const judge = (R) => { const bad = [], add = (k) => { if (!bad.includes(k)) bad.push(k); };
+        Object.entries(R.fn).forEach(([n, Q]) => { const t = T.fn[n], O = Q.over, C = Q.calls, S0 = C.story, S1 = Q.one.story, txt = (S) => S.filter((x) => x[0] === '0').map((x) => x[2]);
+          if (J(O.views.map((x) => x[0])) !== J(SIX) || O.views.some((x) => x[1] !== PF.v[x[0]].name)) add('views');
+          if (O.pv !== 'over' || J(O.secs) !== J([['plain', 'own', null], ['diagram', null, null]])) add('over');
+          if (O.line !== line(t) || (t.doc && O.doc !== t.doc)) add('line');
+          if (J(Q.data.tables.map((x) => x[1])) !== J(own(t).map((x) => x[1])) || Q.data.tables.some((x, i) => !x[0].startsWith(own(t)[i][0]))) add('data');
+          if (J(C.secs) !== J([['callers', 'in', null], ['self', null, null], ['calls', 'out', 'self'], ['story', 'own', null]])) add('chain');
+          if (C.head !== FX.story + ' · ' + FX.def || S0.length < 3 || S0.some((x, i) => x[0] !== '0' || x[1] !== String(i + 1) || !x[2]) || (n === H && !T.ok.includes(S0[S0.length - 1][3]))) add('story');
+          if (S1.length <= S0.length || !S1.some((x) => x[0] === '1') || J(txt(S1)) !== J(txt(S0)) || S1.some((x, i) => x[1] !== String(i + 1))) add('deep');
+          if (J(C.sws) !== J([['xdeep', ['own*dashed', 'one']]]) || J(Q.one.sws) !== J([['xdeep', ['own*dashed', 'one']]]) || O.sws.length) add('switch');
+          if (Q.gone.dom || Q.gone.sw || Q.gone.words || T.src) add('gone'); });
+        if (R.tok.length) add('words');
         const A = R.apple, K = R.dark, L = R.lab, clear = 'rgba(0, 0, 0, 0)';
         if (A.h2bg !== clear || A.h2fs !== '26px' || A.h2tt !== 'none' || A.opr !== '9px' || A.opbg === clear || !/blur/.test(A.thbf || '') || A.tbr !== '9px' || A.acol !== 'rgb(0, 122, 255)' || A.body !== 'rgb(242, 242, 247)' || /mono/i.test(A.font)
-          || K.body !== 'rgb(0, 0, 0)' || K.acol !== 'rgb(10, 132, 255)' || L.h2bg === clear || L.h2tt !== 'uppercase' || L.opbg !== clear) bad.push('apple');
+          || K.body !== 'rgb(0, 0, 0)' || K.acol !== 'rgb(10, 132, 255)' || L.h2bg === clear || L.h2tt !== 'uppercase' || L.opbg !== clear) add('apple');
         return bad; };
-      const BJ = judge(R);
-      ok(T.fn[H] && T.fn[H].walk && T.fn[A2] && T.fn[A2].walk && T.ends.length > 10 && !BJ.length,
-        'D-137 · on ' + EP + ' a function\'s portrait offers ' + R.open.views.map((v) => PF.v[v].name).join(' · ') + '; the Run on ' + H + ' plays ' + R.open.ends.length + ' of the endpoint\'s ' + T.ends.length + ' endings (' + R.open.ends.join(' ') + ') and names the ' + R.open.un.map((x) => x[0]).join(' ') + ' no step reaches, unplayed; it opens on its last step (' + R.open.cnt + '), steps from the first one at a time, steps into the call at step ' + (R.di + 1) + ' (depth ' + R.first.d[R.di] + ' → ' + R.into.d[R.into.now] + '), over it to step ' + (R.over.now + 1) + ' and out of it to step ' + (R.out.now + 1) + '; each of its styles draws the step it is on (code · card · ' + R['s-lanes'].lanes + ' lanes · zoom · ledger); its five switches show my pick dashed; the 404 picked plays to it. Explain on ' + A2 + ' — ' + R.ex.k.join('/') + ' rows of does/leaves/ends, line 129 the ' + (R.ex.when.find((x) => x[0] === 'when-129') || [])[1] + ' its caller turns it into, ' + R.ex.story + ' steps told, ' + R.ex.qa + ' answers; Stats ranks it against ' + T.walks + ' functions with a walk (' + Object.entries(R.st.m).map(([k, v]) => k + ' ' + v).join(' · ') + ') in four styles; under Apple the page\'s titles, rails, tabs, tables and picked card dress, light and dark, and the lab keeps its pills',
-        { BJ, T: { ends: T.ends, walks: T.walks, fn: T.fn }, open: { n: R.open.n, cnt: R.open.cnt, ends: R.open.ends, un: R.open.un, pick: R.open.pick, sws: R.open.sws }, ex: R.ex, st: R.st, fs: R.fs, apple: R.apple, dark: R.dark, lab: R.lab, tok: R.tok.slice(0, 4) });
+      const BJ = judge(R), h0 = R.fn[H], a0 = R.fn[A2];
+      ok(T.fn[H] && T.fn[H].walk && T.fn[A2] && T.fn[A2].walk && own(T.fn[H]).some((x) => x[0] === 'user_dietary_profile') && [H, A2].every((n) => T.fn[n].cm === T.fn[n].wcm) && FL.flush > 0 && !BJ.length,
+        'D-139 · on ' + EP + ' a function\'s portrait offers ' + h0.over.views.map((x) => x[1]).join(' · ') + ', nothing of the Run, Explain or Stats left; the Overview opens on the one line, then the diagram. ' + H + ': "' + h0.over.line + '" · ' + A2 + ': "' + a0.over.line
+          + '" — the tables and the answer as the map\'s record says them (read from the archmap file), Data\'s own tables the record\'s (' + h0.data.tables.map((x) => x.join(' ')).join(', ') + '); the Call chain ends on "' + h0.calls.head + '", ' + h0.calls.story.length + ' steps of its own for ' + H
+          + ' (its last "' + h0.calls.story[h0.calls.story.length - 1][2] + '"), ' + h0.one.story.length + ' with each call\'s one level down, ' + a0.calls.story.length + ' → ' + a0.one.story.length + ' for ' + A2 + '; the story\'s switch its own steps first, dashed; ' + T.walks + ' walks, none with a line of code; the commit as the page keeps it (the map flags ' + FL.map + ' walked functions: ' + FL.commit + ' commit, ' + FL.flush + ' only flush); the Apple look kept',
+        { BJ, T, FL, h: { over: h0.over, calls: { secs: h0.calls.secs, head: h0.calls.head, sws: h0.calls.sws, n: h0.calls.story.length }, data: h0.data.tables, gone: h0.gone }, a: { over: a0.over.line, want: T.fn[A2] && line(T.fn[A2]), wantH: T.fn[H] && line(T.fn[H]), data: a0.data.tables }, tok: R.tok.slice(0, 4), apple: R.apple });
       /* the judge can fail: each rule broken on a copy of the real read fires it, and only it */
-      const cp = (o) => JSON.parse(JSON.stringify(o)), BRK = [['views', (R) => { R.open.views = R.open.views.filter((v) => v !== 'stats'); }], ['endings', (R) => { R.open.un = []; }], ['endings', (R) => { R.open.ends.pop(); }],
-        ['finished', (R) => { R.open.now = 0; }], ['steps', (R) => { R.three.now = 4; }], ['drill', (R) => { R.into.d[R.into.now] = R.first.d[R.di]; }], ['drill', (R) => { R.inFr.frOpen[0] = false; }], ['styles', (R) => { R['s-lanes'].lanes--; }],
-        ['switches', (R) => { R.open.sws[0][1][0] = R.open.sws[0][1][0].replace(/\*.*/, ''); }], ['pick', (R) => { R.e404.last = '409'; }], ['explain', (R) => { R.ex.when.find((x) => x[0] === 'when-129')[1] = ''; }],
-        ['stats', (R) => { R.st.m.steps = String(+R.st.m.steps + 1); }], ['stats', (R) => { R.fs.rings[0] = 'bars'; }], ['words', (R) => { R.tok.push('run {n} steps'); }], ['apple', (R) => { R.apple.h2bg = 'rgb(43, 58, 85)'; }], ['apple', (R) => { R.dark.body = 'rgb(242, 242, 247)'; }]];
+      const cp = (o) => JSON.parse(JSON.stringify(o)), BRK = [['views', (R) => { R.fn[H].over.views.splice(2, 0, ['run', PF.v.over.name]); }], ['over', (R) => { R.fn[H].over.secs.reverse(); }], ['over', (R) => { R.fn[A2].over.secs[0][1] = null; }],
+        ['line', (R) => { R.fn[H].over.line = R.fn[H].over.line.replace(FX.and, FX.sep); }], ['line', (R) => { R.fn[H].over.line = R.fn[H].over.line.replace(Y.commits, ''); }]   /* the handler commits; start_session only flushes */, ['data', (R) => { R.fn[H].data.tables.pop(); }],
+        ['chain', (R) => { R.fn[H].calls.secs.unshift(R.fn[H].calls.secs.pop()); }], ['chain', (R) => { R.fn[A2].calls.secs[2][2] = null; }], ['story', (R) => { R.fn[H].calls.story[1][1] = '3'; }], ['story', (R) => { R.fn[A2].calls.head = FX.story; }],
+        ['deep', (R) => { R.fn[H].one.story = R.fn[H].calls.story; }], ['switch', (R) => { R.fn[A2].calls.sws[0][1][0] = 'own'; }], ['gone', (R) => { R.fn[H].gone.dom = 1; }], ['words', (R) => { R.tok.push('over {n} steps'); }], ['apple', (R) => { R.apple.h2bg = 'rgb(43, 58, 85)'; }]];
       const fired = BRK.map(([rule, f]) => { const Q = cp(R); f(Q); return [rule, J(judge(Q)) === J([rule])]; });
-      ok(!BJ.length && fired.every((x) => x[1]), 'D-137 · the judge stays silent on every real read and fires on each doctored one, naming only the rule broken: ' + fired.map((x) => x[0]).join(' · '), fired.filter((x) => !x[1]));
-      ok(!errs.length, 'D-137 · the clicks raised no error', errs.slice(0, 3)); await open(PAGE); }
+      ok(!BJ.length && fired.every((x) => x[1]), 'D-139 · the judge stays silent on every real read and fires on each doctored one, naming only the rule broken: ' + fired.map((x) => x[0]).join(' · '), fired.filter((x) => !x[1]));
+      ok(!errs.length, 'D-139 · the clicks raised no error', errs.slice(0, 3)); await open(PAGE); }
     ok(!errs.length, 'D-098 · D-099 · the clicks raised no error', errs.slice(0, 3)); }
   await labp.close(); }
 }

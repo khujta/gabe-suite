@@ -2615,3 +2615,38 @@ have no map record, so they show bare.
 Proof: the D-136 block 5 · 0 with its pins changed (the box the one way, no switch on the title line; each via pill tinted its kind's colour,
 glyph first); the judge fires on doctored copies — a pill without its kind's tint, a switch back on the title line. The page is current (--check). The full probe was
 queued behind two other sessions' browser jobs and cancelled; it runs once with D-139's round, over both.
+
+
+## D-139 — The function portrait in his six views: the one line on the Overview, the run, told on the Call chain; the map's record read first (stop B)
+Date: 2026-10-18 · Input: his message, dictated, on "Weighing the Walk" (D-138): "I think we can record what we could gain here and only go
+for the B option for now. About the portrait, what I'm interested in keeping could be the Explain tab, which I would move into the
+Overview. I will merge those two and keep the In One Line section and the one for Run, where it tells every check passes. Tell me about
+being able to keep those functions in the portrait, if it's possible or not, and how much effort that would be. … In the end, we will end
+up with the tabs of Overview and Call Chain. In Call Chain, we can maybe put the information for the run that we have in the Explain tab.
+For In One Line, we can put it in the Overview. Then we will have the Data tab, Decides, Record, and Tests."
+Read as: "the one for Run, where it tells every check passes" is Explain's section "the run, told · every check passes". "Keep those
+functions": both kept sections are possible today; the one line can read the map now, the story stays on the walk (stop D would prove it).
+B on what survives is two reads: the one line and the Data pill read the map's own function record first. The checksum (B17) stays
+recorded, not built ("B only").
+Consequence: THE VIEWS — a function's portrait offers Overview · Call chain · Data · Decides · Record · Tests; Run, Explain and Stats are
+gone, with their code (the Run's deck, its four styles and six switches, the Explain box and questions, the Stats metrics), their words
+and their styles. OVERVIEW — the one line on top, then the diagram: its name, what it is handed, what FastAPI runs first, what it calls,
+the tables it reads and writes, whether it commits, the class it answers with (else what it returns), and the statuses it and its calls
+can end the request with ("can end the request with 404, 409 and 422", where it said "{n} ways"); its docstring under it. CALL CHAIN —
+the run, told closes it, after the function and its calls: every check passes, a numbered line a step, its own steps or each call's one
+level down too (the story's switch, its own steps my pick, dashed). Both sections carry the "own" stripe and a title card. B — the
+generator hands the page the map's own function record (function_insight access: the tables it reads and writes, the class it answers
+with); the one line and the Data tab's own tables read it first, the levels copy only where the map has none: 1,347 pills from the
+record, and D-138's one wrong pill (post_start_session's read of the dietary profile table) now right. The commit stays the page's own,
+a commit step in the endpoint's data (N3-19), because the map's flag counts a flush as a commit: of the 119 walked functions it flags,
+51 commit, 53 only flush and 15 save nothing in their own steps. Read from the map, start_session, which only flushes, would say it commits. The page keeps no line of the code: the walk
+names each step's line and says it in words. The page 10.40 → 9.74 MB; the run's code 296 → 120 lines.
+Recorded, not built: the stops C to I with their gains, loads and triggers (suite-backlog B16), and the frozen feed's keeper (B17).
+Each new row hovers one plain line of its own (the sentence; a step), as every field's card does (D-108); the copy line names the
+run, told's rows "steps" and its switch.
+Proof: the full probe 1153 passed · 0 failed (53 min; D-137's block of three checks replaced by D-139's three), with pins changed in D-090
+(the handler's table mark, now the map's), D-100, D-133, D-135 and D-136 (the run, told closes the Call chain; his pasted copy line gains
+its clause) and the views' judges (the six). D-139's block rebuilds the one line apart from the page, from the archmap file's record and
+the endpoint's data, and finds it word for word on post_start_session and start_session; the judge stays silent on both real reads and
+fires on each of 15 doctored copies, naming only the rule broken (views · over ×2 · line ×2 · data · chain ×2 · story ×2 · deep · switch ·
+gone · words · apple). The page is current (--check).

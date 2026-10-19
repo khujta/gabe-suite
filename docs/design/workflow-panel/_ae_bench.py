@@ -597,11 +597,20 @@ def per_endpoint(L: dict, fj: dict, r: dict, X: dict, phase_stage: dict, write_o
                           "async": f.get("async"), "ret": f.get("returns"), "role": f.get("role"),
                           "commits": 1 if q in COMMITS else 0,               # N3-19: from the forms feed's steps (op commit), never the station's flag
                           "raises": raises_of(q), "doc": (f.get("insight") or {}).get("doc"), "ent": f.get("entity")}
+                ans = next((z["cls"] for z in ((X.get("fnacc") or {}).get(q) or {}).get("serializes") or [] if z.get("cls")), None)
+                if ans:                                        # D-139: the class it answers with, from the map's own record (its one line says it)
+                    cat[i]["ans"] = ans
                 if PAT.facts_of(fj).get(q):                    # D-104: the patterns it takes part in, feed-wide
                     cat[i]["pat"] = PAT.facts_of(fj)[q]
             else:
                 cat[i] = {"k": "fn", "n": f["name"], "key": None, "nokey": 1, "raises": [], "commits": 0}
-        o = {"lv": lv, "via": via, "h": 1 if lv == 0 else 0, "ops": [[o0.get("rw"), o0.get("table"), saved_of(q, o0.get("rw"), o0.get("table"))] for o0 in f.get("ops") or []],
+        acc = (X.get("fnacc") or {}).get(q) if q and not f.get("_x") else None
+        own = (acc.get("ops") or []) if acc is not None else (f.get("ops") or [])   # D-139: the map's own record first, the levels copy only where it has none
+        if acc is not None:
+            tally["fnOpsMap"] += 1
+            if sorted((x.get("rw"), x.get("table")) for x in own) != sorted((x.get("rw"), x.get("table")) for x in f.get("ops") or []):
+                tally["fnOpsFixed"] += 1
+        o = {"lv": lv, "via": via, "h": 1 if lv == 0 else 0, "ops": [[o0.get("rw"), o0.get("table"), saved_of(q, o0.get("rw"), o0.get("table"))] for o0 in own],
              "calls": [[I("fn:" + g["id"].replace("#", "::")), []] + ([g["rel"]] if g.get("rel") in FN_REL else []) for l2, g, v2 in walk if lv is not None and v2 == f.get("name") and l2 == lv + 1 and g.get("id")],
              "rz": raises_here(q) if q else [], "chk": own_checks.get(q, []) if q else []}
         if lv and f.get("rel") in FN_REL:                      # D-135: how the one above reaches it — FastAPI's Depends, or a binding one version answers (a call in its body says nothing)
@@ -1056,5 +1065,6 @@ def bench(facts: list, rows: list, fj: dict, W: dict, X: dict, phase_stage: dict
             + f" · endings the code skips here {tally['skipped']} · test links {tally['testLinks']} · tables whose column names the lab and the model spell differently {tally['tblMismatch']}"
             + (" (" + ", ".join(sorted(k[4:] for k in tally if k.startswith("tbl:"))) + ")" if tally["tblMismatch"] else "")
             + f" · checks inside calls placed on the ways that pass them {tally['inCall']} · items told apart by their place {tally['twins']}"
+            + f" · D-139 a function's own tables from the map's record {tally['fnOpsMap']} pills, {tally['fnOpsFixed']} the levels copy had otherwise"
             + f" · his DATA line: the table boots on it")
     return D, css, js, line, icons
