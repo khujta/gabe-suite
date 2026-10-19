@@ -265,7 +265,12 @@ function grabArgs(env, kind, extra) {
 
 async function captureOnce(env, rec) {
   // per-state side data: css sheets, tokens (first value wins), icons (first wins)
-  const css = await env.page.evaluate(collectCss, { freeze: env.cfg.css.freezeMedia, exclude: env.cfg.css.exclude.map((q) => sel(q, env.cfg.attr)) });
+  const cssArgs = { freeze: env.cfg.css.freezeMedia, exclude: env.cfg.css.exclude.map((q) => sel(q, env.cfg.attr)) };
+  let css = await env.page.evaluate(collectCss, cssArgs);
+  // a sheet with a rule to rebuild whose text the page cannot fetch (a <link> opened from disk): read it here, collect again
+  const sources = {};
+  for (const h of css.need.filter((x) => x.startsWith('file:'))) { try { sources[h] = readFileSync(fileURLToPath(h), 'utf8'); } catch (e) { /* stays a warning */ } }
+  if (Object.keys(sources).length) css = await env.page.evaluate(collectCss, Object.assign({ sources }, cssArgs));
   for (const x of css.excluded) rec.excluded.add(x);
   for (const s of css.sheets) if (!rec.sheets.has(s.id + ':' + sha1(s.css))) rec.sheets.set(s.id + ':' + sha1(s.css), s.css);
   for (const h of css.cross) rec.cross.add(h);

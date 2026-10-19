@@ -254,11 +254,100 @@ export function grab(a) {
   return { kind: 'swap', html: ser(region.el), refs, icons, secrets, region: region.sel, anchored: false, triggerRect: rectOf(trig) };
 }
 
-/* a = { freeze: bool, exclude: [css selector] (a <style>/<link> matching one is left out) } -> { sheets: [{ id, css }], cross: [href], warn: [string], excluded: [string], rootPx } */
+/* a = { freeze: bool, exclude: [css selector] (a <style>/<link> matching one is left out), sources?: { href: text } }
+ * -> { sheets: [{ id, css }], cross: [href], warn: [string], excluded: [string], need: [href], rootPx }
+ * need = the sheets that hold a rule to rebuild (below) but whose text the page could not read; the caller reads those
+ * files and calls again with sources. */
 export function collectCss(a) {
   const cross = [];
   const warn = [];
   const sheets = [];
+  const need = [];
+  /* Chrome cannot serialise a shorthand that holds var() once a later longhand overrides part of it
+   * ("border: 1px solid var(--line); border-left: 3px solid ..."): the rule's text comes out as empty longhands
+   * ("border-top-color: ;") and the look is lost. Such a rule is rebuilt from the sheet's source text: the k-th rule
+   * with that selector in the CSSOM is the k-th rule with that selector in the source. */
+  const EMPTY = /(?:^|;)\s*[a-z][a-z-]*\s*:\s*;/i;
+  const GROUP = /^(CSSMediaRule|CSSSupportsRule|CSSLayerBlockRule|CSSContainerRule)$/;
+  const strEnd = (s, i) => { const q = s[i]; i++; while (i < s.length && s[i] !== q) { if (s[i] === '\\') i++; i++; } return i + 1; };
+  const blockClose = (s, open) => {
+    let d = 0;
+    for (let i = open; i < s.length; i++) {
+      const c = s[i];
+      if (c === '"' || c === "'") { i = strEnd(s, i) - 1; continue; }
+      if (c === '{') d++;
+      else if (c === '}' && --d === 0) return i;
+    }
+    return s.length;
+  };
+  const sourceRules = (text) => {
+    const s = text.replace(/\/\*[\s\S]*?\*\//g, ' ');
+    const list = [];
+    const scan = (i, end) => {
+      while (i < end) {
+        let j = i;
+        while (j < end && s[j] !== '{' && s[j] !== ';' && s[j] !== '}') j = (s[j] === '"' || s[j] === "'") ? strEnd(s, j) : j + 1;
+        if (j >= end) return;
+        if (s[j] !== '{') { i = j + 1; continue; }
+        const close = blockClose(s, j), pre = s.slice(i, j).trim();
+        if (pre[0] === '@') { if (/^@(media|supports|layer|container)\b/i.test(pre)) scan(j + 1, close); }
+        else list.push({ sel: pre, body: s.slice(j + 1, close) });
+        i = close + 1;
+      }
+    };
+    scan(0, s.length);
+    const bySel = new Map();
+    let norm;
+    try { norm = new CSSStyleSheet(); norm.replaceSync(list.map((r, n) => r.sel + '{--lab-i:' + n + '}').join('\n')); } catch (e) { return null; }
+    for (const r of norm.cssRules) {
+      const n = parseInt(r.style && r.style.getPropertyValue('--lab-i'), 10);
+      if (!(n >= 0) || !list[n]) continue;
+      if (!bySel.has(r.selectorText)) bySel.set(r.selectorText, []);
+      bySel.get(r.selectorText).push(list[n].body);
+    }
+    return bySel;
+  };
+  const textOf = (sheet) => {
+    const node = sheet.ownerNode;
+    if (node && node.tagName === 'STYLE') return node.textContent;
+    if (!sheet.href) return null;
+    if (a.sources && typeof a.sources[sheet.href] === 'string') return a.sources[sheet.href];
+    try { const x = new XMLHttpRequest(); x.open('GET', sheet.href, false); x.send(); if (x.status === 200 || (x.status === 0 && x.responseText)) return x.responseText; } catch (e) { /* file:// or blocked */ }
+    return null;
+  };
+  const repairs = new Map();
+  const repairInfo = (sheet) => {
+    if (repairs.has(sheet)) return repairs.get(sheet);
+    const occ = new Map(), seen = new Map();
+    const count = (rules) => {
+      for (const r of rules) {
+        const nm = r.constructor && r.constructor.name;
+        if (nm === 'CSSStyleRule') { const k = seen.get(r.selectorText) || 0; occ.set(r, k); seen.set(r.selectorText, k + 1); }
+        else if (GROUP.test(nm) && r.cssRules) count(r.cssRules);
+      }
+    };
+    count(sheet.cssRules);
+    const text = textOf(sheet);
+    const info = { occ, bySel: text == null ? null : sourceRules(text) };
+    repairs.set(sheet, info);
+    return info;
+  };
+  const names = (style) => { const o = []; for (let i = 0; i < style.length; i++) o.push(style[i]); return o.sort().join(); };
+  const rebuilt = (rule, sheet, label) => {
+    const info = repairInfo(sheet);
+    if (!info.bySel) {
+      if (sheet.href && need.indexOf(sheet.href) < 0) need.push(sheet.href);
+      warn.push(label + ': rule "' + rule.selectorText + '" lost a var() shorthand and the sheet text could not be read to rebuild it');
+      return null;
+    }
+    const bodies = info.bySel.get(rule.selectorText), body = bodies && bodies[info.occ.get(rule)];
+    let same = false;
+    if (body != null) {
+      try { const t = new CSSStyleSheet(); t.replaceSync('x{' + body + '}'); same = names(t.cssRules[0].style) === names(rule.style); } catch (e) { same = false; }
+    }
+    if (!same) { warn.push(label + ': rule "' + rule.selectorText + '" lost a var() shorthand and its source rule ' + (body == null ? 'was not found' : 'declares other properties') + '; kept as Chrome wrote it'); return null; }
+    return rule.selectorText + ' {' + body + '}';
+  };
   const isCross = (href) => {
     try {
       const u = new URL(href, document.baseURI);
@@ -267,20 +356,23 @@ export function collectCss(a) {
     } catch (e) { return false; }
   };
   const mqOk = (text) => { try { return window.matchMedia(text).matches; } catch (e) { return true; } };
-  const walk = (rules, from) => {
+  const walk = (rules, sheet, label) => {
     let out = '';
     for (const rule of rules) {
       const name = rule.constructor && rule.constructor.name;
       if (name === 'CSSImportRule') {
         let inner = null;
         try { inner = rule.styleSheet && rule.styleSheet.cssRules; } catch (e) { inner = null; }
-        if (inner && !isCross(rule.href)) out += walk(inner, rule.href) + '\n';
+        if (inner && !isCross(rule.href)) out += walk(inner, rule.styleSheet, rule.styleSheet.href || label) + '\n';
         else if (rule.href) cross.push(new URL(rule.href, document.baseURI).href);
       } else if (name === 'CSSMediaRule') {
-        if (!a.freeze) out += rule.cssText + '\n';
-        else if (mqOk(rule.media.mediaText)) out += walk(rule.cssRules, from) + '\n';
-      } else if (name === 'CSSLayerBlockRule' && rule.cssRules) {
-        out += '@layer ' + (rule.name || '') + ' {\n' + walk(rule.cssRules, from) + '}\n';
+        if (!a.freeze) out += '@media ' + rule.media.mediaText + ' {\n' + walk(rule.cssRules, sheet, label) + '}\n';
+        else if (mqOk(rule.media.mediaText)) out += walk(rule.cssRules, sheet, label) + '\n';
+      } else if (GROUP.test(name) && rule.cssRules && name !== 'CSSMediaRule') {
+        const head = rule.cssText.slice(0, rule.cssText.indexOf('{')).trim();
+        out += head + ' {\n' + walk(rule.cssRules, sheet, label) + '}\n';
+      } else if (name === 'CSSStyleRule' && rule.style && EMPTY.test(rule.style.cssText)) {
+        out += (rebuilt(rule, sheet, label) || rule.cssText) + '\n';
       } else out += rule.cssText + '\n';
     }
     return out;
@@ -300,9 +392,9 @@ export function collectCss(a) {
     let rules;
     try { rules = sheet.cssRules; } catch (e) { warn.push((sheet.href || 'inline sheet ' + idx) + ': css rules not readable (' + e.name + ')'); return; }
     const id = sheet.href || ('inline:' + idx);
-    sheets.push({ id, css: walk(rules, sheet.href) });
+    sheets.push({ id, css: walk(rules, sheet, sheet.href || 'inline sheet ' + idx) });
   });
-  return { sheets, cross, warn, excluded: skipped, rootPx: parseFloat(getComputedStyle(document.documentElement).fontSize) || 16 };
+  return { sheets, cross, warn, excluded: skipped, need, rootPx: parseFloat(getComputedStyle(document.documentElement).fontSize) || 16 };
 }
 
 /* a = { sel: { font, heading, bg, fg, muted, surface, border, accent, accentFg, radius, mono } (css selectors, may be absent) }

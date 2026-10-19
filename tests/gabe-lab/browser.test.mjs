@@ -115,7 +115,10 @@ if (which === 'check-fire') {
 /* ---------------------------------------------------------------------------------------------------------------- */
 const HOSTILE_APP = `<!doctype html><html lang="en" data-user-email="alice@corp.example" data-session="SESSION-TOKEN-123"><head><meta charset="utf-8"><title>Scratch</title>
 <style>body{font-family:Georgia,serif;margin:0} header.top{display:flex;gap:8px;padding:8px;background:#fff} button.go{background:#b65a2b;color:#fff;border:0;border-radius:6px;padding:6px 10px} h1{font-size:18px}</style>
-<style id="mermaid-1792">#mermaid-1792 .node{fill:red}</style></head><body>
+<style id="mermaid-1792">#mermaid-1792 .node{fill:red}</style>
+<style>.bx{border:1px solid var(--line);border-left:3px solid var(--ec, var(--line))} .mg{margin:0 var(--m) 2px;margin-top:4px}
+@media print{.dup{margin:0 var(--m) 9px;margin-top:1px}} .dup{margin:0 var(--m) 3px;margin-top:5px}</style>
+<link rel="stylesheet" href="app.css"></head><body>
 <header class="top"><h1>Scratch</h1>
 <img src="nope.png" alt="" onerror="window.__pwned=(window.__pwned||0)+1">
 <button class="go" data-qa="go" onclick="window.__clicked=1">Go</button>
@@ -132,6 +135,7 @@ if (which === 'capture-guards') {
   console.log('capture against a scratch app with hostile markup');
   const root = tmp('capture-guards'), lab = path.join(root, 'lab');
   write(path.join(root, 'app', 'index.html'), HOSTILE_APP);
+  write(path.join(root, 'app', 'app.css'), '.lk{border:2px dashed var(--line);border-top:0}\n@media (min-width:1px){.lkm{padding:0 var(--p);padding-left:3px}}\n');
   const sc = tool('scaffold.mjs', [lab]);
   ok(sc.code === 0, 'scaffold makes the lab', sc.out);
   const cfgFile = path.join(lab, 'capture.config.json');
@@ -159,6 +163,12 @@ if (which === 'capture-guards') {
   ok(!/SESSION-TOKEN-123/.test(js) && !/data-session/.test(js), 'a secret-looking <html> attribute is dropped');
   ok(!/alice@corp\.example/.test(js) && !/bob@corp\.example/.test(js) && /user@example\.com/.test(js), 'redact rules reach <html> attributes and input values (alice@ and bob@ are gone)');
   ok(!/mermaid-/.test(css) && /css\.exclude left out 1 stylesheet/.test(r.out), 'css.exclude leaves the matching <style> out of snapshot.css and says so');
+  /* Chrome writes a var() shorthand that a later longhand overrides as empty longhands; the capture rebuilds it from the source */
+  ok(/\.bx \{border:1px solid var\(--line\);border-left:3px solid var\(--ec, var\(--line\)\)\}/.test(css) && /\.mg \{margin:0 var\(--m\) 2px;margin-top:4px\}/.test(css), 'FIRES: a var() shorthand overridden by a longhand (border, margin) comes back as written in the <style>', (css.match(/\.bx[^}]*\}/) || [''])[0]);
+  ok(/\.dup \{margin:0 var\(--m\) 3px;margin-top:5px\}/.test(css) && !/9px/.test(css), 'FIRES: the k-th rule with a selector is rebuilt from the k-th in the source, counting the @media print one the capture drops', (css.match(/\.dup[^}]*\}/) || [''])[0]);
+  ok(/\.lk \{border:2px dashed var\(--line\);border-top:0\}/.test(css) && /\.lkm \{padding:0 var\(--p\);padding-left:3px\}/.test(css), 'FIRES: the same for a <link> opened from disk, inside a matching @media too', (css.match(/\.lkm?[^}]*\}/g) || []).join(' '));
+  ok(!/(^|[;{\s])[a-z][a-z-]*\s*:\s*;/.test(css), 'no declaration in snapshot.css is left empty', (css.match(/[^\n]{0,60}[a-z]\s*:\s*;[^\n]{0,20}/) || [''])[0]);
+  ok(/header\.top \{ display: flex; gap: 8px; padding: 8px;/.test(css), 'SILENT: a rule Chrome serialises whole stays as Chrome wrote it', (css.match(/header\.top[^}]*\}/) || [''])[0]);
   const html = sn.states.typical.html;
   ok(/data-qa="main"/.test(html) && /data-qa="topbar"/.test(html) && /data-qa="late"/.test(html), 'the app\'s own marks and the injected ones are in the capture', html.slice(0, 600));
   ok(fs.readdirSync(lab).every((n) => !/^\.capture-work-/.test(n)) && fs.readdirSync(lab).every((n) => !/\.old-/.test(n)), 'no scratch folder is left behind');
@@ -176,6 +186,12 @@ if (which === 'capture-guards') {
   const f2 = tool('capture.mjs', [lab], { timeout: 300000 });
   ok(f2.code === 2 && /cannot open http:\/\/127\.0\.0\.1:1\//.test(f2.out), 'FIRES: an app that cannot be reached exits 2 naming the url', f2.out.slice(-300));
   ok(changed(kept, tree(path.join(lab, 'capture'))).length === 0 && fs.readdirSync(lab).every((n) => !/^\.capture-work-/.test(n)), '...and the previous capture (assets included) is untouched, no scratch folder left', changed(kept, tree(path.join(lab, 'capture'))).join(','));
+  /* a damaged rule the source text does not hold (a script inserted it) cannot be rebuilt: the capture says so and fails */
+  write(path.join(root, 'app', 'ins.html'), HOSTILE_APP.replace('</body>', '<script>document.styleSheets[0].insertRule(".ins{border:1px solid var(--x);border-left:0}")</script></body>'));
+  cfg.app.url = '../app/ins.html';
+  write(cfgFile, JSON.stringify(cfg, null, 1));
+  const f3 = tool('capture.mjs', [lab], { timeout: 300000 });
+  ok(f3.code === 1 && /FAIL skipped: css: inline sheet \d+: rule "\.ins" lost a var\(\) shorthand and its source rule was not found/.test(f3.out), 'FIRES: a damaged rule with no source fails the capture and names the selector', f3.out.slice(-500));
   finish();
 }
 
