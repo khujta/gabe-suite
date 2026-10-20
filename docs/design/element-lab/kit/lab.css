@@ -7,7 +7,9 @@
    Pixel units on purpose: the app may set its own root font size, and nothing here may scale with it.
    Responsive contract: at 900px and under the rail is a drawer above the stage (closed unless #bl-rail carries
    .bl-rail-open; .bl-rail-toggle flips it), the top bar scrolls inside itself, grids stack. Matrix and Components
-   grids take their column count from --bl-cols (classes .bl-cols-1 ... .bl-cols-6 on the grid root). */
+   grids take their column count from --bl-cols (classes .bl-cols-1 ... .bl-cols-6 on the grid root).
+   lab-rail.css, linked right after this file, holds the rail's tab bar, the top bar's Layout picker and nav fade, the
+   options row and the hidden-part pill. */
 
 /* ============================== chrome tokens ============================== */
 :root, :root[data-theme="dark"] {
@@ -23,7 +25,7 @@
   --bl-rec: #fbbf24; --bl-ok: #34d399; --bl-warn: #fbbf24; --bl-bad: #f87171; --bl-off: #8a93a0; --bl-on-acc: #0b0f14;
   --bl-show-ink: #6ee7b7; --bl-show-bg: rgba(52, 211, 153, 0.22); --bl-fold-ink: #fcd34d; --bl-fold-bg: rgba(251, 191, 36, 0.22); --bl-hide-ink: #e2e8f0; --bl-hide-bg: rgba(148, 163, 184, 0.26);
   --bl-tip-bg: #18212c; --bl-tip-ink: #b8c2cd; --bl-tip-strong: #fff; --bl-tip-line: rgba(255, 255, 255, 0.16); --bl-tip-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-  --bl-a-layout: #4a9eff; --bl-a-shape: #a78bfa; --bl-a-look: #2dd4bf; --bl-a-fields: #ff5fa2; --bl-a-lines: #a3e635; --bl-a-order: #fb923c;
+  --bl-a-layout: #4a9eff; --bl-a-shape: #a78bfa; --bl-a-look: #2dd4bf; --bl-a-fields: #ff5fa2; --bl-a-lines: #a3e635; --bl-a-order: #fb923c; --bl-a-elements: #f5c542;
   --bl-head-grad: linear-gradient(135deg, #4a9eff, #a78bfa);
 }
 :root[data-theme="light"] {
@@ -36,7 +38,7 @@
   --bl-rec: #b45309; --bl-ok: #047857; --bl-warn: #a16207; --bl-bad: #b91c1c; --bl-off: #5b6573; --bl-on-acc: #fff;
   --bl-show-ink: #047857; --bl-show-bg: rgba(4, 120, 87, 0.14); --bl-fold-ink: #92400e; --bl-fold-bg: rgba(180, 83, 9, 0.16); --bl-hide-ink: #334155; --bl-hide-bg: rgba(71, 85, 105, 0.16);
   --bl-tip-bg: #1f2937; --bl-tip-ink: #d1d9e2; --bl-tip-strong: #fff; --bl-tip-line: rgba(255, 255, 255, 0.16); --bl-tip-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
-  --bl-a-layout: #185db4; --bl-a-shape: #6943c9; --bl-a-look: #096a61; --bl-a-fields: #ae1c5f; --bl-a-lines: #376b0b; --bl-a-order: #9b4509;
+  --bl-a-layout: #185db4; --bl-a-shape: #6943c9; --bl-a-look: #096a61; --bl-a-fields: #ae1c5f; --bl-a-lines: #376b0b; --bl-a-order: #9b4509; --bl-a-elements: #7a5a00;
   --bl-head-grad: linear-gradient(135deg, #1d6fd6, #7c4fe0);
 }
 @media (prefers-color-scheme: light) {
@@ -50,7 +52,7 @@
     --bl-rec: #b45309; --bl-ok: #047857; --bl-warn: #a16207; --bl-bad: #b91c1c; --bl-off: #5b6573; --bl-on-acc: #fff;
     --bl-show-ink: #047857; --bl-show-bg: rgba(4, 120, 87, 0.14); --bl-fold-ink: #92400e; --bl-fold-bg: rgba(180, 83, 9, 0.16); --bl-hide-ink: #334155; --bl-hide-bg: rgba(71, 85, 105, 0.16);
     --bl-tip-bg: #1f2937; --bl-tip-ink: #d1d9e2; --bl-tip-strong: #fff; --bl-tip-line: rgba(255, 255, 255, 0.16); --bl-tip-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
-    --bl-a-layout: #185db4; --bl-a-shape: #6943c9; --bl-a-look: #096a61; --bl-a-fields: #ae1c5f; --bl-a-lines: #376b0b; --bl-a-order: #9b4509;
+    --bl-a-layout: #185db4; --bl-a-shape: #6943c9; --bl-a-look: #096a61; --bl-a-fields: #ae1c5f; --bl-a-lines: #376b0b; --bl-a-order: #9b4509; --bl-a-elements: #7a5a00;
     --bl-head-grad: linear-gradient(135deg, #1d6fd6, #7c4fe0);
   }
 }
@@ -87,8 +89,8 @@ button, input, textarea { font-family: inherit; }
 .bl-seg-wrap { flex-wrap: wrap; }
 .bl-dim { color: var(--bl-dim); font-weight: 400; }
 
-/* ---------- settings rail: the block and its preview, then a card per kind of setting, each in its own colour
-   (--acc) so one card ends where the next begins; a selected control takes its card's colour ---------- */
+/* ---------- settings rail: the block and its preview, then a tab per kind of setting (lab-rail.css draws the tab bar), each
+   in its own colour (--acc) so one pane ends where the next begins; a selected control takes its pane's colour ---------- */
 #bl-rail {
   position: fixed; top: var(--bl-top); left: 0; bottom: 0; width: var(--bl-rail); overflow: auto; box-sizing: border-box;
   padding: 10px 10px 40px; background: var(--bl-rail-bg); border-right: 1px solid var(--bl-line);
@@ -139,6 +141,7 @@ button, input, textarea { font-family: inherit; }
 .bl-c-fields { --acc: var(--bl-a-fields); }
 .bl-c-lines { --acc: var(--bl-a-lines); }
 .bl-c-order { --acc: var(--bl-a-order); }
+.bl-c-elements { --acc: var(--bl-a-elements); }
 .bl-card-h {
   display: flex; align-items: center; gap: 7px; width: 100%; margin: 0; padding: 8px 10px; font: inherit; text-align: left; color: var(--acc); cursor: pointer;
   background: color-mix(in srgb, var(--acc) 13%, transparent); border: 0; border-bottom: 1px solid color-mix(in srgb, var(--acc) 24%, transparent);
@@ -214,9 +217,9 @@ button, input, textarea { font-family: inherit; }
 .bl-part-l { align-self: flex-start; font-size: 11.5px; color: var(--bl-ink); }
 .bl-part .bl-seg button { padding: 3px 7px; font-size: 11px; }
 /* a part whose looks all have drawings: its name, then one line of glyph buttons; the star and the dot sit in the corner */
-.bl-part-i { flex-direction: row; align-items: center; gap: 8px; }
-.bl-part-i .bl-part-l { flex: 1; min-width: 0; align-self: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bl-lseg { flex: none; }
+.bl-part-i { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.bl-part-i .bl-part-l { flex: 1 0 auto; max-width: 100%; align-self: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bl-lseg { flex: none; margin-left: auto; }
 .bl-part .bl-lseg > button { position: relative; min-width: 34px; padding: 4px 0; }
 .bl-lseg .bl-rec, .bl-lseg .bl-base { position: absolute; top: 1px; right: 2px; margin: 0; font-size: 10px; line-height: 1; }
 /* a wrapping choice list reads as chips, not a joined bar that breaks mid-row */
