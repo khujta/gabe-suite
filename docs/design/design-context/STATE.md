@@ -1,16 +1,19 @@
 # Where loop 1 stands
 
 One page, rewritten (never appended) whenever the position moves. Read it before `method.md` (the method) and
-`decisions.md` (every ruling, D-001 … D-143). Updated 2026-10-19 · on `graft-adoption`, **committed
+`decisions.md` (every ruling, D-001 … D-144). Updated 2026-10-19 · on `graft-adoption`, **committed
 locally, not pushed** (his rule: "All this work can remain local for now. Just committed.").
 
 ## In plain words
 
-**Now (2026-10-19): all-endpoints is FROZEN at D-141; the work moves to the element lab (D-142).** Every universe kind becomes a
-Gabe Lab block with a page of its own, at `../element-lab/` (the `gabe-lab` skill: capture, blocks, lines, rulings). Gate 1 holds:
-25 blocks, the nine moved blocks' 38 states. Captured (D-143): 63 states, the data lifted into 27 files, proven byte for byte.
-Next: the function spike to Gate 2. M1 route and M2 type follow Gate 2. Plan: artifact `LKHgkGnYa6ZZk5vjD5VoiG`. His reads of
-D-139 … D-141 move to the lab's pages. What follows below is the frozen page's history.
+**Now (2026-10-19): the function spike waits at Gate 2 (D-144).** all-endpoints is FROZEN at D-141; the work is the element lab
+(D-142) at `../element-lab/`, every universe kind a Gabe Lab block with a page of its own. Gate 1 holds: 25 blocks, the nine moved
+blocks' 38 states. Captured (D-143): 63 states, the data lifted into 27 files, proven byte for byte. The spike,
+`../element-lab/function.html`, draws the frozen page's own card and portrait (Column ★ · Card · Portrait; the look as options, the
+9 card fields and 17 sections as fields), proven equal to the frozen page (2,041 · 0 in standards mode). His word at Gate 2 decides:
+the shape, carrying section layouts and row forms (his D-125 … D-136 pastes need them), more captured functions. Then the other
+moved blocks, M1 route and M2 type. Plan: artifact `LKHgkGnYa6ZZk5vjD5VoiG`. His reads of D-139 … D-141 move to the lab's pages.
+What follows below is the frozen page's history.
 
 Loop 1 is the API endpoint card. Its display half lives on ONE page, `../workflow-panel/all-endpoints.html` (gustify @
 `05007957`, frozen feed). On 2026-09-30 he read that page as a HUMAN and dictated 23 items of feedback (D-066): much that was clear

@@ -1,0 +1,9 @@
+/* the function block (function.js): the islands' light-DOM frame. The page's own CSS lives in the islands (capture/snapshot.css) */
+/* the piece is the page's own card and portrait, frames included, on the page's own ground, as Today is: the kit's panel
+   would pad them into less room than their width (a 440px portrait in 420) */
+.bv.bv-function { padding: 0; border: 0; border-radius: 0; background: var(--app-bg); }
+.bv-function .fnx-col { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.bv-function .fnx-wrap, .bv-more-body .fnx-wrap { position: relative; }
+/* the island fills its wrap, which holds the captured width: an inline-block host shrank a short card under it */
+.fnx-wrap > .bl-island { display: block; }
+.fnx-g { position: absolute; pointer-events: none; box-sizing: border-box; }

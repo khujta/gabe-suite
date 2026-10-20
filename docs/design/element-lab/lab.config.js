@@ -13,6 +13,47 @@ window.LAB_CONFIG = {
      skins. `files` lists extra scripts or styles that block needs (loaded after its own). Add one with:
        node tools/scaffold.mjs <lab-dir> --new-block <id> "<Title>" */
   blocks: [
+    { id: "function", title: "Function", icon: "code",
+      files: ["data/ae-core.js",
+        "data/ae-end.cat.js",
+        "data/ae-end.ex.js",
+        "data/ae-end.moel.js",
+        "data/ae-table.cat.js",
+        "data/ae-table.ex.js",
+        "data/ae-table.moel.js",
+        "data/ae-schema.cat.js",
+        "data/ae-schema.ex.js",
+        "data/ae-schema.moel.js",
+        "data/ae-fn.cat.js",
+        "data/ae-fn.ex.js",
+        "data/ae-fn.moel.js",
+        "data/ae-test.cat.js",
+        "data/ae-test.ex.js",
+        "data/ae-test.moel.js",
+        "data/ae-gate.cat.js",
+        "data/ae-gate.ex.js",
+        "data/ae-gate.moel.js",
+        "data/ae-hook.cat.js",
+        "data/ae-hook.ex.js",
+        "data/ae-hook.moel.js",
+        "data/ae-inf.cat.js",
+        "data/ae-inf.ex.js",
+        "data/ae-inf.moel.js",
+        "data/ae-fn.run.js",
+        "data/ae-paths.js",
+        "lib/ae-shim.js",
+        "../workflow-panel/_ae-parts.js",
+        "../workflow-panel/_ae-bench.js",
+        "../workflow-panel/_ae-pat.js",
+        "../workflow-panel/_ae-card.js",
+        "../workflow-panel/_ae-dgm.js",
+        "../workflow-panel/_ae-mach.js",
+        "../workflow-panel/_ae-fn.js",
+        "../workflow-panel/_ae-port.js",
+        "../workflow-panel/_ae-knob.js",
+        "../workflow-panel/_ae-run.js",
+        "../workflow-panel/_ae-fnx.js",
+        "../workflow-panel/_ae-gate.js"] }
     /* { id: "toolbar", title: "Toolbar", icon: "panel-top" }, */
   ],
 
@@ -39,7 +80,7 @@ window.LAB_CONFIG = {
 
   /* the formats every block page can draw in. A skin with `css` is linked on every page (after lab.css, before the blocks'). */
   skins: [
-    { id: "today", name: "Today", about: "The frozen page's look as it ships (catalog skin, light)" }
+    { id: "today", name: "Today", about: "The frozen page as it ships: its look \"lab, grouped\" (the portrait's sections each on a card) on the catalog light palette" }
   ],
 
   /* the capture: `attr` is the attribute the app marks its parts with (data-testid, data-qa, ...). Leave it out to follow the

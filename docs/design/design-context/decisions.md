@@ -2766,3 +2766,56 @@ copies fire (a duplicate, a wrong-kind catalogue entry, a wrong-kind hover recor
 the order, …), the clean one stays silent — 9/9.
 Found, not fixed (a kit round owes it): `LAB.docWith` swaps by `LAB.q(doc, region)` while the capture stores a resolved selector, so a
 swap fragment never lands; the demo's fixtures hide it. The views-as-states route avoids it here.
+
+## D-144 — The function spike: the frozen page's own card and portrait as a Gabe Lab block, three variants, the look as options
+Date: 2026-10-19 · Input: D-142 (the spike is the function) · D-143 (the capture) · Step 3 of the Gabe Lab loop, mine; at Gate 2.
+Consequence: `../element-lab/function.html` draws one function of the Examples bench through the frozen page's own code (`xBlock`,
+`pfFrame`, over the lifted data), so every pixel is the page's. Three variants: **Column** ★ (the card over its portrait, as the bench
+ships it; Today is this) · **Card** (the card alone; the density dial is his four widths, 48 · 64 · 80 · 100 % of the column) ·
+**Portrait** (the portrait alone, one width at every density, D-087). Five captured functions, one per role (accessor · caller · pure ·
+gate, another endpoint's · none), each in its six views (Overview · Call chain · Data · Decides · Record · Tests); the view is an option
+kept out of the lines, drawn in the rail's head under the Preview states, not a Preview state. Nine card fields (glyph · name · commit · file · lines
+· role · where · pattern · marks) and the six views' 17 sections are the rail's fields. The five parts with forms (role · lines · file ·
+where · pattern) are its looks, their names and words XW's. The page's look controls are its options: edge side · edge pattern · edge
+thickness, chip box · chip fill, count box · count fill, marks drawn as · mark corners, where the chips sit, the story, the diagram. The
+nine from edge side to mark corners draw the card only: asked of the frozen page for the five functions in their six views, no option
+and no form moves a pixel of the portrait (eight rename classes on the Overview's diagram and on the Record's tables and functions,
+which no rule reads there; the chip box and fill would draw the Record's test pills, and no test runs through any of the five), so the
+Portrait variant takes the page's own look. Which list
+is open and which view shows stay out of the lines (a click, not a decision). A guard fails the page with a console error when the
+frozen page's words drift from the block's names (each look's words, each card part's name).
+Left out, said here: the page's "marks coloured by" (it colours a table's or a schema's fields, never a function's marks) and its extra
+mark for writes saved by a commit: 160 of 1,529 function draws carry it feed-wide (59 of 426 functions; 158 saved by a commit, 2 not),
+none of the five captured. The commit part is never drawn: none of the five captured functions commits to the database. Not carried:
+each row's own form and size, a section's layout (in cells · stacked · name beside · as icon · value), the hover cards.
+His pasted lines, converted once (D-142 asked for all at once; only D-136 converts before the ending block exists): D-136's Call chain
+paste matches the page's defaults, and its layout words ("name beside") are not carried, so the block's default line stands for it
+(`rule.mjs --dry-run`: reads back, lints clean, 0 port items); the nesting clause has no option yet (a section layout). D-125, D-129 and
+D-130 are the ending's portrait (Ways · Answers · Tests · Overview) and are section layouts: they wait for the ending block, a capture
+of its views, and his answer on carrying section layouts.
+Kit fixes on the way (`skills/gabe-lab`, each with its battery): 0.1.1 a `var()` shorthand Chrome cannot write back is rebuilt
+(`f55d362c`) · 0.1.2 and 0.1.3 a pick on a part the variant does not draw is named, read back, and dropped when a line leaves it out
+(`c95f1dc0`, `cd8779ea`; fuzz over 11,664 views: the original kit failed 2,430 line, 1,161 text and 536 undrawn-style round-trips,
+0.1.3 fails 0 of each, 0.1.2 alone left 0 · 496 · 880) · 0.1.4 Today draws in the app's colour scheme and language, not the lab's
+(`82b7915d`) · 0.1.5 the capture records the app's document mode, and the tools say when the lab cannot draw it (`859aa5ba`) · 0.1.6
+All lines and Screen run a block's `LAB.after` hooks, so the function's live nodes draw there too (`a35dabc9`).
+Proof: `check --shots` over the whole lab, the function block in it, PASS 55/55. The chrome proofs, 2,041 passed · 0 failed against the
+frozen page in standards mode (a scratch copy with `<!doctype html>` prepended; the frozen file untouched): the Column in 5 roles × 6
+views against Today (markup, computed style element by element, section and part rects, sizes, the card→portrait gap, drawn 1:1) and
+against the frozen page drawn live (the same less the gap: the page draws its portrait apart from its column); the Portrait variant in
+the same 30 and at d1–d3, against Today; the card and the Column at his four widths, against the frozen page; 111 option values and
+looks, each where it reaches (the Overview and the Record, from a probe of 39 values × 30 role-views on the frozen page), set on the
+frozen page through its own setters, none moving a pixel of the portrait; the Portrait variant holding each of the nine and drawing
+Today's portrait; every drawn element inside its piece in Matrix and
+Focus; each comparator caught on a mutated piece (markup, style, rects, sizes, gap, spill, zoom), against Today and through the frozen
+comparison; the drift guard firing on drifted words. Against the frozen file as it opens from disk, 2,040 · 1: it has no doctype, so
+it renders in quirks mode, and one line holding only an inline block (the gate's Decides, `if self.household is None`) is 0.7px shorter
+there. A shadow root cannot take quirks mode, so the lab draws it in standards mode and says so (kit 0.1.5; the recapture's only change
+is `"mode": "BackCompat"`, its sha and time). Left out of the comparison on the captured root alone, printed, and asserted the same pair
+in every case: position and inset (the kit's island rule) and min-size (the root's container). The frozen page's own console errors:
+0. The proofs ran on the tree committed with this entry (the sha256 over its 21 files, first 16 digits: `a1e6f8aac775eb31`).
+Chosen alone (his to correct, by seeing): the Column the recommendation (it is the page as it ships) · the density dial as his width
+switch, the portrait at one width · the view as an option kept out of the lines.
+Open for him at Gate 2: is the shape right (three variants; the look as options; the sections as fields)? Carry a section's layout and a
+row's form into the block (his D-125 … D-136 pastes need them)? Capture more functions: a committer, a god function, a function with no
+key, one with writes saved by a commit.

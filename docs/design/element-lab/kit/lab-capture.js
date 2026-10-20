@@ -232,10 +232,14 @@
   var ISLAND_CSS = "[data-lab-chain]{position:relative!important;inset:auto!important;transform:none!important;translate:none!important;display:block!important;" +
     "width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;" +
     "gap:0!important;box-shadow:none!important;overflow:visible!important}" +
-    "[data-lab-root]{position:relative!important;inset:auto!important;transform:none!important;translate:none!important;margin:0!important;z-index:auto!important}";
+    "[data-lab-root]{position:relative!important;inset:auto!important;transform:none!important;translate:none!important;margin:0!important;z-index:auto!important}" +
+    /* the app's colour scheme and language, not the lab's: the root would inherit both from the lab page, so a native control
+       or a scroll bar in Today drew in the lab's dark scheme. :where() keeps this under any rule of the app's own */
+    ":where(.lab-app-root){color-scheme:normal}";
   LAB.islandHtml = function (html) {
     var s = snap() || {}, ht = s.html || {}, bd = s.body || {}, base = LAB.config().capture.base;
-    return '<link rel="stylesheet" href="' + esc(base + "snapshot.css") + '"><style>' + ISLAND_CSS + '</style><div class="lab-app-root ' + esc(ht.cls || "") + '" style="' + esc(ht.style || "") + '"' + attrsOf(ht) +
+    var lang = ht.attrs && Object.prototype.hasOwnProperty.call(ht.attrs, "lang") ? "" : ' lang=""';   /* a page with no lang has none here either */
+    return '<link rel="stylesheet" href="' + esc(base + "snapshot.css") + '"><style>' + ISLAND_CSS + '</style><div class="lab-app-root ' + esc(ht.cls || "") + '" style="' + esc(ht.style || "") + '"' + attrsOf(ht) + lang +
       '><div class="lab-app-body ' + esc(bd.cls || "") + '" style="' + esc(bd.style || "") + '"' + attrsOf(bd) + ">" + relink(html) + "</div></div>";
   };
   /* attach a shadow root to every unhydrated .bl-island under rootEl and fill it; returns how many it filled */
