@@ -112,9 +112,11 @@
     LAB.hydrate(stage);
     document.body.classList.toggle("bl-marks", !!V.marks);
     fitAll();
-    R.depsAgain();
     if (cellBack) { var cb = $('#bl-stage [data-bl-pcell="' + cssq(cellBack[0]) + '"][data-v="' + cssq(cellBack[1]) + '"]'); if (cb) cb.focus({ preventScroll: true }); }
     S.runAfter();
+    /* after the hooks, so a box one lays (a ghost over a shadow root) is there to light again and to flash */
+    R.depsAgain();
+    R.flashNow();
     LAB.writeHash(V);
     /* saved only once it differs from the recommended lines, so opening a page is not a pick */
     LAB.persist(def.id, V);
@@ -137,7 +139,13 @@
   /* a control drawn inside a block that sets what the rail sets (a menu's layout switch picks its variant) */
   LAB.set = function (k, v) { if (st() && st().def) set(k, v); };
   /* ...and one that sets a rail option, so the line keeps it */
-  LAB.setOpt = function (id, v) { var s = st(); if (!s || !s.def) return; s.V.opts[id] = v; render(); };
+  LAB.setOpt = function (id, v) {
+    var s = st(); if (!s || !s.def) return;
+    var o = find(s.def.options || [], id);
+    s.V.opts[id] = v;
+    if (o && o.on) R.flashSet(o.on);
+    render();
+  };
   LAB.view = function () { return st() && st().V ? JSON.parse(JSON.stringify(st().V)) : null; };
   LAB.counts = function (vid, d) { var s = st(); return _.counts(s.def, find(s.def.variants, vid) || s.def.variants[0], d, s.V); };
 
@@ -230,6 +238,8 @@
       if (fold) return LAB.toggleFold(fold);
       var b = t.closest("[data-bl-set],[data-bl-opt],[data-bl-field],[data-bl-cell],[data-bl-part],[data-bl-pcell],[data-bl-act]");
       if (!b) return;
+      /* a pick in the rail flashes what it changes once the stage is drawn again */
+      if (b.closest("#bl-rail")) R.flashSet(b);
       if (b.hasAttribute("data-bl-set")) return set(b.getAttribute("data-bl-set"), b.getAttribute("data-v"));
       if (b.hasAttribute("data-bl-opt")) { V.opts[b.getAttribute("data-bl-opt")] = b.getAttribute("data-v"); return render(); }
       var pid = b.getAttribute("data-bl-part") || b.getAttribute("data-bl-pcell");

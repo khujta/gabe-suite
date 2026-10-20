@@ -6,4 +6,3 @@
 .bv-function .fnx-wrap, .bv-more-body .fnx-wrap { position: relative; }
 /* the island fills its wrap, which holds the captured width: an inline-block host shrank a short card under it */
 .fnx-wrap > .bl-island { display: block; }
-.fnx-g { position: absolute; pointer-events: none; box-sizing: border-box; }

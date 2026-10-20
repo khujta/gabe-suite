@@ -50,7 +50,7 @@
  ],
  "setup": [
   {
-   "eval": "window.__elabGo=function(k,role,scope,view){var A=window.__allepEx,s=A.state;Object.keys(s.col).forEach(function(q){var c=s.col[q];c.scope='here';c.role=null;c.id=null;c.open=false;c.width='dynamic';});s.active=k;s.pv={};if(view)s.pv[k]=view;s.col[k].scope=scope;s.col[k].role=role;var it=A.items(k).filter(function(x){return x.role===role;})[0];if(!it)throw new Error('no '+k+' element drawn in role '+role);s.col[k].id=it.id;A.render();return it.id;};window.__elabPrune=function(k,cardToo){var sec=document.getElementById('sec-ex');var col=sec.querySelector('#exgrid .excol[data-k=\"'+k+'\"]'),card=col&&col.querySelector(':scope > .exw');if(card){['dynamic','shorter','compact','tight'].forEach(function(w){var o=col.getAttribute('data-w');col.setAttribute('data-w',w);card.setAttribute('data-lab-w-'+w,String(Math.round(card.getBoundingClientRect().width)));col.setAttribute('data-w',o);});card.setAttribute('data-lab-col-w',String(Math.round(col.getBoundingClientRect().width)));}var pf=document.querySelector('#exact .exapt .expf');if(pf)pf.setAttribute('data-lab-w',String(Math.round(pf.getBoundingClientRect().width)));[].slice.call(sec.querySelectorAll('#exgrid .excol')).forEach(function(c){if(!cardToo||c!==col)c.parentNode.removeChild(c);});['#exact .exahd','#exact .exactl','#exact .exaleft','#exact .exaptc','#expv'].forEach(function(q){[].slice.call(document.querySelectorAll(q)).forEach(function(e){e.parentNode.removeChild(e);});});};"
+   "eval": "window.__elabGo=function(k,role,scope,view,id){var A=window.__allepEx,s=A.state;Object.keys(s.col).forEach(function(q){var c=s.col[q];c.scope='here';c.role=null;c.id=null;c.open=false;c.width='dynamic';});s.active=k;s.pv={};if(view)s.pv[k]=view;s.col[k].scope=scope;s.col[k].role=id?null:role;var it=A.items(k).filter(function(x){return id?x.id===id:x.role===role;})[0];if(!it)throw new Error('no '+k+' element drawn '+(id?'with id '+id:'in role '+role));s.col[k].id=it.id;A.render();return it.id;};window.__elabPrune=function(k,cardToo){var sec=document.getElementById('sec-ex');var col=sec.querySelector('#exgrid .excol[data-k=\"'+k+'\"]'),card=col&&col.querySelector(':scope > .exw');if(card){['dynamic','shorter','compact','tight'].forEach(function(w){var o=col.getAttribute('data-w');col.setAttribute('data-w',w);card.setAttribute('data-lab-w-'+w,String(Math.round(card.getBoundingClientRect().width)));col.setAttribute('data-w',o);});card.setAttribute('data-lab-col-w',String(Math.round(col.getBoundingClientRect().width)));}var pf=document.querySelector('#exact .exapt .expf');if(pf)pf.setAttribute('data-lab-w',String(Math.round(pf.getBoundingClientRect().width)));[].slice.call(sec.querySelectorAll('#exgrid .excol')).forEach(function(c){if(!cardToo||c!==col)c.parentNode.removeChild(c);});['#exact .exahd','#exact .exactl','#exact .exaleft','#exact .exaptc','#expv'].forEach(function(q){[].slice.call(document.querySelectorAll(q)).forEach(function(e){e.parentNode.removeChild(e);});});};"
   }
  ],
  "states": [
@@ -1678,6 +1678,654 @@
    "steps": [
     {
      "eval": "window.__elabGo(\"fn\",\"none\",\"here\",\"tests\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-commit",
+   "label": "function · commits",
+   "tags": {
+    "kind": "fn",
+    "role": "accessor",
+    "scope": "all",
+    "view": "first",
+    "case": "commit"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"accessor\",\"all\",null,\"fn:apps/api/services/setup.py::complete_setup\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",true)"
+    }
+   ]
+  },
+  {
+   "key": "fn-commit.calls",
+   "label": "function · commits · Call chain",
+   "tags": {
+    "kind": "fn",
+    "role": "accessor",
+    "scope": "all",
+    "view": "calls",
+    "case": "commit"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"accessor\",\"all\",\"calls\",\"fn:apps/api/services/setup.py::complete_setup\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-commit.data",
+   "label": "function · commits · Data",
+   "tags": {
+    "kind": "fn",
+    "role": "accessor",
+    "scope": "all",
+    "view": "data",
+    "case": "commit"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"accessor\",\"all\",\"data\",\"fn:apps/api/services/setup.py::complete_setup\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-commit.decides",
+   "label": "function · commits · Decides",
+   "tags": {
+    "kind": "fn",
+    "role": "accessor",
+    "scope": "all",
+    "view": "decides",
+    "case": "commit"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"accessor\",\"all\",\"decides\",\"fn:apps/api/services/setup.py::complete_setup\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-commit.record",
+   "label": "function · commits · Record",
+   "tags": {
+    "kind": "fn",
+    "role": "accessor",
+    "scope": "all",
+    "view": "record",
+    "case": "commit"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"accessor\",\"all\",\"record\",\"fn:apps/api/services/setup.py::complete_setup\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-commit.tests",
+   "label": "function · commits · Tests",
+   "tags": {
+    "kind": "fn",
+    "role": "accessor",
+    "scope": "all",
+    "view": "tests",
+    "case": "commit"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"accessor\",\"all\",\"tests\",\"fn:apps/api/services/setup.py::complete_setup\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-through",
+   "label": "function · refusals through its calls",
+   "tags": {
+    "kind": "fn",
+    "role": "caller",
+    "scope": "all",
+    "view": "first",
+    "case": "through"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"caller\",\"all\",null,\"fn:apps/api/api/cooking.py::post_complete\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",true)"
+    }
+   ]
+  },
+  {
+   "key": "fn-through.calls",
+   "label": "function · refusals through its calls · Call chain",
+   "tags": {
+    "kind": "fn",
+    "role": "caller",
+    "scope": "all",
+    "view": "calls",
+    "case": "through"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"caller\",\"all\",\"calls\",\"fn:apps/api/api/cooking.py::post_complete\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-through.data",
+   "label": "function · refusals through its calls · Data",
+   "tags": {
+    "kind": "fn",
+    "role": "caller",
+    "scope": "all",
+    "view": "data",
+    "case": "through"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"caller\",\"all\",\"data\",\"fn:apps/api/api/cooking.py::post_complete\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-through.decides",
+   "label": "function · refusals through its calls · Decides",
+   "tags": {
+    "kind": "fn",
+    "role": "caller",
+    "scope": "all",
+    "view": "decides",
+    "case": "through"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"caller\",\"all\",\"decides\",\"fn:apps/api/api/cooking.py::post_complete\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-through.record",
+   "label": "function · refusals through its calls · Record",
+   "tags": {
+    "kind": "fn",
+    "role": "caller",
+    "scope": "all",
+    "view": "record",
+    "case": "through"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"caller\",\"all\",\"record\",\"fn:apps/api/api/cooking.py::post_complete\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-through.tests",
+   "label": "function · refusals through its calls · Tests",
+   "tags": {
+    "kind": "fn",
+    "role": "caller",
+    "scope": "all",
+    "view": "tests",
+    "case": "through"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"caller\",\"all\",\"tests\",\"fn:apps/api/api/cooking.py::post_complete\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-saved",
+   "label": "function · a commit saves it",
+   "tags": {
+    "kind": "fn",
+    "role": "accessor",
+    "scope": "here",
+    "view": "first",
+    "case": "saved"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"accessor\",\"here\",null,\"fn:apps/api/services/ownership.py::resolve_or_create_user\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",true)"
+    }
+   ]
+  },
+  {
+   "key": "fn-saved.calls",
+   "label": "function · a commit saves it · Call chain",
+   "tags": {
+    "kind": "fn",
+    "role": "accessor",
+    "scope": "here",
+    "view": "calls",
+    "case": "saved"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"accessor\",\"here\",\"calls\",\"fn:apps/api/services/ownership.py::resolve_or_create_user\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-saved.data",
+   "label": "function · a commit saves it · Data",
+   "tags": {
+    "kind": "fn",
+    "role": "accessor",
+    "scope": "here",
+    "view": "data",
+    "case": "saved"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"accessor\",\"here\",\"data\",\"fn:apps/api/services/ownership.py::resolve_or_create_user\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-saved.decides",
+   "label": "function · a commit saves it · Decides",
+   "tags": {
+    "kind": "fn",
+    "role": "accessor",
+    "scope": "here",
+    "view": "decides",
+    "case": "saved"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"accessor\",\"here\",\"decides\",\"fn:apps/api/services/ownership.py::resolve_or_create_user\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-saved.record",
+   "label": "function · a commit saves it · Record",
+   "tags": {
+    "kind": "fn",
+    "role": "accessor",
+    "scope": "here",
+    "view": "record",
+    "case": "saved"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"accessor\",\"here\",\"record\",\"fn:apps/api/services/ownership.py::resolve_or_create_user\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-saved.tests",
+   "label": "function · a commit saves it · Tests",
+   "tags": {
+    "kind": "fn",
+    "role": "accessor",
+    "scope": "here",
+    "view": "tests",
+    "case": "saved"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"accessor\",\"here\",\"tests\",\"fn:apps/api/services/ownership.py::resolve_or_create_user\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-nokey",
+   "label": "function · by name only",
+   "tags": {
+    "kind": "fn",
+    "role": "none",
+    "scope": "all",
+    "view": "first",
+    "case": "nokey"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"none\",\"all\",null,\"fnname:_load_json\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",true)"
+    }
+   ]
+  },
+  {
+   "key": "fn-nokey.calls",
+   "label": "function · by name only · Call chain",
+   "tags": {
+    "kind": "fn",
+    "role": "none",
+    "scope": "all",
+    "view": "calls",
+    "case": "nokey"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"none\",\"all\",\"calls\",\"fnname:_load_json\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-nokey.data",
+   "label": "function · by name only · Data",
+   "tags": {
+    "kind": "fn",
+    "role": "none",
+    "scope": "all",
+    "view": "data",
+    "case": "nokey"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"none\",\"all\",\"data\",\"fnname:_load_json\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-nokey.decides",
+   "label": "function · by name only · Decides",
+   "tags": {
+    "kind": "fn",
+    "role": "none",
+    "scope": "all",
+    "view": "decides",
+    "case": "nokey"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"none\",\"all\",\"decides\",\"fnname:_load_json\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-nokey.record",
+   "label": "function · by name only · Record",
+   "tags": {
+    "kind": "fn",
+    "role": "none",
+    "scope": "all",
+    "view": "record",
+    "case": "nokey"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"none\",\"all\",\"record\",\"fnname:_load_json\")"
+    },
+    {
+     "wait": "#exact .exapt .expf"
+    },
+    {
+     "wait": {
+      "ms": 250
+     }
+    },
+    {
+     "eval": "window.__elabPrune(\"fn\",false)"
+    }
+   ]
+  },
+  {
+   "key": "fn-nokey.tests",
+   "label": "function · by name only · Tests",
+   "tags": {
+    "kind": "fn",
+    "role": "none",
+    "scope": "all",
+    "view": "tests",
+    "case": "nokey"
+   },
+   "steps": [
+    {
+     "eval": "window.__elabGo(\"fn\",\"none\",\"all\",\"tests\",\"fnname:_load_json\")"
     },
     {
      "wait": "#exact .exapt .expf"

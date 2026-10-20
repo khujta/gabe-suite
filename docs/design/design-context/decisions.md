@@ -2819,3 +2819,57 @@ switch, the portrait at one width · the view as an option kept out of the lines
 Open for him at Gate 2: is the shape right (three variants; the look as options; the sections as fields)? Carry a section's layout and a
 row's form into the block (his D-125 … D-136 pastes need them)? Capture more functions: a committer, a god function, a function with no
 key, one with writes saved by a commit.
+
+## D-145 — Gate 2 on the function: the page's shape holds; section layouts and row forms in the block, icons grouped by what they change, the light both ways, four more cases
+Date: 2026-10-19 · Input: his Gate 2 answer, dictated (2026-10-19) · D-144 (the spike) · kit 0.2.0 (`ff32dd23`) · Step 3 of the Gabe Lab loop, at
+the Gate 2 follow-up.
+His words, the ones that decide: "The shape is all right, meaning the overall shape of the page, not the shape section. Section layouts
+and row forms should go to the block." · "I think we have enough examples, one for each kind of function. If there is another relevant
+example, we can add it." · "more icons than words. When I hover over it, they should say the definition with words" · "I would like to be
+able to change the sections in the portrait … We can probably do all at the same time" · "When I go and change something, the element
+should highlight … when we hover over any element, the options that modify the element also highlight in the left panel."
+Read as (stated to him): Gate 2 passes on the page's shape · section layouts and row forms go into the block, for all six views · the five
+roles already cover every kind of function, so only four relevant cases are added · the rail's controls become icons, their words in the
+hover, grouped by the element they change · "all at the same time" is a view value, **all**, the six views one under another · the light
+runs both ways, and a change flashes what it changed.
+Consequence: `../element-lab/function.html` carries the frozen page's portrait tailoring as options. The six views' **19 sections** are
+fields (shown · folded · hidden); **15 section layouts** (the page's five: name beside · name above · in cells · columns, names beside ·
+columns, names above) and **28 row forms** (the page's: icon · label · value and its shorter forms) are options, each read from the page's own tailoring (`XS.pt["fn:<view>"]`), named and glyphed
+in the page's words (`PF.ctl`, `XW.knob.does`, `pfRowName`, each row's own icon). The pattern rows take one form for every pattern. A
+layout or form draws in Today's frame through the page's `pfFrame`, so what the rail sets is what the page would draw.
+The rail: **58 options, every one an icon** with its words in a hover, set in the Elements card under the **31 elements** they change (the
+card · the portrait · each view's sections and rows), banded by the view. An option shows only while its view is picked or the view is
+**all** (`when`). The words are the page's where it has them: a row says what it is (`PF.fp.fn`), a section what it holds (`PF.sh.fn`),
+the story and the extra mark theirs; a row form names the states it is drawn for ("Drawn for: …"). Every section's band has a glyph: the
+page's, or, where the page draws it bare, the glyph of the same-named section in another view (the Record's tables and calls take Data's
+and Call chain's), or the lab's pick for the five that have none anywhere (its facts · the diagram · this function · patterns · the
+tests). Folding "this function" leaves the calls nested in it on the stage, as hiding it does.
+The light (kit 0.2.0): hovering a control outlines what it changes on the stage; hovering the stage lights every control that changes the
+element under the pointer, and dimmer, those of the boxes around it; a change flashes what it changed for 1.2 s.
+Four cases, captured in the six views each (63 → **87 states**): **commits** (`complete_setup`) · **refusals through its calls**
+(`post_complete`) · **a commit saves its write** (`resolve_or_create_user`) · **by name only** (`_load_json`, no key in the map). The
+first two draw the Record's test pills, so the chip box and fill reach the portrait there and nowhere else. The commit part is drawn.
+The block registers after the frozen page's files have loaded (`lib/fn-register.js`, the last of its files), so its rail reads the page's
+words and glyphs; in node, where nothing draws, it falls back to the page's tables, and names every row as the browser does (the port
+checklist reads "passing", "statuses it checks", not the section's name twice). A drift guard prints a console error, which fails
+`check`, when the capture, in any state, draws a section, row, layout, form or row name the block's tables do not hold, or the reverse,
+or a section has no glyph.
+Found, not fixed (kit, said here): the line lint accepts an option a line never carries (`view` and `list`, kept out of the lines; an option
+the line's variant does not draw), so `rule.mjs` refuses such a hand-typed line ("does not reload identically", nothing written). The
+rail's Copy never writes one, and the committed block had the same exposure. `when` reads options only, so the chip box and fill stay in
+the Portrait's rail on views where they reach nothing; their words say where they reach (the Record's test pills: commits, refusals
+through its calls). The kit fix is to dim a control whose elements are not on the stage. `LAB.version` still reads 0.1.0 in kit 0.2.0.
+Proof: node load 0 errors · a probe of 68 checks, 68 passed (the views and their bands, compact rows, every layout and form including the
+calls nested in the function's own section, the patterns, all six, the chip box moving only the Record's tests, both lights, the flash, the
+four cases; every band with a glyph, every option with words, each row the page's words, folding "this function" keeping the calls; the
+drift guard firing on a mutated layout, a mutated row, a node row name off the capture's, a later state's layout off the block's and a
+section with no glyph, whose band then draws the kit's dashed square) · `check --block function --shots` PASS 93/93 · the frozen page
+untouched (`git diff --quiet docs/design/workflow-panel`) · a `rule.mjs --dry-run` of a line with Tests row forms (reads back, the
+checklist names each row) · an adversarial verify (three lenses, one skeptic): 16 findings, 10 confirmed (7 once merged: the bare
+section glyphs, the fold of "this function", the chip box's reach, six options without words, the rows' generic words, node's row
+names, a drift guard reading the first state only), all fixed above; 6 refuted.
+Chosen alone (his to correct, by seeing): the four cases · each control's glyph, from the page's own glyph tables (a sketch where the
+page has none: the card's look controls; a kit icon for the five bare sections) · **all** as a seventh view value · a layout control only
+on the Column and the Portrait · folding a section lifts out a shown section nested in it.
+Open for him (Gate 2 follow-up): do the icons and the grouping read, and does the light land where he looks? Then the other moved blocks
+(step 4), M1 route and M2 type.
