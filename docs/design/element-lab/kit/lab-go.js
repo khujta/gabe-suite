@@ -190,6 +190,8 @@
       if (gen !== GEN || st().V.view !== "focus") return;
       /* an island opened to has laid its ghost boxes by now; one that opened nothing has no box to show */
       if (box && box.inside) { var again = boxOf(t); box = again && !again.inside ? again : opened ? box : null; }
+      /* the ghost box found after a redraw is laid again when its island settles (often before this step): look again */
+      if (box && !box.el.isConnected) box = boxOf(t) || box;
       var target = box ? box.el : liveEl();
       if (!target || !target.isConnected) { if (BACK === back) pill(t.name, !box); return; }
       var vb = viewBox(stage), b = target.getBoundingClientRect();
