@@ -39,6 +39,11 @@ const check = (name, ok, detail) => {
 /* a check this page cannot answer (one section has no next) — said out loud, and never counted as passed */
 const skipped = [];
 const skip = (name, why) => { skipped.push(name); console.log(`SKIP  ${name}  — ${why}`); };
+/* What a moving stage's frame is made of — the SAME two lists as verify-motion.mjs (tests/artifact-motion fails if they
+   part). 1.9.0's rest frame read size, opacity, transform and background only: a line drawn by stroke-dashoffset could
+   rest undrawn, or stop half-drawn, and pass; so could a path's d, a shape's points, a fill or a colour. */
+const FP_STYLE = ['transform', 'opacity', 'strokeDashoffset', 'r', 'd', 'fill', 'stroke', 'color', 'backgroundColor', 'borderColor'];
+const FP_ATTR = ['d', 'points', 'fill', 'stroke', 'data-hot'];
 if (!/data-narration="recorded"/.test(html)) {
   check('the page carries the recorded-narration dock (nav#dock[data-narration="recorded"])', false, 'build it with tools/narrate-build.py');
   process.exit(1);
@@ -125,12 +130,12 @@ try {
      on scroll into view (operator 2026-10-05: "when we are not reproducing transcriptions, they should go to the final
      state"). Each stage is scrolled into view and sampled at uneven gaps; then replayed through window.FXREPLAY and left
      to settle — the frame a replay settles on is the finished frame, and it must be the frame the stage rested on. */
-  await page.evaluate(() => {
+  await page.evaluate(([S, A]) => {   // sizes, not positions: the frame is compared across scrolls
     window.__fp = (el) => [el, ...el.querySelectorAll('*')].map((e) => {
       const r = e.getBoundingClientRect(), c = getComputedStyle(e);
-      return [Math.round(r.width), Math.round(r.height), c.opacity, c.transform, c.backgroundColor].join(',');
+      return [Math.round(r.width), Math.round(r.height), ...S.map((k) => c[k]), ...A.map((k) => e.getAttribute(k))].join(',');
     }).join('|') + '#' + el.textContent;
-  });
+  }, [FP_STYLE, FP_ATTR]);
   const stages = await page.evaluate(() => [...document.querySelectorAll('.tx .fig [data-fx]')].map((e) => e.getAttribute('data-fx')));
   const restFP = {}, restBad = [];
   for (const slug of stages) {

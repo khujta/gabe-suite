@@ -329,7 +329,10 @@ Chromium runs with `--autoplay-policy=no-user-gesture-required` over a local htt
    listen row and its script; **every section lands its script on at least one
    figure**; one rising timing per word; no digit or symbol in the spoken text (a number pair is read by its spoken side, `data-say`); every number the page shows carries the words the voice says (the shown side holds a digit, the spoken side is non-empty with no digit or symbol); `--dock-h` and the scroll margin agree; the next-button chain ends
    at the top; no sideways scroll at 1280px; **at rest a moving figure shows its finished frame and holds still** — each stage sampled at uneven
-   gaps, then replayed through `FXREPLAY` and left to settle: the settled frame must be the frame it rested on.
+   gaps, then replayed through `FXREPLAY` and left to settle: the settled frame must be the frame it rested on. A frame is every element's size,
+   computed transform, opacity, dash-offset, colours, fill and stroke, a path's `d`, a shape's `points`, and the stage's text — the same channel
+   lists the motion gate reads (1.10.0). The 1.9.0 frame read size, opacity, transform and background only: a line drawn by `stroke-dashoffset`
+   could rest undrawn, or stop half-drawn, and pass.
 2. **Sections menu** — focus moves in; the arrows walk the rows; Escape returns focus; an outside click (in the left gutter — the page centre can sit
    under the open menu) closes it, and so does opening the cog; a row lands its section under the dock once the smooth scroll settles; the scrollspy
    marks it and the button counts it (`3 / 7`); Next goes to the following section — from the section under test, or from the one before it when
@@ -359,12 +362,13 @@ A run that crashes prints `INCOMPLETE n/m` and exits 2 — never a pass. **Fire-
 29px*; a box-overlap test alone passed it, because the button's box never touched its neighbour, only its text did.
 
 **The battery** `tests/narration/run.sh` keeps that proof standing: it builds the worked example and requires the gate SILENT on it and FIRING on
-ten mutations — the menu shipped without `hidden`, the phone's `.dock .toc-btn { width: auto }` stripped, every `data-cue` removed, the `--tail` rule
+eleven mutations — the menu shipped without `hidden`, the phone's `.dock .toc-btn { width: auto }` stripped, every `data-cue` removed, the `--tail` rule
 removed, the dock made fixed, play without the step-0 reset, a widget that animates when scrolled into view, a widget resting on its first
-frame, a shown number that lost the words the voice says, a shown number whose spoken words are empty, and the engine's word selector widened back
-to every `.w` in the clip while a figure carries `.w` labels of its own. It also requires the gate to pass, with 5 SKIPs, on the example cut to
-one section, and to stay SILENT on a figure with `.w` labels when the selector is scoped. Fourteen gate runs, ~5 min (272 s measured
-2026-10-20); run it alone. Twelve fast checks with no browser come first: the lint silent on the example and firing on a bare digit, a malformed
+frame, a shown number that lost the words the voice says, a shown number whose spoken words are empty, the engine's word selector widened back
+to every `.w` in the clip while a figure carries `.w` labels of its own, and a stage resting on a line its replay draws but left undrawn
+(`stroke-dashoffset`; the 1.9.0 gate passes it). It also requires the gate to pass, with 5 SKIPs, on the example cut to one section, and to stay
+SILENT on a figure with `.w` labels when the selector is scoped and on a stage that draws its line by `stroke-dashoffset`. Sixteen gate runs,
+~5½ min (320 s measured 2026-10-20); run it alone. Twelve fast checks with no browser come first: the lint silent on the example and firing on a bare digit, a malformed
 pair, a digit on the spoken side, a shown side with no digit, two glued pairs and a reserved `@fig n`; the lint silent on a cue set right before a
 pair; the spoken text (so the synthesis stamp) the same with the pair as without; the builder rendering the pair as one `.w.n` span, rendering a cued
 pair as one `.w.n` span carrying its `data-cue`, and refusing two glued pairs.

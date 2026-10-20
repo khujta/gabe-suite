@@ -19,6 +19,9 @@
 # .w (silent), and the engine counting that .w as a word (fires); and, with no
 # browser, a cue glued to a pair (lint silent, one cued .w.n span built) beside
 # the builder still refusing two glued pairs.
+# 1.10.0 (KIT-2, defect b): a stage that draws a line by stroke-dashoffset
+# (silent) and the same stage resting on that line left undrawn (fires; 1.9.0's
+# rest frame could not see it).
 #
 # Before the gate cases, twelve fast checks with no browser: the lint of
 # narrate-tts.py stays silent on the example and FIRES on a bare digit, a
@@ -27,7 +30,7 @@
 # spoken text (and so the synthesis stamp) is the same with the pair as with
 # plain "three"; the builder renders the pair as one .w.n span.
 #
-# Each gate case is one run (a silent case ~65 s — the gate plays real audio; a firing case stops early): ~5 min in all (272 s measured, 2026-10-20).
+# Each gate case is one run (a silent case ~65 s — the gate plays real audio; a firing case stops early): ~5½ min in all (16 gate runs; 320 s measured 2026-10-20).
 # Run it alone; it drives a browser. Hermetic: temp dir only, cleans up.
 # Runs from the fork's own tests/ or, unchanged, from the suite repo's tests/.
 set -u
@@ -262,6 +265,31 @@ open(sys.argv[2], "w", encoding="utf-8").write(s.replace(old, """'.tx[data-clip=
 PY
 node "$GATE" "$TMP/fig-w-wide.html" >"$TMP/out" 2>&1; code=$?
 if [ "$code" != "0" ] && grep -q "^FAIL  the wave stays on the voice past a figure" "$TMP/out"; then ok "fires when the wave counts a figure's words"; else bad "a wave counting a figure's words not caught (exit $code)"; fi
+
+# ── 15 · SILENT on a stage that draws a line by stroke-dashoffset (1.10.0, KIT-2 defect b) ──
+# The meter also draws a line, the way a figure's arrows are drawn: whole at rest, undrawn when play starts, a third
+# per cue, whole again on stop. The richer rest frame must not cry wolf on a stage that keeps the contract.
+DASH_MARK='<div class="mini-meter" data-fx="meter" aria-hidden="true"><i></i></div>'
+DASH_LINE='<div class="mini-meter" data-fx="meter" aria-hidden="true"><i></i><svg width="100" height="4" viewBox="0 0 100 4"><line x1="0" y1="2" x2="100" y2="2" stroke="currentColor" stroke-dasharray="100"></line></svg></div>'
+DASH="$(variant dash body.html "$DASH_MARK" "$DASH_LINE" \
+  page.js 'var fill = stage.firstElementChild, fig = stage.closest(".fig");' 'var fill = stage.firstElementChild, fig = stage.closest(".fig"), line = stage.querySelector("line");' \
+  page.js '    fill.style.width = (f * 100).toFixed(2) + "%";' '    fill.style.width = (f * 100).toFixed(2) + "%"; line.style.strokeDashoffset = ((1 - f) * 100).toFixed(2);')" || exit 2
+python3 -I "$SKILL/tools/narrate-build.py" "$DASH" -o "$TMP/dash.html" >/dev/null 2>&1 || { echo "  FAIL: the line-drawing page did not build"; exit 2; }
+node "$GATE" "$TMP/dash.html" >"$TMP/out" 2>&1; code=$?
+if [ "$code" = "0" ]; then ok "silent on a stage that draws its line by stroke-dashoffset"; else bad "a stage drawing its line correctly failed (exit $code)"; grep "^FAIL" "$TMP/out" | head -3; fi
+
+# ── 16 · FIRES when a stage rests on a line left undrawn (1.10.0, KIT-2 defect b) ──
+# The same page, but at rest the line is left undrawn while its replay ends drawn: the rest frame is not the finished
+# frame. 1.9.0's rest frame read size, opacity, transform and background only, and passed it.
+UNDRAWN="$(variant undrawn body.html "$DASH_MARK" "$DASH_LINE" \
+  page.js 'var fill = stage.firstElementChild, fig = stage.closest(".fig");' 'var fill = stage.firstElementChild, fig = stage.closest(".fig"), line = stage.querySelector("line");' \
+  page.js '    fill.style.width = (f * 100).toFixed(2) + "%";' '    fill.style.width = (f * 100).toFixed(2) + "%"; line.style.strokeDashoffset = ((1 - f) * 100).toFixed(2);' \
+  page.js '  function rest() { to(1, false); }' '  function rest() { to(1, false); line.style.strokeDashoffset = "100"; }')" || exit 2
+python3 -I "$SKILL/tools/narrate-build.py" "$UNDRAWN" -o "$TMP/undrawn.html" >/dev/null 2>&1 || { echo "  FAIL: the undrawn-line page did not build"; exit 2; }
+node "$GATE" "$TMP/undrawn.html" >"$TMP/out" 2>&1; code=$?
+if [ "$code" != "0" ] && grep -q "^FAIL  at rest a moving figure shows its finished frame.*meter rests on a frame its replay does not end on" "$TMP/out"; then
+  ok "fires when a stage rests on a line left undrawn"
+else bad "a stage resting on an undrawn line not caught (exit $code)"; grep "^FAIL" "$TMP/out" | head -3; fi
 
 echo "narration: $pass passed, $fail failed"
 [ "$fail" -eq 0 ] || exit 1
