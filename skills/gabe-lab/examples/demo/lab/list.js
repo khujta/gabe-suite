@@ -110,7 +110,8 @@
     if (d.state !== "error") return null;
     return h("div.bv-banner.bv-bad.ls-err", ctx.ic("alert-triangle", { size: 15, always: true, bare: true }), h("span.bv-grow", d.error), h("button.bv-btn", { type: "button" }, ctx.ic("refresh-cw", { size: 12 }), h("span", d.retry)));
   }
-  function rowsWrap(ctx, kids) { return h("div.ls-rows", { class: "ls-sep-" + ctx.o("separators") }, kids); }
+  /* the rows' box is an element (not a field): the row dividers option says it changes it, so the rail can light them */
+  function rowsWrap(ctx, kids) { return h("div.ls-rows", { class: "ls-sep-" + ctx.o("separators"), "data-bl-f": "rows" }, kids); }
 
   /* the one frame all three variants share; rowsFn(visibleRows, ctx) draws the rows themselves */
   function frame(d, ctx, rowsFn) {
@@ -279,11 +280,14 @@
       }
     ],
 
+    elements: [
+      { id: "rows", label: "Rows", icon: "list", what: "The box of task rows, and what divides one row from the next." }
+    ],
     options: [
-      { id: "separators", name: "Row dividers", def: "lines", values: [
-        ["lines", "Lines", "A hairline between rows, as the app draws it."],
-        ["zebra", "Zebra", "Every other row tinted, no lines."],
-        ["none", "None", "No dividers; the spacing does the work."]
+      { id: "separators", name: "Row dividers", icon: "rows-3", about: "What divides one row from the next.", on: ["rows"], def: "lines", values: [
+        ["lines", "Lines", "A hairline between rows, as the app draws it.", '<path d="M4 7H20M4 12H20M4 17H20"/>'],
+        ["zebra", "Zebra", "Every other row tinted, no lines.", '<rect x="3" y="4.5" width="18" height="5" fill="currentColor" fill-opacity=".3" stroke="none"/><rect x="3" y="14.5" width="18" height="5" fill="currentColor" fill-opacity=".3" stroke="none"/>'],
+        ["none", "None", "No dividers; the spacing does the work.", '<path d="M4 6H13M4 12H13M4 18H13" stroke-opacity=".35"/>']
       ] }
     ],
 

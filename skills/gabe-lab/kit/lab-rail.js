@@ -3,8 +3,11 @@
  * LAB.rail() is the rail's markup for the page's block and view (LAB._st = { def, V, render }, set by lab-stage.js).
  * This file also owns the rail's behaviours, wired once by LAB._.rail.wire():
  *   - hover cards: one floating card beside the rail, after a short rest (at once while one is showing);
- *   - what changes a component: the Components cell (or a marked field) under the pointer lights the rail controls it
- *     consulted; a lit control out of the rail's view is scrolled to once the pointer rests (450 ms);
+ *   - what changes a component: the Components cell (or a marked field or element) under the pointer lights the rail
+ *     controls it consulted or that declare it (option.on); a lit control out of the rail's view is scrolled to once the
+ *     pointer rests (450 ms);
+ *   - the other way: a rail control under the pointer or the keyboard outlines what it changes on the stage, and a change
+ *     flashes it once the stage is drawn again;
  *   - the Order card: a part dragged between regions, or moved with the arrow keys;
  *   - the card folds (no redraw) and the drawer toggle on narrow screens.
  * Clicks on the rail's pick controls are the stage's (lab-stage.js). Needs lab-rail-cards.js. ES5 on purpose. */
@@ -22,7 +25,7 @@
   /* ---------- the rail ---------- */
   LAB.rail = function () {
     var s = st(), def = s.def, V = s.V, variant = find(def.variants, V.variant) || def.variants[0];
-    return [R.headBar(def), R.previewHead(def, V), R.layoutCard(def, V), R.shapeCard(def, V, variant), R.orderCard(def, V, variant),
+    return [R.headBar(def), R.previewHead(def, V), R.layoutCard(def, V), R.shapeCard(def, V, variant), R.elementsCard(def, V), R.orderCard(def, V, variant),
       R.lookCard(def, V, variant), R.fieldsCard(def, V, variant), R.linesCard(def, V)];
   };
 
@@ -66,8 +69,10 @@
      and the previewed state, which change every part. The light stays while the pointer crosses to the rail, so a lit
      control can be scrolled to and clicked, and comes back on the same cell after a redraw. In the matrix a field under the
      pointer lights its own row; in Focus it lights its row, the fields around it and the parts that draw it, in their look,
-     and after a short rest scrolls the rail to them. */
-  var DEPKEY = null, DEPHERE = null, DEPROLL = 0, FOCUSMAP = null;
+     and after a short rest scrolls the rail to them. In both, a marked box (a field or an element) lights every option that
+     declares it (on), and its band in the Elements card; the boxes around it light theirs fainter. An option that declares
+     on is lit by the declaration only, so a block whose parts all read every option still lights the right ones. */
+  var DEPKEY = null, DEPHERE = null, DEPAROUND = [], DEPROLL = 0, FOCUSMAP = null;
   var DEPCLS = ["bl-dep", "bl-dep-all", "bl-dep-look", "bl-dep-here"];
   /* the Focus view's parts by the fields they read, each drawn once in its look; rebuilt after each redraw */
   function focusMap() {
@@ -78,7 +83,8 @@
       if (p.only && p.only.indexOf(v.id) < 0) return;
       var el = null;
       try { el = d0 && !d0.__error ? LAB.drawPart(def, v, p, _.styleOf(def, v, V, p.id), d0, V.density, V) : null; } catch (e) { el = null; }
-      var fs = el ? Object.keys(el.deps.f).filter(function (f) { return f !== MORE; }) : [];
+      /* reads: the fields a part declares it draws, in place of those its drawing asked for */
+      var fs = Array.isArray(p.reads) ? p.reads.slice() : el ? Object.keys(el.deps.f).filter(function (f) { return f !== MORE; }) : [];
       if (p.field && fs.indexOf(p.field) < 0) fs.push(p.field);
       fs.forEach(function (f) { (FOCUSMAP[f] = FOCUSMAP[f] || []).push(p); });
     });
@@ -103,11 +109,11 @@
   function depsShow(cell, fid, around) {
     var s = st(), V = s.V, def = s.def;
     var key = cell ? cell.getAttribute("data-bl-pcell") + ":" + cell.getAttribute("data-v") : null;
-    fid = fid || null;
-    if (key === DEPKEY && fid === DEPHERE) return;
+    fid = fid || null; around = around || [];
+    if (key === DEPKEY && fid === DEPHERE && around.join(" ") === DEPAROUND.join(" ")) return;
     clearTimeout(DEPROLL);
     depsClear();
-    DEPKEY = key; DEPHERE = fid;
+    DEPKEY = key; DEPHERE = fid; DEPAROUND = around;
     var r = $("#bl-rail");
     if (!r) return;
     var lit = function (sel, cls) { $$(sel, r).forEach(function (x) { x.classList.add(cls || "bl-dep"); }); };
@@ -117,20 +123,34 @@
       var dp = null;
       try { dp = JSON.parse(cell.getAttribute("data-bl-deps") || "null"); } catch (e) { dp = null; }
       if (!dp) return;
+      /* the fields the part reads: those it declares (reads), else those its drawing asked for; its own field either way */
+      var pp = find(def.parts || [], dp.part) || {}, rf = Array.isArray(pp.reads) ? pp.reads.slice() : dp.f.slice();
+      if (pp.field && rf.indexOf(pp.field) < 0) rf.push(pp.field);
       lit('.bl-part[data-bl-prow="' + cssq(dp.part) + '"]');
       lit('[data-bl-part="' + cssq(dp.part) + '"][data-v="' + cssq(dp.look) + '"]', "bl-dep-look");
       dp.c.forEach(function (c) { lit('.bl-part[data-bl-prow="' + cssq(c) + '"]'); });
-      dp.f.forEach(function (f) { lit('.bl-field[data-bl-row="' + cssq(f) + '"]'); });
+      rf.forEach(function (f) { lit('.bl-field[data-bl-row="' + cssq(f) + '"]'); });
       /* fields this part reads that the current shape leaves out of the rail */
-      away = dp.f.filter(function (f) { return !$('.bl-field[data-bl-row="' + cssq(f) + '"]', r); }).length;
-      dp.o.forEach(function (o) { lit('[data-bl-rrow="opt:' + cssq(o) + '"]'); });
+      away = rf.filter(function (f) { return !$('.bl-field[data-bl-row="' + cssq(f) + '"]', r); }).length;
+      /* an option that declares what it changes lights for a part that reads a box it names, whatever the drawing read */
+      (def.options || []).forEach(function (o) {
+        if (o.on ? o.on.some(function (e) { return rf.indexOf(e) >= 0; }) : dp.o.indexOf(o.id) >= 0) lit('[data-bl-rrow="opt:' + cssq(o.id) + '"]');
+      });
       dp.x.forEach(function (x) { lit('[data-bl-rrow="' + x + '"]'); });
       lit('[data-bl-rrow="skin"]', "bl-dep-all"); lit('[data-bl-rrow="state"]', "bl-dep-all");
     }
-    if (fid) lit('.bl-field[data-bl-row="' + cssq(fid) + '"]', "bl-dep-here");
+    if (fid) {
+      lit('.bl-field[data-bl-row="' + cssq(fid) + '"]', "bl-dep-here");
+      var ons = [fid].concat(around);
+      (def.options || []).forEach(function (o) {
+        var hit = (o.on || []).filter(function (e) { return ons.indexOf(e) >= 0; });
+        if (hit.length) lit('[data-bl-rrow="opt:' + cssq(o.id) + '"]', hit.indexOf(fid) >= 0 ? "bl-dep-here" : "bl-dep");
+      });
+      ons.forEach(function (e) { lit('[data-bl-rrow="el:' + cssq(e) + '"]', "bl-dep-all"); });
+    }
     if (fid && !cell && V.view === "focus") {
       var fm = focusMap(), v = find(def.variants, V.variant) || def.variants[0];
-      [fid].concat(around || []).forEach(function (f, i) {
+      [fid].concat(around).forEach(function (f, i) {
         if (i) lit('.bl-field[data-bl-row="' + cssq(f) + '"]');
         (fm[f] || []).forEach(function (p) {
           lit('.bl-part[data-bl-prow="' + cssq(p.id) + '"]', p.field === fid ? "bl-dep-here" : "bl-dep");
@@ -151,33 +171,71 @@
     /* in Components the light stays until another cell takes it or Escape clears it, so the pointer can cross the labels and gaps */
     if (!cell && V.view === "parts") return;
     if (here && box && !box.contains(here)) here = null;
-    /* a cell's drawing is inert, so the pointer passes through it: the field under the pointer is the smallest marked box holding it */
-    if (!here && box) {
-      var best = Infinity;
-      $$("[data-bl-f]", box).forEach(function (m) {
+    /* a cell's drawing is inert, so the pointer passes through it (and a shadow root's ghost boxes take no pointer): the box
+       under the pointer is the smallest marked box holding it, and the larger ones holding it are around it */
+    var hits = [];
+    if (box) {
+      /* under a real marked box, only the ghosts can hold a smaller one: they take no pointer, so closest() never meets them */
+      $$(here ? ".bl-ghost[data-bl-f]" : "[data-bl-f]", box).forEach(function (m) {
         var r = m.getBoundingClientRect(), a = r.width * r.height;
-        if (a > 0 && a < best && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) { best = a; here = m; }
+        if (a > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) hits.push({ m: m, a: a });
       });
+      if (here && hits.length) { var hr = here.getBoundingClientRect(); hits.push({ m: here, a: hr.width * hr.height }); }
+      hits.sort(function (p, q) { return p.a - q.a; });
+      if (hits.length) here = hits[0].m;
     }
     /* the fields holding the one under the pointer light too, fainter */
-    var around = [];
-    for (var up = here && here.parentElement && here.parentElement.closest("[data-bl-f]"); up && box && box.contains(up); up = up.parentElement && up.parentElement.closest("[data-bl-f]")) {
-      var uf = up.getAttribute("data-bl-f");
-      if (uf !== here.getAttribute("data-bl-f") && around.indexOf(uf) < 0) around.push(uf);
-    }
+    var around = [], hf = here ? here.getAttribute("data-bl-f") : null;
+    var near = function (f) { if (f !== hf && around.indexOf(f) < 0) around.push(f); };
+    for (var up = here && here.parentElement && here.parentElement.closest("[data-bl-f]"); up && box && box.contains(up); up = up.parentElement && up.parentElement.closest("[data-bl-f]")) near(up.getAttribute("data-bl-f"));
+    hits.slice(1).forEach(function (q) { near(q.m.getAttribute("data-bl-f")); });
     var was = DEPHERE;
-    depsShow(cell, here ? here.getAttribute("data-bl-f") : null, around);
+    depsShow(cell, hf, around);
     if (!cell && V.view === "focus" && DEPHERE && DEPHERE !== was) depsRoll();
   }
   /* after a redraw the rail was rebuilt: light the same cell and field again, where the new stage still has them */
   R.depsAgain = function () {
-    var dk = DEPKEY ? DEPKEY.split(":") : null, dh = DEPHERE;
+    var dk = DEPKEY ? DEPKEY.split(":") : null, dh = DEPHERE, onStage = function (f) { return !!$('#bl-stage [data-bl-f="' + cssq(f) + '"]'); };
     var again = dk ? $('#bl-stage [data-bl-pcell="' + cssq(dk[0]) + '"][data-v="' + cssq(dk[1]) + '"]') : null;
-    DEPKEY = DEPHERE = null; FOCUSMAP = null;
-    if (dh && !$('#bl-stage [data-bl-f="' + cssq(dh) + '"]')) dh = null;
-    if (again || dh) depsShow(again, dh);
+    var ar = dh && onStage(dh) ? DEPAROUND.filter(onStage) : [];
+    DEPKEY = DEPHERE = null; DEPAROUND = []; FOCUSMAP = null;
+    if (dh && !onStage(dh)) dh = null;
+    if (again || dh) depsShow(again, dh, ar);
   };
   R.depsShow = depsShow;
+
+  /* ---------- the stage follows the rail ----------
+     A rail control names what it changes: an option that declares on, its fields and elements; a field row, a part's looks
+     and an element's band, their own id. The control under the pointer (or the keyboard's focus) outlines those boxes on the
+     stage (bl-hl); a change flashes them (bl-flash, about a second) once the stage is drawn again and its LAB.after hooks ran,
+     so a box a hook lays (LAB.ghosts) is there to flash. Controls that change everything (the variant, the density) name none. */
+  R.targetsOf = function (c) {
+    var s = st(), def = s && s.def;
+    if (!c || !c.closest || !def) return [];
+    var rr = c.closest('#bl-rail [data-bl-rrow^="opt:"]'), o = rr ? find(def.options || [], rr.getAttribute("data-bl-rrow").slice(4)) : null;
+    if (o && o.on) return o.on.slice();
+    var row = c.closest("[data-bl-row]");
+    return row ? [row.getAttribute("data-bl-row")] : [];
+  };
+  var HL = [];
+  function hlApply(ids) {
+    $$("#bl-stage .bl-hl").forEach(function (x) { x.classList.remove("bl-hl"); });
+    HL = ids || [];
+    var stage = $("#bl-stage");
+    if (stage) HL.forEach(function (id) { $$('[data-bl-f="' + cssq(id) + '"]', stage).forEach(function (x) { x.classList.add("bl-hl"); }); });
+  }
+  R.hlAgain = function () { if (HL.length) hlApply(HL); };
+  var FLASH = [], FLASHT = 0;
+  R.flashSet = function (c) { FLASH = Array.isArray(c) ? c.slice() : R.targetsOf(c); };
+  R.flashNow = function () {
+    var ids = FLASH, stage = $("#bl-stage");
+    FLASH = [];
+    clearTimeout(FLASHT);
+    $$("#bl-stage .bl-flash").forEach(function (x) { x.classList.remove("bl-flash"); });
+    if (stage) ids.forEach(function (id) { $$('[data-bl-f="' + cssq(id) + '"]', stage).forEach(function (x) { x.classList.add("bl-flash"); }); });
+    if (ids.length) FLASHT = setTimeout(function () { $$("#bl-stage .bl-flash").forEach(function (x) { x.classList.remove("bl-flash"); }); }, 1200);
+    R.hlAgain();
+  };
 
   /* What a part's wrapper classes change, tried on a hidden copy of the hovered cell's part: each density it would draw at,
      each other variant's and icon set's class (.bv-dN, .bv-<block>-<variant>, .bv-i-<set>). A class that changes the copy's
@@ -288,13 +346,10 @@
         tg.setAttribute("aria-expanded", open ? "true" : "false");
       }
     });
-    /* a field row in the rail lights its markup on the stage; a control with a story shows its hover card */
+    /* a rail control outlines on the stage what it changes; a control with a story shows its hover card */
     document.addEventListener("mouseover", function (e) {
       tipOver(e.target.closest && e.target.closest("[data-tip]"));
-      var row = e.target.closest && e.target.closest("[data-bl-row]");
-      $$(".bl-hl").forEach(function (x) { x.classList.remove("bl-hl"); });
-      var stage = $("#bl-stage");
-      if (row && stage) $$('[data-bl-f="' + cssq(row.getAttribute("data-bl-row")) + '"]', stage).forEach(function (x) { x.classList.add("bl-hl"); });
+      hlApply(R.targetsOf(e.target));
     });
     /* what changes the component under the pointer: once a frame at most */
     var depWait = 0, depLast = null;
@@ -340,7 +395,7 @@
     document.addEventListener("keydown", function (e) {
       var it = e.target.closest && e.target.closest("#bl-rail [data-bl-item]");
       if (it && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); orderStep(it.getAttribute("data-bl-item"), e.key === "ArrowUp" ? -1 : 1); return; }
-      if (e.key === "Escape") { tipHide(); depsShow(null, null); }
+      if (e.key === "Escape") { tipHide(); depsShow(null, null); hlApply([]); }
     });
     document.documentElement.addEventListener("mouseleave", tipHide);
     /* a keyboard focus shows the card at once; a click's focus does not */
@@ -348,8 +403,12 @@
       var el = e.target.closest && e.target.closest("[data-tip]");
       if (el && e.target.matches(":focus-visible")) tipShow(el);
       if (e.target.matches && e.target.matches("[data-bl-deps]")) depsShow(e.target, null);
+      if (e.target.closest && e.target.closest("#bl-rail")) hlApply(R.targetsOf(e.target));
     });
-    document.addEventListener("focusout", tipHide);
+    document.addEventListener("focusout", function (e) {
+      tipHide();
+      if (e.target.closest && e.target.closest("#bl-rail") && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("#bl-rail"))) hlApply([]);
+    });
     var rail = $("#bl-rail");
     if (rail) rail.addEventListener("scroll", function () {
       if (TIPEL && TIPEL.contains(document.activeElement)) tipShow(TIPEL); else tipHide();

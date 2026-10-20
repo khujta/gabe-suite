@@ -258,6 +258,38 @@
     });
     return done;
   };
+  /* LAB.ghosts(wrap, root) lays an empty light-DOM box over each marked box ([data-bl-f]) a shadow root draws, inside wrap
+     (the island's parent), so the rail's light finds the field or element under the pointer: the page's selectors cannot see
+     into the root. The boxes are laid again when the root's drawing resizes, keeping the light they had (bl-hl, bl-flash).
+     For a block whose drawing comes from foreign code it moves into the island after hydrate (a LAB.after hook). */
+  var GHOSTKEEP = ["bl-hl", "bl-flash"];
+  LAB.ghosts = function (wrap, root) {
+    if (!wrap || !root || !hasDom()) return;
+    if (getComputedStyle(wrap).position === "static") wrap.style.position = "relative";
+    var lay = function () {
+      var kept = {};
+      Array.prototype.slice.call(wrap.children).forEach(function (g) {
+        if (!g.classList.contains("bl-ghost")) return;
+        var f = g.getAttribute("data-bl-f");
+        GHOSTKEEP.forEach(function (c) { if (g.classList.contains(c)) kept[f + " " + c] = 1; });
+        wrap.removeChild(g);
+      });
+      var W = wrap.getBoundingClientRect(), s = wrap.offsetWidth ? W.width / wrap.offsetWidth : 1;
+      Array.prototype.forEach.call(root.querySelectorAll("[data-bl-f]"), function (n) {
+        var r = n.getBoundingClientRect(), f = n.getAttribute("data-bl-f");
+        if (r.width < 1 || r.height < 1) return;
+        var g = document.createElement("span");
+        g.className = "bl-ghost" + GHOSTKEEP.filter(function (c) { return kept[f + " " + c]; }).map(function (c) { return " " + c; }).join("");
+        g.setAttribute("data-bl-f", f); g.setAttribute("aria-hidden", "true");
+        g.style.left = (r.left - W.left) / s + "px"; g.style.top = (r.top - W.top) / s + "px";
+        g.style.width = r.width / s + "px"; g.style.height = r.height / s + "px";
+        wrap.appendChild(g);
+      });
+    };
+    lay();
+    var app = root.querySelector(".lab-app-root");
+    if (app && typeof ResizeObserver !== "undefined") new ResizeObserver(lay).observe(app);
+  };
 
   /* ---------- section folds a variant draws (the header carries data-bl-fold, the box data-bl-foldbox) ---------- */
   var cssEsc = function (s) { return typeof CSS !== "undefined" && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\\]]/g, "\\$&"); };

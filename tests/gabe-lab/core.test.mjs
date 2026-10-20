@@ -109,6 +109,36 @@ errs = quiet(function () { realBlock({ id: "nov", states: [{ key: "a" }], varian
 ok(errs.length >= 1, "a block with no variants is refused loudly");
 delete LAB.defs().tb2;
 
+/* ---------- elements, option.on / when, part.reads: what the rail's light is declared from ---------- */
+var el = mkDef("tb3");
+el.elements = [{ id: "edge", label: "Edge", icon: "panel-left", what: "the side rule" }];
+el.options.push({ id: "side", name: "Side", icon: "panel-left", on: ["edge", "title"], def: "l", values: [["l", "Left", "", "@arrow-left"], ["r", "Right", "", "@arrow-right"]] });
+el.options.push({ id: "width", name: "Width", on: "edge", when: { side: "r" }, values: [["1", "Thin"], ["2", "Thick"]] });
+el.parts[0].reads = ["title", "sub"];
+errs = quiet(function () { LAB.block(el); });
+var ed = LAB.def("tb3");
+ok(errs.length === 0 && ed.elements[0].label === "Edge" && ed.options[3].on.join() === "edge,title" && ed.options[4].on.join() === "edge" && ed.options[4].when.side.join() === "r",
+  "SILENT: elements, on (a list or one id), when and reads register with no error; on and when are normalised to lists", errs.join(" | "));
+ok(ed.options[0].on === null, "...and an option with no on keeps on null (the recorded light applies)");
+var eb = function (fn) { var d = mkDef("tb4"); d.elements = [{ id: "edge", label: "Edge" }]; fn(d); return quiet(function () { LAB.block(d); }); };
+errs = eb(function (d) { d.options.push({ id: "o1", on: ["nowhere"], values: [["a", "A"]] }); });
+ok(errs.length === 1 && /option "o1" on names "nowhere", which is neither a field nor an element/.test(errs[0]), "FIRES: an on naming no field or element is named", errs.join(" | "));
+errs = eb(function (d) { d.elements.push({ id: "title" }); });
+ok(errs.length === 1 && /element id "title" is also a field id/.test(errs[0]), "FIRES: an element id equal to a field id is named", errs.join(" | "));
+errs = eb(function (d) { d.elements.push({ id: "mood" }); });
+ok(errs.length === 1 && /element id "mood" is also an option id/.test(errs[0]), "FIRES: an element id equal to an option id is named", errs.join(" | "));
+errs = eb(function (d) { d.options.push({ id: "o2", on: [], values: [["a", "A"]] }); });
+ok(errs.length === 1 && /option "o2" has an empty on/.test(errs[0]), "FIRES: an empty on is named", errs.join(" | "));
+errs = eb(function (d) { d.options.push({ id: "o3", when: { mood: ["zzz"] }, values: [["a", "A"]] }); d.options.push({ id: "o4", when: { nope: "a" }, values: [["a", "A"]] }); });
+ok(errs.length === 2 && /when\.mood names "zzz"/.test(errs[0]) && /when names "nope", which is not another option/.test(errs[1]), "FIRES: a when on an unknown option or value is named", errs.join(" | "));
+errs = eb(function (d) { d.options.push({ id: "o5", when: { mood: [] }, values: [["a", "A"]] }); });
+ok(errs.length === 1 && /option "o5" when\.mood lists no value, so the option never shows/.test(errs[0]), "FIRES: a when that lists no value (the option could never show) is named", errs.join(" | "));
+errs = eb(function (d) { d.options.push({ id: "o6", when: { mood: ["loud"] }, values: [["a", "A"]] }); d.options.push({ id: "o7", when: { o6: ["a"] }, values: [["b", "B"]] }); });
+ok(errs.length === 1 && /option "o7" when names "o6", which has a when of its own/.test(errs[0]), "FIRES: a when naming an option that has a when of its own (a chain, so a cycle, can hide both) is named", errs.join(" | "));
+errs = eb(function (d) { d.parts[0].reads = ["title", "ghost"]; });
+ok(errs.length === 1 && /part "head" reads names unknown field "ghost"/.test(errs[0]), "FIRES: a part reads naming an unknown field is named", errs.join(" | "));
+delete LAB.defs().tb3; delete LAB.defs().tb4;
+
 /* ---------- the round trip over scenarios: N densities, one or two modes ---------- */
 var SCEN = [
   { name: "N4 two modes", cfg: { densities: ["G", "C", "B", "F"], modes: [{ id: "compact", density: 2 }, { id: "balanced", density: 3 }] } },

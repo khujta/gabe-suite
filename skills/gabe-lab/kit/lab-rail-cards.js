@@ -66,10 +66,18 @@
       h("button.bl-rail-toggle", { type: "button", "data-bl-act": "rail-toggle", "aria-expanded": open ? "true" : "false", "aria-label": "Settings" }, h("span", "Settings"), h("span.bl-chev", LAB.svg("chevron-down", 14))));
   };
 
-  /* ---------- an option: a title over a line of glyphs once every value has its drawing, else its values in words ---------- */
+  /* an option shows while its variant is picked (only: [variant ids]) and while each option it waits on (when: { id: [values] })
+     holds one of those values; a hidden option still reaches the line */
+  R.optShown = function (o, V) {
+    if (o.only && o.only.indexOf(V.variant) < 0) return false;
+    return !o.when || Object.keys(o.when).every(function (k) { return o.when[k].indexOf(String(V.opts[k])) >= 0; });
+  };
+  /* ---------- an option: a title over a line of glyphs once every value has its drawing, else its values in words;
+     an option with an icon is one row, the icon in place of its title (the title and its story in the hover card) ---------- */
   R.optRow = function (def, V, o) {
-    var drawnAll = o.values.every(function (x) { return !!x[3]; });
-    return h("div.bl-preview.bl-preview-opt", { "data-bl-rrow": "opt:" + o.id, class: drawnAll ? "bl-opt-i" : null }, h("span.bl-preview-k", o.name),
+    var drawnAll = o.values.every(function (x) { return !!x[3]; }), compact = !!o.icon;
+    return h("div.bl-preview.bl-preview-opt", { "data-bl-rrow": "opt:" + o.id, class: compact ? "bl-optk" : drawnAll ? "bl-opt-i" : null },
+      compact ? rowIcon(o.icon, o.name, o.about) : h("span.bl-preview-k", o.name),
       h(drawnAll ? "div.bl-seg.bl-iseg.bl-oseg" : "div.bl-seg.bl-seg-wrap", { role: "group", "aria-label": o.name }, o.values.map(function (x) {
         var on = String(x[0]) === String(V.opts[o.id]), mark = drawnAll && String(x[0]) === String(o.def) ? h("span.bl-base", { "aria-hidden": "true" }, "•") : null;
         return h("button", tip({ type: "button", class: on ? "on" : "", "data-bl-opt": o.id, "data-v": x[0], "aria-label": x[1] }, x[1], x[2] || o.name + " the stage draws"),
@@ -94,9 +102,40 @@
           return g.name ? h("div.bl-pgroup", h("span.bl-pgroup-k", g.name), seg) : seg;
         }),
         h("span.bl-preview-l", cur ? cur.label : "")),
-      /* the options, but those drawn in a card of their own (the Order card's region look) and those one variant draws
-         alone (only: [variant ids]), which show while it is picked and reach the line only from it */
-      (def.options || []).filter(function (o) { return !o.card && (!o.only || o.only.indexOf(V.variant) >= 0); }).map(function (o) { return R.optRow(def, V, o); }));
+      /* the options, but those drawn in a card of their own (the Order card's region look, the Elements card's bands) and
+         those one variant draws alone (only: [variant ids]), which show while it is picked and reach the line only from it */
+      (def.options || []).filter(function (o) { return !o.card && !o.on && R.optShown(o, V); }).map(function (o) { return R.optRow(def, V, o); }));
+  };
+
+  /* ---------- Elements: the options that say what they change (on: [field or element ids]), one band per element ----------
+     A band is the element's icon (its name and story in the hover card) beside the rows that change it, the band taking the
+     first id an option names; bands sit under the element's group (a field's own group). Hovering a band lights the element
+     on the stage; hovering the element lights its band. */
+  R.elementsCard = function (def, V) {
+    var bands = [], by = {};
+    (def.options || []).forEach(function (o) {
+      if (o.card || !o.on || !R.optShown(o, V)) return;
+      var g = o.on[0];
+      if (!by[g]) { by[g] = { id: g, opts: [] }; bands.push(by[g]); }
+      by[g].opts.push(o);
+    });
+    if (!bands.length) return null;
+    var groups = [], gs = {};
+    bands.forEach(function (b) {
+      var e = find(def.elements || [], b.id) || find(def.fields, b.id) || { id: b.id, label: b.id === MORE ? "“+ " + LAB.str("more") + "” row" : b.id };
+      b.e = e;
+      var gn = e.group || "";
+      if (!gs[gn]) { gs[gn] = { name: gn, bands: [] }; groups.push(gs[gn]); }
+      gs[gn].bands.push(b);
+    });
+    var band = function (b) {
+      return h("div.bl-band", { "data-bl-rrow": "el:" + b.id, "data-bl-row": b.id },
+        h("span.bl-band-i", tip({ role: "img", "aria-label": b.e.label }, b.e.label, b.e.what || b.e.about || ""), LAB.svg(b.e.icon || "square-dashed", 16)),
+        h("div.bl-band-b", b.opts.map(function (o) { return R.optRow(def, V, o); })));
+    };
+    return card("elements", "blocks", "Elements", String(bands.length), groups.map(function (g) {
+      return g.name && groups.length > 1 ? h("div.bl-fgroup.bl-egroup", h("div.bl-fg-h", h("span", g.name), h("span.bl-fg-n", String(g.bands.length))), g.bands.map(band)) : g.bands.map(band);
+    }));
   };
 
   /* ---------- Layout: the modes, and what each other mode uses ---------- */
@@ -168,7 +207,7 @@
         "Drag it to its place, or move it with the up and down arrows. Down past the last part starts a region of its own."),
         LAB.svg("grip-vertical", 12), m.icon ? LAB.svg(m.icon, 13) : null, h("span.bl-item-l", m.label));
     };
-    var look = (def.options || []).filter(function (o) { return o.card === "order"; });
+    var look = (def.options || []).filter(function (o) { return o.card === "order" && R.optShown(o, V); });
     var recNow = !!def.orderRec && !V.order;
     return card("order", "layers", "Order", now ? rs.length + " region" + (rs.length > 1 ? "s" : "") + (recNow ? " · recommended" : "") : variant.name + "'s own", [
       h("div.bl-order", { "data-bl-order": "" }, rs.map(function (r, ri) {

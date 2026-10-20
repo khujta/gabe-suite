@@ -378,7 +378,8 @@ button, input, textarea { font-family: inherit; }
 
 /* field marks: every field a variant drew, and the one its rail row points at */
 body.bl-marks #bl-stage [data-bl-f] { outline: 1px dashed var(--bl-field-edge); outline-offset: 1px; }
-#bl-stage .bl-hl { outline: 2px solid var(--bl-field) !important; outline-offset: 1px; }
+/* the hover ring yields while a flash runs: an !important outline would hide the flash and its fade */
+#bl-stage .bl-hl:not(.bl-flash) { outline: 2px solid var(--bl-field) !important; outline-offset: 1px; }
 /* the rail controls that change the component under the pointer (Components view): lit in the field colour, the look
    drawn ringed, the field under the pointer strongest; the skin and the previewed state, which change every part, faint */
 #bl-rail .bl-dep { border-radius: 6px; background: var(--bl-field-wash) !important; box-shadow: 0 0 0 1.5px var(--bl-field); }
@@ -388,6 +389,22 @@ body.bl-marks #bl-stage [data-bl-f] { outline: 1px dashed var(--bl-field-edge); 
 #bl-rail .bl-dep-here { border-radius: 6px; background: var(--bl-field-wash2) !important; box-shadow: 0 0 0 2px var(--bl-field); }
 #bl-rail .bl-dep-all { border-radius: 6px; box-shadow: 0 0 0 1px var(--bl-field-edge); }
 #bl-rail .bl-dep-look { box-shadow: inset 0 0 0 2px var(--bl-field) !important; }
+/* the stage follows the rail: the boxes a pick changed flash once the stage is drawn again (a steady ring under reduced
+   motion, gone after the same 1.2 s); the ghost boxes LAB.ghosts lays over a shadow root's marked boxes take no pointer */
+#bl-stage .bl-flash.bl-flash[data-bl-f] { outline: 3px solid var(--bl-field); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { #bl-stage .bl-flash.bl-flash[data-bl-f] { animation: bl-flash 1.2s ease-out forwards; } }
+@keyframes bl-flash { 0%, 40% { outline-color: var(--bl-field); } 100% { outline-color: transparent; } }
+.bl-ghost { position: absolute; pointer-events: none; box-sizing: border-box; }
+/* Elements: a band per element - its icon, then the rows that change it, each an icon and a line of glyphs */
+.bl-band { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: start; gap: 7px; padding: 4px 2px; border-radius: 6px; }
+.bl-band + .bl-band { border-top: 1px solid color-mix(in srgb, var(--acc) 12%, transparent); }
+.bl-band-i { display: inline-grid; place-items: center; width: 26px; height: 26px; color: var(--acc); background: color-mix(in srgb, var(--acc) 12%, transparent); border-radius: 6px; cursor: help; }
+.bl-band-b { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bl-band .bl-preview-opt { margin-top: 0; }
+.bl-egroup + .bl-egroup { margin-top: 8px; }
+.bl-preview.bl-optk { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; gap: 6px; }
+.bl-optk .bl-kv-i { height: 24px; }
+.bl-optk > .bl-seg { justify-self: start; max-width: 100%; }
 #bl-rail .bl-card-h[data-deps]::after { content: attr(data-deps); flex: none; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--bl-field); color: var(--bl-on-field); font-size: 10px; font-weight: 700; }
 
 /* ---------- index ---------- */

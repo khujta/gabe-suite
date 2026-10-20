@@ -18,7 +18,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { ok, eq, note, finish, tool, tmp, read, write, demoCopy, setModes, setOneChoice, tree, changed, DEMO_LAB, TOOLS } from './lib.mjs';
 import { pathToFileURL } from 'node:url';
-import { setList } from './lib.mjs';
+import { setList, copyDir } from './lib.mjs';
 
 const which = process.argv[2];
 const snap = (file) => {
@@ -360,6 +360,156 @@ if (which === 'kit-capture') {
 }
 
 /* ---------------------------------------------------------------------------------------------------------------- */
+/* the light both ways, over the demo's list (its rows box is an element the Row dividers option declares, on: ["rows"]) and
+   a scratch block that draws in a shadow root and lays ghost boxes (LAB.ghosts). Every fact is read on a good kit, then on a
+   copy whose vendored kit lost one piece, where that fact must flip */
+if (which === 'kit-light') {
+  console.log('the light runs both ways: a stage box lights its rail controls, a rail control outlines and flashes its box');
+  const { chromium } = await import(pathToFileURL(path.join(TOOLS, '_playwright.mjs')).href);
+  const { root: base, lab } = demoCopy('kit-light');
+  ok(tool('scaffold.mjs', [lab, '--new-block', 'ghost', 'Ghost']).code === 0, '(setup) a block "ghost" is added');
+  /* two islands: one alone (its edge only a ghost), one inside a real marked box (frame) with a ghost (knob) inside it; a part
+     that declares the field it reads (Components); an option shown only under another option's value (when) */
+  write(path.join(lab, 'ghost.js'), 'LAB.block({ id: "ghost", title: "Ghost", what: "A drawing in a shadow root.", icon: "list",\n' +
+    '  states: [{ key: "typical", label: "Typical" }], extract: function () { return { t: "x" }; },\n' +
+    '  fields: [{ id: "word", label: "Word", prio: 1 }],\n' +
+    '  elements: [{ id: "edge", label: "Edge", icon: "panel-left", what: "The side rule." }, { id: "frame", label: "Frame", icon: "square", what: "A real box." }, { id: "knob", label: "Knob", icon: "circle", what: "A ghost inside the frame." }],\n' +
+    '  options: [{ id: "side", name: "Side", icon: "panel-left", on: ["edge"], def: "l", values: [["l", "Left", "", "@arrow-left"], ["r", "Right", "", "@arrow-right"]] },\n' +
+    '    { id: "tone", name: "Tone", icon: "circle", on: ["knob"], def: "a", values: [["a", "A", "", "@sun"], ["b", "B", "", "@moon"]] },\n' +
+    '    { id: "extra", name: "Extra", icon: "square", on: ["frame"], def: "x", when: { side: ["r"] }, values: [["x", "X", "", "@plus"], ["y", "Y", "", "@minus"]] },\n' +
+    '    { id: "case", name: "Case", icon: "type", on: ["word"], def: "low", values: [["low", "Low", "", "@arrow-down"], ["up", "Up", "", "@arrow-up"]] }],\n' +
+    '  parts: [{ id: "chip", name: "Chip", reads: ["word"], styles: [{ id: "a", name: "A", rec: true, today: true }, { id: "b", name: "B" }], draw: function (d, ctx) { return LAB.h("span", { "data-bl-f": "word" }, ctx.o("case") === "up" ? "WORD" : "word"); } }],\n' +
+    '  variants: [{ id: "only", name: "Only", summary: "one", render: function (d, ctx) { return LAB.h("div.gh-col",\n' +
+    '    LAB.h("div.gh-wrap", LAB.island(\'<div data-bl-f="edge" style="width:220px;height:70px;border-left:6px solid #c33">\' + ctx.o("side") + "</div>")),\n' +
+    '    LAB.h("div.gh-frame", { "data-bl-f": "frame", style: "padding:14px;border:1px solid #888;width:260px;margin-top:12px" },\n' +
+    '      LAB.h("div.gh-wrap", LAB.island(\'<div style="height:60px"><span data-bl-f="knob" style="display:inline-block;width:40px;height:30px;background:#36c">\' + ctx.o("tone") + "</span></div>")))); } }]\n});\n' +
+    'LAB.after.push(function () { [].forEach.call(document.querySelectorAll("#bl-stage .gh-wrap > .bl-island[data-bl-hyd]"), function (host) { LAB.ghosts(host.parentNode, host.shadowRoot); }); });\n');
+  ok(tool('scaffold.mjs', [lab, '--update']).code === 0, '(setup) pages regenerated');
+  const browser = await chromium.launch();
+  /* every fact the cases assert, read from one lab */
+  const facts = async (dir, reduce = false) => {
+    const F = {}, errs = [];
+    const pg = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: reduce ? 'reduce' : 'no-preference' });
+    pg.on('pageerror', (e) => errs.push(String(e.message || e)));
+    /* by way of a blank page: a goto that changes only the hash would not reload the lab */
+    const go = async (page, hash) => { await pg.goto('about:blank'); await pg.goto(pathToFileURL(path.join(dir, page)).href + hash); await pg.waitForSelector('#bl-stage > *', { timeout: 10000 }); await pg.waitForTimeout(300); };
+    const at = (sel) => pg.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
+    const cls = (sel) => pg.evaluate((s) => { const e = document.querySelector(s); return e ? e.className : ''; }, sel);
+    const lit = async () => ({ opt: await cls('#bl-rail [data-bl-rrow="opt:separators"]'), band: await cls('#bl-rail [data-bl-rrow="el:rows"]') });
+    const hover = async (p) => { if (!p) return false; await pg.mouse.move(p.x, p.y); await pg.mouse.move(p.x + 1, p.y); await pg.waitForTimeout(120); return true; };
+    const away = async () => { const p = await at('#bl-rail .bl-head-t h2'); if (p) await hover(p); };
+    const hl = () => pg.evaluate(() => [...document.querySelectorAll('#bl-stage .bl-hl')].map((x) => x.getAttribute('data-bl-f')));
+    const flash = () => pg.evaluate(() => [...document.querySelectorAll('#bl-stage .bl-flash')].map((x) => ({ f: x.getAttribute('data-bl-f'), anim: getComputedStyle(x).animationName, w: getComputedStyle(x).outlineWidth, hl: x.classList.contains('bl-hl') })));
+    try {
+      await go('list.html', '#view=focus');
+      F.dom = await pg.evaluate(() => {
+        const band = document.querySelector('#bl-rail .bl-card[data-card=elements] .bl-band[data-bl-rrow="el:rows"]');
+        const btns = band ? [...band.querySelectorAll('[data-bl-opt=separators]')] : [];
+        return { band: !!band, inHead: !!document.querySelector('header.bl-head [data-bl-rrow="opt:separators"]'), n: btns.length, svg: btns.every((b) => b.querySelector('svg')),
+          text: btns.map((b) => b.textContent.replace(/[•\s]/g, '')).join(''), labels: btns.map((b) => b.getAttribute('aria-label')).join(',') };
+      });
+      await hover(await at('#bl-stage .bl-live [data-bl-f="title"]')); F.focusTitle = await lit();
+      /* a point in the rows box that no field inside it covers */
+      const gap = await pg.evaluate(() => {
+        const box = document.querySelector('#bl-stage .bl-live [data-bl-f="rows"]'); if (!box) return null;
+        box.scrollIntoView({ block: 'center' }); const r = box.getBoundingClientRect();
+        for (let y = r.top + 2; y < r.bottom - 1; y += 3) for (let x = r.left + 2; x < r.right - 1; x += 7) { const e = document.elementFromPoint(x, y), f = e && e.closest('[data-bl-f]'); if (f === box) return { x, y }; }
+        return null;
+      });
+      F.gapFound = await hover(gap); F.focusGap = await lit();
+      await hover(await at('#bl-stage .bl-live [data-bl-f="list-title"]')); F.focusOther = await lit();
+      await hover(await at('#bl-rail [data-bl-opt=separators][data-v=zebra]')); F.railHover = await hl();
+      await away(); F.railAway = await hl();
+      await pg.focus('#bl-rail [data-bl-opt=separators][data-v=none]'); await pg.waitForTimeout(60); F.kbFocus = await hl();
+      await pg.evaluate(() => document.activeElement && document.activeElement.blur()); await pg.waitForTimeout(60); F.kbBlur = await hl();
+      await pg.click('#bl-rail [data-bl-opt=separators][data-v=zebra]'); await pg.waitForTimeout(80); F.flashOn = await flash();
+      await pg.waitForTimeout(1500); F.flashOff = await flash();
+      await away();
+      await pg.click('#bl-rail [data-bl-set=density]:not(.on)'); await pg.waitForTimeout(80); F.flashDensity = await flash();
+      await go('list.html', '#view=matrix');
+      await hover(await at('#bl-stage .bl-cell [data-bl-f="title"]')); F.matrixTitle = await lit();
+      await go('ghost.html', '#view=focus');
+      F.ghosts = await pg.evaluate(() => document.querySelectorAll('#bl-stage .bl-live .bl-ghost[data-bl-f="edge"]').length);
+      F.whenHidden = await pg.evaluate(() => !document.querySelector('#bl-rail [data-bl-rrow="opt:extra"]'));
+      await hover(await at('#bl-stage .bl-live .bl-ghost[data-bl-f="knob"]')); F.knobLit = await cls('#bl-rail [data-bl-rrow="opt:tone"]');
+      await hover(await at('#bl-stage .bl-live .bl-ghost[data-bl-f="edge"]')); F.ghostLit = await cls('#bl-rail [data-bl-rrow="opt:side"]');
+      await pg.click('#bl-rail [data-bl-opt=side][data-v=r]'); await pg.waitForTimeout(80); F.ghostFlash = await flash();
+      /* the pointer crossed to the rail: the light it left on the ghost comes back once the redraw has laid the ghosts again */
+      F.ghostLitAfter = await cls('#bl-rail [data-bl-rrow="opt:side"]');
+      F.whenShown = await pg.evaluate(() => !!document.querySelector('#bl-rail [data-bl-rrow="opt:extra"]'));
+      await pg.waitForTimeout(400); F.ghostFlashKept = await flash();
+      await go('ghost.html', '#view=parts');
+      /* a corner of the cell, off the word it marks: only the cell's own light (the part's reads) can light the option */
+      const corner = await pg.evaluate(() => { const c = document.querySelector('#bl-stage .bl-pcell'); if (!c) return null; c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); return { x: r.left + 3, y: r.top + 3 }; });
+      await hover(corner); F.partsCase = await cls('#bl-rail [data-bl-rrow="opt:case"]');
+      F.partsHere = await pg.evaluate(() => { const c = document.querySelector('#bl-stage .bl-pcell'), r = c.getBoundingClientRect(), e = document.elementFromPoint(r.left + 3, r.top + 3); return !!(e && e.closest('[data-bl-f]')); });
+    } finally { F.errs = errs; await pg.close(); }
+    return F;
+  };
+  const has = (c, k) => new RegExp('(^| )' + k + '( |$)').test(c || '');
+  const none = (c) => !/\bbl-dep/.test(c || '');
+  try {
+    const G = await facts(lab);
+    ok(G.errs.length === 0, 'SILENT: no page error on the list and ghost pages', G.errs.join(' | '));
+    ok(G.dom.band && !G.dom.inHead && G.dom.n === 3 && G.dom.svg && G.dom.text === '' && G.dom.labels === 'Lines,Zebra,None', 'L9: the Elements card holds a band for rows; the option left the head; its values are glyphs with their word only in aria-label and the hover card', JSON.stringify(G.dom));
+    ok(has(G.focusTitle.opt, 'bl-dep') && !has(G.focusTitle.opt, 'bl-dep-here') && has(G.focusTitle.band, 'bl-dep-all'), 'L1: in Focus a field inside the rows box lights the option that declares the box (fainter) and its band', JSON.stringify(G.focusTitle));
+    ok(has(G.matrixTitle.opt, 'bl-dep') && has(G.matrixTitle.band, 'bl-dep-all'), 'L2: the same in the Matrix, where the cells are inert', JSON.stringify(G.matrixTitle));
+    ok(G.gapFound && has(G.focusGap.opt, 'bl-dep-here'), 'L3: the rows box itself under the pointer lights its option strongest', JSON.stringify(G.focusGap));
+    ok(none(G.focusOther.opt) && none(G.focusOther.band), 'L4: a field outside the rows box lights nothing of it (on is honoured, not everything the drawing read)', JSON.stringify(G.focusOther));
+    ok(G.railHover.length >= 1 && G.railHover.every((f) => f === 'rows') && G.railAway.length === 0, 'L5: a rail option under the pointer outlines the box it changes; moving away clears it', JSON.stringify([G.railHover, G.railAway]));
+    ok(G.kbFocus.length >= 1 && G.kbFocus.every((f) => f === 'rows') && G.kbBlur.length === 0, 'L6: the same from the keyboard focus, cleared when the focus leaves the rail', JSON.stringify([G.kbFocus, G.kbBlur]));
+    ok(G.flashOn.length >= 1 && G.flashOn.every((x) => x.f === 'rows' && x.anim === 'bl-flash') && G.flashOff.length === 0, 'L7: a pick flashes the box it changed, animated, and the flash is gone after 1.5 s', JSON.stringify([G.flashOn, G.flashOff]));
+    ok(G.flashOn.some((x) => x.hl) && G.flashOn.every((x) => x.w === '3px'), 'L12: with the pointer still on the control (its hover ring on the box) the flash is what paints', JSON.stringify(G.flashOn));
+    ok(G.flashDensity.length === 0, 'L8: a density pick (it changes everything) flashes nothing', JSON.stringify(G.flashDensity));
+    ok(G.ghosts === 1 && has(G.ghostLit, 'bl-dep-here') && G.ghostFlash.length >= 1 && G.ghostFlash.every((x) => x.f === 'edge') && G.ghostFlashKept.length >= 1,
+      'L11: LAB.ghosts lays a box over a shadow root\'s element; hovering it lights its option; a pick flashes it, and a relay keeps the flash', JSON.stringify([G.ghosts, G.ghostLit, G.ghostFlash, G.ghostFlashKept]));
+    ok(G.ghostLitAfter && has(G.ghostLitAfter, 'bl-dep-here'), 'L13: the light on a ghost box survives the redraw a pick makes (lit again after the hooks lay the ghosts)', G.ghostLitAfter);
+    ok(has(G.knobLit, 'bl-dep-here'), 'L14: a ghost inside a real marked box is the box under the pointer when it is the smaller', G.knobLit);
+    ok(!G.partsHere && has(G.partsCase, 'bl-dep'), 'L15: in Components an option lights for a part that declares (reads) the field it names, the pointer off any marked box', JSON.stringify([G.partsHere, G.partsCase]));
+    ok(G.whenHidden && G.whenShown, 'L16: an option with when shows only under the value it names', JSON.stringify([G.whenHidden, G.whenShown]));
+    const Rm = await facts(lab, true);
+    ok(Rm.flashOn.length >= 1 && Rm.flashOn.every((x) => x.anim === 'none' && x.w === '3px') && Rm.flashOff.length === 0, 'L7: under reduced motion the flash is a steady ring (no animation), gone after the same time', JSON.stringify([Rm.flashOn, Rm.flashOff]));
+
+    /* each mutant: a copy whose vendored kit lost one piece, and the fact that must flip */
+    const mutant = (name, file, from, to) => {
+      const m = tmp('kl-' + name); copyDir(base, m);
+      const f = path.join(m, 'lab', 'kit', file), src = read(f);
+      if (!src.includes(from)) throw new Error('mutant ' + name + ': the text to break is gone from ' + file + ' - update the case');
+      write(f, src.split(from).join(to));
+      return path.join(m, 'lab');
+    };
+    let M = await facts(mutant('opt', 'lab-rail.js', 'if (hit.length) lit(', 'if (false) lit('));
+    ok(!has(M.focusTitle.opt, 'bl-dep') && !has(M.focusGap.opt, 'bl-dep-here') && !has(M.matrixTitle.opt, 'bl-dep'), 'FIRES: without the declared option light, L1 L2 L3 fail', JSON.stringify([M.focusTitle, M.focusGap, M.matrixTitle]));
+    M = await facts(mutant('hover', 'lab-rail.js', 'hlApply(R.targetsOf(e.target));', 'hlApply([]);'));
+    ok(M.railHover.length === 0, 'FIRES: without the rail hover, L5 fails', JSON.stringify(M.railHover));
+    M = await facts(mutant('focus', 'lab-rail.js', 'if (e.target.closest && e.target.closest("#bl-rail")) hlApply(', 'if (false) hlApply('));
+    ok(M.kbFocus.length === 0, 'FIRES: without the focus hook, L6 fails', JSON.stringify(M.kbFocus));
+    M = await facts(mutant('flash', 'lab-stage.js', 'R.flashNow();', ''));
+    ok(M.flashOn.length === 0 && M.ghostFlash.length === 0, 'FIRES: without the flash after the redraw, L7 and L11 fail', JSON.stringify([M.flashOn, M.ghostFlash]));
+    M = await facts(mutant('timer', 'lab-rail.js', '}, 1200);', '}, 99999);'));
+    ok(M.flashOn.length >= 1 && M.flashOff.length >= 1, 'FIRES: a flash whose timer never clears it fails L7', JSON.stringify(M.flashOff));
+    M = await facts(mutant('head', 'lab-rail-cards.js', 'return !o.card && !o.on && R.optShown(o, V);', 'return !o.card && R.optShown(o, V);'));
+    ok(M.dom.inHead, 'FIRES: an option with on left in the head fails L9', JSON.stringify(M.dom));
+    M = await facts(mutant('rect', 'lab-rail.js', '$$(here ? ".bl-ghost[data-bl-f]" : "[data-bl-f]", box)', '$$(".bl-none", box)'));
+    ok(!has(M.matrixTitle.opt, 'bl-dep') && none(M.ghostLit), 'FIRES: without the boxes under the pointer by their rectangles, L2 and L11 fail', JSON.stringify([M.matrixTitle, M.ghostLit]));
+    M = await facts(mutant('nest', 'lab-rail.js', 'here ? ".bl-ghost[data-bl-f]" : "[data-bl-f]"', 'here ? ".bl-none" : "[data-bl-f]"'));
+    ok(none(M.knobLit) && has(M.ghostLit, 'bl-dep-here'), 'FIRES: with ghosts tested only when no real box holds the pointer, L14 fails (and L11 still passes)', JSON.stringify([M.knobLit, M.ghostLit]));
+    M = await facts(mutant('order', 'lab-stage.js', 'S.runAfter();\n    /* after the hooks, so a box one lays (a ghost over a shadow root) is there to light again and to flash */\n    R.depsAgain();', 'R.depsAgain();\n    S.runAfter();'));
+    ok(none(M.ghostLitAfter), 'FIRES: the light relit before the hooks lay the ghosts is dropped (L13)', M.ghostLitAfter);
+    M = await facts(mutant('reads', 'lab-rail.js', 'Array.isArray(pp.reads) ? pp.reads.slice() : dp.f.slice()', 'dp.f.slice()'));
+    ok(none(M.partsCase), 'FIRES: a Components light that ignores reads fails L15', M.partsCase);
+    M = await facts(mutant('ring', 'lab.css', '#bl-stage .bl-hl:not(.bl-flash) {', '#bl-stage .bl-hl {'));
+    ok(M.flashOn.length >= 1 && M.flashOn.some((x) => x.w !== '3px'), 'FIRES: a hover ring that does not yield hides the flash (L12)', JSON.stringify(M.flashOn));
+    M = await facts(mutant('when', 'lab-rail-cards.js', 'return !o.when || Object.keys(o.when)', 'return true || Object.keys(o.when)'));
+    ok(!M.whenHidden, 'FIRES: a when the rail ignores fails L16', String(M.whenHidden));
+    M = await facts(mutant('keep', 'lab-capture.js', 'kept[f + " " + c] = 1;', 'kept[f + " " + c] = 0;'));
+    /* the first relay comes a frame after the boxes are laid (ResizeObserver's first call), so the flash is gone at once */
+    ok(M.ghostFlashKept.length === 0 && M.ghostFlash.length === 0, 'FIRES: ghosts relaid without the light they had lose the flash at the first relay (L11)', JSON.stringify([M.ghostFlash, M.ghostFlashKept]));
+  } finally { await browser.close(); }
+  finish();
+}
+
+/* ---------------------------------------------------------------------------------------------------------------- */
 if (which === 'check-guards') {
   console.log('check.mjs fires on the mistakes it names');
   const quick = (lab, block) => tool('check.mjs', [lab, '--quick', '--block', block, '--out', tmp('cg')], { timeout: 300000 });
@@ -424,9 +574,26 @@ if (which === 'check-guards') {
   r = quick(quirky, 'card');
   ok(r.code === 0 && /note: the app renders in quirks mode \(its page has no <!doctype html>\)/.test(r.out), 'FIRES: a capture of a quirks-mode app prints a note (check still passes): Today and the variants draw in standards mode', r.out.slice(-400));
 
+  /* the declared light: a kit that no longer lights a declared option, or no longer outlines its box, fails check by name */
+  const { lab: dark } = demoCopy('cg-dark');
+  const dk = path.join(dark, 'kit', 'lab-rail.js');
+  write(dk, read(dk).replace('if (hit.length) lit(', 'if (false) lit('));
+  r = tool('check.mjs', [dark, '--block', 'list', '--out', tmp('cg-dark')], { timeout: 580000 });
+  ok(r.code === 1 && /declared light/.test(r.out) && /rows does not light separators/.test(r.out), 'FIRES: a box an option declares that lights nothing fails check, naming box and option', r.out.slice(-500));
+  const { lab: blind } = demoCopy('cg-blind');
+  const bk = path.join(blind, 'kit', 'lab-rail.js');
+  write(bk, read(bk).replace('hlApply(R.targetsOf(e.target));', 'hlApply([]);'));
+  r = tool('check.mjs', [blind, '--block', 'list', '--out', tmp('cg-blind')], { timeout: 580000 });
+  ok(r.code === 1 && /option separators does not outline rows/.test(r.out), 'FIRES: an option that does not outline its box fails check, naming both', r.out.slice(-500));
+  const { lab: gone } = demoCopy('cg-gone');
+  const gl = path.join(gone, 'list.js');
+  write(gl, read(gl).replace('"data-bl-f": "rows"', '"data-x": "rows"'));
+  r = tool('check.mjs', [gone, '--block', 'list', '--out', tmp('cg-gone')], { timeout: 580000 });
+  ok(r.code === 1 && /no box an option names is drawn with its option shown/.test(r.out), 'FIRES: a block whose declared boxes are never drawn fails the declared light (nothing reached proves nothing)', r.out.slice(-500));
+
   const good = tool('check.mjs', [DEMO_LAB, '--quick', '--block', 'topbar', '--out', tmp('cg-ok')], { timeout: 300000 });
   ok(good.code === 0 && !/note:/.test(good.out), 'SILENT: the untouched demo passes with no note', good.out.slice(-300));
   finish();
 }
 
-if (!['capture', 'capture-fire', 'check-demo', 'check-single', 'check-fire', 'capture-guards', 'kit-capture', 'check-guards'].includes(which)) { console.log('  FAIL: unknown browser case ' + which); process.exit(1); }
+if (!['capture', 'capture-fire', 'check-demo', 'check-single', 'check-fire', 'capture-guards', 'kit-capture', 'kit-light', 'check-guards'].includes(which)) { console.log('  FAIL: unknown browser case ' + which); process.exit(1); }

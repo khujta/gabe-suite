@@ -11,7 +11,7 @@ A block is one region of the app, written as one browser file `<lab-dir>/<id>.js
 | What | Grammar | Also |
 |---|---|---|
 | block id | `^[a-z][a-z0-9-]*$` | unique in the lab; the page is `<id>.html`. Not a name the kit styles: every piece root carries the class `bv-<id>`, so an id equal to a kit class (`bar`, `chip`, `tabs`, `row`, `banner`, `title`, `meter`, … about 80 of them) would draw the kit's own rule on your piece. `LAB.block` reports it (`id collides with the kit's own class bv-bar … pick a different id, such as "bar-block"`) and so does `bv-<id>-<variant>`; an id shaped like `i-<icon set>` or `skin-<skin>` is refused too. The list is `LAB._.reservedIds` |
-| field, part, option, variant, look, state key, order entry | `^[a-z0-9][a-z0-9.-]*$` | unique within their list; state keys may hold dots |
+| field, element, part, option, variant, look, state key, order entry | `^[a-z0-9][a-z0-9.-]*$` | unique within their list; state keys may hold dots; an element id is never a field or option id (both mark boxes with `data-bl-f`) |
 | option and field ids | not `mode variant density icons skin order more` | never equal to each other; never end in `.style` (a line would read that as a part look) |
 | option value ids | same slug grammar | `def` must be one of the values |
 
@@ -33,6 +33,7 @@ A block is one region of the app, written as one browser file `<lab-dir>/<id>.js
 | `parts` | list | `[]` | pieces with several looks (the Components view lists them) |
 | `variants` | list, at least 1 | required | whole layouts |
 | `options` | list | `[]` | choices that are neither fields nor looks |
+| `elements` | list | `[]` | boxes the block marks that are not fields (a card's edge, a row of tabs), so an option can name them in `on`: `{id, label, icon, what, group?}`. See "Marking an element" |
 | `order`, `orderRec`, `orderSuggest`, `orderRecWhy`, `orderSuggestWhy`, `orderOnly`, `heads` | see Order | none | the Order card |
 | `icons` | icon-set id | the first configured set | the block's default icon set |
 | `art` | `{id, name, about}` | none | an icon set only this block draws |
@@ -137,6 +138,7 @@ A part is a piece with several looks the owner can pick (priority as flag, chip 
 | Key | Meaning |
 |---|---|
 | `field` | the field the part carries; its row lights with the part, and Focus says when the part folds or hides |
+| `reads` | field ids the part draws, in place of the fields its drawing read through `ctx`. Give it when every part reads every field (one function drawing the whole card), or Focus lights every part for every field. Components reads it too: an option that declares `on` lights for a part whose `reads` (else the fields its drawing read) or `field` holds a box it names |
 | `styles` | at least one look: `{id, name, rec?, summary, glyph?, sketch?, today?}`. At most one `rec` |
 | `draw(d, ctx)` | draws the part from the block's data in the look `ctx.c(partId)` returns. Return null when there is nothing to draw |
 | `width` | px the part is drawn at in Components (default: the block width) |
@@ -181,9 +183,11 @@ For titles use the app's heading face: `font-family: var(--app-heading)` in the 
 
 **After a redraw: `LAB.after`.** A list of functions the kit runs after every redraw of a page that draws blocks (a block page, All lines and Screen), once `LAB.hydrate` has filled every island and the pieces are fitted. A block that must reach into what it drew (say, to put back a live node of the app's own code where its island holds a copy, so the node keeps its listeners) pushes one function, once, with `LAB.after.push(fn)`, and finds its pieces under `#bl-stage`. A hook that throws is caught and the page goes on. On All lines and Screen the pieces are drawings with no rail: `LAB.view()` is null there and `LAB.setOpt` does nothing.
 
+**Marking an element.** An element is a box with `data-bl-f="<element id>"`, the attribute `ctx.f` puts on a field. Set it on the node yourself (`h("div.ls-rows", { "data-bl-f": "rows" }, …)`), or, when foreign code draws the node, on the node that code returns. A box inside a shadow root (an island) is invisible to the page's selectors: after the redraw, call `LAB.ghosts(wrap, root)` from a `LAB.after` hook, with the island's parent and its `shadowRoot`. It lays an empty light-DOM box over each marked box in the root, lays them again when the drawing resizes, and keeps the light they had. The rail's light finds those boxes by their rectangles, the smallest under the pointer first and the larger ones around it.
+
 ## The `ctx` members
 
-`ctx` is built per drawing and records what the drawing read, so hovering a look in Components can light the rail controls that change it.
+`ctx` is built per drawing and records what the drawing read, so hovering a look in Components can light the rail controls that change it. An option that declares `on` is lit by its declaration, not by what a drawing read.
 
 | Member | Returns / does |
 |---|---|
@@ -220,6 +224,21 @@ options: [
 ```
 
 `values` are `[id, label, about?, glyph?]`. An option whose every value has a glyph is drawn as a title over icons; otherwise as words. `only: [variantIds]` shows the option, and writes it in the line, only while one of those variants is picked. `noLine: true` keeps a lab-only preview choice (a menu open, say) out of the lines. `card: "order"` draws the option inside the Order card (a region look). The line carries `id=value` only when the value differs from `def`.
+
+Four keys make an option an icon row that lights both ways:
+
+| Key | Meaning |
+|---|---|
+| `on` | the field or element ids the option changes (a string is one id; `"more"` is the "+ more" row). The option moves from the rail's head into the Elements card, in the band of `on[0]`; hovering one of those boxes lights it, and hovering or picking it outlines and flashes them |
+| `icon` | a kit icon name drawn in place of the option's title, which moves to the hover card with `about` |
+| `about` | the option's story in the hover card |
+| `when` | `{ optionId: [value ids] }`: the rail shows the option only while each named option holds one of those values (a section's layout only while its view is picked, say). The line carries it either way. A named option may not carry a `when` of its own (a chain, and so a cycle, could hide both for good), and the list may not be empty; `LAB.block` names either. `check` picks the first listed value before it tests the option |
+
+```js
+elements: [{ id: "rows", label: "Rows", icon: "list", what: "The box of task rows." }],
+options: [{ id: "separators", name: "Row dividers", icon: "rows-3", about: "What divides one row from the next.", on: ["rows"], def: "lines",
+  values: [["lines", "Lines", "A hairline between rows.", '<path d="M4 7H20M4 12H20M4 17H20"/>'], …] }]
+```
 
 ## Order, regions and `ctx.arrange`
 

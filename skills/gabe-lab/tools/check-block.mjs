@@ -161,6 +161,39 @@ export async function checkBlock(c, def) {
       await page.mouse.move(700, 890); await page.keyboard.press('Escape'); await wait(60);
       return { ok: lit >= 1, detail: `field ${target.f} lit ${lit} rail controls` };
     });
+    /* the light a block declares (option.on): every box an option names, drawn in Focus, lights that option; the option
+       outlines it back. A box the top density does not draw is listed, not failed (another state or density draws it) */
+    const declared = (def.options || []).filter((o) => o.on && o.on.length);
+    if (!declared.length) skip('declared light: each box an option names lights it in Focus, and the option outlines it', 'no option declares on');
+    else await guard(B, 'declared light: each box an option names lights it in Focus, and the option outlines it', async () => {
+      await click(`${MATRIX_CELL}[data-d="${N}"]`);
+      const ids = [...new Set(declared.flatMap((o) => o.on))], bad = [], away = [];
+      let tried = 0;
+      for (const f of ids) {
+        const opts = declared.filter((o) => o.on.includes(f)).map((o) => o.id);
+        const at = await page.evaluate((a) => {
+          const sel = (s) => typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(s) : s;
+          const n = [...document.querySelectorAll('.bl-live [data-bl-f="' + sel(a.f) + '"]')].filter((x) => { const r = x.getBoundingClientRect(); return r.width > 2 && r.height > 2; })[0];
+          if (!n) return null;
+          n.scrollIntoView({ block: 'center' });
+          const r = n.getBoundingClientRect(), shown = a.opts.filter((o) => document.querySelector('#bl-rail [data-bl-rrow="opt:' + sel(o) + '"]'));
+          return { x: r.left + Math.min(r.width / 2, 6), y: r.top + Math.min(r.height / 2, 6), shown };
+        }, { f, opts });
+        if (!at) { away.push(f); continue; }
+        if (at.shown.length) tried++;
+        await page.mouse.move(at.x - 2, at.y - 2); await page.mouse.move(at.x, at.y, { steps: 2 }); await wait(140);
+        const dark = await page.evaluate((os) => os.filter((o) => { const e = document.querySelector('#bl-rail [data-bl-rrow="opt:' + o + '"]'); return !e || !/\bbl-dep(-here)?\b/.test(e.className); }), at.shown);
+        if (dark.length) bad.push(f + ' does not light ' + dark.join(','));
+        if (at.shown[0]) {
+          const row = await page.$('#bl-rail [data-bl-rrow="opt:' + at.shown[0] + '"] button');
+          if (row) { await row.hover(); await wait(80); if (!(await stageCount('#bl-stage [data-bl-f="' + f + '"].bl-hl'))) bad.push('option ' + at.shown[0] + ' does not outline ' + f); }
+        }
+      }
+      await page.mouse.move(700, 890); await page.keyboard.press('Escape'); await wait(60);
+      /* a box nothing reaches proves nothing: with none of them drawn (or none of their options shown) the guard fails */
+      if (!tried) bad.push('no box an option names is drawn with its option shown at density ' + N);
+      return { ok: bad.length === 0, detail: (bad.length ? bad.join(' | ') : tried + ' boxes light their options') + (away.length ? ' · not drawn at density ' + N + ': ' + away.join(',') : '') };
+    });
     await guard(B, '"Mark fields" toggles the field marks', async () => {
       await page.check('[data-bl-toggle=marks]'); await wait(60);
       const on = await page.evaluate(() => document.body.classList.contains('bl-marks'));
@@ -269,6 +302,12 @@ export async function checkBlock(c, def) {
     for (const o of def.options || []) {
       await guard(B, `option ${o.id}: every value draws (none empty) and non-default values reach the line`, async () => {
         const bad = [];
+        /* an option the rail shows only under another option's value (when) or another variant (only) is shown first */
+        for (const [k, vs] of Object.entries(o.when || {})) {
+          const s = `#bl-rail [data-bl-opt="${k}"][data-v="${vs[0]}"]`;
+          if (await page.$(s)) await click(s); else { await page.evaluate((a) => LAB.setOpt(a[0], a[1]), [k, vs[0]]); await wait(30); }
+        }
+        if (o.only && o.only.indexOf((await view()).variant) < 0) await click(`#bl-rail [data-bl-set=variant][data-v="${o.only[0]}"]`);
         for (const val of o.values) {
           const sel = `#bl-rail [data-bl-opt="${o.id}"][data-v="${val[0]}"]`;
           if (!(await page.$(sel))) { bad.push(`${val[0]}: no rail control`); continue; }

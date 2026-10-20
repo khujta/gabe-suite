@@ -6,7 +6,7 @@ What the owner sees on a block page: `<lab-dir>/<id>.html`. Three parts: the **t
 
 From left to right: the brand (`brand` in `lab.config.js`), a link per block (the current one marked), **All lines**, **Screen** (only when the config has `screen`), any extra `pages`, then on a block page the view switch (**Matrix**, **Focus**, and **Components** only when the block has parts), the **Today beside** tickbox (Focus only), the **Mark fields** tickbox, and the capture stamp (`captured 2026-10-19 · a1b2c3d`, with `*` when the working tree was dirty; "no capture" without one). On a narrow screen the bar scrolls sideways inside itself.
 
-**Mark fields** draws a pink outline round every field in the stage, so the owner sees which box a rail row means. Hovering a field row in the rail lights its box on the stage in the same way.
+**Mark fields** draws a pink outline round every field and element in the stage, so the owner sees which box a rail row means. Hovering a rail control outlines the boxes it changes on the stage in the same way (see "What lights up").
 
 ## The rail, card by card
 
@@ -16,9 +16,10 @@ Top to bottom. A control drawn as a glyph or one word carries its story in a hov
 |---|---|---|
 | Head | the block's icon and name, an info button (the block's `what`), **Copy** | no |
 | Preview | one glyph per captured state, grouped by the state's `group`; the previewed state's name at the right. Hover tells whether a state was built from another | no |
-| Options | each block option that is not in a card of its own and applies to the picked variant: a title over glyphs when every value has a glyph, else the values in words. A `•` marks the default | yes (when not the default and not `noLine`) |
+| Options | each block option that names no element (`on`), is not in a card of its own and applies to the picked variant (`only`, `when`): a title over glyphs when every value has a glyph, else the values in words; an option with an `icon` is one row, the icon in place of its title. A `•` marks the default | yes (when not the default and not `noLine`) |
 | Layout | one glyph per layout, plus a row "Compact uses Two lines at 1 …" for each other layout | yes (`mode=`; selecting a layout changes which one is being set) |
 | Shape | a button per variant (its glyph or sketch; ★ marks the recommended one, or the ruled one once there is a ruling) and the density dial 1 to N, each with a hover story: "Fields of priority 1–2 show, 3 folds behind + more, the rest hide. Here: 7 show · 2 fold · 3 hide." | yes |
+| Elements | the options that name what they change (`on`), one band per element: the element's icon (its name and story on hover) beside the rows that change it, each row an icon and a line of glyphs. Bands sit under their element's `group`; a band shows while one of its options applies. Present only for a block whose options declare `on` | yes (each option as in Options) |
 | Order | the variant's parts as chips in regions; drag them, or use the arrow keys; **Recommended groups**, **Suggested groups**, **One list**. Present only for a block with `order` | yes (`order=`) |
 | Look | the icon set and the skin (each row drawn only when the lab has two or more of them), then a row per part with one glyph per look (★ recommended or ruled, `•` this variant's own); **Every look side by side** opens Components. A lab with one icon set, one skin and no parts has no Look card | yes (`icons=`, `skin=`, `<part>.style=`) |
 | Fields | a band per group with a count of how many fields show, fold and hide. A row per field: its label, a one-letter mark of its current state, and four buttons: **A**uto, **S**how, **F**old, **H**ide. A `new` tag marks fields the app lacks. A last band "Folded fields" holds the "+ more" row (Auto or Hide only) | yes (`\| pinned:`) |
@@ -37,9 +38,13 @@ Details that matter:
 
 ### What lights up (the dependency light)
 
-Hovering a look in Components lights the rail controls that change it: the part's row and look, the fields it reads, other parts' looks it draws, the options, the density, variant, icon set, and, fainter, the skin and the previewed state. A card header says how many of its controls are lit (`3 lit · 1 in other shapes`). A control that is out of the rail's view is scrolled to after the pointer rests. Escape clears the light. In the Matrix, hovering a field lights its row; in Focus it also lights the fields around it and the parts that draw it.
+The light runs both ways.
 
-The light is computed, not declared: the kit records what each drawing read through `ctx` (fields, looks, options, icons, density, variant), and it also tests the CSS by trying the part with each other density, variant and icon-set class on a hidden copy. A part whose look changes with the density because of a stylesheet therefore lights the density dial though its code never asked.
+**From the stage to the rail.** Hovering a look in Components lights the rail controls that change it: the part's row and look, the fields it reads, other parts' looks it draws, the options, the density, variant, icon set, and, fainter, the skin and the previewed state. In the Matrix and in Focus, hovering a marked box (a field or an element) lights its field row, every option that names it in `on` (strongest) and its band in the Elements card; the boxes around it light their options fainter. A ghost box laid over a shadow root counts as the box under the pointer when it is the smallest there, even inside a real marked box. In Focus it also lights the parts that draw the field, in their look. A card header says how many of its controls are lit (`3 lit · 1 in other shapes`). A control that is out of the rail's view is scrolled to after the pointer rests (Focus). Escape clears the light.
+
+**From the rail to the stage.** Hovering or focusing a rail control outlines on the stage the boxes it changes: an option its `on` boxes, a field row, a part's looks or an element's band its own box. A pick flashes those boxes once the stage is drawn again (about 1.2 s; a steady ring under reduced motion); the hover ring yields to the flash, so a pick made with the pointer on its control still shows it. Controls that change every box (the variant, the density, the skin) outline and flash nothing.
+
+The light is recorded where the kit can see the reads and declared where it cannot. For a block drawn through `ctx`, the kit records what each drawing read (fields, looks, options, icons, density, variant), and it also tests the CSS by trying the part with each other density, variant and icon-set class on a hidden copy. A part whose look changes with the density because of a stylesheet therefore lights the density dial though its code never asked. A block whose drawing comes from foreign code, or whose parts all read every option, declares it instead: `option.on` names the boxes an option changes, and `part.reads` the fields a part draws. An option that declares `on` is lit by the declaration only. A box drawn inside a shadow root is found through the ghost boxes `LAB.ghosts` lays over it (block-contract.md, "Marking an element").
 
 ## The three views
 

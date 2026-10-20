@@ -134,7 +134,31 @@
       c.def = op.def != null ? String(op.def) : (c.values[0] ? c.values[0][0] : "");
       if (c.values.length && !vv[c.def]) bad('option "' + op.id + '" def "' + c.def + '" is not one of its values');
       (op.only || []).forEach(function (vid) { if (!vseen[vid]) bad('option "' + op.id + '" only names unknown variant "' + vid + '"'); });
+      c.on = op.on == null ? null : (isArr(op.on) ? op.on.slice() : [op.on]);
+      if (c.on && !c.on.length) { bad('option "' + op.id + '" has an empty on'); c.on = null; }
       return c;
+    });
+    /* elements: the boxes a block marks that are not fields (a card's edge, a row of tabs), so an option can say it changes them */
+    o.elements = (isArr(def.elements) ? def.elements : []).map(function (x) { return x && typeof x === "object" ? x : {}; });
+    var eseen = ids(o.elements, "element", function (eid) {
+      if (fseen[eid] || eid === MORE) bad('element id "' + eid + '" is also a field id (a marked box could not tell them apart)');
+      if (oseen[eid]) bad('element id "' + eid + '" is also an option id');
+    });
+    o.elements = o.elements.map(function (e) { var z = {}; for (var q in e) if (has(e, q)) z[q] = e[q]; z.label = e.label || e.id; return z; });
+    o.options.forEach(function (op) {
+      (op.on || []).forEach(function (t) { if (!fseen[t] && !eseen[t] && t !== MORE) bad('option "' + op.id + '" on names "' + t + '", which is neither a field nor an element'); });
+      if (op.when == null) return;
+      if (typeof op.when !== "object" || isArr(op.when)) { bad('option "' + op.id + '" when must be { optionId: [value ids] }'); op.when = null; return; }
+      var w = {};
+      Object.keys(op.when).forEach(function (k) {
+        var ow = find(o.options, k), vs = isArr(op.when[k]) ? op.when[k] : [op.when[k]];
+        if (!ow || k === op.id) { bad('option "' + op.id + '" when names "' + k + '", which is not another option'); return; }
+        if (ow.when != null) { bad('option "' + op.id + '" when names "' + k + '", which has a when of its own (a chain can hide both for good)'); return; }
+        if (!vs.length) { bad('option "' + op.id + '" when.' + k + ' lists no value, so the option never shows'); return; }
+        vs.forEach(function (v) { if (!ow.values.some(function (x) { return x[0] === String(v); })) bad('option "' + op.id + '" when.' + k + ' names "' + v + '", which is not one of its values'); });
+        w[k] = vs.map(String);
+      });
+      op.when = w;
     });
     /* parts */
     o.parts = (isArr(def.parts) ? def.parts : []).map(function (x) { return x && typeof x === "object" ? x : {}; });
@@ -146,6 +170,8 @@
       c.name = p.name || p.id;
       if (typeof p.draw !== "function") bad('part "' + p.id + '" needs a draw(d, ctx) function');
       if (p.field && !fseen[p.field]) bad('part "' + p.id + '" field "' + p.field + '" is not a field of this block');
+      if (p.reads != null && !isArr(p.reads)) { bad('part "' + p.id + '" reads must be a list of field ids'); c.reads = null; }
+      (isArr(p.reads) ? p.reads : []).forEach(function (f) { if (!fseen[f]) bad('part "' + p.id + '" reads names unknown field "' + f + '"'); });
       (p.only || []).forEach(function (vid) { if (!vseen[vid]) bad('part "' + p.id + '" only names unknown variant "' + vid + '"'); });
       c.styles = (isArr(p.styles) ? p.styles : []).map(function (s) { return s && typeof s === "object" ? s : {}; });
       if (!c.styles.length) { bad('part "' + p.id + '" needs at least one style'); c.styles = [{ id: "default", name: "Default", rec: true }]; }

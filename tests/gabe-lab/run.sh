@@ -101,7 +101,7 @@ if [ "${GABE_LAB_BROWSER:-}" = "1" ]; then
   HEAVY="$HOME/.local/bin/heavy"
   if [ -x "$HEAVY" ]; then wrap=("$HEAVY"); else wrap=(); echo "  note: ~/.local/bin/heavy not found, browser cases run unwrapped"; fi
   if node --input-type=module -e "await import('$SK/tools/_playwright.mjs')" >/dev/null 2>&1; then
-    for c in capture capture-fire capture-guards kit-capture check-demo check-guards check-single check-fire; do
+    for c in capture capture-fire capture-guards kit-capture kit-light check-demo check-guards check-single check-fire; do
       echo "browser: $c"
       relay "browser $c" "${wrap[@]}" node "$HERE/browser.test.mjs" "$c"
     done
