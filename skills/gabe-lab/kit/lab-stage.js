@@ -58,14 +58,46 @@
         link("index.html", LAB.str("allLines"), active === "index", "index"),
         cfg.screen ? link("screen.html", LAB.str("screen"), active === "screen", "screen") : null,
         cfg.pages.map(function (p) { return link(p.href, p.title, p.href === active, p.href); })),
-      onBlock ? h("div.bl-seg", { role: "group", "aria-label": "View" },
-        h("button", { type: "button", class: V.view === "matrix" ? "on" : "", "data-bl-set": "view", "data-v": "matrix" }, LAB.str("matrix")),
-        h("button", { type: "button", class: V.view === "focus" ? "on" : "", "data-bl-set": "view", "data-v": "focus" }, LAB.str("focus")),
-        (def.parts || []).length ? h("button", { type: "button", class: V.view === "parts" ? "on" : "", "data-bl-set": "view", "data-v": "parts" }, LAB.str("components")) : null) : null,
+      onBlock ? h("div.bl-seg", { role: "group", "aria-label": LAB.str("view") },
+        h("button", { type: "button", class: V.view === "matrix" ? "on" : "", "aria-pressed": V.view === "matrix" ? "true" : "false", "data-bl-set": "view", "data-v": "matrix" }, LAB.str("matrix")),
+        h("button", { type: "button", class: V.view === "focus" ? "on" : "", "aria-pressed": V.view === "focus" ? "true" : "false", "data-bl-set": "view", "data-v": "focus" }, LAB.str("focus")),
+        (def.parts || []).length ? h("button", { type: "button", class: V.view === "parts" ? "on" : "", "aria-pressed": V.view === "parts" ? "true" : "false", "data-bl-set": "view", "data-v": "parts" }, LAB.str("components")) : null) : null,
       onBlock && V.view === "focus" ? h("label.bl-tog", h("input", { type: "checkbox", "data-bl-toggle": "today", checked: V.today }), LAB.str("todayBeside")) : null,
       onBlock ? h("label.bl-tog", h("input", { type: "checkbox", "data-bl-toggle": "marks", checked: V.marks }), LAB.str("markFields")) : null,
-      h("span.bl-cap", { title: stamp() }, stamp()));
+      h("span.bl-cap", { title: stamp() }, stamp()),
+      /* the layout being set, the bar's last item (a block page with two layouts or more; narrow screens take the rail's Layout card) */
+      onBlock ? R.modePick(def, V) : null);
     return asHtml === false ? bar : bar.__html;
+  };
+  /* ---------- the bar, drawn: its nav gives way ----------
+     The nav shrinks and scrolls on its own so the bar's right end - the layout being set - always shows: the page picked is
+     kept in view after each draw, an edge with more behind it fades, and the wheel scrolls it sideways when it overflows. */
+  var navEl = function () { return $("#bl-top .bl-pieces"); };
+  function navFade() {
+    var nav = navEl();
+    if (!nav) return;
+    var more = nav.scrollWidth - nav.clientWidth;
+    nav.classList.toggle("bl-fade-l", more > 1 && nav.scrollLeft > 1);
+    nav.classList.toggle("bl-fade-r", more > 1 && nav.scrollLeft < more - 1);
+  }
+  var TOPWIRED = false;
+  LAB.drawTop = function (active) {
+    var top = $("#bl-top");
+    if (!top) return;
+    top.innerHTML = LAB.topBar(active);
+    var nav = navEl(), on = nav && $("a.on", nav);
+    if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+    navFade();
+    if (TOPWIRED || typeof window === "undefined") return;
+    TOPWIRED = true;
+    window.addEventListener("resize", navFade);
+    document.addEventListener("scroll", function (e) { if (e.target && e.target.matches && e.target.matches("#bl-top .bl-pieces")) navFade(); }, true);
+    document.addEventListener("wheel", function (e) {
+      var n = e.target.closest && e.target.closest("#bl-top .bl-pieces");
+      if (!n || n.scrollWidth <= n.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      n.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }, { passive: false });
   };
   /* a labelled group of buttons (the index and the screen use it); list is [[value, label, title?]] */
   LAB.seg = function (k, list, cur, attr, label) {
@@ -79,8 +111,7 @@
   /* a page of the lab that is not a block (a notes page, say): the lab's chrome and its top bar */
   LAB.page = function (active) {
     LAB.chrome();
-    var top = $("#bl-top");
-    if (top) top.innerHTML = LAB.topBar(active);
+    LAB.drawTop(active);
     R.wire();
   };
 
@@ -95,13 +126,19 @@
   function render() {
     var s = st(), def = s.def, V = s.V;
     LAB.stash(V);
+    /* the view as it was is kept for Undo, and a Go back pill goes with Focus (lab-go.js) */
+    if (_.go) _.go.track(V, def);
     R.tipHide();
     LAB.clearIslands();
-    $("#bl-top").innerHTML = LAB.topBar(def.id);
+    /* the bar's buttons (the view, the layout) keep the keyboard's focus across the redraw, as the rail's do */
+    var act = document.activeElement, topBack = act && act.matches && act.matches("#bl-top [data-bl-set]") ? '[data-bl-set="' + cssq(act.getAttribute("data-bl-set")) + '"][data-v="' + cssq(act.getAttribute("data-v")) + '"]' : null;
+    LAB.drawTop(def.id);
+    if (topBack) { var tb = $("#bl-top " + topBack); if (tb) tb.focus({ preventScroll: true }); }
     /* a look picked from the keyboard keeps its cell focused across the redraw */
-    var act = document.activeElement, cellBack = act && act.matches && act.matches("#bl-stage [data-bl-pcell]") ? [act.getAttribute("data-bl-pcell"), act.getAttribute("data-v")] : null;
+    var cellBack = act && act.matches && act.matches("#bl-stage [data-bl-pcell]") ? [act.getAttribute("data-bl-pcell"), act.getAttribute("data-v")] : null;
     var r = $("#bl-rail"), keep = r.scrollTop, back = R.focusKey(r), paste = $(".bl-paste", r), pasted = paste ? paste.value : "", bad = paste ? paste.classList.contains("bl-bad") : false;
     r.innerHTML = _.kids(LAB.rail(), []).join("");
+    R.fit();
     r.scrollTop = keep;
     var np = $(".bl-paste", r);
     if (np && pasted) { np.value = pasted; if (bad) np.classList.add("bl-bad"); }
@@ -136,6 +173,12 @@
     else if (k === "mode" && find(cfg.modes, v)) { LAB.flat(LAB.stash(V), v); LAB.setLabMode(v); }
     render();
   }
+  /* a field's pin (auto lets the density decide) */
+  function pin(fid, sv) {
+    var V = st().V;
+    if (sv === "auto") delete V.fields[fid]; else V.fields[fid] = sv;
+    render();
+  }
   /* a control drawn inside a block that sets what the rail sets (a menu's layout switch picks its variant) */
   LAB.set = function (k, v) { if (st() && st().def) set(k, v); };
   /* ...and one that sets a rail option, so the line keeps it */
@@ -160,6 +203,8 @@
     var done = function () {
       say(LAB.str("copied"));
       if (!btn) return;
+      /* a button that is only an icon (the head's Copy) shows a tick a moment: its markup stays */
+      if (!btn.textContent.trim()) { btn.classList.add("bl-done"); setTimeout(function () { btn.classList.remove("bl-done"); }, 1200); return; }
       var lab = btn.querySelector("span") || btn, was = btn.getAttribute("data-label") || lab.textContent;
       btn.setAttribute("data-label", was);
       lab.textContent = LAB.str("copied");
@@ -204,6 +249,7 @@
     if (skin) s.V.skin = skin;
     LAB.setLabMode(got.mode); LAB.setLabSkin(s.V.skin);
     ta.value = "";
+    if (_.go) _.go.backClear();
     render();
     var also = order.filter(function (id) { return id !== def.id; });
     if (also.length) $(".bl-paste").placeholder = "Also saved for " + also.map(function (id) { var b = find(cfg.blocks, id); return b ? b.title : id; }).join(", ");
@@ -223,6 +269,8 @@
       if (tab) {
         var box = tab.closest("[data-bl-tabs]"), id = tab.getAttribute("data-bl-tab");
         if (!box) return;
+        /* a set with a key keeps the tab picked across redraws (U.tabs reads it back), a tab a jump opened included */
+        if (box.getAttribute("data-bl-tabs")) _.tabmem[box.getAttribute("data-bl-tabs")] = { def: box.getAttribute("data-bl-tabs-def"), id: id };
         /* only this set's own tabs and panes: a set drawn inside a pane keeps its own; every button for that tab lights,
            so a pane's own Back / Next moves the bar's mark too */
         $$("[data-bl-tab]", box).forEach(function (b) {
@@ -236,6 +284,14 @@
       }
       var fold = t.closest("[data-bl-fold]");
       if (fold) return LAB.toggleFold(fold);
+      /* Go back and its dismiss, and a rail name that goes to its box on the stage (Focus; lab-go.js) */
+      var G = _.go;
+      if (G) {
+        if (t.closest("[data-bl-back]")) return G.back();
+        if (t.closest("[data-bl-back-x]")) return G.backClear();
+        var jp = t.closest("#bl-rail [data-bl-jump]");
+        if (jp) return G.jump(jp.getAttribute("data-bl-jump"));
+      }
       var b = t.closest("[data-bl-set],[data-bl-opt],[data-bl-field],[data-bl-cell],[data-bl-part],[data-bl-pcell],[data-bl-act]");
       if (!b) return;
       /* a pick in the rail flashes what it changes once the stage is drawn again */
@@ -247,21 +303,32 @@
         /* a look clicked is a pick even when this variant draws it anyway: the looks are shared by every mode, so the
            other modes' variants take it too (Recommended gives every part back to its variant) */
         V.parts[pid] = b.getAttribute("data-v");
-        return render();
+        var fromRail = !!b.closest("#bl-rail");
+        render();
+        /* in Focus, a look picked in the rail is shown where its part is drawn */
+        if (fromRail && V.view === "focus" && G) G.jump(pid);
+        return;
       }
-      if (b.hasAttribute("data-bl-field")) {
-        var fid = b.getAttribute("data-bl-field"), sv = b.getAttribute("data-v");
-        if (sv === "auto") delete V.fields[fid]; else V.fields[fid] = sv;
-        return render();
-      }
+      if (b.hasAttribute("data-bl-field")) return pin(b.getAttribute("data-bl-field"), b.getAttribute("data-v"));
       if (b.hasAttribute("data-bl-cell")) { V.variant = b.getAttribute("data-bl-cell"); V.density = +b.getAttribute("data-d"); V.view = "focus"; return render(); }
       var a = b.getAttribute("data-bl-act");
       if (a === "copy") { LAB.copy(LAB.textOf(def, V), b); }
+      else if (a === "undo") { if (G) G.undo(); }
       else if (a === "rec") { var d = LAB.defaults(def); V.modes = d.modes; LAB.flat(V, V.mode); V.icons = d.icons; V.opts = d.opts; V.parts = d.parts; V.order = d.order; render(); }
       else if (a === "order-groups") { V.order = _.orderNorm(def, def.orderSuggest); render(); }
       else if (a === "order-reset") { V.order = _.orderNorm(def, "one"); render(); }
       else if (a === "order-rec") { V.order = ""; render(); }
       else if (a === "clear") { V.fields = {}; render(); }
+      /* the Look pane's "hidden · show" pill: the same pin as the F button on the field's row; the tab stays Look */
+      else if (a === "field-show" && find(def.fields, b.getAttribute("data-f"))) {
+        /* the pill goes once the field shows, so a keyboard's focus moves to the part's own look instead of falling to the page */
+        var prow = b.closest("[data-bl-prow]"), prid = prow && prow.getAttribute("data-bl-prow"), had = document.activeElement === b;
+        pin(b.getAttribute("data-f"), "show");
+        var np = had && prid ? $('#bl-rail [data-bl-prow="' + cssq(prid) + '"] button.on[data-bl-part]') || $('#bl-rail [data-bl-prow="' + cssq(prid) + '"] button[data-bl-part]') : null;
+        if (np) np.focus({ preventScroll: true });
+        /* in Focus, the part whose field it showed is gone to */
+        if (prid && st().V.view === "focus" && G) G.jump(prid);
+      }
       else if (a === "load") load();
     });
     document.addEventListener("change", function (e) {
@@ -270,9 +337,17 @@
     });
     document.addEventListener("keydown", function (e) {
       var s = st();
-      if (!s || !s.V || !e.target.matches) return;
-      if (e.key === "Escape" && s.V.view === "focus" && !e.target.matches("input,textarea")) set("view", "matrix");
-      if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-bl-cell],[data-bl-pcell]")) { e.preventDefault(); e.target.click(); }
+      /* a key typed in a shadow root reaches the page as its host: the box that has the keyboard is the path's first */
+      var tg = (e.composedPath && e.composedPath()[0]) || e.target;
+      if (!s || !s.V || !e.target.matches || !tg.matches) return;
+      var typing = tg.matches("input, textarea, select, [contenteditable]") || !!tg.isContentEditable;
+      if (e.key === "Escape" && s.V.view === "focus" && !typing) set("view", "matrix");
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-bl-cell],[data-bl-pcell],[data-bl-jump]")) { e.preventDefault(); e.target.click(); }
+      /* Ctrl/Cmd+Z, but never while text is being typed (the Load box keeps its own undo) */
+      if (_.go && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "z" || e.key === "Z") && !typing) {
+        e.preventDefault();
+        _.go.undo();
+      }
     });
     window.addEventListener("resize", fitAll);
     /* images and fonts settle after the first draw and move what a cell cuts */

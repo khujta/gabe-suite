@@ -23,7 +23,8 @@ window.LAB_CONFIG = {
      at which it shows. */
   densities: ["Glance", "Compact", "Balanced", "Full"],
 
-  /* the layouts a block keeps its own variant, density and field pins for. One mode hides the Layout card and drops mode=
+  /* the layouts a block keeps its own variant, density and field pins for. The owner picks the one being set in the top bar's
+     right corner (a card in the narrow-screen drawer). One mode hides that picker and drops mode=
      from the lines. `density` is the dial position a mode starts at; the lines name the mode, not the density. */
   modes: [
     { id: "compact", name: "Compact", density: 2, about: "A dense layout: only what you scan for." },
@@ -66,6 +67,8 @@ window.LAB_CONFIG = {
   }, */
 
   /* words the lab says, overridden: copy, copied, copyLines, copyAll, pasteTo, recommended, ruled, clearPins, load,
-     pastePlaceholder, noCapture, todayCaption, todayWord, allLines, screen, matrix, focus, components, more, ... */
+     pastePlaceholder, noCapture, todayCaption, todayWord, allLines, screen, matrix, focus, components, more, and the rail's:
+     settings, layout, layoutTip, tabShape, tabShapeTip (the same for Elements, Order, Look, Fields), hiddenShow, and for going to a thing in Focus:
+     jumpTip, goBack, stay, backWhere, drawsNothing, undo, undoTip, ... (config.md has them all) */
   strings: { pasteTo: "paste back to Claude" }
 };

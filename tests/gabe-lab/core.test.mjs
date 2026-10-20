@@ -23,8 +23,9 @@ for (var f of ["lab-icons.js", "lab-glyphs.js", "lab-core.js", "lab-core-lines.j
 var LAB = globalThis.LAB, _ = LAB._, h = LAB.h;
 var realBlock = LAB.block;
 LAB.block = function (d) { if (d && d.id) LAB.unregister(d.id); return realBlock(d); };
-ok(typeof LAB === "object" && LAB.version === "0.1.0", "kit loads in node, version 0.1.0");
-ok(readFileSync(join(KIT, "VERSION"), "utf8").trim() === "0.1.0", "kit/VERSION is 0.1.0");
+var KIT_VERSION = readFileSync(join(KIT, "VERSION"), "utf8").trim();
+ok(/^\d+\.\d+\.\d+$/.test(KIT_VERSION), "kit/VERSION is x.y.z (" + KIT_VERSION + ")");
+ok(typeof LAB === "object" && LAB.version === KIT_VERSION, "kit loads in node, and LAB.version equals kit/VERSION (" + KIT_VERSION + ")", "LAB.version is " + LAB.version);
 
 /* ---------- hyperscript ---------- */
 eq(h("p.a", { title: 'x"<y' }, "<b>&'").__html, '<p class="a" title="x&quot;&lt;y">&lt;b&gt;&amp;&#39;</p>', "LAB.h escapes text and attributes");

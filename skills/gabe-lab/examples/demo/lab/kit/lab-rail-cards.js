@@ -1,11 +1,15 @@
-/* gabe-lab kit - lab-rail-cards.js: the cards of the settings rail (part 1 of 2; lab-rail.js assembles them).
+/* gabe-lab kit - lab-rail-cards.js: the panes of the settings rail (part 1 of 2; lab-rail.js assembles them).
  *
  * The rail is the block's name and a Copy pinned at the top, a Preview row (the captured moments the stage can draw), the
- * block's options, then one collapsible card per kind of setting: Layout (modes) - Shape (variants, density) - Order (parts
- * in regions) - Look (icon set, skin, the looks of each part) - Fields (show / fold / hide pins) - Your lines (the lines
- * to paste back). A control drawn as a glyph or one word carries its story in a hover card (data-tip, data-tip-b), so the
- * rail stays short. Every name, icon, glyph and story comes from the block definition or LAB_CONFIG; nothing is named here.
- * Cards are pure functions of (def, V) that return markup (LAB.h); lab-stage.js owns the events. Internals: LAB._.rail.
+ * block's options (they wrap, two short ones to a line), a TAB BAR, then one pane at a time: Shape (variants, density) -
+ * Elements (the options that name what they change, by element) - Order (parts in regions) - Look (icon set, skin, the looks
+ * of each part) - Fields (show / fold / hide pins) - and, below the panes, the Your lines card (the lines to paste back).
+ * A builder that returns null is no tab. The Layout (modes) picker lives in the top bar's right corner (R.modePick); the
+ * Layout card is its twin for the narrow drawer. A control drawn as a glyph or one word carries its story in a hover card
+ * (data-tip, data-tip-b), so the rail stays short. Every name, icon, glyph and story comes from the block definition or
+ * LAB_CONFIG (or LAB.str); nothing is named here.
+ * Panes are pure functions of (def, V) that return a descriptor R.pane(); R.tabs() draws them as markup (LAB.h);
+ * lab-rail.js flips the tabs and lab-stage.js owns the other events. Internals: LAB._.rail.
  * Needs lab-core.js, lab-core-lines.js and lab-glyphs.js first. ES5 on purpose: pages open from disk. */
 (function () {
   "use strict";
@@ -38,6 +42,31 @@
       h("div.bl-card-b", { hidden: folded ? "" : null }, body));
   };
   var card = R.card;
+
+  /* ---------- panes and the tab bar ----------
+     Every pane is in the DOM, the closed ones hidden, so the lit counts and the lit controls of a closed tab stay findable.
+     The open tab is the viewer's (this browser, every block page); a page without it opens its first pane and leaves the
+     stored one alone. With one pane there is no tab bar. */
+  var TAB = null;
+  R.openTab = function (ids) { var want = TAB || LAB.store.railTab(); return ids.indexOf(want) >= 0 ? want : ids[0]; };
+  R.setTab = function (id) { TAB = id; LAB.store.setRailTab(id); };
+  var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  R.pane = function (id, icon, aside, body) { return { id: id, icon: icon, aside: aside, body: body }; };
+  R.tabs = function (ps) {
+    ps = ps.filter(Boolean);
+    if (!ps.length) return null;
+    var on = R.openTab(ps.map(function (p) { return p.id; })), many = ps.length > 1;
+    var label = function (p) { return LAB.str("tab" + cap(p.id)); };
+    return [many ? h("div.bl-rtabs", { role: "tablist", "aria-label": LAB.str("settings"), "data-n": String(ps.length) }, ps.map(function (p) {
+      return h("button.bl-rtab", tip({ type: "button", role: "tab", id: "bl-rtab-" + p.id, class: "bl-c-" + p.id + (p.id === on ? " on" : ""), "data-bl-rtab": p.id,
+        "aria-selected": p.id === on ? "true" : "false", "aria-controls": "bl-rpane-" + p.id, "aria-label": label(p), tabindex: p.id === on ? "0" : "-1" },
+        label(p), LAB.str("tab" + cap(p.id) + "Tip")), LAB.svg(p.icon, 14), h("span", label(p)));
+    })) : null,
+    ps.map(function (p) {
+      return h("section.bl-card.bl-rpane", { class: "bl-c-" + p.id, id: "bl-rpane-" + p.id, role: many ? "tabpanel" : null, "aria-labelledby": many ? "bl-rtab-" + p.id : null,
+        "data-card": p.id, "data-bl-rpane": p.id, hidden: many && p.id !== on ? "" : null }, p.aside ? h("div.bl-rpane-h", p.aside) : null, h("div.bl-card-b", p.body));
+    })];
+  };
   /* a rail row's label drawn as an icon; its name and story in the hover card */
   var rowIcon = function (icon, name, story) { return h("span.bl-kv-i", tip({ role: "img", "aria-label": name }, name, story), LAB.svg(icon, 15)); };
   var dn = function (n) { return LAB.densityName(n); };
@@ -59,11 +88,15 @@
   /* ---------- the head: the name, its story, Copy, and (narrow screens) the drawer toggle ---------- */
   R.headBar = function (def) {
     var open = typeof document !== "undefined" && document.getElementById("bl-rail") && document.getElementById("bl-rail").classList.contains("bl-rail-open");
+    var undone = _.go ? _.go.undoCount() : 0;
     return h("div.bl-head-t.bl-head-bar", h("span.bl-head-i", LAB.svg(def.icon || "square-dashed", 18)), h("h2", def.title),
       h("button.bl-info", tip({ type: "button", "aria-label": "About the " + def.title.toLowerCase() }, def.title, def.what), LAB.svg("info", 15)),
+      /* Copy is its icon (a tick stands in for it a moment once copied), Undo beside it: the page as it was before the last change */
       h("button.bl-btn.bl-pri.bl-head-copy", tip({ type: "button", "data-bl-act": "copy", "aria-label": LAB.str("copyLines") }, LAB.str("copyLines"),
-        "Every mode's line, every pick on this page, to " + LAB.str("pasteTo") + ". Your lines, at the end of the rail, shows them."), LAB.svg("copy", 13), h("span", LAB.str("copy"))),
-      h("button.bl-rail-toggle", { type: "button", "data-bl-act": "rail-toggle", "aria-expanded": open ? "true" : "false", "aria-label": "Settings" }, h("span", "Settings"), h("span.bl-chev", LAB.svg("chevron-down", 14))));
+        "Every mode's line, every pick on this page, to " + LAB.str("pasteTo") + ". Your lines, at the end of the rail, shows them."), LAB.svg("copy", 14), LAB.svg("check", 14)),
+      h("button.bl-btn.bl-head-undo", tip({ type: "button", "data-bl-act": "undo", "aria-label": LAB.str("undoTip"), disabled: undone ? null : "" }, LAB.str("undoTip"),
+        undone ? LAB.str("undoKept").replace("{n}", String(undone)) : LAB.str("undoNone")), LAB.svg("undo-2", 14), h("span", LAB.str("undo"))),
+      h("button.bl-rail-toggle", { type: "button", "data-bl-act": "rail-toggle", "aria-expanded": open ? "true" : "false", "aria-label": LAB.str("settings") }, h("span", LAB.str("settings")), h("span.bl-chev", LAB.svg("chevron-down", 14))));
   };
 
   /* an option shows while its variant is picked (only: [variant ids]) and while each option it waits on (when: { id: [values] })
@@ -71,6 +104,14 @@
   R.optShown = function (o, V) {
     if (o.only && o.only.indexOf(V.variant) < 0) return false;
     return !o.when || Object.keys(o.when).every(function (k) { return o.when[k].indexOf(String(V.opts[k])) >= 0; });
+  };
+  /* a field this variant draws that the layout leaves off the stage: hidden (the density or a pin), or folded behind a "more" row
+     that is hidden. Going to a part in Focus draws such a field first */
+  R.fieldGone = function (def, V, variant, fid) {
+    var f = fid && fid !== MORE ? find(def.fields, fid) : null;
+    if (!f || (f.only && f.only.indexOf(variant.id) < 0)) return false;
+    var st = _.fieldState(def, variant, V.density, V, f.id);
+    return st === "hide" || (st === "fold" && V.fields[MORE] === "hide");
   };
   /* ---------- an option: a title over a line of glyphs once every value has its drawing, else its values in words;
      an option with an icon is one row, the icon in place of its title (the title and its story in the hover card) ---------- */
@@ -102,17 +143,23 @@
           return g.name ? h("div.bl-pgroup", h("span.bl-pgroup-k", g.name), seg) : seg;
         }),
         h("span.bl-preview-l", cur ? cur.label : "")),
-      /* the options, but those drawn in a card of their own (the Order card's region look, the Elements card's bands) and
+      /* the options, but those drawn in a pane of their own (the Order pane's region look, the Elements pane's bands) and
          those one variant draws alone (only: [variant ids]), which show while it is picked and reach the line only from it */
-      (def.options || []).filter(function (o) { return !o.card && !o.on && R.optShown(o, V); }).map(function (o) { return R.optRow(def, V, o); }));
+      R.optsRow(def, V));
+  };
+  /* the header's options flow in a wrapping row: a glyph option is as wide as its glyphs, so two short ones share a line;
+     one in words takes its own line */
+  R.optsRow = function (def, V) {
+    var rows = (def.options || []).filter(function (o) { return !o.card && !o.on && R.optShown(o, V); }).map(function (o) { return R.optRow(def, V, o); });
+    return rows.length ? h("div.bl-opts", rows) : null;
   };
 
-  /* ---------- Elements: the options that say what they change (on: [field or element ids]), one band per element ----------
+  /* ---------- Elements (a tab): the options that say what they change (on: [field or element ids]), one band per element ----------
      A band is the element's icon (its name and story in the hover card) beside the rows that change it, the band taking the
      first id an option names; bands sit under the element's group (a field's own group). Hovering a band lights the element
      on the stage; hovering the element lights its band. */
   R.elementsCard = function (def, V) {
-    var bands = [], by = {};
+    var bands = [], by = {}, focus = V.view === "focus", variant = find(def.variants, V.variant) || def.variants[0];
     (def.options || []).forEach(function (o) {
       if (o.card || !o.on || !R.optShown(o, V)) return;
       var g = o.on[0];
@@ -130,30 +177,45 @@
     });
     var band = function (b) {
       return h("div.bl-band", { "data-bl-rrow": "el:" + b.id, "data-bl-row": b.id },
-        h("span.bl-band-i", tip({ role: "img", "aria-label": b.e.label }, b.e.label, b.e.what || b.e.about || ""), LAB.svg(b.e.icon || "square-dashed", 16)),
+        /* in Focus the element's icon goes to its boxes on the stage (a field of the band that is left off is drawn first) */
+        h("span.bl-band-i", focus ? tip({ "data-bl-jump": "el:" + b.id, role: "button", tabindex: "0", class: "bl-part-go bl-band-go", "aria-label": LAB.str("jumpTo").replace("{name}", function () { return b.e.label; }) }, b.e.label,
+          (b.e.what || b.e.about || "") + "\n" + LAB.str("jumpTip") + (R.fieldGone(def, V, variant, b.id) ? " \u2014 " + LAB.str("jumpDrawFirst") : "") + ".")
+          : tip({ role: "img", "aria-label": b.e.label }, b.e.label, b.e.what || b.e.about || ""), LAB.svg(b.e.icon || "square-dashed", 16)),
         h("div.bl-band-b", b.opts.map(function (o) { return R.optRow(def, V, o); })));
     };
-    return card("elements", "blocks", "Elements", String(bands.length), groups.map(function (g) {
+    return R.pane("elements", "blocks", LAB.str(bands.length > 1 ? "elementsN" : "elementsOne").replace("{n}", String(bands.length)), groups.map(function (g) {
       return g.name && groups.length > 1 ? h("div.bl-fgroup.bl-egroup", h("div.bl-fg-h", h("span", g.name), h("span.bl-fg-n", String(g.bands.length))), g.bands.map(band)) : g.bands.map(band);
     }));
   };
 
-  /* ---------- Layout: the modes, and what each other mode uses ---------- */
+  /* ---------- Layout: the modes, and what each other mode uses ----------
+     The picker is the top bar's last item (R.modePick; the mode glyph is redundant beside its buttons, so its chip draws two
+     glyphs). The Layout card is its twin inside the narrow-screen drawer (three glyphs); lab-rail.css shows one of the two. */
+  var modeBtn = function (m, V, named, size) {
+    return h("button", tip({ type: "button", class: m.id === V.mode ? "on" : "", "aria-pressed": m.id === V.mode ? "true" : "false", "data-bl-set": "mode", "data-v": m.id, "aria-label": m.name + " layout" }, m.name + " layout",
+      (m.about ? m.about + " " : "") + "This block keeps its own variant, density and pins for it; icons and looks are shared by every layout."), LAB.glyphMode(m, size), named ? h("span", m.name) : null);
+  };
+  var otherChip = function (def, V, m, withMode) {
+    var ov = V.modes[m.id], ovar = find(def.variants, ov.variant) || def.variants[0], pins = Object.keys(ov.fields || {}).length;
+    return h("span.bl-other", tip({ "aria-label": m.name + " uses " + ovar.name + " at " + ov.density }, m.name + " uses",
+      ovar.name + " at density " + ov.density + " · " + dn(ov.density) + (pins ? ", " + pins + " pinned" : "") + ". Switch to change it."),
+      withMode ? LAB.glyphMode(m, 14) : null, LAB.glyph({ glyph: ovar.glyph, sketch: ovar.sketch, name: ovar.name }, 14), LAB.glyphDensity(ov.density, 14));
+  };
+  R.modePick = function (def, V) {
+    var cfg = LAB.config();
+    if (cfg.single || cfg.modes.length < 2) return null;
+    return h("div.bl-modepick", { role: "group", "aria-label": LAB.str("layout") },
+      h("span.bl-modepick-k", tip({}, LAB.str("layout"), LAB.str("layoutTip")), LAB.str("layout")),
+      h("div.bl-seg", cfg.modes.map(function (m) { return modeBtn(m, V, true, 16); })),
+      h("span.bl-others", cfg.modes.filter(function (m) { return m.id !== V.mode; }).map(function (m) { return otherChip(def, V, m, false); })));
+  };
   R.layoutCard = function (def, V) {
     var cfg = LAB.config();
     if (cfg.single) return null;
     var cur = find(cfg.modes, V.mode) || cfg.modes[0], others = cfg.modes.filter(function (m) { return m.id !== V.mode; });
-    return card("layout", "app-window", "Layout", cur.name, h("div.bl-kv-row",
-      h("div.bl-seg.bl-fill.bl-iconly", { role: "group", "aria-label": "Layout mode" }, cfg.modes.map(function (m) {
-        return h("button", tip({ type: "button", class: m.id === V.mode ? "on" : "", "data-bl-set": "mode", "data-v": m.id, "aria-label": m.name + " layout" }, m.name + " layout",
-          (m.about ? m.about + " " : "") + "This block keeps its own variant, density and pins for it; icons and looks are shared by every layout."), LAB.glyphMode(m, 20));
-      })),
-      h("span.bl-others", others.map(function (m) {
-        var ov = V.modes[m.id], ovar = find(def.variants, ov.variant) || def.variants[0], pins = Object.keys(ov.fields || {}).length;
-        return h("span.bl-other", tip({ "aria-label": m.name + " uses " + ovar.name + " at " + ov.density }, m.name + " uses",
-          ovar.name + " at density " + ov.density + " · " + dn(ov.density) + (pins ? ", " + pins + " pinned" : "") + ". Switch to change it."),
-          LAB.glyphMode(m, 14), LAB.glyph({ glyph: ovar.glyph, sketch: ovar.sketch, name: ovar.name }, 14), LAB.glyphDensity(ov.density, 14));
-      }))));
+    return card("layout", "app-window", LAB.str("layout"), cur.name, h("div.bl-kv-row",
+      h("div.bl-seg.bl-fill.bl-iconly", { role: "group", "aria-label": LAB.str("layout") }, cfg.modes.map(function (m) { return modeBtn(m, V, false, 20); })),
+      h("span.bl-others", others.map(function (m) { return otherChip(def, V, m, true); }))));
   };
 
   /* ---------- Shape: the variants, and the density dial ---------- */
@@ -167,7 +229,7 @@
     var cfg = LAB.config(), ruled = !!LAB.ruling(def.id), mv = LAB.markedVariant(def.id, V.mode);
     var others = cfg.modes.filter(function (m) { return m.id !== V.mode; });
     var isMarked = function (v) { return ruled ? v.id === mv : !!v.rec; };
-    return card("shape", "shapes", "Shape", variant.name + " · " + V.density, [
+    return R.pane("shape", "shapes", variant.name + " · " + V.density, [
       h("div.bl-vars.bl-vars-i", { "data-bl-rrow": "variant" }, def.variants.map(function (v) {
         var users = others.filter(function (m) { return V.modes[m.id].variant === v.id; }), isOther = users.length > 0 && v.id !== V.variant, star = isMarked(v);
         return h("button.bl-var", tip({ type: "button", class: (v.id === V.variant ? "on" : "") + (isOther ? " bl-var-other" : ""), "data-bl-set": "variant", "data-v": v.id,
@@ -194,7 +256,7 @@
     if (x && !x.__error) { try { variant.render(x, ctx); } catch (e) { /* drawn without its parts: the card says so */ } }
     var list = ctx.deps.order;
     R.orderRs = [];
-    if (!list) return card("order", "layers", "Order", "its own", h("p.bl-dim", variant.name + " lays itself out in one strip, so it keeps its own order. The other variants take the regions."));
+    if (!list) return R.pane("order", "layers", LAB.str("orderOwn"), h("p.bl-dim", LAB.str("orderOwnNote").replace("{name}", function () { return variant.name; })));
     var ids = list.map(function (p) { return p.id; }), drawn = {}, meta = function (id) { return find(def.order, id) || { id: id, label: id }; };
     list.forEach(function (p) { drawn[p.id] = p.drawn; });
     var now = _.orderNow(def, V), rs = R.orderRs = now ? _.regionsFor(def, now, ids) : [ids];
@@ -209,7 +271,7 @@
     };
     var look = (def.options || []).filter(function (o) { return o.card === "order" && R.optShown(o, V); });
     var recNow = !!def.orderRec && !V.order;
-    return card("order", "layers", "Order", now ? rs.length + " region" + (rs.length > 1 ? "s" : "") + (recNow ? " · recommended" : "") : variant.name + "'s own", [
+    return R.pane("order", "layers", now ? rs.length + " region" + (rs.length > 1 ? "s" : "") + (recNow ? " · recommended" : "") : variant.name + "'s own", [
       h("div.bl-order", { "data-bl-order": "" }, rs.map(function (r, ri) {
         return [gap(ri), h("div.bl-region", { "data-bl-region": String(ri) },
           h("span.bl-region-n", now ? "Region " + (ri + 1) : "One list — " + variant.name + "'s own order"), r.map(function (id, k) { return chip(id, ri, k, r); }))];
@@ -225,12 +287,12 @@
   /* ---------- Look: the icon set, the skin, and the looks of each part ---------- */
   R.lookCard = function (def, V, variant) {
     var cfg = LAB.config(), sets = LAB.iconSetsFor(def), skin = find(cfg.skins, V.skin) || cfg.skins[0], set = find(sets, V.icons) || sets[0];
-    var ruled = !!LAB.ruling(def.id), parts = def.parts || [];
+    var ruled = !!LAB.ruling(def.id), parts = def.parts || [], focus = V.view === "focus";
     var onVariant = function (p) { return !p.only || p.only.indexOf(variant.id) >= 0; };
     /* a control with one choice does nothing, so it is not drawn: the Look card shows an icon set or a skin only where there is a pick */
     var pickSet = sets.length > 1, pickSkin = cfg.skins.length > 1;
     if (!pickSet && !pickSkin && !parts.length) return null;
-    return card("look", "palette", "Look", [pickSet ? set.name : null, pickSkin ? skin.name : null].filter(Boolean).join(" · "), [
+    return R.pane("look", "palette", [pickSet ? set.name : null, pickSkin ? skin.name : null].filter(Boolean).join(" · "), [
       !pickSet ? null : h("div.bl-kv-row", { "data-bl-rrow": "icons" }, rowIcon("image", "Icons", "The icon set every block draws."),
         h("div.bl-seg.bl-fill", { role: "group", "aria-label": "Icons" }, sets.map(function (s) {
           return h("button", tip({ type: "button", class: s.id === V.icons ? "on" : "", "data-bl-set": "icons", "data-v": s.id, "aria-label": s.name }, s.name, s.about), LAB.glyphIcons(s, 18));
@@ -247,9 +309,18 @@
           var used = onVariant(p), cur = _.styleOf(def, variant, V, p.id), base = _.baseStyle(variant, p), mk = ruled ? LAB.markedLook(def.id, p.id, V.mode) : null;
           /* a part whose every look has its drawing is one line of glyphs; until then its looks keep their words */
           var drawnAll = p.styles.every(function (s) { return !!(s.glyph || s.sketch); });
-          return h("div.bl-part", { "data-bl-row": p.field || null, "data-bl-prow": p.id, class: (used ? "" : "bl-unused") + (drawnAll ? " bl-part-i" : "") },
-            h("span.bl-part-l", tip({}, p.name, (p.what || "") + (used ? "" : "\n" + variant.name + " draws its own; these looks apply to " +
-              def.variants.filter(function (x) { return !p.only || p.only.indexOf(x.id) >= 0; }).map(function (x) { return x.name; }).join(", ") + ".")), p.name),
+          /* a part whose field this layout hides (the density, or a pin) changes nothing on the stage: its row says so and offers
+             to show the field. The "+ more" row is no field a part reads, so it is never offered */
+          var pf = used && p.field && p.field !== MORE ? find(def.fields, p.field) : null;
+          var hid = !!pf && (!pf.only || pf.only.indexOf(variant.id) >= 0) && _.fieldState(def, variant, V.density, V, pf.id) === "hide";
+          return h("div.bl-part", { "data-bl-row": p.field || null, "data-bl-prow": p.id, class: (used ? "" : "bl-unused") + (drawnAll ? " bl-part-i" : "") + (hid ? " bl-part-hid" : "") },
+            /* in Focus a part's name goes to it on the stage (drawn there first when this layout leaves it out; Go back undoes that) */
+            h("span.bl-part-l", tip(focus ? { "data-bl-jump": p.id, role: "button", tabindex: "0", class: "bl-part-go" } : {}, p.name, (p.what || "") + (used ? "" : "\n" + variant.name + " draws its own; these looks apply to " +
+              def.variants.filter(function (x) { return !p.only || p.only.indexOf(x.id) >= 0; }).map(function (x) { return x.name; }).join(", ") + ".") +
+              (focus ? "\n" + LAB.str("jumpTip") + (used && !R.fieldGone(def, V, variant, p.field) ? "" : " \u2014 " + LAB.str("jumpDrawFirst")) + "." : "")), p.name, focus ? LAB.svg("locate", 11) : null),
+            hid ? h("button.bl-hid", tip({ type: "button", "data-bl-act": "field-show", "data-f": pf.id, "aria-label": LAB.str(cfg.single ? "showField" : "showFieldIn").replace("{field}", function () { return shortLabel(pf.label); }) }, LAB.str("hiddenTitle"),
+              LAB.str("hiddenWhy").replace("{why}", V.fields[pf.id] === "hide" ? LAB.str("hiddenPinned") : LAB.str("hiddenPast")).replace("{in}", function () { return cfg.single ? "" : LAB.str("hiddenIn").replace("{mode}", function () { return (find(cfg.modes, V.mode) || cfg.modes[0]).name; }); })),
+              LAB.svg("eye-off", 12), h("span", LAB.str("hiddenShow"))) : null,
             h(drawnAll ? "div.bl-seg.bl-iseg.bl-lseg" : "div.bl-seg.bl-seg-wrap", { role: "group", "aria-label": p.name }, p.styles.map(function (s) {
               var star = ruled ? s.id === mk : !!s.rec, mark = star ? starred(true) : s.id === base ? h("span.bl-base", { "aria-hidden": "true" }, "•") : null;
               return h("button", tip({ type: "button", class: s.id === cur ? "on" : "", "data-bl-part": p.id, "data-v": s.id,
@@ -269,12 +340,12 @@
     return h("div.bl-fgroup.bl-fg-more", h("div.bl-fg-h", h("span", "Folded fields")),
       h("div.bl-field", { "data-bl-row": MORE },
         h("span.bl-fl", tip({}, word, "Where a folded field goes: a “+N " + LAB.str("more") + "” row at the foot of the block, that opens to show them." +
-          "\nHide it and folded fields are drawn nowhere on the block; only the Fields card lists them. On the block, Fold then works as Hide." + (c.fold ? "" : "\nNothing folds here right now, so there is no row to draw.")), word),
+          "\nHide it and folded fields are drawn nowhere on the block; only the Fields tab lists them. On the block, Fold then works as Hide." + (c.fold ? "" : "\nNothing folds here right now, so there is no row to draw.")), word),
         h("span.bl-auto", { class: "bl-s-" + st, "aria-hidden": "true" }, SL[st]),
         h("div.bl-seg.bl-mini", { role: "group", "aria-label": word + ", " + (pin ? "pinned to hide" : "auto") }, ["auto", "show", "fold", "hide"].map(function (s) {
           var can = s === "auto" || s === "hide";
           return h("button", can ? tip({ type: "button", class: (pin || "auto") === s ? "on" : "", "data-bl-field": MORE, "data-v": s, "aria-label": word + ": " + s },
-            s === "auto" ? "Auto" : "Hide", s === "auto" ? "Drawn when a field folds." : "Never drawn. Folded fields then show only in the Fields card.")
+            s === "auto" ? "Auto" : "Hide", s === "auto" ? "Drawn when a field folds." : "Never drawn. Folded fields then show only in the Fields tab.")
             : { type: "button", disabled: "", "aria-hidden": "true", tabindex: "-1" }, s === "auto" ? "A" : SL[s]);
         }))));
   }
@@ -282,9 +353,9 @@
     var c = _.counts(def, variant, V.density, V), groups = [], dName = dn(V.density);
     def.fields.forEach(function (f) { if (groups.indexOf(f.group) < 0) groups.push(f.group); });
     var drawn = function (f) { return !f.only || f.only.indexOf(variant.id) >= 0; };
-    return card("fields", "list-checks", "Fields", h("span.bl-cnts",
+    return R.pane("fields", "list-checks", h("span.bl-cnts",
       h("span.bl-cnt.bl-s-show", tip({ "aria-label": c.show + " show" }, c.show + " show", "Drawn in full at " + dName + "."), c.show),
-      h("span.bl-cnt.bl-s-fold", tip({ "aria-label": c.fold + " fold" }, c.fold + " fold", V.fields[MORE] === "hide" ? "Folded at " + dName + ". The “+ " + LAB.str("more") + "” row is hidden, so the block draws them nowhere (only this card lists them)." : "Behind the block's “+ " + LAB.str("more") + "” at " + dName + "."), c.fold),
+      h("span.bl-cnt.bl-s-fold", tip({ "aria-label": c.fold + " fold" }, c.fold + " fold", V.fields[MORE] === "hide" ? "Folded at " + dName + ". The “+ " + LAB.str("more") + "” row is hidden, so the block draws them nowhere (only this pane lists them)." : "Behind the block's “+ " + LAB.str("more") + "” at " + dName + "."), c.fold),
       h("span.bl-cnt.bl-s-hide", tip({ "aria-label": c.hide + " hide" }, c.hide + " hide", "Not drawn at " + dName + "."), c.hide)), [groups.map(function (g) {
       var rows = def.fields.filter(function (f) { return f.group === g && drawn(f); });
       if (!rows.length) return null;

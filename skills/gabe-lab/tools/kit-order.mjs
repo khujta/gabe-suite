@@ -10,6 +10,7 @@ export const KIT_SCRIPTS = [
   'lab-rail.js',
   'lab-stage-views.js',
   'lab-stage.js',
+  'lab-go.js',
   'lab-index.js',
 ];
 

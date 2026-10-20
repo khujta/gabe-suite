@@ -3,11 +3,16 @@
  * checkBlock(c, def) opens <block>.html from disk in a fresh browser context and asserts, from the registry (the node-side
  * def, never a hand table): the page opens clean, the rail and the matrix hold one control / cell per variant x density,
  * Today draws, the lines round-trip, Focus / Components / pins / Recommended-Ruled / Load (also run together) / modes /
- * options / states / skins / both chrome themes / the Order card (drag and keys) / hover deps / the 390px drawer all work.
- * c = { browser, labDir, outDir, LAB (node-side), config, rec, guard, quick, shots }. Selectors are the kit's own hooks. */
+ * options / states / skins / both chrome themes / the Order card (drag and keys) / hover deps / the 390px drawer all work;
+ * check-go.mjs adds go to it in Focus, Go back, Undo and the icon-only Copy.
+ * c = { browser, labDir, outDir, LAB (node-side), config, rec, guard, quick, shots }. Selectors are the kit's own hooks.
+ * The rail is tabbed (0.3.0): every pane is in the page, the closed ones hidden, so a control in a pane is clicked after its
+ * tab (click() does that for any #bl-rail selector), a lit count is read off the tabs, and the mode picker is the VISIBLE one
+ * of two (the top bar at >= 901px, the Layout card in the drawer below). */
 import path from 'node:path';
 import { fileUrl, openPage, clip, CONTRAST_FN } from './check-lib.mjs';
 import { ROUNDTRIP_SRC } from './check-roundtrip.mjs';
+import { checkGo } from './check-go.mjs';
 
 const MATRIX_CELL = '#bl-stage .bl-mx-row .bl-cell';
 
@@ -22,7 +27,16 @@ export async function checkBlock(c, def) {
     catch (e) { rec(B, 'page opens', false, `${id}.html did not open: ${e.message.split('\n')[0]} (run tools/scaffold.mjs)`); return; }
     const { page, take } = P;
     const wait = (ms) => page.waitForTimeout(ms);
-    const click = async (sel) => { await page.click(sel, { timeout: 4000 }); await wait(40); };
+    /* a control in a closed pane is clicked after its tab: returns the tab it opened, or null when it was already showing */
+    const openFor = async (sel) => {
+      const tab = await page.evaluate((x) => { const e = document.querySelector(x), p = e && e.closest('[data-bl-rpane]'); return p && p.hasAttribute('hidden') ? p.getAttribute('data-bl-rpane') : null; }, sel);
+      if (tab) { await page.click(`#bl-rail [data-bl-rtab="${tab}"]`, { timeout: 4000 }); await wait(40); }
+      return tab;
+    };
+    const click = async (sel) => { if (sel.indexOf('#bl-rail') === 0) await openFor(sel); await page.click(sel, { timeout: 4000 }); await wait(40); };
+    const openTabId = () => page.evaluate(() => { const t = document.querySelector('#bl-rail .bl-rtab.on'); return t ? t.getAttribute('data-bl-rtab') : null; });
+    /* the layout picker: one is visible per breakpoint (top bar at >= 901px, the Layout card in the drawer below) */
+    const modeBtn = (m) => `[data-bl-set=mode][data-v="${m}"]:visible`;
     const lines = () => page.$$eval('[data-testid=bl-line] .bl-ln', (xs) => xs.map((x) => x.textContent));
     const lineNow = () => page.$eval('[data-testid=bl-line] .bl-ln.on', (x) => x.textContent);
     const view = () => page.evaluate(() => LAB.view());
@@ -66,6 +80,78 @@ export async function checkBlock(c, def) {
       const n = await stageCount('#bl-rail .bl-var');
       return { ok: n === nVar, detail: `${n} vs ${nVar}` };
     });
+    /* the tabbed rail: panes in the page (closed ones hidden), tabs wired to them, one open, the layout picker in the top bar */
+    const declaredOn = (def.options || []).some((o) => o.on && o.on.length);
+    await guard(B, 'rail tabs: roles, ids and aria wired tab to pane, one pane open, Shape first', async () => {
+      const r = await page.evaluate(() => {
+        const bar = document.querySelector('#bl-rail .bl-rtabs'), panes = Array.prototype.slice.call(document.querySelectorAll('#bl-rail [data-bl-rpane]'));
+        const tabs = Array.prototype.slice.call(document.querySelectorAll('#bl-rail .bl-rtab')), bad = [];
+        const ids = panes.map((p) => p.getAttribute('data-bl-rpane'));
+        if (panes.length < 2) { if (bar || tabs.length) bad.push('a single pane draws a tab bar'); return { ids, bad, open: ids[0] || null }; }
+        if (!bar || bar.getAttribute('role') !== 'tablist' || !bar.getAttribute('aria-label')) bad.push('no tablist with an aria-label');
+        if (bar && bar.getAttribute('data-n') !== String(panes.length)) bad.push('data-n ' + (bar && bar.getAttribute('data-n')) + ' vs ' + panes.length + ' panes');
+        if (tabs.map((t) => t.getAttribute('data-bl-rtab')).join() !== ids.join()) bad.push('tabs [' + tabs.map((t) => t.getAttribute('data-bl-rtab')) + '] vs panes [' + ids + ']');
+        const open = [];
+        ids.forEach((id) => {
+          const t = document.getElementById('bl-rtab-' + id), p = document.getElementById('bl-rpane-' + id);
+          if (!t || !p) { bad.push(id + ': no #bl-rtab-/#bl-rpane- pair'); return; }
+          const sel = t.getAttribute('aria-selected') === 'true';
+          if (t.getAttribute('role') !== 'tab' || t.getAttribute('aria-controls') !== 'bl-rpane-' + id || t.getAttribute('data-bl-rtab') !== id) bad.push(id + ': tab role / aria-controls');
+          if (p.getAttribute('role') !== 'tabpanel' || p.getAttribute('aria-labelledby') !== 'bl-rtab-' + id) bad.push(id + ': pane role / aria-labelledby');
+          if (t.classList.contains('on') !== sel) bad.push(id + ': .on and aria-selected disagree');
+          if (t.tabIndex !== (sel ? 0 : -1)) bad.push(id + ': tabindex ' + t.tabIndex + ' (selected ' + sel + ')');
+          if (p.hasAttribute('hidden') === sel) bad.push(id + ': pane ' + (sel ? 'hidden while its tab is selected' : 'showing while its tab is not'));
+          if (!t.getAttribute('aria-label') || !t.getAttribute('data-tip')) bad.push(id + ': no aria-label / hover card');
+          if (sel) open.push(id);
+        });
+        if (open.length !== 1) bad.push(open.length + ' tabs selected');
+        if (ids[0] !== 'shape') bad.push('first pane is ' + ids[0]);
+        return { ids, bad, open: open[0] || null };
+      });
+      const hasEl = r.ids.indexOf('elements') >= 0;
+      /* an option that declares on is drawn only while its when/only hold, so the tab follows the rows drawn, not the def */
+      const onIds = (def.options || []).filter((o) => o.on && o.on.length && !o.card).map((o) => 'opt:' + o.id);
+      const onDrawn = declaredOn && await page.evaluate((ids) => ids.some((k) => !!document.querySelector('#bl-rail [data-bl-rrow="' + k + '"]')), onIds);
+      if (onDrawn !== hasEl) r.bad.push(onDrawn ? 'options declaring on are drawn, but there is no Elements tab' : declaredOn ? 'an Elements tab while every option declaring on is hidden (when/only)' : 'an Elements tab with no option declaring on');
+      return { ok: r.bad.length === 0, detail: r.bad.join(' | ') || `tabs: ${r.ids.join(', ')}; open ${r.open}` };
+    });
+    await guard(B, modes.length > 1 ? `layout picker: one visible set of ${modes.length} modes, in the top bar` : 'layout picker: none with a single mode', async () => {
+      const r = await page.evaluate(() => {
+        const sets = Array.prototype.slice.call(document.querySelectorAll('[data-bl-set=mode]')).filter((b) => b.offsetParent !== null);
+        const grp = document.querySelector('#bl-top .bl-topin > .bl-modepick:last-child');
+        return { vis: sets.map((b) => b.getAttribute('data-v')), inTop: sets.every((b) => !!b.closest('#bl-top .bl-modepick')), grp: !!grp && grp.getAttribute('role') === 'group', all: document.querySelectorAll('[data-bl-set=mode]').length };
+      });
+      const bad = [];
+      if (modes.length > 1) {
+        if (r.vis.join() !== modes.join()) bad.push(`visible modes [${r.vis}] vs [${modes}]`);
+        if (!r.inTop) bad.push('the visible picker is not in the top bar');
+        if (!r.grp) bad.push('no role=group picker as the last item of the top bar');
+      } else if (r.all) bad.push(r.all + ' mode buttons with a single mode');
+      return { ok: bad.length === 0, detail: bad.join(' | ') };
+    });
+    {
+      const tabIds = await page.$$eval('#bl-rail .bl-rtab', (xs) => xs.map((x) => x.getAttribute('data-bl-rtab')));
+      if (tabIds.length < 2) skip('rail tabs: arrows move and focus without wrapping, Home and End go to the ends, a click opens one pane', 'the rail has fewer than two panes');
+      else await guard(B, 'rail tabs: arrows move and focus without wrapping, Home and End go to the ends, a click opens one pane', async () => {
+        const st = () => page.evaluate(() => { const a = document.activeElement, o = document.querySelector('#bl-rail .bl-rtab.on'); return { f: a && a.getAttribute('data-bl-rtab'), open: o && o.getAttribute('data-bl-rtab'), panes: document.querySelectorAll('#bl-rail [data-bl-rpane]:not([hidden])').length }; });
+        const bad = [], first = tabIds[0], last = tabIds[tabIds.length - 1];
+        await click(`#bl-rail [data-bl-rtab="${first}"]`);
+        await page.focus(`#bl-rail [data-bl-rtab="${first}"]`);
+        await page.keyboard.press('ArrowLeft'); await wait(40);
+        let x = await st(); if (x.f !== first || x.open !== first) bad.push(`Left on the first tab went to ${x.f}/${x.open}`);
+        await page.keyboard.press('ArrowRight'); await wait(40);
+        x = await st(); if (x.f !== tabIds[1] || x.open !== tabIds[1] || x.panes !== 1) bad.push(`Right went to ${x.f}/${x.open} with ${x.panes} panes open`);
+        await page.keyboard.press('End'); await wait(40);
+        x = await st(); if (x.f !== last || x.open !== last) bad.push(`End went to ${x.f}/${x.open}`);
+        await page.keyboard.press('ArrowRight'); await wait(40);
+        x = await st(); if (x.f !== last || x.open !== last) bad.push(`Right on the last tab went to ${x.f}/${x.open}`);
+        await page.keyboard.press('Home'); await wait(40);
+        x = await st(); if (x.f !== first || x.open !== first) bad.push(`Home went to ${x.f}/${x.open}`);
+        for (const t of tabIds) { await click(`#bl-rail [data-bl-rtab="${t}"]`); x = await st(); if (x.open !== t || x.panes !== 1) bad.push(`a click on ${t} left ${x.open} with ${x.panes} panes open`); }
+        await click(`#bl-rail [data-bl-rtab="${first}"]`);
+        return { ok: bad.length === 0, detail: bad.join(' | ') || `${tabIds.length} tabs` };
+      });
+    }
     await guard(B, 'matrix: variants x densities cells, a .bv in each, none empty', async () => {
       const r = await page.$$eval(MATRIX_CELL, (cs) => ({ n: cs.length, withBv: cs.filter((x) => x.querySelector('.bv')).length,
         none: cs.filter((x) => x.querySelector('.bv-none')).map((x) => {
@@ -156,10 +242,26 @@ export async function checkBlock(c, def) {
         return ok[0] || null;
       });
       if (!target) return { ok: false, detail: 'no field is marked (data-bl-f) in the live piece at the top density: draw fields through ctx.f' };
+      const tab0 = await openTabId();
       await page.mouse.move(target.x - 3, target.y - 3); await page.mouse.move(target.x, target.y, { steps: 3 }); await wait(320);
+      /* the controls are counted wherever they sit: in the open pane, in a closed one (still in the page) or in the header options */
       const lit = await stageCount('#bl-rail .bl-dep, #bl-rail .bl-dep-here, #bl-rail .bl-dep-look, #bl-rail .bl-dep-all');
+      /* a tab says how many of its pane's controls are lit (data-deps, a bare number), a hover opens no tab */
+      const badge = await page.evaluate(() => {
+        const bad = [];
+        Array.prototype.forEach.call(document.querySelectorAll('#bl-rail [data-bl-rpane]'), (p) => {
+          const id = p.getAttribute('data-bl-rpane'), k = p.querySelectorAll('.bl-dep, .bl-dep-here').length, t = document.querySelector('#bl-rail [data-bl-rtab="' + id + '"]');
+          if (!t) return;
+          const d = t.getAttribute('data-deps');
+          if (k && d !== String(k)) bad.push(id + ': ' + k + ' lit, tab says ' + d);
+          if (!k && d) bad.push(id + ': nothing lit, tab says ' + d);
+        });
+        return bad;
+      });
+      const tab1 = await openTabId();
       await page.mouse.move(700, 890); await page.keyboard.press('Escape'); await wait(60);
-      return { ok: lit >= 1, detail: `field ${target.f} lit ${lit} rail controls` };
+      const left = await page.evaluate(() => document.querySelectorAll('#bl-rail [data-deps], #bl-rail [data-away]').length);
+      return { ok: lit >= 1 && badge.length === 0 && tab0 === tab1 && left === 0, detail: `field ${target.f} lit ${lit} rail controls` + (badge.length ? '; ' + badge.join(', ') : '') + (tab0 !== tab1 ? `; the hover opened tab ${tab1} (was ${tab0})` : '') + (left ? `; ${left} counts left after the pointer went` : '') };
     });
     /* the light a block declares (option.on): every box an option names, drawn in Focus, lights that option; the option
        outlines it back. A box the top density does not draw is listed, not failed (another state or density draws it) */
@@ -186,7 +288,7 @@ export async function checkBlock(c, def) {
         if (dark.length) bad.push(f + ' does not light ' + dark.join(','));
         if (at.shown[0]) {
           const row = await page.$('#bl-rail [data-bl-rrow="opt:' + at.shown[0] + '"] button');
-          if (row) { await row.hover(); await wait(80); if (!(await stageCount('#bl-stage [data-bl-f="' + f + '"].bl-hl'))) bad.push('option ' + at.shown[0] + ' does not outline ' + f); }
+          if (row) { await openFor('#bl-rail [data-bl-rrow="opt:' + at.shown[0] + '"] button'); await row.hover(); await wait(80); if (!(await stageCount('#bl-stage [data-bl-f="' + f + '"].bl-hl'))) bad.push('option ' + at.shown[0] + ' does not outline ' + f); }
         }
       }
       await page.mouse.move(700, 890); await page.keyboard.press('Escape'); await wait(60);
@@ -201,6 +303,9 @@ export async function checkBlock(c, def) {
       return { ok: on && !(await page.evaluate(() => document.body.classList.contains('bl-marks'))), detail: `on=${on}` };
     });
     await setView('matrix');
+
+    /* ---------- go to it, Go back, Undo, Copy (check-go.mjs) ---------- */
+    await checkGo({ ctx, page, guard, skip, B, id, N, labDir, wait, setView, reset, click, MATRIX_CELL });
 
     /* ---------- Components ---------- */
     if ((def.parts || []).length) {
@@ -283,14 +388,14 @@ export async function checkBlock(c, def) {
       await guard(B, 'a mode switch keeps both lines; each mode keeps its own pick', async () => {
         await reset();
         const l0 = await lines(), other = modes[1];
-        await click(`#bl-rail [data-bl-set=mode][data-v="${other}"]`);
+        await click(modeBtn(other));
         const l1 = await lines();
         const keeps = l1.length === modes.length && l1.join('\n') === l0.join('\n');
         const a = await page.evaluate(() => LAB.view().variant);
         const other2 = def.variants.filter((v) => v.id !== a)[0];
         if (other2) await click(`#bl-rail [data-bl-set=variant][data-v="${other2.id}"]`);
         const l2 = await lines();
-        await click(`#bl-rail [data-bl-set=mode][data-v="${modes[0]}"]`);
+        await click(modeBtn(modes[0]));
         const l3 = await lines();
         const own = !other2 || (l2[0] === l0[0] && l2[1] !== l0[1] && l3.join('\n') === l2.join('\n'));
         await reset();
@@ -345,6 +450,7 @@ export async function checkBlock(c, def) {
           if (chips >= 2) { shapes.push(v.id); break; }
         }
         if (!shapes.length) return { ok: true, detail: 'skipped: no variant calls ctx.arrange, so the Order card has nothing to drag (a variant that lays itself out ignores the arrangement; declare order only for parts a variant arranges)' };
+        await openFor('#bl-rail [data-bl-item]');
         await page.evaluate(() => { document.getElementById('bl-rail').scrollTop = 0; });
         const plan = await page.evaluate(() => {
           var regs = Array.prototype.slice.call(document.querySelectorAll('#bl-rail [data-bl-region]:not([data-bl-region=new])'));
@@ -374,6 +480,7 @@ export async function checkBlock(c, def) {
         const first = await page.$eval('#bl-rail [data-bl-item]', (e) => e.getAttribute('data-bl-item')).catch(() => null);
         if (!first) return { ok: false, detail: `drag ${plan.src} -> ${plan.to}: ${dragOk}; but variant ${shapes[0]} shows no Order chips after Recommended, so the arrow keys could not be tried` };
         const k0 = (await view()).order;
+        await openFor(`#bl-rail [data-bl-item="${first}"]`);
         await page.focus(`#bl-rail [data-bl-item="${first}"]`); await page.keyboard.press('ArrowDown'); await wait(80);
         const k1 = (await view()).order, kept = await page.evaluate(() => !!document.activeElement && document.activeElement.hasAttribute('data-bl-item'));
         await click('#bl-rail [data-bl-act=rec]');
@@ -403,13 +510,13 @@ export async function checkBlock(c, def) {
       await guard(B, `chrome theme ${t}: renders with 0 errors, text >= 10px, readable contrast`, async () => {
         take();
         await page.evaluate((x) => document.documentElement.setAttribute('data-theme', x), t); await wait(120);
-        const r = await page.evaluate('(' + function (cf, theme) {
+        const sample = async () => page.evaluate('(' + function (cf, theme) {
           var contrast = eval(cf), out = { small: [], low: [], bg: getComputedStyle(document.body).backgroundColor };
           document.querySelectorAll('#bl-top *, #bl-rail *').forEach(function (el) {
             var own = Array.prototype.some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
             if (own && parseFloat(getComputedStyle(el).fontSize) < 10) out.small.push((el.className || el.tagName) + ':' + getComputedStyle(el).fontSize);
           });
-          var sample = ['#bl-top .bl-brand', '#bl-top .bl-pieces a.on', '#bl-rail h2', '#bl-rail .bl-card-t', '#bl-rail .bl-btn', '#bl-rail .bl-fl', '#bl-stage .bl-mx-label b', '#bl-stage .bl-dim'];
+          var sample = ['#bl-top .bl-brand', '#bl-top .bl-pieces a.on', '#bl-rail h2', '#bl-rail .bl-card-t', '#bl-rail .bl-rtab', '#bl-rail .bl-rpane-h', '#bl-rail .bl-btn', '#bl-rail .bl-fl', '#bl-stage .bl-mx-label b', '#bl-stage .bl-dim'];
           sample.forEach(function (s) {
             Array.prototype.forEach.call(document.querySelectorAll(s), function (el) {
               if (!el.offsetParent) return;
@@ -418,6 +525,16 @@ export async function checkBlock(c, def) {
           });
           void theme; return out;
         }.toString() + ')(' + JSON.stringify(CONTRAST_FN) + ',' + JSON.stringify(t) + ')');
+        /* each tab in turn: only the open pane is on screen, so the others are read when their tab is open */
+        const tabIds = await page.$$eval('#bl-rail .bl-rtab', (xs) => xs.map((x) => x.getAttribute('data-bl-rtab')));
+        const was = await openTabId();
+        let r = await sample();
+        for (const tb of tabIds) {
+          await page.click(`#bl-rail [data-bl-rtab="${tb}"]`); await wait(60);
+          const q = await sample();
+          r = { bg: r.bg, small: r.small.concat(q.small.filter((x) => r.small.indexOf(x) < 0)), low: r.low.concat(q.low.filter((x) => r.low.indexOf(x) < 0)) };
+        }
+        if (was) { await page.click(`#bl-rail [data-bl-rtab="${was}"]`); await wait(40); }
         c.themeBg = c.themeBg || {}; (c.themeBg[id] = c.themeBg[id] || {})[t] = r.bg;
         await shot('theme-' + t);
         const e = take();
@@ -467,6 +584,19 @@ export async function checkBlock(c, def) {
         await Q.page.click('#bl-rail .bl-rail-toggle'); await Q.page.waitForTimeout(120);
         const opened = await Q.page.evaluate(() => document.getElementById('bl-rail').classList.contains('bl-rail-open') && document.querySelector('.bl-rail-toggle').getAttribute('aria-expanded') === 'true');
         if (!(await ov())) bad.push('the open rail scrolls sideways');
+        /* the drawer: the layout picker is the Layout card above the tabs (the top bar's is hidden), and each tab opens its pane */
+        const dr = await Q.page.evaluate(() => {
+          const vis = Array.prototype.slice.call(document.querySelectorAll('[data-bl-set=mode]')).filter((b) => b.offsetParent !== null);
+          return { vis: vis.length, inDrawer: vis.every((b) => !!b.closest('#bl-rail')), tabs: Array.prototype.map.call(document.querySelectorAll('#bl-rail .bl-rtab'), (t) => t.getAttribute('data-bl-rtab')) };
+        });
+        if (modes.length > 1 && (dr.vis !== modes.length || !dr.inDrawer)) bad.push(`the drawer shows ${dr.vis} mode buttons (inside the rail: ${dr.inDrawer}), want ${modes.length} in the drawer`);
+        if (modes.length < 2 && dr.vis) bad.push('a mode picker with a single mode');
+        for (const t of dr.tabs) {
+          await Q.page.click(`#bl-rail [data-bl-rtab="${t}"]`); await Q.page.waitForTimeout(50);
+          const shown = await Q.page.evaluate((id) => { const p = document.querySelector('#bl-rail [data-bl-rpane="' + id + '"]'); return !!p && !p.hasAttribute('hidden') && p.offsetParent !== null; }, t);
+          if (!shown) bad.push(`tab ${t}: its pane is not showing in the drawer`);
+          if (!(await ov())) bad.push(`tab ${t}: the drawer scrolls sideways`);
+        }
         if (c.shots) { await Q.page.screenshot({ path: path.join(c.outDir, `${id}-390-rail.png`) }); }
         const e = Q.take();
         if (!closed) bad.push('the rail does not start closed'); if (!opened) bad.push('the toggle does not open it'); if (e.length) bad.push(e.join(' | '));

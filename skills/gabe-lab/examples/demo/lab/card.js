@@ -71,6 +71,13 @@
   }
   function commentsNode(d, ctx) { return ctx.f("comments", h("div.cd-comments", ctx.ic("message-square", { size: 13 }), d.comments || "no comments")); }
   function draftNode(d, ctx) { return ctx.f("draft", h("div.cd-draft", { class: d.draft ? "" : "cd-ph", role: "textbox", "aria-readonly": "true" }, d.draft || d.placeholder)); }
+  /* a section the variant lets you fold (data-bl-fold on its header, data-bl-foldbox on the box); null when it holds nothing */
+  function foldable(key, title, ctx, kids) {
+    var xs = kids.filter(Boolean), shut = LAB.folded(key);
+    if (!xs.length) return null;
+    return h("div.cd-fold", { "data-bl-foldbox": key, class: shut ? "bl-folded" : "" },
+      h("button.cd-fold-h", { type: "button", "data-bl-fold": key, "aria-expanded": shut ? "false" : "true" }, h("span", title), h("span.bv-chev", ctx.ic("chevron-down", { size: 13, always: true, bare: true }))), xs);
+  }
   function stateBody(d, ctx) {
     if (d.state === "busy") {
       var bars = [h("i", { style: "width:70%;height:20px" }), h("i", { style: "width:40%" })];
@@ -147,6 +154,37 @@
       nodes = main.map(function (a) { return btn(a); }).concat(rest.length ? [h("button.bv-btn", { type: "button", title: rest.map(function (a) { return a.label; }).join(", ") }, ctx.ic("ellipsis", { size: 14, always: true }), h("span", "More"))] : []);
     } else nodes = d.actions.map(function (a) { return btn(a); });
     return ctx.f("actions", h("div.cd-actions", nodes));
+  }
+  /* the next step, in its look: only the variants that name what to do next place it */
+  function drawNext(d, ctx) {
+    if (d.state !== "task") return null;
+    var look = ctx.c("next"), open = d.subtasks.filter(function (s) { return !s.done; })[0], done = d.subtasks.length && !open;
+    if (look === "line") {
+      return ctx.f("next-step", h("p.cd-nextline", ctx.ic("arrow-right", { size: 12 }),
+        !d.subtasks.length ? h("span.bv-mute", "no subtasks, so no next step") : done ? h("b", "All subtasks done") : h("span", h("span.bv-k", "Next"), " ", h("b", open.text))));
+    }
+    if (look === "chip") {
+      return ctx.f("next-step", !d.subtasks.length ? U.chip("no next step") : U.chip(done ? "All subtasks done" : "Next: " + open.text, done ? "ok" : "info", ctx.ic("arrow-right", { size: 11 })));
+    }
+    return nextNode(d, ctx);
+  }
+  /* the comment box, in its look: the box as the app draws it, one line, or a button that opens it */
+  function drawReply(d, ctx) {
+    if (d.state !== "task") return null;
+    var look = ctx.c("reply");
+    if (look === "line") return ctx.f("draft", h("div.cd-replyline", ctx.ic("pencil", { size: 12 }), h("span", { class: d.draft ? "" : "cd-ph" }, d.draft || d.placeholder)));
+    if (look === "button") return ctx.f("draft", h("button.bv-btn.cd-replybtn", { type: "button" }, ctx.ic("message-square", { size: 13 }), h("span", d.draft ? "Continue the draft" : d.placeholder)));
+    return draftNode(d, ctx);
+  }
+  /* the sections of the card as tabs: details, subtasks, comments. Only the Tabbed layout draws them */
+  function drawSections(d, ctx) {
+    if (d.state !== "task") return null;
+    var look = ctx.c("sections");
+    return U.tabs([
+      { id: "about", label: "Details", body: compact([descNode(d, ctx)]) },
+      { id: "work", label: "Subtasks", body: ctx.part("subtasks") },
+      { id: "talk", label: "Comments", body: compact([commentsNode(d, ctx), ctx.part("reply")]) }
+    ], look === "segmented" ? "" : look, { key: "card-tabs", open: "about" });
   }
   /* the actions node honours the placement option: above the details or below them */
   function placed(ctx, acts, where) { return ctx.o("actions-at") === where ? acts : null; }
@@ -232,7 +270,7 @@
         draw: drawMeta
       },
       {
-        id: "subtasks", name: "Subtasks", field: "subtasks", what: "How the subtasks and their progress are shown.", width: 320, minD: 2,
+        id: "subtasks", name: "Subtasks", field: "subtasks", spot: "pane", what: "How the subtasks and their progress are shown.", width: 320, minD: 2,
         styles: [
           { id: "checklist", name: "Checklist", today: true, summary: "Every subtask with a box and a progress bar: as the app draws it.", sketch: [[1, 4], [1, 4], [1, 4], [5]] },
           { id: "meter", name: "Meter", rec: true, summary: "Only a meter and \"2 of 4 done\".", sketch: [[5], [3]] },
@@ -248,6 +286,33 @@
           { id: "split", name: "Split", rec: true, summary: "Complete, and a More button that holds Snooze and Delete.", sketch: [[4, 2]] }
         ],
         draw: drawActions
+      },
+      {
+        id: "next", name: "Next step", field: "next-step", only: ["summary", "brief"], what: "How the one thing to do next is called out.", width: 320,
+        styles: [
+          { id: "callout", name: "Callout", rec: true, summary: "A tinted box with \"Next\" and the first open subtask.", sketch: [[5]] },
+          { id: "line", name: "Line", summary: "One quiet line with an arrow.", sketch: [[1, 4]] },
+          { id: "chip", name: "Chip", summary: "A single chip: \"Next: ...\".", sketch: [[3]] }
+        ],
+        draw: drawNext
+      },
+      {
+        id: "reply", name: "Reply", field: "draft", what: "How the comment box is offered.", width: 320,
+        styles: [
+          { id: "box", name: "Box", today: true, rec: true, summary: "The comment box as the app draws it.", sketch: [[5], [5]] },
+          { id: "line", name: "Line", summary: "One line that shows the draft or the prompt.", sketch: [[5]] },
+          { id: "button", name: "Button", summary: "A button that opens the box.", sketch: [[3]] }
+        ],
+        draw: drawReply
+      },
+      {
+        id: "sections", name: "Sections", field: "description", spot: "tabbar", only: ["tabbed"], what: "The tabs that split the card into details, subtasks and comments.", width: 320,
+        styles: [
+          { id: "segmented", name: "Segmented", rec: true, summary: "A joined strip of tabs.", sketch: [[2, 2, 2], [5]] },
+          { id: "underline", name: "Underline", summary: "Plain tabs on a rule.", sketch: [[1, 1, 1], [5]] },
+          { id: "pills", name: "Pills", summary: "A round pill per tab.", sketch: [[2, 2, 2], [5]] }
+        ],
+        draw: drawSections
       }
     ],
 
@@ -255,13 +320,13 @@
       {
         id: "panel", name: "Panel", today: true, summary: "The card as the app draws it: title and tags, a facts table, the description, subtasks, comments, the actions below.",
         about: "Closest to what ships. A long single column in the order the app uses.",
-        parts: { meta: "table", subtasks: "checklist", actions: "buttons" },
+        parts: { meta: "table", subtasks: "checklist", actions: "buttons", reply: "box" },
         sketch: [[4], [1, 3], [1, 3], [5], [1, 4], [1, 4], [2, 2, 2]],
         render: function (d, ctx) {
           if (d.state !== "task") return stateBody(d, ctx);
           var acts = ctx.part("actions");
           return h("div.cd", h("div.cd-head", titleNode(d, ctx), tagsNode(d, ctx)), placed(ctx, acts, "top"), ctx.part("meta"), descNode(d, ctx),
-            ctx.part("subtasks"), commentsNode(d, ctx), draftNode(d, ctx), placed(ctx, acts, "bottom"));
+            ctx.part("subtasks"), commentsNode(d, ctx), ctx.part("reply"), placed(ctx, acts, "bottom"));
         }
       },
       {
@@ -272,20 +337,31 @@
         render: function (d, ctx) {
           if (d.state !== "task") return stateBody(d, ctx);
           var acts = ctx.part("actions");
-          return h("div.cd", h("div.cd-head", titleNode(d, ctx), tagsNode(d, ctx)), placed(ctx, acts, "top"), ctx.part("meta"), nextNode(d, ctx), descNode(d, ctx, true),
-            ctx.part("subtasks"), h("div.cd-reply", commentsNode(d, ctx), draftNode(d, ctx)), placed(ctx, acts, "bottom"));
+          return h("div.cd", h("div.cd-head", titleNode(d, ctx), tagsNode(d, ctx)), placed(ctx, acts, "top"), ctx.part("meta"), ctx.part("next"), descNode(d, ctx, true),
+            ctx.part("subtasks"), h("div.cd-reply", commentsNode(d, ctx), ctx.part("reply")), placed(ctx, acts, "bottom"));
         }
       },
       {
         id: "brief", name: "Brief", summary: "A tinted heading band, big tiles for the facts, the ring for progress, icon buttons.",
         about: "The bold take: the facts are the first thing you see. Costs height, so it wants the Standard detail level or leaner.",
-        prio: { priority: 1, due: 1 }, parts: { meta: "tiles", subtasks: "ring", actions: "icons" },
+        prio: { priority: 1, due: 1 }, parts: { meta: "tiles", subtasks: "ring", actions: "icons", next: "callout", reply: "box" },
         sketch: [[5], [3, 3], [3, 3], [1, 3], [4], [3, 1, 1]],
         render: function (d, ctx) {
           if (d.state !== "task") return stateBody(d, ctx);
           var acts = ctx.part("actions");
-          return h("div.cd.cd-brief", h("div.cd-band", titleNode(d, ctx), tagsNode(d, ctx)), placed(ctx, acts, "top"), ctx.part("meta"), nextNode(d, ctx),
-            descNode(d, ctx), ctx.part("subtasks"), commentsNode(d, ctx), draftNode(d, ctx), placed(ctx, acts, "bottom"));
+          return h("div.cd.cd-brief", h("div.cd-band", titleNode(d, ctx), tagsNode(d, ctx)), placed(ctx, acts, "top"), ctx.part("meta"), ctx.part("next"),
+            descNode(d, ctx), ctx.part("subtasks"), foldable("card-activity", "Activity", ctx, [commentsNode(d, ctx), ctx.part("reply")]), placed(ctx, acts, "bottom"));
+        }
+      },
+      {
+        id: "tabbed", name: "Tabbed", summary: "The facts on top, then tabs for the details, the subtasks and the comments.",
+        about: "Keeps the card short: one section at a time. The subtasks and the comments sit behind their tabs.",
+        parts: { meta: "chips", subtasks: "checklist", actions: "split", sections: "segmented", reply: "line" },
+        sketch: [[4], [2, 2, 2], [2, 2, 2], [5], [5]],
+        render: function (d, ctx) {
+          if (d.state !== "task") return stateBody(d, ctx);
+          var acts = ctx.part("actions");
+          return h("div.cd", h("div.cd-head", titleNode(d, ctx), tagsNode(d, ctx)), placed(ctx, acts, "top"), ctx.part("meta"), ctx.part("sections"), placed(ctx, acts, "bottom"));
         }
       }
     ],

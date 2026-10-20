@@ -27,13 +27,13 @@ window.LAB_CONFIG = {
 | Key | Default | Meaning |
 |---|---|---|
 | `brand` | `"Block lab"` | the wordmark in the top bar and the `<title>` prefix of every page |
-| `storage` | `"gabe-lab"` | the `localStorage` namespace: block lines at `<storage>:<blockId>`, lab-wide picks at `<storage>::<key>`. No colon or space. **Set one that is unique to this lab.** Pages opened from disk (`file://`) share one storage across every lab on the machine, so labs with the same key silently adopt each other's picks. `scaffold` writes a key of its own into a new lab: the project folder's name plus `-lab-` and 4 hex of the lab's path (`tidy-lab-3f2a`). The default `gabe-lab`, the template's `my-app-lab` and the demo's `tidy-lab` are taken, and `check` notes the shipped ones; a lab copied by hand keeps its source's key, so give the copy a new one |
+| `storage` | `"gabe-lab"` | the `localStorage` namespace: block lines at `<storage>:<blockId>`, lab-wide picks at `<storage>::<key>` (`mode`, `skin`, `railFolds`, `railTab`). No colon or space. **Set one that is unique to this lab.** Pages opened from disk (`file://`) share one storage across every lab on the machine, so labs with the same key silently adopt each other's picks. `scaffold` writes a key of its own into a new lab: the project folder's name plus `-lab-` and 4 hex of the lab's path (`tidy-lab-3f2a`). The default `gabe-lab`, the template's `my-app-lab` and the demo's `tidy-lab` are taken, and `check` notes the shipped ones; a lab copied by hand keeps its source's key, so give the copy a new one |
 | `blocks` | `[]` | one entry per block, in nav order: `{ id, title, icon?, files? }`. `id` matches `^[a-z][a-z0-9-]*$` and names the files `<id>.js` (registers the block with `LAB.block`), `<id>.css` (optional, loaded after the skins) and `<id>.html` (generated). `icon` is a kit icon name for the rail head. `files` lists extra scripts or styles that block needs, loaded after its own; a file that does not exist is skipped with a warning at scaffold time. Add one with `scaffold <lab-dir> --new-block <id> "<Title>"` |
 | `pages` | `[]` | extra links after All lines and Screen: `[{ href: "notes.html", title: "Notes" }]` |
 | `densities` | `["Glance","Compact","Balanced","Full"]` | 2 to 6 names for the density dial. **The first is the least detail** (density 1 shows only the fields of priority 1, in the roomiest type); the last shows everything. More than 6 are cut to 6; fewer than 2 are rejected and the default is used |
-| `modes` | one mode `default` | the layouts: `[{ id, name, density, about }]`. `density` is where that layout starts on the dial, 1 to the density count. One mode hides the Layout card and drops `mode=` from every line. A mode id is a slug |
+| `modes` | one mode `default` | the layouts: `[{ id, name, density, about }]`. `density` is where that layout starts on the dial, 1 to the density count. One mode hides the Layout picker (the top bar's, and the drawer card's) and drops `mode=` from every line. A mode id is a slug |
 | `iconSets` | `line`, `tint`, `none` | how icons are drawn: `{ id, name, about, glyph?, sketch? }`. The kit knows `line` (outline), `tint` (outline in a toned square) and `none` (words only) by id; any other id draws as a line set unless a block adds its own with `art` |
-| `skins` | `today`, `apple` | formats every block page can draw in: `{ id, name, about, css?, glyph?, sketch? }`. A skin with `css` has that file linked on every page, after `kit/lab.css` and before the blocks' styles. The first skin is the default |
+| `skins` | `today`, `apple` | formats every block page can draw in: `{ id, name, about, css?, glyph?, sketch? }`. A skin with `css` has that file linked on every page, after `kit/lab.css` and `kit/lab-rail.css` and before the blocks' styles. The first skin is the default |
 | `capture` | `{ base: "capture/" }` | `attr` is the attribute the app marks its parts with (what `LAB.q` reads). **Leave it out**: the kit follows the attribute the capture recorded (`capture.config.json` `attr`, written to `capture/snapshot.js`), else `data-testid`. Name it only to force one; a name that differs from the snapshot's is reported once (`lab.config.js` against `capture/snapshot.js`), `scaffold --update` warns, and `check` fails, because every cell would read empty. It must be an attribute name, not `class` or `style`. `base` is where `capture/` lives relative to the pages (a trailing slash is added); the capture tool always writes `<lab-dir>/capture/`, so leave `base` alone (`scaffold` warns when it is anything else) |
 | `theme` | `"dark"` | the lab's own chrome: `"dark"`, `"light"` or `"auto"` (follows the system) |
 | `tokens` | `{}` | overrides for the app tokens the capture recorded: `font heading bg fg muted surface border accent accentFg radius mono`. A value here beats the captured one. `heading` becomes `--app-heading` (the font a block's titles use; it falls back to `font`). Set these when the capture's table (see `capture.md`, Tokens) warned that a guess fell back |
@@ -61,6 +61,50 @@ An area with no block says so on the page; a block that fails to draw shows "cou
 The kit's words, overridable one by one:
 
 `copy` Copy, `copied` Copied, `copyLines` Copy lines, `copyAll` Copy every line, `pasteTo` "paste back to Claude", `recommended` Recommended, `ruled` Ruled, `clearPins` Clear pins, `load` Load, `pastePlaceholder` "Paste lines to load them", `noCapture` "Not in this capture", `todayCaption` "the app as it ships, not your picks", `todayWord` Today, `untouched` "# recommended, untouched", `ruledUntouched` "# ruled, untouched", `allLines` All lines, `screen` Screen, `matrix` Matrix, `focus` Focus, `components` Components, `todayBeside` "Today beside", `markFields` "Mark fields", `needsCode` "Needs code", `more` more, `rulingNote` "The owner's ruling", `cut` "cut — open in Focus" (the mark on a Matrix cell whose piece is taller than its cell).
+
+The words of the tabbed rail and the top bar's Layout picker (added in 0.3.0; a project re-words any of them, and none is required):
+
+| Key | Default | Where it shows |
+|---|---|---|
+| `settings` | Settings | the drawer toggle's text and name, and the tab bar's accessible name |
+| `layout` | Layout | the picker's label and its group name (the top bar's and the drawer card's), and the drawer card's title |
+| `view` | View | the top bar's Matrix / Focus / Components group name |
+| `layoutTip` | "The layout this page sets. Each block keeps its own variant, density, pins, looks, options and regions for each layout; the icons and the skin are shared." | the picker label's hover card |
+| `tabShape` `tabElements` `tabOrder` `tabLook` `tabFields` | Shape, Elements, Order, Look, Fields | a tab's label (and its `aria-label`) |
+| `tabShapeTip` `tabElementsTip` `tabOrderTip` `tabLookTip` `tabFieldsTip` | one line each on what the pane holds | a tab's hover card, under its name |
+| `inOtherShapes` | in other shapes | the Fields pane head, after a count, while a hovered part reads fields this shape leaves out |
+| `elementsOne` `elementsN` | 1 element, {n} elements | the Elements pane head |
+| `orderOwn` | its own | the Order pane head for a variant that lays itself out |
+| `orderOwnNote` | "{name} lays itself out in one strip, so it keeps its own order. The other variants take the regions." (`{name}` is the variant) | the Order pane body for that variant |
+| `hiddenShow` | hidden · show | the Look pill |
+| `showField` `showFieldIn` | Show {field}, Show {field} in this layout (`{field}` is the field's short label) | the pill's accessible name (the second where the lab has more than one layout) |
+| `hiddenTitle` `hiddenPinned` `hiddenPast` | Hidden in this layout, Pinned to hide, Past the density | the pill's hover card title, and its reason |
+| `hiddenWhy` | "{why}{in}, so these looks change nothing on the stage. Click to show it; the Fields tab pins it to show." (`{why}` is the reason, `{in}` is `hiddenIn`, empty in a one-layout lab) | the pill's hover card |
+| `hiddenIn` | " in {mode}" (`{mode}` is the layout's name) | the layout in the pill's hover card |
+
+The words of going to a thing in Focus, the Go back pill and Undo (added in 0.3.0, also re-wordable):
+
+| Key | Default | Where it shows |
+|---|---|---|
+| `jumpTip` | Click to go to it on the stage | the hover card of a go-to link (a Look part's name, an Elements band's icon) |
+| `jumpDrawFirst` | drawn there first, and Go back undoes that | added to that hover card when the thing is not drawn now |
+| `jumpTo` | Go to {name} on the stage | an Elements band icon's accessible name (`{name}` is the element) |
+| `goBack` | Go back | the pill's button |
+| `stay` | Stay here | the pill's dismiss (✕) accessible name |
+| `backUndoesOne` `backUndoesMany` | Go back undoes it, Go back undoes them | the tail of the pill's sentence, for one change and for several |
+| `backWhere` | back to where you were | the pill's sentence when the jump only moved the view |
+| `drawsNothing` | {name} draws nothing in this preview | the pill's lead when the thing has no box even after drawing it first |
+| `picked` `shown` | {name} picked, {name} shown | what the pill says a jump did: a variant picked, a field shown |
+| `undo` | Undo | the head bar button's word |
+| `undoTip` | Undo the last action | its hover card title and accessible name |
+| `undoKept` | "Puts the page back as it was before your last change — {n} kept this visit. Ctrl+Z does it too." | its hover card while something is kept (`{n}` is the count) |
+| `undoNone` | "Nothing to undo yet: your changes on this visit are kept here, the last one first." | its hover card while nothing is |
+
+The head bar's Copy is an icon: it reads `copyLines` for its name and hover card, and shows a tick for a moment instead of `copied` (the word still goes to screen readers).
+
+A tab is labelled by `"tab"` plus the pane id with a capital, and its hover line by the same plus `Tip`.
+
+There is no config flag for tabs, and no key to place the Layout picker: the rail is always in tabs and the picker is always in the top bar (the rail's drawer card under 900px).
 
 ## Density names
 
@@ -107,7 +151,7 @@ node <skill>/tools/scaffold.mjs <lab-dir> --update
 
 ## Themes
 
-The chrome has a dark and a light set of tokens (`--bl-*`) picked by `theme`. `auto` follows `prefers-color-scheme`. The block pieces do not follow the chrome: they take the app's own tokens from the capture, so a dark app looks dark inside a light chrome. Card accents are tuned to keep contrast in both chrome themes.
+The chrome has a dark and a light set of tokens (`--bl-*`, in `kit/lab.css`; the tabs, the Layout picker and the nav fade are in `kit/lab-rail.css`) picked by `theme`. `auto` follows `prefers-color-scheme`. The block pieces do not follow the chrome: they take the app's own tokens from the capture, so a dark app looks dark inside a light chrome. Card accents are tuned to keep contrast in both chrome themes.
 
 ## Files the config points at
 

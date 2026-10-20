@@ -54,7 +54,7 @@ The honesty rules are the point of the lab. A lab that shows things the app woul
 
 A round is the owner changing things in the browser and pasting lines. Claude's job between rounds is small.
 
-1. The owner opens a block page (`<lab-dir>/<id>.html`), picks a state, a layout, a variant and density, looks, field pins, and an order. The page saves the lines in that browser only.
+1. The owner opens a block page (`<lab-dir>/<id>.html`), picks a state (Preview), a layout (top bar, right), then works through the rail's tabs: a variant and density (Shape), options (the options row, or Elements), an order (Order), looks (Look) and field pins (Fields). The page saves the lines in that browser only; the open tab is the owner's own and is not part of them. In Focus a part's name goes to its box on the stage, drawing it first if the layout leaves it out, and the Go back pill and Undo (Ctrl/Cmd+Z) take back anything that did not suit.
 2. The owner clicks **Copy** (pinned at the top of the rail on every view) and pastes into chat. Several blocks can arrive in one paste; the Load box on any page also takes them.
 3. Claude lints the paste (`rule.mjs --dry-run`), shows any `ignored:` reasons, and shows the diff and port items it would record. A paste in chat is the owner's decision, so run `rule.mjs` for real once the owner closes the round (GATE 3). A later paste replaces the layouts it names, so a ruling is cheap to change.
 4. If the owner wants a variant, look or option that does not exist, add it to the block file and run `check --block <id>`. Do not rename existing ids: a ruled line that names a removed id is read with that token ignored. If an id must go, say so and re-ask for that line.

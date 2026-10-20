@@ -68,7 +68,7 @@
   LAB.index = function () {
     LAB.chrome(); noRail();
     var draw = function () {
-      $("#bl-top").innerHTML = LAB.topBar("index");
+      LAB.drawTop("index");
       LAB.clearIslands();
       var stage = $("#bl-stage");
       stage.innerHTML = indexHtml().__html;
@@ -124,7 +124,7 @@
   LAB.screen = function () {
     LAB.chrome(); noRail();
     var draw = function () {
-      $("#bl-top").innerHTML = LAB.topBar("screen");
+      LAB.drawTop("screen");
       LAB.clearIslands();
       var stage = $("#bl-stage");
       if (!LAB.config().screen) { stage.innerHTML = h("p.bl-dim", "LAB_CONFIG has no screen: add one to compose the whole screen.").__html; return; }

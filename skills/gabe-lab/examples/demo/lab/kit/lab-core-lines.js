@@ -173,6 +173,8 @@
       if (p.reads != null && !isArr(p.reads)) { bad('part "' + p.id + '" reads must be a list of field ids'); c.reads = null; }
       (isArr(p.reads) ? p.reads : []).forEach(function (f) { if (!fseen[f]) bad('part "' + p.id + '" reads names unknown field "' + f + '"'); });
       (p.only || []).forEach(function (vid) { if (!vseen[vid]) bad('part "' + p.id + '" only names unknown variant "' + vid + '"'); });
+      /* where "go to it" in Focus rings a part: its own box (default), the pane holding it, or the tab strip of its tabs */
+      if (p.spot != null && p.spot !== "pane" && p.spot !== "tabbar") { bad('part "' + p.id + '" spot must be "pane" or "tabbar"'); c.spot = null; }
       c.styles = (isArr(p.styles) ? p.styles : []).map(function (s) { return s && typeof s === "object" ? s : {}; });
       if (!c.styles.length) { bad('part "' + p.id + '" needs at least one style'); c.styles = [{ id: "default", name: "Default", rec: true }]; }
       var sseen = ids(c.styles, 'part "' + p.id + '" style');

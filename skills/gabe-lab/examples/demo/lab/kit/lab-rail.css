@@ -1,0 +1,140 @@
+/* gabe-lab kit stylesheet, part 2: the settings rail's tab bar and panes, the top bar's Layout picker and nav fade, the
+   header's wrapping options row, the Look pane's hidden-part pill. Linked right after lab.css on every page (scaffold writes
+   the link) and read with it: the --bl-* tokens are lab.css's, so the dark, light and high-contrast sets all apply here. */
+
+/* ---------- tab bar: one bar under the head, pinned while the rail scrolls; each tab in its pane's colour (--acc comes from
+   the bl-c-<id> class the tab shares with its pane) ---------- */
+/* the rail is the container the tab labels query: five tabs, or four in the 280px rail, collapse to their icons */
+#bl-rail { container: bl-rail / inline-size; --bl-head-h: 35px; }
+.bl-rtabs {
+  position: sticky; top: var(--bl-head-h); z-index: 5; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px;
+  margin: 10px -10px 0; padding: 7px 10px 6px; background: var(--bl-rail-bg); box-shadow: 0 1px 0 var(--bl-line);
+}
+.bl-rtab {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; padding: 6px 4px;
+  font: inherit; font-size: 11.5px; font-weight: 600; color: var(--bl-dim); cursor: pointer;
+  background: color-mix(in srgb, var(--acc) 4%, var(--bl-card-bg)); border: 1px solid color-mix(in srgb, var(--acc) 24%, transparent); border-radius: 8px;
+}
+.bl-rtab > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bl-rtab .bv-svg { flex: none; color: color-mix(in srgb, var(--acc) 65%, var(--bl-dim)); }
+.bl-rtab:hover { color: var(--bl-ink); border-color: color-mix(in srgb, var(--acc) 55%, transparent); }
+.bl-rtab.on { color: var(--bl-strong); border-color: var(--acc); background: color-mix(in srgb, var(--acc) 22%, var(--bl-card-bg)); }
+.bl-rtab.on .bv-svg { color: var(--acc); }
+.bl-rtab:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+@container bl-rail (max-width: 275px) { .bl-rtabs[data-n="4"] .bl-rtab > span { display: none; } }
+@container bl-rail (max-width: 420px) { .bl-rtabs[data-n="5"] .bl-rtab > span { display: none; } }
+/* the count of controls a pointer on the stage lights in a tab (it never opens the tab) */
+#bl-rail .bl-rtab[data-deps]::after {
+  content: attr(data-deps); position: absolute; top: -7px; right: -4px; min-width: 16px; padding: 0 4px; box-sizing: border-box;
+  border-radius: 999px; background: var(--bl-field); color: var(--bl-on-field); font-size: 10px; font-weight: 700; line-height: 15px; text-align: center;
+}
+/* a pane: the card without its fold header; its old header text is the one-line pane head */
+.bl-rpane { margin-top: 6px; }
+.bl-rpane[hidden] { display: none; }
+.bl-rpane-h {
+  display: flex; align-items: center; gap: 6px; min-width: 0; padding: 7px 10px; font-size: 11px; color: var(--bl-ink);
+  background: color-mix(in srgb, var(--acc) 10%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--acc) 20%, transparent);
+}
+.bl-rpane-h[data-away]::after { content: "\00b7  " attr(data-away); color: var(--bl-dim); }
+
+/* ---------- the header's options flow: a glyph option is as wide as its glyphs, so two short ones share a line; one in words
+   takes its own line ---------- */
+.bl-opts { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 14px; }
+.bl-opts > .bl-preview-opt { flex: 0 1 auto; min-width: 0; }
+.bl-opts > .bl-preview-opt:not(.bl-opt-i) { flex-basis: 100%; }
+
+/* ---------- a part whose field this layout hides: its looks dimmed, and a pill that shows the field ---------- */
+.bl-part-hid .bl-seg { opacity: 0.6; }
+.bl-hid {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; font: inherit; font-size: 10.5px; color: var(--bl-dim);
+  background: transparent; border: 1px dashed var(--bl-line); border-radius: 999px; cursor: pointer;
+}
+.bl-hid:hover, .bl-hid:focus-visible { color: var(--bl-ink); border-style: solid; }
+.bl-hid:focus-visible { outline: 2px solid var(--acc, var(--bl-pick)); outline-offset: 1px; }
+.bl-part-i .bl-hid { flex: none; align-self: center; }
+
+/* ---------- top bar: the nav gives way (it scrolls on its own, the page picked kept in view, an edge with more behind it
+   fading) so the bar's right end - the layout being set - always shows ---------- */
+.bl-topin > .bl-pieces { flex: 0 1 auto; min-width: 140px; overflow-x: auto; scrollbar-width: none; }
+.bl-pieces::-webkit-scrollbar { display: none; }
+.bl-pieces a { flex: none; }
+/* (the gradients are alpha masks, not colours: black is "keep", transparent is "fade") */
+.bl-pieces.bl-fade-r { mask-image: linear-gradient(to right, black calc(100% - 32px), transparent); }
+.bl-pieces.bl-fade-l { mask-image: linear-gradient(to left, black calc(100% - 32px), transparent); }
+.bl-pieces.bl-fade-l.bl-fade-r { mask-image: linear-gradient(to right, transparent, black 32px, black calc(100% - 32px), transparent); }
+/* the layout being set, the bar's last item: its label, a button per layout, and what each other layout uses */
+.bl-modepick { --acc: var(--bl-a-layout); display: inline-flex; align-items: center; gap: 7px; padding-left: 10px; border-left: 1px solid var(--bl-line); }
+.bl-modepick-k { color: var(--bl-dim); font-size: 11px; cursor: help; }
+.bl-modepick .bl-seg button { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; }
+.bl-modepick .bl-seg button.on { color: var(--bl-strong); background: color-mix(in srgb, var(--acc) 30%, transparent); }
+.bl-modepick .bl-seg button.on .bl-gly { color: var(--acc); }
+.bl-modepick .bl-other { padding: 3px 7px; }
+.bl-modepick .bl-seg button:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+
+/* just above the drawer breakpoint the bar has no room for the chips of what each other layout uses: they go (the buttons, the
+   hover cards and Your lines keep that), so the picker's last button is never cut off */
+@media (max-width: 1000px) { .bl-modepick .bl-others { display: none; } }
+
+/* one Layout picker shows at a time: the bar's on a wide screen, the rail's card in the narrow-screen drawer */
+@media (min-width: 901px) { #bl-rail .bl-c-layout { display: none; } }
+@media (max-width: 900px) {
+  .bl-modepick { display: none; }
+  /* the drawer scrolls as a whole: nothing in it is pinned */
+  #bl-rail .bl-head-bar, #bl-rail .bl-rtabs { position: static; }
+}
+@media (pointer: coarse) { .bl-rtab { min-height: 36px; } }
+@media (prefers-contrast: more) { .bl-rtab { border-width: 2px; } }
+
+/* ---------- the head bar: Copy is its icon (a tick stands in for it a moment once copied), Undo beside it ---------- */
+.bl-head-copy { display: inline-grid; place-items: center; flex: none; width: 30px; height: 28px; padding: 0; }
+.bl-head-copy > .bv-svg:nth-child(2), .bl-head-copy.bl-done > .bv-svg:first-child { display: none; }
+.bl-head-copy.bl-done > .bv-svg:nth-child(2) { display: block; }
+.bl-head-undo { display: inline-flex; align-items: center; gap: 5px; flex: none; height: 28px; padding: 0 9px; font-size: 12px; box-sizing: border-box; }
+.bl-head-undo:disabled { opacity: 0.4; cursor: default; }
+.bl-head-undo:disabled:hover { border-color: var(--bl-line); }
+
+/* ---------- Focus: a part's name (or an element's icon) in the rail goes to it on the stage ---------- */
+.bl-part-go { display: inline-flex; align-items: center; gap: 4px; min-width: 0; cursor: pointer; border-radius: 4px; }
+.bl-part-go > .bv-svg { flex: none; color: var(--bl-dim); }
+.bl-part-go:hover, .bl-part-go:focus-visible { color: var(--bl-strong); text-decoration: underline; text-underline-offset: 2px; }
+.bl-part-go:hover > .bv-svg, .bl-part-go:focus-visible > .bv-svg { color: var(--acc, var(--bl-pick)); }
+.bl-part-go:focus-visible { outline: 2px solid var(--acc, var(--bl-pick)); outline-offset: 1px; }
+.bl-unused .bl-part-go { opacity: 1; }
+.bl-band-go { cursor: pointer; text-decoration: none !important; }
+.bl-band-go:hover { background: color-mix(in srgb, var(--acc) 26%, transparent); }
+
+/* the part gone to: it rings a moment (one ring at a time). The ring is on top of the hover and flash outlines */
+#bl-stage .bl-jump.bl-jump { outline: 2px solid var(--bl-pick) !important; outline-offset: 2px; border-radius: 4px; animation: bl-jump 0.6s ease-in-out 3 alternate; }
+@keyframes bl-jump {
+  from { outline-color: var(--bl-pick); box-shadow: 0 0 0 0 color-mix(in srgb, var(--bl-pick) 45%, transparent); }
+  to { outline-color: color-mix(in srgb, var(--bl-pick) 35%, transparent); box-shadow: 0 0 0 7px color-mix(in srgb, var(--bl-pick) 0%, transparent); }
+}
+/* a part scrolled to under the fixed bar of the narrow-screen layout is kept clear of it */
+@media (max-width: 900px) { #bl-stage .bl-live, #bl-stage .bl-live [data-bl-f], #bl-stage .bl-live [data-bl-pane], #bl-stage .bl-live [data-bl-tabs], #bl-stage .bl-live [role="tablist"] { scroll-margin-top: calc(var(--bl-top) + 12px); } }
+
+/* ---------- the Go back pill: over the stage, beside the fixed rail; it never takes the keyboard's focus ---------- */
+#bl-back { position: fixed; z-index: 40; bottom: 18px; left: calc(var(--bl-rail) + (100vw - var(--bl-rail)) / 2); transform: translateX(-50%); max-width: min(620px, calc(100vw - var(--bl-rail) - 32px)); }
+.bl-back-in {
+  display: flex; align-items: center; gap: 10px; padding: 6px; color: var(--bl-tip-ink); background: var(--bl-tip-bg);
+  border: 1px solid var(--bl-pick-edge); border-radius: 999px; box-shadow: var(--bl-tip-shadow); font-size: 12px;
+}
+.bl-back-go { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 5px 12px; font: inherit; font-weight: 600; color: var(--bl-on-pick); background: var(--bl-pick-solid); border: 0; border-radius: 999px; cursor: pointer; }
+.bl-back-go:hover { filter: brightness(1.1); }
+.bl-back-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bl-back-x { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; padding: 0; color: var(--bl-tip-ink); background: none; border: 0; border-radius: 50%; cursor: pointer; }
+.bl-back-x:hover { color: var(--bl-tip-strong); background: color-mix(in srgb, var(--bl-tip-strong) 12%, transparent); }
+.bl-back-go:focus-visible, .bl-back-x:focus-visible { outline: 2px solid var(--bl-tip-strong); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { #bl-back { animation: bl-back-in 0.22s cubic-bezier(0.3, 0.7, 0.2, 1); } }
+@keyframes bl-back-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+@media (prefers-reduced-motion: reduce) { #bl-stage .bl-jump.bl-jump { animation: none; } }
+/* narrow-screen layout: the rail is a drawer above the page, so the pill is centred on the screen and gives way to the open drawer */
+@media (max-width: 900px) {
+  #bl-back { left: 50%; width: max-content; max-width: calc(100vw - 24px); }
+  .bl-back-in { border-radius: 18px; align-items: flex-start; }
+  .bl-back-what { white-space: normal; overflow: visible; align-self: center; }
+  body:has(#bl-rail.bl-rail-open) #bl-back { display: none; }
+}
+@media (pointer: coarse) {
+  .bl-back-go, .bl-back-x { min-height: 36px; }
+  .bl-back-x { min-width: 36px; }
+}

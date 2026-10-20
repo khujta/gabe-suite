@@ -58,6 +58,8 @@ LAB.block({
   parts: [
     {
       id: "lines", name: "Lines", field: "rest", what: "The remaining lines of the block.",
+      /* In Focus the part's name in the Look tab goes to its box on the stage, found from `field` (then `reads`). Add
+         spot: "pane" to ring the whole stage pane that holds it, or spot: "tabbar" the tab strip, when the part is one. */
       styles: [
         { id: "plain", name: "Plain", summary: "One per row.", sketch: [[5], [5], [3]] },
         { id: "chips", name: "Chips", rec: true, summary: "Side by side as chips.", sketch: [[2, 2, 2]] },
@@ -81,7 +83,7 @@ LAB.block({
       id: "stack", name: "Stack", rec: true, summary: "Title over the lines.", about: "Reads top to bottom; the safest layout.",
       sketch: [[4], [5], [3]],
       render: function (d, ctx) {
-        /* ctx.arrange draws the parts in the owner's regions (the Order card); with none picked, the block's orderRec */
+        /* ctx.arrange draws the parts in the owner's regions (the Order tab); with none picked, the block's orderRec */
         return LAB.h("div.bv-col",
           ctx.arrange([
             ["title", [ctx.f("title", LAB.h("h3.bv-title", d.title)), ctx.f("lead", LAB.h("p", d.leaves[1] || ""))]],
@@ -102,9 +104,12 @@ LAB.block({
   ],
 
   /* A choice that is not a field or a look. values: [id, label, about?, glyph?]; def is the default id. noLine keeps it out of
-     the lines, only: [variant ids] shows it for those variants, card: "order" draws it in the Order card. */
+     the lines, only: [variant ids] shows it for those variants, card: "order" draws it in the Order tab. An option with `on`
+     (the field or element ids it changes) sits in the Elements tab; any other sits in the options row above the tabs.
+     Give every value a glyph (svg inner markup, "@lucide-name", or LAB_GLYPHS.place.top / bottom / left / right / centre /
+     off for where something sits): with a glyph on every value the rail draws icons and keeps the words for the hover card. */
   options: [
-    { id: "note", name: "Note", def: "off", values: [["off", "Off"], ["on", "On", "Add a note under the title."]] }
+    { id: "note", name: "Note", def: "off", values: [["off", "Off", "No note.", "@eye-off"], ["on", "On", "Add a note under the title.", "@message-square"]] }
   ],
 
   /* Parts the owner can reorder in regions (ctx.arrange(...) in a render draws them). orderRec = the recommended regions
@@ -116,7 +121,7 @@ LAB.block({
   orderRec: "title/lines",
   heads: { 1: "Heading", 2: "Content" },
 
-  /* An icon set only this block draws, listed on the rail's Look card beside the config's: art: { id: "pixel", name: "Pixel",
+  /* An icon set only this block draws, listed on the rail's Look tab beside the config's: art: { id: "pixel", name: "Pixel",
      about: "Hand-drawn." } (ctx.ic receives the set id; give opt.art an image path). */
   art: null,
 

@@ -142,6 +142,14 @@ ok(['spread/rest', 'nullish coalescing', 'optional chaining'].every((n) => es5Pr
   ok(bad.length === 0, `kit/*.js (${kit.length}), the demo's block files and the browser templates are ES5`, bad.join('; '));
 }
 
+{
+  /* kit/lab-go.js (go to it, Go back, Undo) is named on its own: it must stay ES5 and a scan must be able to see it go modern */
+  const goSrc = read(path.join(SK, 'kit', 'lab-go.js'));
+  ok(es5Problems(goSrc).length === 0, 'SILENT: kit/lab-go.js is ES5', es5Problems(goSrc).join(','));
+  eq(es5Problems(goSrc.replace('var h = LAB.h,', 'var h2 = function () { return () => 1; }, h = LAB.h,')).join(','), 'arrow function', 'FIRES: an arrow function planted in kit/lab-go.js is caught');
+  eq(es5Problems(goSrc.replace('var h = LAB.h,', 'const h2 = 1; var h = LAB.h,')).join(','), 'const', 'FIRES: a const planted in kit/lab-go.js is caught');
+}
+
 /* =====================================================================================================================
  * size budget: report, never gate (contract 0.3) - but the scan itself must be able to see a long file
  * ===================================================================================================================== */
@@ -157,6 +165,16 @@ console.log('size');
   write(path.join(copy, 'tools', 'long.mjs'), '// x\n'.repeat(BUDGET + 1));
   const seen = overBudget(copy).filter((r) => r.lines > BUDGET).map((r) => r.rel);
   ok(seen.length === over.length + 1 && seen.indexOf('tools/long.mjs') >= 0, 'FIRES: a planted 801-line file is reported', seen.join(','));
+  /* kit/lab-go.js is a code file of the kit: measured, within the budget, and a long one is reported */
+  ok(rows.some((r) => r.rel === 'kit/lab-go.js' && r.lines <= BUDGET), 'kit/lab-go.js is measured and within the budget');
+  write(path.join(copy, 'kit', 'lab-go.js'), '// x\n'.repeat(BUDGET + 1));
+  ok(overBudget(copy).some((r) => r.rel === 'kit/lab-go.js' && r.lines > BUDGET), 'FIRES: a planted 801-line kit/lab-go.js is reported');
+  /* the tab bar's own stylesheet is measured too: a lab-rail.css that grows past the budget is reported */
+  const railCss = path.join(SK, 'kit', 'lab-rail.css');
+  ok(fs.existsSync(railCss), 'kit/lab-rail.css ships (the tab bar, the top bar picker and the nav fade are styled there)');
+  ok(rows.some((r) => r.rel === 'kit/lab-rail.css' && r.lines <= BUDGET), 'kit/lab-rail.css is measured and within the budget');
+  write(path.join(copy, 'kit', 'lab-rail.css'), '/* x */\n'.repeat(BUDGET + 1));
+  ok(overBudget(copy).some((r) => r.rel === 'kit/lab-rail.css' && r.lines > BUDGET), 'FIRES: a planted 801-line kit/lab-rail.css is reported');
 }
 
 /* =====================================================================================================================
@@ -191,6 +209,29 @@ console.log('vendored kit');
   fs.rmSync(path.join(c, 'lab-core.js'));
   ok(spawnSync('diff', ['-rq', a, c]).status !== 0, 'FIRES: a missing vendored file is caught');
   eq(read(path.join(a, 'VERSION')).trim(), read(path.join(b, 'VERSION')).trim(), 'kit/VERSION matches the vendored VERSION');
+}
+
+/* =====================================================================================================================
+ * one version: kit/VERSION is the version SKILL.md names in its front matter (they drifted once: VERSION said 0.1.0 under a
+ * skill at 0.2.0)
+ * ===================================================================================================================== */
+console.log('version agreement');
+{
+  const skillVersion = (skillMd) => { const fm = /^---\n([\s\S]*?)\n---/.exec(skillMd); const m = fm && /^\s+version:\s*"?([0-9][^\s"]*)"?\s*$/m.exec(fm[1]); return m ? m[1] : null; };
+  const agree = (skill) => { const k = read(path.join(skill, 'kit', 'VERSION')).trim(), s = skillVersion(read(path.join(skill, 'SKILL.md'))); return { k, s, same: !!s && k === s }; };
+  const real = agree(SK);
+  ok(/^\d+\.\d+\.\d+$/.test(real.k) && /^\d+\.\d+\.\d+$/.test(real.s || ''), 'kit/VERSION and the SKILL.md front matter metadata.version are both x.y.z', JSON.stringify(real));
+  ok(real.same, 'SILENT: kit/VERSION equals the version in SKILL.md metadata', JSON.stringify(real));
+  const t = tmp('version'), copy = path.join(t, 'skill');
+  copyDir(SK, copy);
+  write(path.join(copy, 'kit', 'VERSION'), '9.9.9\n');
+  const drift = agree(copy);
+  ok(!drift.same && drift.k === '9.9.9', 'FIRES: a kit/VERSION that differs from the SKILL.md version is caught', JSON.stringify(drift));
+  write(path.join(copy, 'kit', 'VERSION'), real.k + '\n');
+  write(path.join(copy, 'SKILL.md'), read(path.join(copy, 'SKILL.md')).replace(/^(\s+version:\s*)\S+/m, '$10.0.1'));
+  ok(!agree(copy).same, 'FIRES: a SKILL.md metadata.version that differs from kit/VERSION is caught', JSON.stringify(agree(copy)));
+  write(path.join(copy, 'SKILL.md'), read(path.join(copy, 'SKILL.md')).replace(/^\s+version:.*\n/m, ''));
+  ok(agree(copy).s === null && !agree(copy).same, 'FIRES: a SKILL.md with no metadata.version is caught');
 }
 
 /* =====================================================================================================================

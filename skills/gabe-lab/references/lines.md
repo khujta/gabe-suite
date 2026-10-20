@@ -33,7 +33,7 @@ block:list mode=comfortable variant=two-line density=3 icons=line skin=today sep
 | `variant=`, `density=` | the shape. The density is the dial: 1 shows the fewest fields |
 | `icons=`, `skin=` | the icon set and the skin (see `config.md`) |
 | `separators=zebra` | an option, written only when it differs from its default and (if it has `only`) the variant uses it. Options with `noLine: true` are never written |
-| `order=…` | the arrangement of the Order card (`region/region`, parts split by `,`); written only when it is not the block's recommended one |
+| `order=…` | the arrangement of the Order tab (`region/region`, parts split by `,`); written only when it is not the block's recommended one |
 | `priority.style=chip` | the look of a part. Written for every part the variant draws, so the line is complete; for a part the variant does not draw (`only`), only when it was picked, and then read back as named |
 | `\| pinned:` | the fields the owner pinned (show, fold or hide) and `more=hide`. Everything else follows the density |
 | `\| auto:` | what the density gives every other field. Lint only: the loader ignores it, so a later change of a field's priority moves the field, not the old line |
@@ -51,7 +51,8 @@ Layouts are named in `lab.config.js` (`modes`, each with an id, a name and a den
 - A pick of a look is named on every line of its block, because the looks are the block's. So when a pasted line leaves out a part its variant does not draw, that part was not picked: the load drops its pick in every layout, even one a ruling or the block's start lines make. A line that leaves out a part its variant draws is incomplete and changes nothing about that part.
 - A line with no `mode=` (an old line, or one from a single-layout lab) sets the layout whose density is nearest (the first one on a tie) and seeds the others with the same variant at their own densities.
 - A line that names a `mode=` but not a `density=` takes that layout's density.
-- With exactly one mode, `mode=` is never written and the Layout card is hidden.
+- With exactly one mode, `mode=` is never written and no Layout picker is drawn.
+- The Layout picker in the top bar is how the owner picks the layout being set; the pick is the line's `mode=` (and the page's `m=` in the hash). Nothing else about the rail's tabs is in a line.
 
 ## Splitting a paste
 
@@ -79,7 +80,7 @@ Every row is trimmed and an empty row is skipped. The Load box in the rail and o
 | bad `density` | `density "<d>" is not a whole number from 1 to <N>` |
 | bad `icons` | `unknown icon set "<i>" (sets: …)` |
 | bad `skin` | `unknown skin "<s>" (skins: …)` |
-| `order` with no Order card | `block "<id>" has no order to set` |
+| `order` with no Order tab | `block "<id>" has no order to set` |
 | `order` with unknown parts | `order names unknown part "<p>" (parts: …)` |
 | bad option value | `option "<o>" has no value "<v>" (values: …)` |
 | a pin that is not show, fold or hide | `field "<f>" state "<s>" is not show, fold or hide` |
@@ -103,7 +104,7 @@ A hash that carries `v=` is the whole truth for its mode (pins, looks and order 
 
 ## Storage
 
-Each block's lines live in `localStorage` at `<storage>:<blockId>` (one text, one line per layout). `<storage>` is the `storage` key of `lab.config.js` (default `gabe-lab`; no colon or space). Every lab opened from disk shares one `localStorage`, so each lab needs a key of its own or it reads another lab's lines; `scaffold` writes one into every new lab, and a lab copied by hand needs a new one. Lab-wide picks sit at `<storage>::mode`, `<storage>::skin` and `<storage>::railFolds`. The key is removed whenever the block equals its defaults (the ruling, else `def.start`, else the recommended view), so a block with no key is "untouched". Storage is per browser: the owner on another machine starts from the ruling. If storage is blocked, the page still works and Copy still gives the line.
+Each block's lines live in `localStorage` at `<storage>:<blockId>` (one text, one line per layout). `<storage>` is the `storage` key of `lab.config.js` (default `gabe-lab`; no colon or space). Every lab opened from disk shares one `localStorage`, so each lab needs a key of its own or it reads another lab's lines; `scaffold` writes one into every new lab, and a lab copied by hand needs a new one. Lab-wide picks sit at `<storage>::mode`, `<storage>::skin`, `<storage>::railFolds` (which cards are folded) and `<storage>::railTab` (which rail tab is open). `railTab` is the owner's own convenience: it is never written into a line, the hash, a ruling or `RULINGS.md`, and a pasted line cannot set it. A Load, a Recommended or a Clear pins leaves the open tab as it is. The key is removed whenever the block equals its defaults (the ruling, else `def.start`, else the recommended view), so a block with no key is "untouched". Storage is per browser: the owner on another machine starts from the ruling. If storage is blocked, the page still works and Copy still gives the line.
 
 ## Precedence
 
@@ -220,7 +221,7 @@ Items, in the order they print. Layout names in brackets mean the item applies t
 | `show → fold: draw X only behind "+ more"` | today shown, ruled folded (the first word is the field's today state, so `fold → show` and `hide → show: draw X in full` also occur) |
 | `<today> → show: draw X in full` | the app folds or hides it today, the ruling shows it |
 | `needs code: X (the app does not draw it today; the ruling shows it / folds it)` | `isNew` field ruled show or fold |
-| `more → hide: drop the "+ more" row (a folded field is then not drawn at all; it shows only in the Fields card of the lab)` | `more=hide` is pinned |
+| `more → hide: drop the "+ more" row (a folded field is then not drawn at all; it shows only in the Fields tab of the lab)` | `more=hide` is pinned |
 | `build look <L> of <P> (the app draws <T> today)` | a look is picked that the app does not draw today. With no `today: true` look the item ends `(today's look unknown — compare by hand)` and is listed only for a look picked off the variant's own |
 | `option <name>: <value> (the block's default is <value>)` | a non-default option |
 | `icon set: <name> (default <name>)` | a non-default icon set |

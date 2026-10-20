@@ -32,6 +32,7 @@ export function pageHtml(labDir, cfg, kind, block, opts) {
   const head = [];
   if (has('capture/fonts.css')) head.push(linkTag('capture/fonts.css'));
   head.push(linkTag('kit/lab.css'));
+  head.push(linkTag('kit/lab-rail.css'));
   for (const s of skins) if (s && typeof s.css === 'string' && s.css) head.push(linkTag(s.css));
   for (const b of used) {
     if (has(`${b.id}.css`)) head.push(linkTag(`${b.id}.css`));

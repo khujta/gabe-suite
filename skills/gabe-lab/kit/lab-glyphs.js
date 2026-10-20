@@ -3,7 +3,7 @@
  * window.LAB_GLYPHS holds generic glyphs drawn on lucide's 24-unit grid with its 2-unit stroke (they sit with the icons):
  * a fill gauge per density for any dial of 2 to 6 levels, a screen of panels per mode (derived from the mode's density),
  * the icon-set glyphs (line, tinted, off), the skin glyphs (today, a rounded-glass one), the view switches (matrix, focus,
- * parts) and the sketch renderer that turns a block's wireframe rows into a glyph. LAB.glyph(spec) draws any of them and a
+ * parts), a placement set (top, bottom, left, right, centre, off) and the sketch renderer that turns a block's wireframe rows into a glyph. LAB.glyph(spec) draws any of them and a
  * block's own: glyph (svg inner markup, or "@lucide-name") beats sketch beats the monogram - the first letters of the name
  * in a rounded square - so a control never draws blank. Loads before lab-core.js, so it only uses LAB at call time. ES5. */
 (function () {
@@ -66,6 +66,14 @@
     parts: cat(R(3, 3, 8, 8, 1.5), F(13, 3, 8, 8, 1.5), C(7, 17, 4), R(13, 13, 8, 8, 4))
   };
 
+  /* placement: where something sits in a screen (a bar at the top, at the bottom, down the left or the right, a card in the
+     middle, or nowhere). A block's option can carry one as its glyph: LAB_GLYPHS.place.top is svg inner markup like any other */
+  var place = {
+    top: cat(screen, F(5.5, 6.5, 13, 3.5, 1)), bottom: cat(screen, F(5.5, 14, 13, 3.5, 1)),
+    left: cat(screen, F(5, 7, 4, 10, 1)), right: cat(screen, F(15, 7, 4, 10, 1)),
+    centre: cat(screen, F(8, 9, 8, 6, 1.5)), off: cat(screen, L(6, 17, 18, 7))
+  };
+
   /* ---------- sketch: a block's wireframe as a glyph ----------
      [[1,3,0,1],[5]] - rows top to bottom, each a run of bars left to right whose widths are relative units; a 0 is a
      small fixed gap. {dir:"col", rows:[[1],[4]]} - the same turned: columns left to right, each a stack of bars whose
@@ -124,7 +132,7 @@
   /* ---------- LAB.glyph(spec, size) ----------
      spec: "@lucide-name" | svg inner markup | { glyph, sketch, name } (glyph, then sketch, then the monogram of name) |
      { kind: "density", n, N } | { kind: "mode", density, N, id } | { kind: "icons", id } | { kind: "skin", id } |
-     { kind: "view", id } - a kit kind falls back to the monogram of name / id. Always a Raw svg, never blank */
+     { kind: "view", id } | { kind: "place", id } - a kit kind falls back to the monogram of name / id. Always a Raw svg, never blank */
   function wrap(inner, size) { return rawOf(SVG_OPEN(size || 16) + inner + "</svg>"); }
   function lucide(name, size) { var s = LAB.svg ? LAB.svg(name, size || 16) : null; return s; }
   function fromString(s, size, name) {
@@ -138,6 +146,7 @@
     else if (spec.kind === "icons") inner = icons[id];
     else if (spec.kind === "skin") inner = skin[id];
     else if (spec.kind === "view") inner = view[id];
+    else if (spec.kind === "place") inner = place[id];
     return inner ? wrap(inner, size) : null;
   }
   function glyph(spec, size) {
@@ -161,9 +170,10 @@
   LAB.glyphIcons = function (set, size) { return glyph({ glyph: set.glyph, sketch: set.sketch, kind: "icons", id: set.id, name: set.name || set.id }, size); };
   LAB.glyphSkin = function (sk, size) { return glyph({ glyph: sk.glyph, sketch: sk.sketch, kind: "skin", id: sk.id, name: sk.name || sk.id }, size); };
   LAB.glyphView = function (id, size) { return glyph({ kind: "view", id: id, name: id }, size); };
+  LAB.glyphPlace = function (id, size) { return glyph({ kind: "place", id: id, name: id }, size); };
 
   W.LAB_GLYPHS = {
-    density: density, icons: icons, skin: skin, view: view, shapes: SHAPES,
+    density: density, icons: icons, skin: skin, view: view, place: place, shapes: SHAPES,
     mode: function (d, N) { return modeGlyph(d, N); },
     /* the pieces a block's own glyph strings can be built from: outline rect, filled, dim filled, line, circle, path */
     kit: { R: R, F: F, D: D, L: L, C: C, P: P, cat: cat, each: each }

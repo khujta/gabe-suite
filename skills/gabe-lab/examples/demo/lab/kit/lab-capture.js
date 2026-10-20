@@ -260,9 +260,10 @@
   };
   /* LAB.ghosts(wrap, root) lays an empty light-DOM box over each marked box ([data-bl-f]) a shadow root draws, inside wrap
      (the island's parent), so the rail's light finds the field or element under the pointer: the page's selectors cannot see
-     into the root. The boxes are laid again when the root's drawing resizes, keeping the light they had (bl-hl, bl-flash).
+     into the root. The boxes are laid again when the root's drawing resizes, keeping the light they had (bl-hl, bl-flash)
+     and a jump's ring (bl-jump).
      For a block whose drawing comes from foreign code it moves into the island after hydrate (a LAB.after hook). */
-  var GHOSTKEEP = ["bl-hl", "bl-flash"];
+  var GHOSTKEEP = ["bl-hl", "bl-flash", "bl-jump"];
   LAB.ghosts = function (wrap, root) {
     if (!wrap || !root || !hasDom()) return;
     if (getComputedStyle(wrap).position === "static") wrap.style.position = "relative";

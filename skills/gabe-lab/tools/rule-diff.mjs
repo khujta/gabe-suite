@@ -90,7 +90,7 @@ export function portItems(LAB, def, after, ruledModes, allModes) {
       else if (now === 'fold') out.push(`${was} → fold: draw ${f.label} only behind "+ more"`);
       else out.push(`${was} → show: draw ${f.label} in full`);
     });
-    if (a.more === 'hide') out.push('more → hide: drop the "+ more" row (a folded field is then not drawn at all; it shows only in the Fields card of the lab)');
+    if (a.more === 'hide') out.push('more → hide: drop the "+ more" row (a folded field is then not drawn at all; it shows only in the Fields tab of the lab)');
     /* the looks */
     (def.parts || []).forEach((p) => {
       const sid = a.parts[p.id];

@@ -1,50 +1,108 @@
 # The rail and the views
 
-What the owner sees on a block page: `<lab-dir>/<id>.html`. Three parts: the **top bar**, the **settings rail** on the left, and the **stage** on the right. Every pick redraws the whole page and is saved as lines in this browser; the URL hash keeps the view. Examples are from the demo app, Tidy.
+What the owner sees on a block page: `<lab-dir>/<id>.html`. Three parts: the **top bar** (which also holds the Layout picker), the **settings rail** on the left, in tabs, and the **stage** on the right. Every pick redraws the whole page and is saved as lines in this browser; the URL hash keeps the view. Switching a rail tab is the one change that is not a redraw. Examples are from the demo app, Tidy.
 
 ## The top bar
 
-From left to right: the brand (`brand` in `lab.config.js`), a link per block (the current one marked), **All lines**, **Screen** (only when the config has `screen`), any extra `pages`, then on a block page the view switch (**Matrix**, **Focus**, and **Components** only when the block has parts), the **Today beside** tickbox (Focus only), the **Mark fields** tickbox, and the capture stamp (`captured 2026-10-19 · a1b2c3d`, with `*` when the working tree was dirty; "no capture" without one). On a narrow screen the bar scrolls sideways inside itself.
+From left to right: the brand (`brand` in `lab.config.js`), the nav (a link per block with the current one marked, **All lines**, **Screen** only when the config has `screen`, any extra `pages`), then on a block page the view switch (**Matrix**, **Focus**, and **Components** only when the block has parts), the **Today beside** tickbox (Focus only), the **Mark fields** tickbox, the capture stamp (`captured 2026-10-19 · a1b2c3d`, with `*` when the working tree was dirty; "no capture" without one), and last the **Layout** picker. On a narrow screen the bar scrolls sideways inside itself.
 
 **Mark fields** draws a pink outline round every field and element in the stage, so the owner sees which box a rail row means. Hovering a rail control outlines the boxes it changes on the stage in the same way (see "What lights up").
 
-## The rail, card by card
+**The nav gives way.** The nav shrinks and scrolls on its own (no scroll bar) so the bar's right end always shows. The page the owner is on is scrolled into view after each draw of the bar; an edge with more links behind it fades; a vertical wheel over the nav scrolls it sideways when it overflows. The stamp is the other part that shrinks (it ends in an ellipsis). Draw the bar with `LAB.drawTop(activeId)`, never by assigning `#bl-top` innerHTML: `LAB.page`, All lines and Screen already do.
 
-Top to bottom. A control drawn as a glyph or one word carries its story in a hover card (a short rest on it, or keyboard focus). Cards fold to their header; the fold is remembered across the block pages in this browser. At 900px and under the rail becomes a drawer above the stage with a **Settings** button.
+### The Layout picker
 
-| Section | Contents | Changes the line? |
+The layout being set, as the last item of the bar after a thin divider: a dim **Layout** label (its hover card says what a layout is), one button per layout (its glyph and its name; the hover card gives the layout's `about` and says the block keeps its own variant, density and pins for it), then one chip for each other layout, with two glyphs (the variant that layout uses, and its density) and a hover card "Compact uses Two lines at density 1 · Lean, 2 pinned. Switch to change it." The picked layout is saved as `mode=` in the line and at `<storage>::mode`, as before.
+
+- Block pages only: All lines and Screen have their own layout switch on the page.
+- Not drawn when the lab has one layout (`modes` with one entry), and then it takes no room.
+- At 900px and under the picker leaves the bar. The drawer then shows a **Layout** card above the tabs (three glyphs per chip: the layout, the variant, the density), so exactly one picker is visible at any width. Both exist in the page; a script must pick the visible one.
+
+## The rail, tab by tab
+
+Top to bottom: the **head bar**, the **header** (Preview, then the options row), the **tab bar**, the **open pane**, and the **Your lines** card. A control drawn as a glyph or one word carries its story in a hover card (a short rest on it, or keyboard focus). At 900px and under the rail becomes a drawer above the stage with a **Settings** button. Wherever a value can be told by a picture, it is: every option value, look, variant and state should carry a glyph (`glyph`, `sketch` or `"@lucide-name"`; `LAB_GLYPHS.place` has top, bottom, left, right, centre and off for a placement) and the words stay in the hover card. The words are the fallback, not the design.
+
+| Where | Contents | Changes the line? |
 |---|---|---|
-| Head | the block's icon and name, an info button (the block's `what`), **Copy** | no |
+| Head bar | the block's icon and name, an info button (the block's `what`), **Copy** (an icon only; a tick stands in for it a moment once copied), **Undo** (see "Undo"); pinned at the top of the rail on a wide screen | no |
 | Preview | one glyph per captured state, grouped by the state's `group`; the previewed state's name at the right. Hover tells whether a state was built from another | no |
-| Options | each block option that names no element (`on`), is not in a card of its own and applies to the picked variant (`only`, `when`): a title over glyphs when every value has a glyph, else the values in words; an option with an `icon` is one row, the icon in place of its title. A `•` marks the default | yes (when not the default and not `noLine`) |
-| Layout | one glyph per layout, plus a row "Compact uses Two lines at 1 …" for each other layout | yes (`mode=`; selecting a layout changes which one is being set) |
-| Shape | a button per variant (its glyph or sketch; ★ marks the recommended one, or the ruled one once there is a ruling) and the density dial 1 to N, each with a hover story: "Fields of priority 1–2 show, 3 folds behind + more, the rest hide. Here: 7 show · 2 fold · 3 hide." | yes |
-| Elements | the options that name what they change (`on`), one band per element: the element's icon (its name and story on hover) beside the rows that change it, each row an icon and a line of glyphs. Bands sit under their element's `group`; a band shows while one of its options applies. Present only for a block whose options declare `on` | yes (each option as in Options) |
-| Order | the variant's parts as chips in regions; drag them, or use the arrow keys; **Recommended groups**, **Suggested groups**, **One list**. Present only for a block with `order` | yes (`order=`) |
-| Look | the icon set and the skin (each row drawn only when the lab has two or more of them), then a row per part with one glyph per look (★ recommended or ruled, `•` this variant's own); **Every look side by side** opens Components. A lab with one icon set, one skin and no parts has no Look card | yes (`icons=`, `skin=`, `<part>.style=`) |
-| Fields | a band per group with a count of how many fields show, fold and hide. A row per field: its label, a one-letter mark of its current state, and four buttons: **A**uto, **S**how, **F**old, **H**ide. A `new` tag marks fields the app lacks. A last band "Folded fields" holds the "+ more" row (Auto or Hide only) | yes (`\| pinned:`) |
+| Options row | each block option that names no element (no `on`), is not in the Order pane (`card`) and applies to the picked variant (`only`, `when`): a title over glyphs when every value has a glyph, else the values in words; an option with an `icon` is one row, the icon in place of its title. A `•` marks the default. The row wraps: an option in glyphs is as wide as its glyphs, so two short ones share a line; an option in words takes a whole line | yes (when not the default and not `noLine`) |
+| Tab **Shape** | a button per variant (its glyph or sketch; ★ marks the recommended one, or the ruled one once there is a ruling) and the density dial 1 to N, each with a hover story: "Fields of priority 1–2 show, 3 folds behind + more, the rest hide. Here: 7 show · 2 fold · 3 hide." Pane head: the variant and the density | yes |
+| Tab **Elements** | the options that name what they change (`on`), one band per element: the element's icon (its name and story on hover) beside the rows that change it, each row an icon and a line of glyphs. Bands sit under their element's `group`; a band shows while one of its options applies. Pane head: how many elements. Present only for a block whose options declare `on` | yes (each option as in the options row) |
+| Tab **Order** | the variant's parts as chips in regions; drag them, or use the arrow keys; **Recommended groups**, **Suggested groups**, **One list**; an option with `card: "order"` sits here. A variant that lays itself out keeps its own order, and the pane says so ("its own"). Present only for a block with `order` | yes (`order=`) |
+| Tab **Look** | the icon set and the skin (each row drawn only when the lab has two or more of them), then a row per part with one glyph per look (★ recommended or ruled, `•` this variant's own); **Every look side by side** opens Components. Absent for a lab with one icon set, one skin and no parts | yes (`icons=`, `skin=`, `<part>.style=`) |
+| Tab **Fields** | a band per group with a count of how many fields show, fold and hide (in the pane head). A row per field: its label, a one-letter mark of its current state, and four buttons: **A**uto, **S**how, **F**old, **H**ide. A `new` tag marks fields the app lacks. A last band "Folded fields" holds the "+ more" row (Auto or Hide only) | yes (`\| pinned:`) |
 | Your lines | the complete line per layout (the one being set is lit), the ruling note, **Copy**, **Recommended** (**Ruled** once a ruling exists), **Clear pins**, a paste box and **Load** | is the line |
+
+### The tabs
+
+- **Which tabs.** Shape, Elements, Order, Look, Fields, in that order, each in its own colour. A tab exists only when its pane does (a pane that has nothing to hold is not drawn): Elements needs an option with `on`, Order a block with `order` (and the picked variant inside `orderOnly`), Look an icon-set or skin choice or a part. With one pane the rail has no tab bar, only that pane. There is no setting that turns tabs off.
+- **One pane open.** Every pane is in the page; the closed ones are hidden. A click on a tab is a class flip, not a redraw: the stage, the focus and a half-pasted Load box stay. If the rail was scrolled past the tab bar, the new pane opens just under the bar.
+- **Remembered.** The open tab is the owner's own: it is saved in this browser at `<storage>::railTab`, once for every block and every variant, and a reload brings it back. A page that has no such tab (a block with no Order pane) opens its first tab and leaves the saved one alone, so the next block that has it opens there. It is never in the URL hash or in a line. A redraw keeps the open tab.
+- **Counts.** Each tab says how many of its controls are lit from the stage (a small number at its corner, shown only while something is lit), closed tabs included. See "What lights up".
+- **Keyboard.** The tab bar is one Tab stop (the open tab is it; the others are skipped). Left and Right move to the next tab and open it, with no wrap; Home and End go to the first and last. Focus follows.
+- **Narrow rails.** When the tabs do not fit they show only their icons: five tabs at a rail 420px wide or less, four at 275px or less. Every tab keeps its name for screen readers and a hover card (its name and one line on what is inside). A browser without container queries shows ellipsized labels instead.
+- **Pinned.** At 901px and over the head bar and then the tab bar stay at the top while the pane scrolls. In the narrow drawer nothing is pinned; the drawer scrolls as a whole.
+- **Words.** The tab names, their hover lines and the other words of the rail are `LAB.str` keys a project can re-word (`config.md`, `strings`). A tab of a project's own with pane id `foo` is labelled by `tabFoo` and `tabFooTip`.
 
 Details that matter:
 
-- **Layout and the other layouts.** The Layout card is hidden in a single-layout lab. A layout keeps its own variant, density and pins; icons, looks, options, skin and order are shared by all of them.
+- **Layout and the other layouts.** The picker is in the top bar (above); a single-layout lab has none. A layout keeps its own variant, density and pins; icons, looks, options, skin and order are shared by all of them.
 - **Density.** 1 shows the fewest fields. The labels are the `densities` names from the config. A field shows at density ≥ its priority, folds at priority = density + 1 and hides past that.
 - **Fields states.** The one-letter mark is S, F or H. The Auto button's hover says what the density gives ("Follow the density: fold here."). A pin overrides auto. A field that the picked variant does not draw (`only`) is not listed.
-- **The "+ more" row.** Where folded fields go: a "+N more" row at the foot of the block. Hiding it leaves folded fields drawn nowhere on the block (they stay listed in the Fields card), so Fold then works as Hide. Show and Fold are disabled for it.
+- **The "+ more" row.** Where folded fields go: a "+N more" row at the foot of the block. Hiding it leaves folded fields drawn nowhere on the block (they stay listed in the Fields tab), so Fold then works as Hide. Show and Fold are disabled for it.
+- **A hidden part ("hidden · show").** A Look row for a part the picked variant draws, whose field this layout hides (by the density or by a pin), changes nothing on the stage, so its looks are dimmed and a small pill sits beside its name: an eye-off glyph and "hidden · show". Hover says "Hidden in this layout" and why (pinned to hide, or past the density). Click it and the field is pinned to show, exactly as the S button of the Fields tab does; the Look tab stays open. A part whose field is the "+ more" row has no pill (that row only takes Auto or Hide).
+- **Names that go somewhere.** In Focus a part's name in the Look tab and an Elements band's icon are links to their box on the stage (a small locate glyph after the name): "Go to it" below.
 - **Preview** changes nothing in the line. A state the capture cannot supply is not listed.
 - **Recommended / Ruled.** Sets every layout back to the ruling's lines, else the block's `start` lines, else the recommended variant at each layout's own density, with icons, options, looks and order. It does not clear the skin or layout picks of the lab. **Clear pins** unpins every field in the layout being set.
 - **Load.** The pasted lines for this block apply here, each setting its own layout. Lines for other blocks are saved to their pages. With none for this block the first named block's page opens in the layout its last line names.
-- **Copy.** Puts every layout's line on the clipboard, with a "Copied" confirmation that is also read to screen readers.
+- **Copy.** Puts every layout's line on the clipboard, with a "Copied" confirmation that is also read to screen readers. The head bar's Copy is only an icon (name "Copy lines" for screen readers and the hover card); the tick that shows for 1.2 s is its confirmation. The Copy in Your lines keeps its word.
+- **Folding.** The Layout card (drawer) and Your lines still fold to their header, and the fold is remembered across block pages in this browser (`<storage>::railFolds`). The panes do not fold; the tabs choose.
 
 ### What lights up (the dependency light)
 
 The light runs both ways.
 
-**From the stage to the rail.** Hovering a look in Components lights the rail controls that change it: the part's row and look, the fields it reads, other parts' looks it draws, the options, the density, variant, icon set, and, fainter, the skin and the previewed state. In the Matrix and in Focus, hovering a marked box (a field or an element) lights its field row, every option that names it in `on` (strongest) and its band in the Elements card; the boxes around it light their options fainter. A ghost box laid over a shadow root counts as the box under the pointer when it is the smallest there, even inside a real marked box. In Focus it also lights the parts that draw the field, in their look. A card header says how many of its controls are lit (`3 lit · 1 in other shapes`). A control that is out of the rail's view is scrolled to after the pointer rests (Focus). Escape clears the light.
+**From the stage to the rail.** Hovering a look in Components lights the rail controls that change it: the part's row and look, the fields it reads, other parts' looks it draws, the options, the density, variant, icon set, and, fainter, the skin and the previewed state. In the Matrix and in Focus, hovering a marked box (a field or an element) lights its field row, every option that names it in `on` (strongest) and its band in the Elements tab; the boxes around it light their options fainter. A ghost box laid over a shadow root counts as the box under the pointer when it is the smallest there, even inside a real marked box. In Focus it also lights the parts that draw the field, in their look.
+
+The lit controls can sit in a tab that is closed, so **the tabs carry the count**: each tab that holds lit controls shows a small number at its corner, the open one and the closed ones alike. The Fields pane head adds "· N in other shapes" for fields a hovered part reads that the picked shape leaves out of the rail. **A hover never opens a tab, and never moves the rail** while the pointer crosses the stage. After the pointer rests (about 450 ms) a lit control in the OPEN tab that is out of view is scrolled to (a control under the pinned tab bar counts as out of view); a lit control in another tab is not, because the number says where it is. Click that tab and the lit control is brought to the centre of the rail. The Layout card and Your lines, which are not panes, still say `3 lit` on their header. In Components and in Focus the light stays while the pointer crosses the stage's gaps, so it can reach the rail and its tab counts; another box takes it, and Escape clears it.
 
 **From the rail to the stage.** Hovering or focusing a rail control outlines on the stage the boxes it changes: an option its `on` boxes, a field row, a part's looks or an element's band its own box. A pick flashes those boxes once the stage is drawn again (about 1.2 s; a steady ring under reduced motion); the hover ring yields to the flash, so a pick made with the pointer on its control still shows it. Controls that change every box (the variant, the density, the skin) outline and flash nothing.
 
 The light is recorded where the kit can see the reads and declared where it cannot. For a block drawn through `ctx`, the kit records what each drawing read (fields, looks, options, icons, density, variant), and it also tests the CSS by trying the part with each other density, variant and icon-set class on a hidden copy. A part whose look changes with the density because of a stylesheet therefore lights the density dial though its code never asked. A block whose drawing comes from foreign code, or whose parts all read every option, declares it instead: `option.on` names the boxes an option changes, and `part.reads` the fields a part draws. An option that declares `on` is lit by the declaration only. A box drawn inside a shadow root is found through the ghost boxes `LAB.ghosts` lays over it (block-contract.md, "Marking an element").
+
+### Go to it (Focus)
+
+The owner's words (2026-10-20): when we select something that is not available or not on the screen, in Focus, we go to that section.
+
+In **Focus** the rail's names for things the stage draws are links. Clicking one scrolls the stage to that box and rings it (an outline, 1.9 s, one ring at a time) so the owner sees which box the control means.
+
+- **What is a link.** A Look part's name (a `span` with a locate glyph after it: Enter or Space works too); an Elements band's icon (its target is the band's boxes, the same ones its hover lights); a look picked in the rail (the stage is drawn again, then the part is gone to); and the "hidden · show" pill (it shows the field, then goes to the part). The hover card of a link adds "Click to go to it on the stage", and, when the part is not drawn now, "drawn there first, and Go back undoes that".
+- **Focus only.** Matrix and Components draw no links, and a jump outside Focus does nothing. The lab never switches the view by itself: the owner is where they chose to be.
+- **Draw first.** A part with no box on the stage is made to have one, never refused silently: (1) when the picked variant does not draw it (`only`), a variant that does is picked, the recommended one first ("Summary picked"); (2) when its field resolves to hide, or to fold while the "+ more" row is hidden, the field is pinned to show ("Priority shown"). The stage is drawn again and the box looked for again. If there is still none, the live block is rung and the pill says "<name> draws nothing in this preview" (the empty state draws no priority at all, for instance).
+- **Which box.** A part's box is the first of: its own `field`, the fields only it reads, then the rest of the fields it reads (`reads`, else what its drawing read through `ctx`). The first field that has a box on the stage wins, and of its boxes one in view before one in a closed pane; a block drawn inside a shadow root is found through the ghost boxes (the same ones the hover light uses). A ghost is laid only over a box with a size, so a field a shadow root draws inside a closed pane, `<details>` or fold is found by its island instead: the island is opened to, and once its ghost boxes are laid the field's box is rung (an island that opens nothing has no box to show, so the pill says it draws nothing). A ghost laid again while it is rung (the island resized) keeps the ring, and one laid again between the redraw and the ring (an island settles a frame or two after a draw-first) is looked for again, so the ring lands on the new one. A part may set `spot` to ring more than its first box: `"pane"` rings the whole stage pane (`[data-bl-pane]`) holding it, `"tabbar"` rings the tab strip of the tab set (`[data-bl-tabs]`) holding it. With no pane or tabs around it the box itself is rung.
+- **Opened to.** Walking up from the box to the stage, the lab opens what hides it and remembers each: a closed `<details>` (the "+N more" of a card, say), the stage tab that holds a hidden pane (a click on its button, so the tab stays picked through the next redraw), and a folded section (`LAB.toggleFold`, a kit fold box). If it opened anything it waits 380 ms for the opening to finish, then scrolls to the box when it is not in view (to its top when it is taller than 70% of the stage, else to its middle; smooth, or at once under reduced motion) and rings it.
+- **Narrow screens.** At 900px and under the rail is a drawer above the stage: a jump closes it so the stage shows, and Go back opens it again where it was.
+
+### Go back
+
+Going to a thing can change things the owner did not ask for (a variant picked, a field shown, a fold opened). So a jump that changed something says what it did and offers the way back: a pill over the stage, centred beside the rail (full width, centred, on a narrow screen; hidden while the drawer is open), that never takes the keyboard's focus.
+
+- **Shown** only when the jump scrolled the stage, opened something, drew something first or found nothing. A jump to a box already in view that changed nothing shows no pill.
+- **Words.** "Next step · Summary picked — Go back undoes it", "Reply · Comment box shown — Go back undoes it", "Sections · back to where you were" (nothing changed but the scroll), "Priority draws nothing in this preview · …". Several changes are joined with commas and the tail says "undoes them". When the only change starts with the name gone to ("Done so far shown"), the name is not said twice.
+- **One pill for a chain.** The first jump of a chain keeps where the owner was: the stage's and the window's scroll, the rail's scroll and open tab, the variant and the pins before they were changed (each with the layout it was changed in), and every fold, `<details>` and stage tab the chain opened. A later jump adds to it, so one **Go back** returns to where the owner started, however many jumps came between. It is kept the moment the jump changes something, not when its scroll lands, so jumps fired back to back (Enter held on a link) still make one chain.
+- **Go back** puts all of that back (variant and pins first, in reverse; then the folds and tabs; then the rail's tab and scroll, and the stage's scroll) and the pill goes. A variant or pin is put back in the layout the jump changed it in, even when another layout is picked now, and only while it still holds what the jump set: a variant or pin the owner picked since is theirs, and stays. **Stay here** (the ✕) dismisses the pill and keeps everything. When the keyboard was on the pill, either button returns it to the link the chain started from.
+- **It also goes away** when the view leaves Focus, on Undo, and when the owner loads lines.
+- It is not stored and not in a line.
+
+### Undo
+
+The rail's head has an **Undo** button beside Copy. Every change to the view on this page is one step: a view, a preview state, an option, a variant or density, a look, a pin, a pasted Load, and the variant or pin a jump drew first. The lab keeps the state before each change, up to 80, for this visit only: it is never stored, never in a line or the hash, and reloading or opening another block starts empty.
+
+- **Undo** takes the last one off the stack and draws it. The button is disabled while the stack is empty; its hover card says how many are kept ("… 3 kept this visit. Ctrl+Z does it too.") or, when empty, that nothing is kept yet. The layout (mode) and the skin, which are saved on their own, are set back to what they were too.
+- **Ctrl or Cmd + Z** does the same, except while the owner is typing in a text box, a select or an editable region (the Load box keeps its own undo). With Shift or Alt it is left alone.
+- **What it does not undo:** the open rail tab, a scroll, a fold or stage tab the owner opened by hand. Those are not part of the view. Undoing a jump's draw-first brings back the variant and pins; the Go back pill goes with it.
+- Block pages only: All lines and Screen have no head bar.
 
 ## The three views
 
@@ -96,7 +154,7 @@ Variants drawn by `ctx.captured(el)` use the same island. Before it is drawn, th
 
 ## All lines and Screen
 
-Neither page has a rail.
+Neither page has a rail or a Layout picker in its bar.
 
 **All lines** (`index.html`): every block drawn in the lab's current layout and skin from this browser's saved picks, with its line under the card, and one **Copy every line** button for the lot. A block the owner has not touched says `# recommended, untouched` (or `# ruled, untouched`). Layout and skin switches on the page apply to all blocks. Each card's title links to its page with the hash of that view. A block that throws shows "could not be drawn" and the others are unaffected.
 
@@ -106,7 +164,7 @@ Both pages run each block's `LAB.after` hooks after every redraw, as a block pag
 
 ## Themes and skins
 
-The lab's chrome has a dark and a light set (`theme: "dark" | "light" | "auto"`); `auto` follows the system. The chrome's six card accents (layout, shape, look, fields, lines, order) are chosen so card titles keep at least 4.5:1 contrast in both themes (`check` measures it). A **skin** is the format a block page draws in: `today` is the app as it ships; `apple` ships in the kit. A skin never changes data or fields. It is a stylesheet scoped to `.bv-skin-<id>` (see `config.md`).
+The lab's chrome has a dark and a light set (`theme: "dark" | "light" | "auto"`); `auto` follows the system. The chrome's seven accents (layout, shape, elements, order, look, fields, lines) colour a tab, its pane and the card titles that remain, and are chosen to hold contrast in both themes (`check` measures the card titles). A **skin** is the format a block page draws in: `today` is the app as it ships; `apple` ships in the kit. A skin never changes data or fields. It is a stylesheet scoped to `.bv-skin-<id>` (see `config.md`).
 
 ## Accessibility rules for the lab and for blocks
 
@@ -114,7 +172,29 @@ The lab's chrome has a dark and a light set (`theme: "dark" | "light" | "auto"`)
 - **State is never colour alone.** Show, fold and hide carry the letters S, F, H; ★ and `•` mark recommended and default; tones in a block (a priority, a status) carry a shape or a word as well as a colour.
 - **Every control is a real button** (or a role=button with a tab stop and Enter/Space), with an `aria-label` and `aria-pressed` for the ones that act as a choice; the hover card is attached by `aria-describedby`, and a keyboard focus shows it at once.
 - **Motion respects the reader's setting.** Under `prefers-reduced-motion: reduce` no transition or animation runs. `prefers-contrast: more` strengthens lines and dim text.
-- **Touch targets** grow to 36 px on a coarse pointer.
+- **Tabs are a real tab list.** The bar is `role=tablist` named "Settings"; each tab is a `role=tab` with `aria-selected` and `aria-controls`, its pane a `role=tabpanel` named by it. Only the open tab is a Tab stop; arrows, Home and End move between tabs. An icon-only tab keeps its `aria-label`. `prefers-contrast: more` doubles a tab's border.
+- **Touch targets** grow to 36 px on a coarse pointer (tabs included).
 - **No sideways scroll at 390 px** on any page (`check` tests it). The page scrolls as a whole; the top bar scrolls inside itself.
 - **A live region** announces "Copied" and load results.
+- **Go-to links are buttons.** A rail name or an Elements band icon that goes to the stage is `role=button` with a tab stop, and Enter and Space work; the band icon has an `aria-label` ("Go to <name> on the stage"). The Go back pill is a `role=status` region, its two buttons are named ("Go back", "Stay here"), and it never steals focus; Go back or Stay here from the keyboard returns focus to the link the chain started from, and the last Undo (which disables its button) moves focus to Copy. Ctrl/Cmd+Z and Escape read the element that really has the keyboard, inside a shadow root too, so typing in an island's box keeps its own undo. Under `prefers-reduced-motion: reduce` the ring is steady and the scroll is at once. On a coarse pointer the pill's buttons are 36 px.
 - **Order without a mouse.** Focus a chip; Up and Down move it; Down past the last part starts a region of its own.
+
+## The kit's files
+
+`kit/` is vendored into each lab by `scaffold`. The page scripts load in the order of `tools/kit-order.mjs` (scaffold and the node loader both read it): `lab-icons`, `lab-glyphs`, `lab-core` (strings, store, the block loader), `lab-core-lines` (lines, lint, the block definition check), `lab-capture`, `lab-rail-cards`, `lab-rail` (the rail, the light, the tabs), `lab-stage-views` (Matrix, Focus, Components), `lab-stage` (render, events, Copy), **`lab-go.js`** (go to it, the Go back pill, Undo; internals at `LAB._.go`), `lab-index`. Two stylesheets, `lab.css` then `lab-rail.css` (tabs, the Layout picker, the nav fade, the jump ring, the pill). A hand-written page must load `lab-go.js` right after `lab-stage.js`; without it there are no links, no pill and Undo stays disabled.
+
+## Driving the rail from a script
+
+For a probe, a Playwright journey or a screenshot script (the hooks are the same `data-bl-*` attributes the kit has always used, plus the new ones):
+
+- **Open the tab first.** A control in a closed pane exists but is hidden. Click `#bl-rail [data-bl-rtab=<id>]` (`shape`, `elements`, `order`, `look`, `fields`) before clicking a field button, a look, an order chip or an option band in that pane; or query the pane, which is always in the page, as `#bl-rail [data-bl-rpane=<id>]`. To ask whether a control is visible, test `el.closest('[hidden]')`, not only its size.
+- **Two Layout pickers exist.** `[data-bl-set=mode]` matches the bar's buttons and the drawer card's. Take the visible one (the bar's at 901px and over, the card's at 900px and under); never `.first()`.
+- **Counts are on the tabs.** Read `#bl-rail .bl-rtab[data-deps]` (a bare number, only while something is lit) and `.bl-rpane-h[data-away]`; a hover leaves the open tab as it was.
+- **The tab is storage.** It is at `<storage>::railTab`, not in the hash or the lines, so a reload keeps it and a typed Load text survives a tab click.
+- **No tab bar for one pane.** `.bl-rtabs` is drawn with two panes or more (`data-n` is their number).
+- **All lines and Screen have no Layout picker** in their bar.
+- **Hidden-part pill.** `button.bl-hid[data-bl-act=field-show][data-f=<field id>]` inside a Look row.
+- **Go to it needs Focus first.** `[data-bl-jump]` exists only in Focus: click `#bl-top [data-bl-set=view][data-v=focus]`, then open the Look tab (a part name) or the Elements tab (a band icon) and click `#bl-rail [data-bl-jump=<part id>]` or `[data-bl-jump="el:<element id>"]`. A jump outside Focus does nothing.
+- **The pill is on `body`.** `#bl-back` is a child of `body`, not of the rail or the stage; it exists only while there is something to go back to. Its buttons are `[data-bl-back]` (Go back) and `[data-bl-back-x]` (Stay here). The ring is the class `bl-jump` on the box (or boxes) in `#bl-stage` for 1.9 s.
+- **Wait about a second after a jump** (the 380 ms opening, then a smooth scroll). Playwright's `click` scrolls the rail to the link first, which changes what Go back must restore; click in the page (`el.click()`) when the test is about the rail's scroll, and press Enter on the focused Go back button instead of the mouse when the stage must not move the rail.
+- **Undo.** `button[data-bl-act=undo]` in the head bar (`disabled` while empty; its count is in the hover text, the `data-tip-b` attribute), `button.bl-head-copy` for the icon-only Copy (`.bl-done` while the tick shows), and Ctrl+Z on `document` (not inside a text box).

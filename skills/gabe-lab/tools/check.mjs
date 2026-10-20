@@ -6,8 +6,9 @@
  * Loads the block definitions with lines.mjs, then opens the generated pages from disk (file://) in one chromium and
  * asserts, per block: the page opens clean, the rail / matrix / Today / lines are what the registry says, Focus,
  * Components, pins, Recommended or Ruled, Load (also run together), modes, options, states, skins, both chrome themes, the
- * Order card (drag and keys), hover deps, 390px, and a pasted line for another block; lab-wide: the config and rulings,
- * the generated pages against what scaffold would write now (stale pages and unlinked css fail), the All lines page and
+ * rail tabs and the top-bar layout picker, go to it in Focus with Go back, Undo and Ctrl+Z, the icon-only Copy (check-go.mjs),
+ * Order card (drag and keys), hover deps, 390px, a pasted line for another block;
+ * lab-wide: the config and rulings, the generated pages against what scaffold would write now (stale or unlinked css fail), the All lines page and
  * the Screen page. An assertion about a feature the block does not have (fields, several variants, a star, Order
  * chips) is recorded as passed with "skipped: <why>". A capture older than capture.config.json prints a note.
  *   --quick   page opens + matrix counts + lines round-trip only
@@ -32,7 +33,7 @@ for (let i = 0; i < args.length; i++) {
   else if (a === '--quick') opt.quick = true;
   else if (a === '--out') opt.out = args[++i];
   else if (a === '--block') opt.block = args[++i];
-  else if (a === '-h' || a === '--help') { process.stdout.write(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 17).join('\n').replace(/^ \* ?/gm, '') + '\n'); process.exit(0); }
+  else if (a === '-h' || a === '--help') { process.stdout.write(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 18).join('\n').replace(/^ \* ?/gm, '') + '\n'); process.exit(0); }
   else if (a.startsWith('--')) die(`unknown option ${a}`);
   else if (!opt.dir) opt.dir = a;
   else die(`unexpected argument ${a}`);
@@ -42,7 +43,7 @@ const labDir = path.resolve(opt.dir);
 if (!fs.existsSync(labDir) || !fs.statSync(labDir).isDirectory()) die(`not a directory: ${labDir}`);
 
 /* a lab that cannot be loaded: say which file is missing (exit 2) */
-const need = [['lab.config.js', 'the lab configuration'], ['kit/lab-core.js', 'the vendored kit (run tools/scaffold.mjs --update)'], ['kit/lab.css', 'the vendored kit styles (run tools/scaffold.mjs --update)'], ['capture/snapshot.js', 'the capture (run tools/capture.mjs)']];
+const need = [['lab.config.js', 'the lab configuration'], ['kit/lab-core.js', 'the vendored kit (run tools/scaffold.mjs --update)'], ['kit/lab.css', 'the vendored kit styles (run tools/scaffold.mjs --update)'], ['kit/lab-rail.css', 'the vendored tab-bar styles, kit 0.3.0 (run tools/scaffold.mjs --update)'], ['kit/lab-go.js', 'the vendored go-to, Go back and Undo script, kit 0.3.0 (run tools/scaffold.mjs --update)'], ['capture/snapshot.js', 'the capture (run tools/capture.mjs)']];
 for (const [f, why] of need) if (!fs.existsSync(path.join(labDir, f))) die(`cannot load ${labDir}: missing ${f} - ${why}`);
 
 const loaded = loadLab(labDir, { snapshot: true });

@@ -43,13 +43,19 @@ export function checkGenerated(c, ids, lab) {
     pages.push({ name: 'index.html', kind: 'index', used: Array.isArray(raw.blocks) ? raw.blocks : [] });
     if (raw.screen && typeof raw.screen === 'object') pages.push({ name: 'screen.html', kind: 'screen', used: Array.isArray(raw.blocks) ? raw.blocks : [] });
   }
-  const stale = [], unlinked = [];
+  const stale = [], unlinked = [], noRail = [], noGo = [];
   for (const p of pages) {
     const file = path.join(labDir, p.name);
     if (!fs.existsSync(file)) { stale.push(p.name + ' (missing)'); continue; }
     const have = fs.readFileSync(file, 'utf8');
     /* a page without the scaffold marker is the owner's: it is not compared, but its links are still checked */
     if (have.indexOf(MARK) >= 0 && have !== pageHtml(labDir, raw, p.kind, p.block, { quiet: true })) stale.push(p.name);
+    /* the tab bar, the top-bar picker and the nav fade are styled by kit/lab-rail.css: a page that links lab.css without it draws bare tabs */
+    const iCss = have.search(/href="kit\/lab\.css"/), iRail = have.search(/href="kit\/lab-rail\.css"/);
+    if (iCss >= 0 && (iRail < 0 || iRail < iCss)) noRail.push(p.name);
+    /* go to it, Go back and Undo live in kit/lab-go.js, loaded after lab-stage.js: a page without it has no Undo and no jump, and says nothing */
+    const iStage = have.search(/src="kit\/lab-stage\.js"/), iGo = have.search(/src="kit\/lab-go\.js"/);
+    if (iStage >= 0 && (iGo < 0 || iGo < iStage)) noGo.push(p.name);
     for (const b of p.used) {
       for (const f of [b.id + '.css'].concat(b.files || [])) {
         if (!fs.existsSync(path.join(labDir, f))) continue;
@@ -60,6 +66,8 @@ export function checkGenerated(c, ids, lab) {
   }
   rec(B, 'generated pages are current (nothing changed since scaffold)', stale.length === 0, stale.length ? `pages are stale — run scaffold --update: ${stale.join(', ')}` : '');
   rec(B, 'every <block>.css and listed file that exists is linked from its page', unlinked.length === 0, unlinked.length ? unlinked.join(' | ') + ' — run scaffold --update' : '');
+  rec(B, 'every page that links kit/lab.css also links kit/lab-rail.css (after it)', noRail.length === 0, noRail.length ? `${noRail.join(', ')} link kit/lab.css without kit/lab-rail.css after it: add <link rel="stylesheet" href="kit/lab-rail.css"> right after it, before the skin (scaffold --update does)` : '');
+  rec(B, 'every page that loads kit/lab-stage.js also loads kit/lab-go.js (after it)', noGo.length === 0, noGo.length ? `${noGo.join(', ')} load kit/lab-stage.js without kit/lab-go.js after it: add <script src="kit/lab-go.js"></script> right after it (scaffold --update does): without it the page has no Undo and no go-to links` : '');
   const note = attrMismatchNote(labDir, raw);
   rec(B, 'capture.attr agrees with the attribute the capture used', !note, note || '');
 }
@@ -109,6 +117,10 @@ export async function checkIndex(c) {
       if (e.length) bad.push(e.join(' | '));
       return { ok: bad.length === 0, detail: bad.join(' | ') };
     });
+    await guard('index', 'index.html: no layout picker in the top bar (it belongs to a block page)', async () => {
+      const n = await page.evaluate(() => document.querySelectorAll('.bl-modepick, [data-bl-set=mode]').length);
+      return { ok: n === 0, detail: `${n} picker elements` };
+    });
     await guard('index', 'index.html: 390px has no horizontal scroll', async () => noSideways(browser, fileUrl(labDir, 'index.html')));
     if (c.shots) { await page.mouse.move(700, 890); await page.screenshot({ path: path.join(c.outDir, 'index.png') }); }
   } finally { await ctx.close(); }
@@ -149,6 +161,11 @@ export async function checkScreen(c) {
       if (config.modeIds.length > 1) for (const m of config.modeIds) { await page.click(`[data-bl-mode][data-v="${m}"]`); await page.waitForTimeout(60); }
       const e = take();
       return { ok: sh > 0 && e.length === 0, detail: `island children ${sh}; ${states.length} states` + (e.length ? '; ' + e.join(' | ') : '') };
+    });
+    /* asked while the page is still screen.html: the next guard follows an area to its block page, which has the picker */
+    await guard('screen', 'screen.html: no layout picker in the top bar (it belongs to a block page)', async () => {
+      const n = await page.evaluate(() => document.querySelectorAll('.bl-modepick, [data-bl-set=mode]').length);
+      return { ok: n === 0, detail: `${n} picker elements` };
     });
     const first = names.map((n) => place[n]).filter((id) => id && LAB.def(id))[0];
     if (first) {

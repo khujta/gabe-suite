@@ -47,3 +47,12 @@
 .bv-card .cd-empty { display: grid; justify-items: center; gap: 8px; padding: 36px 12px; color: var(--bv-dim); text-align: center; }
 .bv-card .cd-skel { display: flex; flex-direction: column; gap: 12px; padding: 4px 0; }
 .bv-card .cd-skel i { display: block; height: 14px; border-radius: 6px; background: var(--bv-well); }
+
+/* the next step in its looks, the reply in its looks, the sections as tabs, the fold of the activity */
+.bv-card .cd-nextline { display: flex; align-items: baseline; gap: 6px; margin: 0; color: var(--bv-dim); }
+.bv-card .cd-nextline b { color: var(--bv-text); }
+.bv-card .cd-replyline { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-bottom: 1px solid var(--bv-border); color: var(--bv-text); }
+.bv-card .cd-replyline .cd-ph { color: var(--bv-dim); }
+.bv-card .cd-replybtn { align-self: flex-start; }
+.bv-card .cd-fold { display: flex; flex-direction: column; gap: var(--row); }
+.bv-card .cd-fold-h { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--bv-dim); }

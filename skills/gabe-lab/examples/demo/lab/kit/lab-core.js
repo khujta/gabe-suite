@@ -4,7 +4,7 @@
  * (LAB.config), the markup builder (LAB.h / LAB.raw), the shared view primitives (LAB.ui), the storage + hash
  * injection points (LAB.env, LAB.store), the icon lookup (LAB.svg), the field model (priority against the density
  * dial, owner pins, the reserved "more" pin), the looks of a part, the order/regions model, and the per-render draw
- * context every variant draws with (makeCtx). It loads in node with `globalThis.window = globalThis`: nothing here
+ * context every variant draws with (makeCtx). It loads in node with "globalThis.window = globalThis": nothing here
  * reads document, localStorage, location or history except through LAB.env, and only in a browser.
  * lab-core-lines.js (part 2) adds the view model, the hash, the line grammar, the registry and the composition API.
  * Cross-file internals live on LAB._ ; window globals the kit uses: LAB, LAB_CONFIG, LAB_SNAP, LAB_RULINGS,
@@ -22,7 +22,7 @@
   var ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); };
   _.has = has; _.find = find; _.clone = clone; _.esc = esc;
-  LAB.version = "0.1.0";
+  LAB.version = "0.3.1";
 
   /* a console.error that never throws, and one that speaks once per key (a failing extractor draws N times) */
   var logErr = function (msg) { try { console.error(msg); } catch (e) { /* no console */ } };
@@ -51,7 +51,25 @@
     noCapture: "Not in this capture", todayCaption: "the app as it ships, not your picks", todayWord: "Today",
     untouched: "# recommended, untouched", ruledUntouched: "# ruled, untouched", allLines: "All lines", screen: "Screen",
     matrix: "Matrix", focus: "Focus", components: "Components", todayBeside: "Today beside", markFields: "Mark fields",
-    needsCode: "Needs code", more: "more", rulingNote: "The owner's ruling", cut: "cut — open in Focus"
+    needsCode: "Needs code", more: "more", rulingNote: "The owner's ruling", cut: "cut — open in Focus",
+    /* the rail: its tab bar, the Layout picker, the hidden-part pill and the Order note (a project may re-word any of them) */
+    settings: "Settings", layout: "Layout", view: "View", inOtherShapes: "in other shapes",
+    layoutTip: "The layout this page sets. Each block keeps its own variant, density, pins, looks, options and regions for each layout; the icons and the skin are shared.",
+    tabShape: "Shape", tabShapeTip: "The variant and the density: how much of the block shows.",
+    tabElements: "Elements", tabElementsTip: "The options that change one element of the block, grouped by element.",
+    tabOrder: "Order", tabOrderTip: "The block's parts in their regions: drag one to its place.",
+    tabLook: "Look", tabLookTip: "The icon set, the skin and the look of each part.",
+    tabFields: "Fields", tabFieldsTip: "Each field: show it, fold it, hide it, or leave it to the density.",
+    orderOwn: "its own", orderOwnNote: "{name} lays itself out in one strip, so it keeps its own order. The other variants take the regions.",
+    hiddenShow: "hidden · show", showField: "Show {field}", showFieldIn: "Show {field} in this layout", hiddenTitle: "Hidden in this layout", hiddenPinned: "Pinned to hide", hiddenPast: "Past the density",
+    hiddenWhy: "{why}{in}, so these looks change nothing on the stage. Click to show it; the Fields tab pins it to show.", hiddenIn: " in {mode}",
+    elementsOne: "1 element", elementsN: "{n} elements",
+    /* going to a part on the stage (Focus), the Go back pill and Undo */
+    jumpTip: "Click to go to it on the stage", jumpDrawFirst: "drawn there first, and Go back undoes that", jumpTo: "Go to {name} on the stage",
+    goBack: "Go back", stay: "Stay here", backUndoesOne: "Go back undoes it", backUndoesMany: "Go back undoes them", backWhere: "back to where you were",
+    drawsNothing: "{name} draws nothing in this preview", picked: "{name} picked", shown: "{name} shown",
+    undo: "Undo", undoTip: "Undo the last action", undoNone: "Nothing to undo yet: your changes on this visit are kept here, the last one first.",
+    undoKept: "Puts the page back as it was before your last change — {n} kept this visit. Ctrl+Z does it too."
   };
   var CFG = null, CFG_RAW, CFG_SRC;
   /* why an attribute name cannot be the capture's selector attribute ("" when it can): class and style hold several words, so
@@ -207,7 +225,7 @@
   var rd = function (k) { var s = storage(); if (!s) return null; try { return s.getItem(k); } catch (e) { return null; } };
   var wr = function (k, v) { var s = storage(); if (!s) return; try { s.setItem(k, v); } catch (e) { /* storage blocked: the line still copies */ } };
   var rm = function (k) { var s = storage(); if (!s) return; try { s.removeItem(k); } catch (e) { /* storage blocked */ } };
-  /* block lines live at "<storage>:<blockId>", lab-wide keys (skin, mode, railFolds) at "<storage>::<key>": a block id
+  /* block lines live at "<storage>:<blockId>", lab-wide keys (skin, mode, railFolds, railTab) at "<storage>::<key>": a block id
      never holds ':', so the two never meet */
   var bkey = function (id) { return LAB.config().storage + ":" + id; };
   var lkey = function (k) { return LAB.config().storage + "::" + k; };
@@ -220,7 +238,10 @@
     delLab: function (k) { rm(lkey(k)); },
     key: bkey, labKey: lkey,
     railFolds: function () { try { var o = JSON.parse(rd(lkey("railFolds"))); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } },
-    setRailFolds: function (o) { wr(lkey("railFolds"), JSON.stringify(o || {})); }
+    setRailFolds: function (o) { wr(lkey("railFolds"), JSON.stringify(o || {})); },
+    /* the rail's open tab, lab-wide (every block, every variant): the viewer's own convenience, never in the hash or the lines */
+    railTab: function () { var t = rd(lkey("railTab")); return t ? String(t) : "shape"; },
+    setRailTab: function (id) { wr(lkey("railTab"), String(id)); }
   };
   LAB.hash = function () {
     var h = ENV.hash;
@@ -425,7 +446,7 @@
     });
   }
   /* the block's "+ more" row is not one of its fields, but it pins like one: Auto draws it when a field folds, hide
-     never does - a folded field is then drawn nowhere on the block (the Fields card still lists it), so there Fold works as Hide */
+     never does - a folded field is then drawn nowhere on the block (the Fields tab still lists it), so there Fold works as Hide */
   var MORE = "more";
   var morePin = function (k, s) { return k === MORE && s === "hide"; };
   function fieldState(def, variant, d, V, fid) { return (V.fields && V.fields[fid]) || autoState(prioOf(def, variant, fid, V.opts), d); }

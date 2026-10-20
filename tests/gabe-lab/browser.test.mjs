@@ -10,8 +10,14 @@
  *                  attr recorded, inject in steps, css.exclude; a failed setup or an unreachable app keeps the previous capture
  *   kit-capture    the kit in a real page: sanitize, string islands, chain markers, the three "drew nothing" notes, the overlay
  *                  Today, the matrix caption, a lab with one skin and one icon set, LAB.after on a block page, All lines and Screen
+ *   rail-tabs      the tabbed rail in a real page (D1-D10): the tab set per block, the open tab kept across reloads and block pages
+ *                  (a page without it falls back without overwriting the store), a tab click is a class flip (a typed Load text
+ *                  stays), arrows / Home / End with no wrap, a stage hover badges tabs and opens none, the top-bar layout
+ *                  picker switches the mode and is absent on index / screen / a single-mode lab, the "hidden - show" pill shows
+ *                  the field, the drawer at 390px; each fact flips on a kit copy with that one piece broken
  *   check-guards   check.mjs FIRES on a stale page, an attr mismatch, a state key the capture lacks, an undeclared field, a
- *                  missing icon; SILENT on the untouched demo
+ *                  missing icon, a go-to that rings nothing, a Go back that keeps the switched variant, a pill that outlives
+ *                  Focus, an Undo that records nothing, a dead Ctrl+Z, a Copy that loses its icon; SILENT on the untouched demo
  * Screenshots and records go under the system temp dir, never into a repo. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -399,6 +405,8 @@ if (which === 'kit-light') {
     const hover = async (p) => { if (!p) return false; await pg.mouse.move(p.x, p.y); await pg.mouse.move(p.x + 1, p.y); await pg.waitForTimeout(120); return true; };
     const away = async () => { const p = await at('#bl-rail .bl-head-t h2'); if (p) await hover(p); };
     const hl = () => pg.evaluate(() => [...document.querySelectorAll('#bl-stage .bl-hl')].map((x) => x.getAttribute('data-bl-f')));
+    /* the rail is tabbed: a control is hovered, focused or clicked on its own tab (every pane is in the page, the closed ones hidden) */
+    const tab = async (id) => { await pg.click('#bl-rail [data-bl-rtab="' + id + '"]'); await pg.waitForTimeout(60); };
     const flash = () => pg.evaluate(() => [...document.querySelectorAll('#bl-stage .bl-flash')].map((x) => ({ f: x.getAttribute('data-bl-f'), anim: getComputedStyle(x).animationName, w: getComputedStyle(x).outlineWidth, hl: x.classList.contains('bl-hl') })));
     try {
       await go('list.html', '#view=focus');
@@ -418,6 +426,7 @@ if (which === 'kit-light') {
       });
       F.gapFound = await hover(gap); F.focusGap = await lit();
       await hover(await at('#bl-stage .bl-live [data-bl-f="list-title"]')); F.focusOther = await lit();
+      await tab('elements');
       await hover(await at('#bl-rail [data-bl-opt=separators][data-v=zebra]')); F.railHover = await hl();
       await away(); F.railAway = await hl();
       await pg.focus('#bl-rail [data-bl-opt=separators][data-v=none]'); await pg.waitForTimeout(60); F.kbFocus = await hl();
@@ -425,6 +434,7 @@ if (which === 'kit-light') {
       await pg.click('#bl-rail [data-bl-opt=separators][data-v=zebra]'); await pg.waitForTimeout(80); F.flashOn = await flash();
       await pg.waitForTimeout(1500); F.flashOff = await flash();
       await away();
+      await tab('shape');
       await pg.click('#bl-rail [data-bl-set=density]:not(.on)'); await pg.waitForTimeout(80); F.flashDensity = await flash();
       await go('list.html', '#view=matrix');
       await hover(await at('#bl-stage .bl-cell [data-bl-f="title"]')); F.matrixTitle = await lit();
@@ -433,6 +443,7 @@ if (which === 'kit-light') {
       F.whenHidden = await pg.evaluate(() => !document.querySelector('#bl-rail [data-bl-rrow="opt:extra"]'));
       await hover(await at('#bl-stage .bl-live .bl-ghost[data-bl-f="knob"]')); F.knobLit = await cls('#bl-rail [data-bl-rrow="opt:tone"]');
       await hover(await at('#bl-stage .bl-live .bl-ghost[data-bl-f="edge"]')); F.ghostLit = await cls('#bl-rail [data-bl-rrow="opt:side"]');
+      await tab('elements');
       await pg.click('#bl-rail [data-bl-opt=side][data-v=r]'); await pg.waitForTimeout(80); F.ghostFlash = await flash();
       /* the pointer crossed to the rail: the light it left on the ghost comes back once the redraw has laid the ghosts again */
       F.ghostLitAfter = await cls('#bl-rail [data-bl-rrow="opt:side"]');
@@ -505,6 +516,159 @@ if (which === 'kit-light') {
     M = await facts(mutant('keep', 'lab-capture.js', 'kept[f + " " + c] = 1;', 'kept[f + " " + c] = 0;'));
     /* the first relay comes a frame after the boxes are laid (ResizeObserver's first call), so the flash is gone at once */
     ok(M.ghostFlashKept.length === 0 && M.ghostFlash.length === 0, 'FIRES: ghosts relaid without the light they had lose the flash at the first relay (L11)', JSON.stringify([M.ghostFlash, M.ghostFlashKept]));
+  } finally { await browser.close(); }
+  finish();
+}
+
+
+/* ---------------------------------------------------------------------------------------------------------------- */
+/* the tabbed rail (kit 0.3.0), over the demo's three blocks: list has five tabs (Elements too), topbar four, card three.
+   Every fact is read on a good kit, then on a copy whose vendored kit lost one piece, where that fact must flip */
+if (which === 'rail-tabs') {
+  console.log('the tabbed rail: tabs, the open tab, keys, the stage hover, the top bar picker, the hidden pill');
+  const { chromium } = await import(pathToFileURL(path.join(TOOLS, '_playwright.mjs')).href);
+  const { root: base, lab } = demoCopy('rail-tabs');
+  const { lab: one } = demoCopy('rail-single');
+  setModes(one);
+  ok(tool('scaffold.mjs', [one, '--update']).code === 0, '(setup) a single-mode copy is scaffolded');
+  const browser = await chromium.launch();
+  const facts = async (dir, single = false) => {
+    const F = {}, errs = [];
+    const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    pg.on('pageerror', (e) => errs.push(String(e.message || e)));
+    pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
+    /* by way of a blank page: a goto that changes only the hash would not reload the lab */
+    const go = async (page, hash = '') => { await pg.goto('about:blank'); await pg.goto(pathToFileURL(path.join(dir, page)).href + hash); await pg.waitForSelector('#bl-stage > *', { timeout: 10000 }); await pg.waitForTimeout(300); };
+    const tabs = () => pg.$$eval('#bl-rail .bl-rtab', (xs) => xs.map((x) => x.getAttribute('data-bl-rtab')));
+    const open = () => pg.evaluate(() => { const t = document.querySelector('#bl-rail .bl-rtab.on'); return t ? t.getAttribute('data-bl-rtab') : null; });
+    const stored = () => pg.evaluate(() => { try { return localStorage.getItem(LAB.store.labKey('railTab')); } catch (e) { return 'unreadable'; } });
+    const click = async (sel) => { await pg.click(sel, { timeout: 5000 }); await pg.waitForTimeout(80); };
+    const tab = (id) => click('#bl-rail [data-bl-rtab="' + id + '"]');
+    const act = () => pg.evaluate(() => { const a = document.activeElement; return a && a.getAttribute ? a.getAttribute('data-bl-rtab') : null; });
+    const key = async (k) => { await pg.keyboard.press(k); await pg.waitForTimeout(60); };
+    const vis = (sel) => pg.evaluate((q) => Array.prototype.filter.call(document.querySelectorAll(q), (e) => e.offsetParent !== null).length, sel);
+    try {
+      /* D1: the set of tabs, in order */
+      for (const b of ['topbar', 'list', 'card']) { await go(b + '.html'); F['tabs_' + b] = (await tabs()).join(); }
+      F.firstOpen = await open();
+      F.panes = await pg.evaluate(() => ({ n: document.querySelectorAll('#bl-rail [data-bl-rpane]').length, shown: document.querySelectorAll('#bl-rail [data-bl-rpane]:not([hidden])').length }));
+      F.roving = await pg.evaluate(() => Array.prototype.filter.call(document.querySelectorAll('#bl-rail .bl-rtab'), (t) => t.tabIndex === 0).length);
+
+      /* D3: the open tab is kept; a page without it falls back and leaves the store alone */
+      await go('list.html'); await tab('elements');
+      await go('list.html'); F.reload = await open();
+      await tab('look'); await go('card.html'); F.otherBlock = await open(); await go('topbar.html'); F.otherBlock2 = await open();
+      await go('list.html'); await tab('elements'); await go('topbar.html');
+      F.fallback = await open(); F.fallbackStore = await stored();
+      await go('list.html'); F.cameBack = await open();
+      await tab('shape');
+
+      /* D4: a tab click is a class flip: the stage nodes stay and a half-pasted Load text stays */
+      await go('list.html', '#view=focus');
+      await pg.fill('#bl-rail .bl-paste', 'half a pasted line');
+      await pg.evaluate(() => { window.__stageNode = document.querySelector('#bl-stage > *'); window.__live = document.querySelector('.bl-live'); });
+      await tab('look'); await tab('fields');
+      F.flip = await pg.evaluate(() => ({ paste: document.querySelector('#bl-rail .bl-paste').value, sameStage: window.__stageNode === document.querySelector('#bl-stage > *'), sameLive: window.__live === document.querySelector('.bl-live'), view: LAB.view().view }));
+      await pg.fill('#bl-rail .bl-paste', ''); await tab('shape');
+
+      /* D5: the keys */
+      await pg.focus('#bl-rail [data-bl-rtab="shape"]');
+      const seq = [], step = async (k) => { await key(k); seq.push(k + '>' + (await act()) + '/' + (await open())); };
+      await step('ArrowLeft'); await step('ArrowRight'); await step('ArrowRight'); await step('End'); await step('ArrowRight'); await step('Home');
+      F.keys = seq.join(' ');
+      await tab('shape');
+
+      /* D6: a hover on the stage badges the tabs that hold lit controls and opens none; the rail does not scroll */
+      await go('list.html', '#view=focus');
+      const target = await pg.evaluate(() => { const e = document.querySelector('#bl-stage .bl-live [data-bl-f="title"]'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      F.hasTarget = !!target;
+      const scroll0 = await pg.evaluate(() => document.getElementById('bl-rail').scrollTop);
+      if (target) { await pg.mouse.move(target.x - 3, target.y - 3); await pg.mouse.move(target.x, target.y, { steps: 3 }); await pg.waitForTimeout(800); }
+      F.hover = await pg.evaluate(() => ({ open: (document.querySelector('#bl-rail .bl-rtab.on') || {}).dataset.blRtab, badges: Array.prototype.filter.call(document.querySelectorAll('#bl-rail .bl-rtab[data-deps]'), (t) => /^\d+$/.test(t.getAttribute('data-deps'))).map((t) => t.dataset.blRtab + '=' + t.getAttribute('data-deps')), scroll: document.getElementById('bl-rail').scrollTop }));
+      F.hover.scroll0 = scroll0;
+      await pg.mouse.move(700, 890); await pg.waitForTimeout(150);
+      F.hoverStays = await pg.evaluate(() => document.querySelectorAll('#bl-rail [data-deps]').length);
+      await pg.keyboard.press('Escape'); await pg.waitForTimeout(150);
+      F.hoverGone = await pg.evaluate(() => document.querySelectorAll('#bl-rail [data-deps]').length);
+
+      /* D7: the layout picker in the top bar */
+      await go('list.html');
+      F.picker = await pg.evaluate(() => ({ vis: Array.prototype.filter.call(document.querySelectorAll('[data-bl-set=mode]'), (b) => b.offsetParent !== null).map((b) => b.getAttribute('data-v')), inTop: !!document.querySelector('#bl-top .bl-topin > .bl-modepick:last-child[role=group] .bl-seg'), card: (function () { var c = document.querySelector('#bl-rail .bl-c-layout'); return c ? getComputedStyle(c).display : 'none'; })(), chip: document.querySelectorAll('#bl-top .bl-other .bl-gly').length }));
+      const modes = F.picker.vis;
+      if (modes.length > 1) {
+        const other = await pg.evaluate(() => { const b = Array.prototype.filter.call(document.querySelectorAll('[data-bl-set=mode]'), (x) => x.offsetParent !== null && !x.classList.contains('on'))[0]; return b ? b.getAttribute('data-v') : null; });
+        await click('[data-bl-set=mode][data-v="' + other + '"]:visible');
+        F.pick = await pg.evaluate((o) => ({ other: o, mode: LAB.labMode(), hash: location.hash }), other);
+      }
+      for (const page of ['index.html', 'screen.html']) { await go(page); F['pickerOn_' + page] = await pg.evaluate(() => document.querySelectorAll('.bl-modepick, [data-bl-set=mode]').length); }
+
+      /* D10: the hidden - show pill */
+      await go('list.html', '#view=focus');
+      await pg.evaluate(() => LAB.set('density', 1)); await pg.waitForTimeout(100);
+      await tab('look');
+      F.pill = await pg.evaluate(() => { const b = document.querySelector('#bl-rail .bl-part-hid .bl-hid[data-bl-act=field-show]'); return b ? { f: b.getAttribute('data-f'), text: b.textContent.trim(), tip: b.getAttribute('data-tip'), dim: !!b.closest('.bl-part-hid .bl-part, .bl-part-hid') } : null; });
+      if (F.pill) {
+        await click('#bl-rail .bl-part-hid .bl-hid[data-bl-act=field-show]');
+        F.pillClick = await pg.evaluate((f) => ({ pin: LAB.view().fields[f], left: document.querySelectorAll('#bl-rail .bl-hid').length, tab: (document.querySelector('#bl-rail .bl-rtab.on') || {}).dataset.blRtab }), F.pill.f);
+      }
+
+      /* the drawer at 390px: the Layout card is the picker, the bar's is hidden, a tab opens its pane */
+      await pg.setViewportSize({ width: 390, height: 844 });
+      await go('list.html');
+      await click('#bl-rail .bl-rail-toggle');
+      F.drawer = await pg.evaluate(() => ({ bar: Array.prototype.filter.call(document.querySelectorAll('#bl-top .bl-modepick'), (e) => e.offsetParent !== null).length, card: Array.prototype.filter.call(document.querySelectorAll('#bl-rail .bl-c-layout [data-bl-set=mode]'), (e) => e.offsetParent !== null).length, side: document.documentElement.scrollWidth <= document.documentElement.clientWidth }));
+      await tab('fields');
+      F.drawerPane = await pg.evaluate(() => { const p = document.querySelector('#bl-rail [data-bl-rpane=fields]'); return !p.hidden && p.offsetParent !== null; });
+    } finally { F.errs = errs; await pg.close(); }
+    return F;
+  };
+  const mutant = (name, file, from, to) => {
+    const m = tmp('rt-' + name); copyDir(base, m);
+    const f = path.join(m, 'lab', 'kit', file), src = read(f);
+    if (!src.includes(from)) throw new Error('mutant ' + name + ': the text to break is gone from ' + file + ' - update the case');
+    write(f, src.split(from).join(to));
+    return path.join(m, 'lab');
+  };
+  try {
+    const G = await facts(lab);
+    ok(G.errs.length === 0, 'SILENT: no page error or console error across the whole run', G.errs.join(' | '));
+    ok(G.tabs_topbar === 'shape,order,look,fields' && G.tabs_list === 'shape,elements,order,look,fields' && G.tabs_card === 'shape,look,fields', 'D1: the tabs are Shape, Elements (only with option bands), Order (only with regions), Look, Fields, in that order', JSON.stringify([G.tabs_topbar, G.tabs_list, G.tabs_card]));
+    ok(G.firstOpen === 'shape' && G.panes.n === 3 && G.panes.shown === 1 && G.roving === 1, 'D2: every pane is in the page, one shows (Shape first) and the tab bar is one Tab stop', JSON.stringify([G.firstOpen, G.panes, G.roving]));
+    ok(G.reload === 'elements', 'D3: the open tab survives a reload', G.reload);
+    ok(G.otherBlock === 'look' && G.otherBlock2 === 'look', 'D3: ...and holds on every block page (it is the viewer\'s, not the block\'s)', JSON.stringify([G.otherBlock, G.otherBlock2]));
+    ok(G.fallback === 'shape' && G.fallbackStore === 'elements' && G.cameBack === 'elements', 'D3: a page without the stored tab opens its first pane, leaves the stored tab alone, and the next page that has it reopens it', JSON.stringify([G.fallback, G.fallbackStore, G.cameBack]));
+    ok(G.flip.paste === 'half a pasted line' && G.flip.sameStage && G.flip.sameLive && G.flip.view === 'focus', 'D4: a tab click is a class flip: the typed Load text, the stage and the Focus view stay', JSON.stringify(G.flip));
+    ok(G.keys === 'ArrowLeft>shape/shape ArrowRight>elements/elements ArrowRight>order/order End>fields/fields ArrowRight>fields/fields Home>shape/shape', 'D5: Left / Right move and focus the tab, no wrap at either end, Home and End go to the ends', G.keys);
+    ok(G.hasTarget && G.hover.open === 'shape' && G.hover.badges.length >= 1 && G.hover.scroll === G.hover.scroll0 && G.hoverStays > 0 && G.hoverGone === 0, 'D6: a field under the pointer badges the tabs that hold lit controls, opens none, scrolls nothing, stay across a gap in Focus and go with Escape', JSON.stringify(G.hover) + ' stays=' + G.hoverStays + ' gone=' + G.hoverGone);
+    ok(G.picker.vis.length === 2 && G.picker.inTop && G.picker.card === 'none' && G.picker.chip === 2, 'D7: the layout picker is the top bar\'s last item (a button per layout, a chip of two glyphs); the rail\'s Layout card is hidden on a wide screen', JSON.stringify(G.picker));
+    ok(G.pick && G.pick.mode === G.pick.other && new RegExp('m=' + G.pick.other).test(G.pick.hash), 'D7: a click on the picker switches the mode (the hash names it)', JSON.stringify(G.pick));
+    ok(G['pickerOn_index.html'] === 0 && G['pickerOn_screen.html'] === 0, 'D7: index.html and screen.html have no picker', JSON.stringify([G['pickerOn_index.html'], G['pickerOn_screen.html']]));
+    ok(G.pill && G.pill.f === 'tags' && /hidden/.test(G.pill.text) && G.pill.tip === 'Hidden in this layout' && G.pillClick && G.pillClick.pin === 'show' && G.pillClick.left === 0 && G.pillClick.tab === 'look', 'D10: a part whose field the density hides wears "hidden - show"; a click pins the field to show and the tab stays Look', JSON.stringify([G.pill, G.pillClick]));
+    ok(G.drawer.bar === 0 && G.drawer.card === 2 && G.drawer.side && G.drawerPane, 'D7: at 390px the bar\'s picker is hidden and the drawer\'s Layout card is the one, the drawer does not scroll sideways, a tab opens its pane', JSON.stringify([G.drawer, G.drawerPane]));
+    const S = await facts(one);
+    ok(S.errs.length === 0 && S.picker.vis.length === 0 && S['pickerOn_index.html'] === 0 && S.tabs_list === 'shape,elements,order,look,fields', 'D7: a single-mode lab draws no picker (no space reserved, no buttons) and keeps its tabs, with 0 errors', JSON.stringify([S.picker, S.errs]));
+    ok(S.drawer.bar === 0 && S.drawer.card === 0, 'D7: ...and no Layout card in its drawer either', JSON.stringify(S.drawer));
+
+    let M = await facts(mutant('fallback', 'lab-rail-cards.js', 'return ids.indexOf(want) >= 0 ? want : ids[0]; };', 'if (ids.indexOf(want) < 0) R.setTab(ids[0]); return ids.indexOf(want) >= 0 ? want : ids[0]; };'));
+    ok(M.fallbackStore !== 'elements' || M.cameBack !== 'elements', 'FIRES: a fallback that overwrites the stored tab fails D3', JSON.stringify([M.fallbackStore, M.cameBack]));
+    M = await facts(mutant('nostore', 'lab-core.js', 'setRailTab: function (id) { wr(lkey("railTab"), String(id)); }', 'setRailTab: function (id) { }'));
+    ok(M.reload !== 'elements', 'FIRES: a tab that is never stored does not survive a reload (D3)', M.reload);
+    M = await facts(mutant('render', 'lab-rail.js', '    tipHide();\n    if (!p) return;', '    tipHide(); LAB.render();\n    if (!p) return;'));
+    ok(M.flip.paste !== 'half a pasted line' || !M.flip.sameStage, 'FIRES: a tab click that redraws loses the typed Load text and the stage (D4)', JSON.stringify(M.flip));
+    M = await facts(mutant('wrap', 'lab-rail.js', 'if (ts[to]) { railTab(', 'to = (to + ts.length) % ts.length; if (ts[to]) { railTab('));
+    ok(M.keys !== G.keys && /ArrowLeft>(?!shape)/.test(M.keys), 'FIRES: arrows that wrap around fail D5', M.keys);
+    M = await facts(mutant('opens', 'lab-rail.js', 'if (n && tb) tb.setAttribute("data-deps", String(n));', 'if (n && tb) { tb.setAttribute("data-deps", String(n)); if (id !== "shape") railTab(id); }'));
+    ok(M.hover.open !== 'shape', 'FIRES: a hover that opens a tab fails D6', JSON.stringify(M.hover));
+    M = await facts(mutant('nobadge', 'lab-rail.js', 'if (n && tb) tb.setAttribute("data-deps", String(n));', ''));
+    ok(M.hover.badges.length === 0, 'FIRES: without the counts on the tabs the hover shows nothing (D6)', JSON.stringify(M.hover));
+    M = await facts(mutant('nopicker', 'lab-stage.js', 'onBlock ? R.modePick(def, V) : null', 'null'));
+    ok(M.picker.vis.length === 0 && !M.picker.inTop && !M.pick, 'FIRES: without the top bar picker no mode can be set on a wide screen (D7)', JSON.stringify(M.picker));
+    M = await facts(mutant('bothpick', 'lab-rail.css', '@media (min-width: 901px) { #bl-rail .bl-c-layout { display: none; } }', ''));
+    ok(M.picker.card !== 'none' && M.picker.vis.length > 2, 'FIRES: with the Layout card left in the rail two pickers show on a wide screen (D7)', JSON.stringify(M.picker));
+    M = await facts(mutant('nopill', 'lab-stage.js', 'else if (a === "field-show" && find(', 'else if (false && find('));
+    ok(M.pill && M.pillClick && M.pillClick.pin !== 'show', 'FIRES: a pill that does nothing fails D10', JSON.stringify(M.pillClick));
+    M = await facts(mutant('pilltab', 'lab-stage.js', '        pin(b.getAttribute("data-f"), "show");\n', '        pin(b.getAttribute("data-f"), "show"); R.railTab("fields");\n'));
+    ok(M.pillClick && M.pillClick.tab !== 'look', 'FIRES: a pill that moves the rail to another tab fails D10', JSON.stringify(M.pillClick));
   } finally { await browser.close(); }
   finish();
 }
@@ -591,9 +755,40 @@ if (which === 'check-guards') {
   r = tool('check.mjs', [gone, '--block', 'list', '--out', tmp('cg-gone')], { timeout: 580000 });
   ok(r.code === 1 && /no box an option names is drawn with its option shown/.test(r.out), 'FIRES: a block whose declared boxes are never drawn fails the declared light (nothing reached proves nothing)', r.out.slice(-500));
 
+  /* the tabbed rail: a kit whose tabs are mis-wired, whose arrows wrap, whose hover opens a tab or whose top bar lost its picker fails check by name */
+  const railFault = (name, file, from, to, want, why) => {
+    const { lab: l } = demoCopy('cg-' + name);
+    const f = path.join(l, 'kit', file), src = read(f);
+    if (!src.includes(from)) throw new Error('fault ' + name + ': the text to break is gone from ' + file + ' - update the case');
+    write(f, src.split(from).join(to));
+    const o = tool('check.mjs', [l, '--block', 'topbar', '--out', tmp('cg-' + name)], { timeout: 580000 });
+    ok(o.code === 1 && want.test(o.out), 'FIRES: ' + why, o.out.split('\n').filter((x) => /^FAIL/.test(x)).map((x) => x.slice(0, 160)).join(' | ') || o.out.slice(-300));
+  };
+  railFault('tabaria', 'lab-rail-cards.js', '"aria-controls": "bl-rpane-" + p.id', '"aria-controls": "bl-rpane-x"', /FAIL \[topbar\] rail tabs: roles, ids and aria wired tab to pane.*aria-controls/, 'a tab that does not name its pane (aria-controls) fails the rail tabs check');
+  railFault('tabwrap', 'lab-rail.js', 'if (ts[to]) { railTab(', 'to = (to + ts.length) % ts.length; if (ts[to]) { railTab(', /FAIL \[topbar\] rail tabs: arrows move and focus without wrapping.*Left on the first tab/, 'arrows that wrap around fail the rail tabs keys check');
+  railFault('tabhover', 'lab-rail.js', 'if (n && tb) tb.setAttribute("data-deps", String(n));', 'if (n && tb) { tb.setAttribute("data-deps", String(n)); if (id !== "shape") railTab(id); }', /FAIL \[topbar\] hover deps.*the hover opened tab/, 'a stage hover that opens a tab fails hover deps, naming the tab');
+  railFault('tabbadge', 'lab-rail.js', 'if (n && tb) tb.setAttribute("data-deps", String(n));', '', /FAIL \[topbar\] hover deps.*tab says null/, 'tabs that carry no count while their pane holds lit controls fail hover deps');
+  railFault('nopicker', 'lab-stage.js', 'onBlock ? R.modePick(def, V) : null', 'null', /FAIL \[topbar\] layout picker: one visible set of 2 modes, in the top bar/, 'a top bar with no layout picker fails the picker check');
+
+  /* go to it, Go back, Undo and Copy: a kit that jumps nowhere, keeps no Undo, ignores Ctrl+Z, drops Copy's icon or leaves a pill behind fails check by name */
+  const goFault = (name, file, from, to, want, why) => {
+    const { lab: l } = demoCopy('cg-' + name);
+    const f = path.join(l, 'kit', file), src = read(f);
+    if (!src.includes(from)) throw new Error('fault ' + name + ': the text to break is gone from ' + file + ' - update the case');
+    write(f, src.split(from).join(to));
+    const o = tool('check.mjs', [l, '--block', 'card', '--out', tmp('cg-' + name)], { timeout: 580000 });
+    ok(o.code === 1 && want.test(o.out), 'FIRES: ' + why, o.out.split('\n').filter((x) => /^FAIL/.test(x)).map((x) => x.slice(0, 200)).join(' | ') || o.out.slice(-300));
+  };
+  goFault('gonoring', 'lab-go.js', 'els.forEach(function (x) { x.classList.add("bl-jump"); });', '', /FAIL \[card\] go to it \(Focus\)/, 'a kit whose go-to rings nothing on the stage fails the go-to guard');
+  goFault('gonoback', 'lab-go.js', 'o.variant = x[1];', '', /FAIL \[card\] go to it \(Focus\).*Go back/, 'a kit whose Go back leaves the variant it switched fails the go-to guard');
+  goFault('gostay', 'lab-go.js', 'if (V.view !== "focus") backClear();', '', /FAIL \[card\] go to it: leaving Focus clears the Go back pill/, 'a kit whose Go back pill outlives Focus fails check');
+  goFault('gonopush', 'lab-go.js', 'UNDO.push(LAST); if', 'if', /FAIL \[card\] Undo: disabled on a fresh load, enabled after a pick/, 'a kit whose Undo records nothing fails the Undo guard');
+  goFault('goctrlz', 'lab-stage.js', 'if (_.go && (e.ctrlKey || e.metaKey)', 'if (false && (e.ctrlKey || e.metaKey)', /FAIL \[card\] Undo: Ctrl\+Z outside a text box/, 'a kit whose Ctrl+Z does nothing fails the Undo guard');
+  goFault('gocopy', 'lab-stage.js', 'if (!btn.textContent.trim()) { btn.classList.add("bl-done");', 'if (false) { btn.classList.add("bl-done");', /FAIL \[card\] Copy is an icon in the head bar/, 'a kit whose Copy swaps its icon for a word fails the Copy guard');
+
   const good = tool('check.mjs', [DEMO_LAB, '--quick', '--block', 'topbar', '--out', tmp('cg-ok')], { timeout: 300000 });
   ok(good.code === 0 && !/note:/.test(good.out), 'SILENT: the untouched demo passes with no note', good.out.slice(-300));
   finish();
 }
 
-if (!['capture', 'capture-fire', 'check-demo', 'check-single', 'check-fire', 'capture-guards', 'kit-capture', 'kit-light', 'check-guards'].includes(which)) { console.log('  FAIL: unknown browser case ' + which); process.exit(1); }
+if (!['capture', 'capture-fire', 'check-demo', 'check-single', 'check-fire', 'capture-guards', 'kit-capture', 'kit-light', 'rail-tabs', 'check-guards'].includes(which)) { console.log('  FAIL: unknown browser case ' + which); process.exit(1); }

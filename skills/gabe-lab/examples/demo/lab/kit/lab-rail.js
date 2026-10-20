@@ -8,7 +8,9 @@
  *     pointer rests (450 ms);
  *   - the other way: a rail control under the pointer or the keyboard outlines what it changes on the stage, and a change
  *     flashes it once the stage is drawn again;
- *   - the Order card: a part dragged between regions, or moved with the arrow keys;
+ *   - the tab bar: a tab is a class flip (no redraw), moved with the arrow keys, Home and End; a hover lights a tab's count
+ *     and never opens a tab;
+ *   - the Order pane: a part dragged between regions, or moved with the arrow keys;
  *   - the card folds (no redraw) and the drawer toggle on narrow screens.
  * Clicks on the rail's pick controls are the stage's (lab-stage.js). Needs lab-rail-cards.js. ES5 on purpose. */
 (function () {
@@ -25,8 +27,15 @@
   /* ---------- the rail ---------- */
   LAB.rail = function () {
     var s = st(), def = s.def, V = s.V, variant = find(def.variants, V.variant) || def.variants[0];
-    return [R.headBar(def), R.previewHead(def, V), R.layoutCard(def, V), R.shapeCard(def, V, variant), R.elementsCard(def, V), R.orderCard(def, V, variant),
-      R.lookCard(def, V, variant), R.fieldsCard(def, V, variant), R.linesCard(def, V)];
+    return [R.headBar(def), R.previewHead(def, V), R.layoutCard(def, V),
+      R.tabs([R.shapeCard(def, V, variant), R.elementsCard(def, V), R.orderCard(def, V, variant), R.lookCard(def, V, variant), R.fieldsCard(def, V, variant)]),
+      R.linesCard(def, V)];
+  };
+  /* the sticky tab bar sits just under the head bar: its height less the rail's 10px of padding the bar is pulled over */
+  /* (a fixed rail has no offsetParent, so "is it drawn" is asked of its client rects, here and in the hover roll) */
+  R.fit = function () {
+    var r = $("#bl-rail"), hb = r && $(".bl-head-bar", r);
+    if (hb && r.getClientRects().length) r.style.setProperty("--bl-head-h", Math.max(0, hb.offsetHeight - 10) + "px");
   };
 
   /* ---------- hover cards ---------- */
@@ -90,21 +99,26 @@
     });
     return FOCUSMAP;
   }
+  /* (lab-go.js finds where a part is drawn by the fields it reads) */
+  R.focusMap = focusMap;
   function depsRoll() {
     clearTimeout(DEPROLL);
     DEPROLL = setTimeout(function () {
       var r = $("#bl-rail");
-      if (!r || r.offsetParent === null) return;
-      var box = r.getBoundingClientRect();
+      if (!r || !r.getClientRects().length) return;
+      /* only a lit control in the open tab (a closed pane is hidden, so it has no offsetParent): another tab shows its count and
+         stays put. A control under the sticky tab bar counts as out of view */
+      var box = r.getBoundingClientRect(), bar = $(".bl-rtabs", r), top = bar ? Math.max(box.top, bar.getBoundingClientRect().bottom) : box.top;
       var hits = $$(".bl-dep-here", r).filter(function (x) { return x.offsetParent; });
-      var seen = hits.some(function (x) { var b = x.getBoundingClientRect(); return b.bottom > box.top + 8 && b.top < box.bottom - 8; });
+      var seen = hits.some(function (x) { var b = x.getBoundingClientRect(); return b.bottom > top + 8 && b.top < box.bottom - 8; });
       var to = hits.filter(function (x) { return x.matches(".bl-field"); })[0] || hits[0];
       if (to && !seen) to.scrollIntoView({ block: "center", behavior: "smooth" });
     }, 450);
   }
   function depsClear() {
     DEPCLS.forEach(function (c) { $$("#bl-rail ." + c).forEach(function (x) { x.classList.remove(c); }); });
-    $$("#bl-rail .bl-card-h[data-deps]").forEach(function (x) { x.removeAttribute("data-deps"); });
+    $$("#bl-rail [data-deps]").forEach(function (x) { x.removeAttribute("data-deps"); });
+    $$("#bl-rail [data-away]").forEach(function (x) { x.removeAttribute("data-away"); });
   }
   function depsShow(cell, fid, around) {
     var s = st(), V = s.V, def = s.def;
@@ -158,10 +172,17 @@
         });
       });
     }
-    /* each card says how many of its controls are lit, folded or scrolled away */
-    $$(".bl-card", r).forEach(function (c) {
-      var n = $$(".bl-dep, .bl-dep-here", c).length, hd = $(".bl-card-h", c), more = away && hd.getAttribute("data-bl-railfold") === "fields" ? " · " + away + " in other shapes" : "";
-      if (n || more) hd.setAttribute("data-deps", n + " lit" + more);
+    /* each tab says how many of its controls are lit - the open one too, scrolled away or not, and the closed ones, whose panes
+       are hidden but in the page - and the Fields pane how many fields the part reads that this shape leaves out of the rail.
+       A hover never opens a tab. The cards that remain (Layout, Your lines) count theirs the old way */
+    $$("[data-bl-rpane]", r).forEach(function (p) {
+      var id = p.getAttribute("data-bl-rpane"), n = $$(".bl-dep, .bl-dep-here", p).length, tb = $('[data-bl-rtab="' + cssq(id) + '"]', r), hd = $(".bl-rpane-h", p);
+      if (n && tb) tb.setAttribute("data-deps", String(n));
+      if (away && id === "fields" && hd) hd.setAttribute("data-away", away + " " + LAB.str("inOtherShapes"));
+    });
+    $$(".bl-card:not(.bl-rpane)", r).forEach(function (c) {
+      var n = $$(".bl-dep, .bl-dep-here", c).length, hd = $(".bl-card-h", c);
+      if (n && hd) hd.setAttribute("data-deps", n + " lit");
     });
   }
   function depsOver(t, x, y) {
@@ -184,6 +205,8 @@
       hits.sort(function (p, q) { return p.a - q.a; });
       if (hits.length) here = hits[0].m;
     }
+    /* in Focus the light also stays across a gap (no cell, nothing under the pointer), so the pointer can cross to the rail */
+    if (!cell && !here && V.view === "focus") return;
     /* the fields holding the one under the pointer light too, fainter */
     var around = [], hf = here ? here.getAttribute("data-bl-f") : null;
     var near = function (f) { if (f !== hf && around.indexOf(f) < 0) around.push(f); };
@@ -323,6 +346,40 @@
   }
   R.orderMove = orderMove; R.orderStep = orderStep;
 
+  /* ---------- the tab bar ----------
+     A tab is a class flip, as a fold is: the stage, the focus and a half-pasted Load box stay. Scrolled past the bar, the new
+     pane opens just under it; a control lit from the stage in the new pane is brought into view. */
+  function railTab(id) {
+    var r = $("#bl-rail"), bar = r && $(".bl-rtabs", r);
+    if (!bar || !$('[data-bl-rtab="' + cssq(id) + '"]', bar)) return;
+    R.setTab(id);
+    $$("[data-bl-rtab]", bar).forEach(function (b) {
+      var on = b.getAttribute("data-bl-rtab") === id;
+      b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1;
+    });
+    var p = null;
+    $$("[data-bl-rpane]", r).forEach(function (x) { x.hidden = x.getAttribute("data-bl-rpane") !== id; if (!x.hidden) p = x; });
+    tipHide();
+    if (!p) return;
+    var under = p.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 6;
+    if (under < 0) r.scrollTop += under;
+    var lit = $(".bl-dep-here", p) || $(".bl-dep", p);
+    if (lit) {
+      var lb = lit.getBoundingClientRect(), rb = r.getBoundingClientRect();
+      if (lb.top < bar.getBoundingClientRect().bottom || lb.bottom > rb.bottom) lit.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }
+  R.railTab = railTab;
+  /* the roving tabindex makes the bar one Tab stop; the arrows move and focus, no wrap; Home and End go to the ends */
+  function tabKey(e, rt) {
+    var ts = $$("#bl-rail [data-bl-rtab]"), at = ts.indexOf(rt), to = -1;
+    if (e.key === "ArrowLeft") to = at - 1; else if (e.key === "ArrowRight") to = at + 1; else if (e.key === "Home") to = 0; else if (e.key === "End") to = ts.length - 1;
+    else return false;
+    e.preventDefault();
+    if (ts[to]) { railTab(ts[to].getAttribute("data-bl-rtab")); ts[to].focus(); }
+    return true;
+  }
+
   /* ---------- listeners (once per page) ---------- */
   var WIRED = false;
   R.wire = function () {
@@ -340,6 +397,8 @@
         rf.nextElementSibling.hidden = folded;
         return tipHide();
       }
+      var rt = t.closest && t.closest("#bl-rail [data-bl-rtab]");
+      if (rt) return railTab(rt.getAttribute("data-bl-rtab"));
       var tg = t.closest && t.closest('[data-bl-act="rail-toggle"]');
       if (tg) {
         var rail = $("#bl-rail"), open = rail.classList.toggle("bl-rail-open");
@@ -395,8 +454,12 @@
     document.addEventListener("keydown", function (e) {
       var it = e.target.closest && e.target.closest("#bl-rail [data-bl-item]");
       if (it && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); orderStep(it.getAttribute("data-bl-item"), e.key === "ArrowUp" ? -1 : 1); return; }
+      var rt = e.target.closest && e.target.closest("#bl-rail [data-bl-rtab]");
+      if (rt && tabKey(e, rt)) return;
       if (e.key === "Escape") { tipHide(); depsShow(null, null); hlApply([]); }
     });
+    window.addEventListener("resize", R.fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(R.fit);
     document.documentElement.addEventListener("mouseleave", tipHide);
     /* a keyboard focus shows the card at once; a click's focus does not */
     document.addEventListener("focusin", function (e) {
@@ -417,7 +480,7 @@
   R.tipHide = tipHide;
 
   /* the focused rail control, as a selector that finds it again after the redraw */
-  var FOCUS_ATTRS = ["data-bl-set", "data-bl-opt", "data-bl-field", "data-bl-part", "data-bl-act", "data-bl-railfold", "data-bl-item"];
+  var FOCUS_ATTRS = ["data-bl-set", "data-bl-opt", "data-bl-field", "data-bl-part", "data-bl-act", "data-bl-railfold", "data-bl-item", "data-bl-rtab", "data-bl-jump"];
   R.focusKey = function (r) {
     var a = document.activeElement;
     if (!a || !r.contains(a)) return null;

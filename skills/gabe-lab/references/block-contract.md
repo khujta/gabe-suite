@@ -1,6 +1,6 @@
 # The block contract
 
-A block is one region of the app, written as one browser file `<lab-dir>/<id>.js` that calls `LAB.block({ … })` once. The file is ES5 (`var`, `function`; no arrows, template strings, classes or modules) because the pages open from disk. This page lists every key the kit reads and every `ctx` member it provides, as implemented. The demo's `examples/demo/lab/list.js` is the worked example at the end; `topbar.js` is the shortest block to copy from (it covers captured, overlay and derived states, fields, parts, three variants, an option and the Order card, and sets `today: true` where the app draws that variant or look; it does not use `gallery`, `start`, `art`, `orderSuggest` or `orderOnly`). `scaffold --new-block <id> "<Title>"` starts a block from `templates/block.example.js`.
+A block is one region of the app, written as one browser file `<lab-dir>/<id>.js` that calls `LAB.block({ … })` once. The file is ES5 (`var`, `function`; no arrows, template strings, classes or modules) because the pages open from disk. This page lists every key the kit reads and every `ctx` member it provides, as implemented. The demo's `examples/demo/lab/list.js` is the worked example at the end; `topbar.js` is the shortest block to copy from (it covers captured, overlay and derived states, fields, parts, three variants, an option and the Order tab, and sets `today: true` where the app draws that variant or look; it does not use `gallery`, `start`, `art`, `orderSuggest` or `orderOnly`). `scaffold --new-block <id> "<Title>"` starts a block from `templates/block.example.js`.
 
 `LAB.block` validates the definition and reports every violation by name through `console.error` (and `LAB.problems`). `check` fails on any console error, so a violation is a failed check. An illegal block id, or an empty `variants` list, returns `null` and registers nothing. Everything else registers, with the faults named.
 
@@ -34,7 +34,7 @@ A block is one region of the app, written as one browser file `<lab-dir>/<id>.js
 | `variants` | list, at least 1 | required | whole layouts |
 | `options` | list | `[]` | choices that are neither fields nor looks |
 | `elements` | list | `[]` | boxes the block marks that are not fields (a card's edge, a row of tabs), so an option can name them in `on`: `{id, label, icon, what, group?}`. See "Marking an element" |
-| `order`, `orderRec`, `orderSuggest`, `orderRecWhy`, `orderSuggestWhy`, `orderOnly`, `heads` | see Order | none | the Order card |
+| `order`, `orderRec`, `orderSuggest`, `orderRecWhy`, `orderSuggestWhy`, `orderOnly`, `heads` | see Order | none | the Order tab |
 | `icons` | icon-set id | the first configured set | the block's default icon set |
 | `art` | `{id, name, about}` | none | an icon set only this block draws |
 | `start` | list of line strings | none | the block's opening lines; a ruling wins over them |
@@ -112,7 +112,7 @@ function rowOf(el) {
 | Key | Meaning |
 |---|---|
 | `id`, `label` | `label` defaults to the id. The rail shows `short` when given, else `label` without a trailing "(…)" |
-| `group` | the band in the Fields card; default "Fields" |
+| `group` | the band in the Fields tab; default "Fields" |
 | `prio` | integer from 1 (default: the density count). The field shows at density ≥ `prio`, folds at `prio` = density + 1, hides past that |
 | `isNew` | the app does not draw it today: a `new` tag in the rail, "Needs code" in Focus, `needs code` in the port checklist |
 | `only` | variant ids; the field exists only for them (not counted, not in the line for the others) |
@@ -145,6 +145,19 @@ A part is a piece with several looks the owner can pick (priority as flag, chip 
 | `minD` | the least density Components draws it at. Without it, a part whose fields fold at density 1 draws as a bare "+N more" and its looks look empty |
 | `has(d)` | tells Components a state shows the part only in passing; it prefers a state where `has` is true |
 | `only` | variant ids that draw this part; other variants draw their own, and Components says so |
+| `spot` | `"pane"` or `"tabbar"` (optional): what the Focus go-to link rings for this part. `"pane"` rings the whole stage pane (`[data-bl-pane]`) holding the part's box; `"tabbar"` rings the tab strip of the tab set (`[data-bl-tabs]`) holding it. Anything else is a lint error (`part "<id>" spot must be "pane" or "tabbar"`) and the key is dropped. Without it the part's first box is rung |
+
+**Going to a part in Focus.** The part's name in the Look tab is a link in Focus (see `rail-and-views.md`, "Go to it"). The kit finds the box from the part's `field`, then the fields only this part reads, then the other fields it reads (`reads`), so give a part its `field` (or `reads`) or it can only be gone to when something else draws that field; a part with none of them has nothing to go to and the pill says it draws nothing in this preview. `only` decides whether a variant must be picked first. For a part whose look is a whole region, say what to ring:
+
+```js
+{ id: "sections", name: "Sections", field: "description", only: ["tabbed"], spot: "tabbar",
+  what: "How the card's sections are switched.",
+  styles: [ { id: "segmented", name: "Segmented", rec: true, summary: "A segmented control.", sketch: [[2, 2, 2]] } ],
+  draw: function (d, ctx) { /* … LAB.ui.tabs(...) … */ } },
+{ id: "subtasks", name: "Subtasks", field: "subtasks", spot: "pane", /* … */ }
+```
+
+The marked boxes (`ctx.f`) carry `data-bl-f`; the jump needs the part to mark its field with `ctx.f(...)` like any field, and to draw its stage tabs with `LAB.ui.tabs(list, look, {key: "…"})` (not a class of the app) so the kit can open the tab that holds the box; the `key` keeps the tab it opened through the next redraw. A section that folds (`data-bl-fold` header, `data-bl-foldbox` box, `LAB.toggleFold`) is unfolded to the same way.
 
 Which look is drawn: the owner's pick, else the variant's own `parts: { pid: lookId }`, else the look marked `rec`, else the first. A part's `draw` also serves `ctx.part(pid)`, so variants reuse it. When the data is a list (rows), write the cell as a plain function shared by the variants and let the part's own `draw` show it on a few sample rows, as the demo's `sampled(cell)` does.
 
@@ -223,13 +236,22 @@ options: [
 ]
 ```
 
-`values` are `[id, label, about?, glyph?]`. An option whose every value has a glyph is drawn as a title over icons; otherwise as words. `only: [variantIds]` shows the option, and writes it in the line, only while one of those variants is picked. `noLine: true` keeps a lab-only preview choice (a menu open, say) out of the lines. `card: "order"` draws the option inside the Order card (a region look). The line carries `id=value` only when the value differs from `def`.
+`values` are `[id, label, about?, glyph?]`. An option whose every value has a glyph is drawn as a title over icons; otherwise as words. `only: [variantIds]` shows the option, and writes it in the line, only while one of those variants is picked. `noLine: true` keeps a lab-only preview choice (a menu open, say) out of the lines. `card: "order"` draws the option inside the Order tab (a region look). The line carries `id=value` only when the value differs from `def`.
+
+**Where an option lands in the rail.** An option with no `on` and no `card` sits in the **options row** above the tabs (always visible, so a choice that changes the whole block, like a row divider or a menu open, stays one click away); it is shown only while its `only` and `when` allow. An option with `on` sits in the **Elements** tab, in the band of its first element; an option with `card: "order"` sits in the **Order** tab. In the options row a glyph option is as wide as its glyphs and short ones share a line; one in words takes a whole line. Give every value a glyph (the fourth item of the value) wherever you can: **icons instead of so much wording.** A glyph is svg inner markup, `"@lucide-name"` (a name `icons.mjs` lists; add a missing one with `build-icons --add`), or one of the kit's: `LAB_GLYPHS.place.top`, `.bottom`, `.left`, `.right`, `.centre`, `.off` draw where something sits on a screen, so a placement option needs no hand-drawn svg:
+
+```js
+{ id: "bar", name: "Bar position", def: "top", values: [
+  ["top", "Top", "Along the top.", LAB_GLYPHS.place.top],
+  ["left", "Left", "Down the left.", LAB_GLYPHS.place.left],
+  ["off", "Off", "Not drawn.", LAB_GLYPHS.place.off] ] }
+```
 
 Four keys make an option an icon row that lights both ways:
 
 | Key | Meaning |
 |---|---|
-| `on` | the field or element ids the option changes (a string is one id; `"more"` is the "+ more" row). The option moves from the rail's head into the Elements card, in the band of `on[0]`; hovering one of those boxes lights it, and hovering or picking it outlines and flashes them |
+| `on` | the field or element ids the option changes (a string is one id; `"more"` is the "+ more" row). The option moves from the rail's options row into the Elements tab, in the band of `on[0]`; hovering one of those boxes lights it, and hovering or picking it outlines and flashes them |
 | `icon` | a kit icon name drawn in place of the option's title, which moves to the hover card with `about` |
 | `about` | the option's story in the hover card |
 | `when` | `{ optionId: [value ids] }`: the rail shows the option only while each named option holds one of those values (a section's layout only while its view is picked, say). The line carries it either way. A named option may not carry a `when` of its own (a chain, and so a cycle, could hide both for good), and the list may not be empty; `LAB.block` names either. `check` picks the first listed value before it tests the option |
@@ -249,7 +271,7 @@ heads: { 1: "Heading", 2: "Content" }
 ```
 
 - `order` lists the parts that move (an entry may be a bare id). `field` ties a chip to a field row; `icon` and `what` dress the chip.
-- The arrangement is one string: regions split by `/`, the parts in a region by `,`. `orderRec` is the block's recommended regions and the page's opening arrangement; `"one"` means the variant's own order as one list. `orderSuggest` adds a "Suggested groups" button. `orderRecWhy` and `orderSuggestWhy` are their hover text. `orderOnly` limits the Order card to some variants.
+- The arrangement is one string: regions split by `/`, the parts in a region by `,`. `orderRec` is the block's recommended regions and the page's opening arrangement; `"one"` means the variant's own order as one list. `orderSuggest` adds a "Suggested groups" button. `orderRecWhy` and `orderSuggestWhy` are their hover text. `orderOnly` limits the Order tab to some variants (for the others it is not drawn).
 - `ctx.arrange([[id, node, corner?], …], opt)` is called from `render` with every part the variant can place, drawn or not. With no arrangement it returns the nodes in the order given. With one, it returns `div.bv-regions.bv-rg-<look>` holding a `section.bv-region` per region (attributes `data-bv-region`, `data-bv-at`, `data-bv-has`), with a title from `heads[place]` or `opt.head(region, corners)`. `opt.look` names the class (default `card`). `opt.wrap(regions, corners)` lets the variant draw the regions itself; each region has `ids`, `at` and `body`. A third list element, `corner`, rides in the region title or right-aligned over its part.
 - **A horizontal strip (a top bar, a toolbar, a row of tabs) needs `opt.wrap`.** Without it each region is a vertical card (with the title `heads` gives it), and a strip reads as a stack. `wrap` receives the regions and returns the markup; it also runs for a single region (One list), so the strip survives every arrangement. Draw each region's `body` in a row yourself:
 
@@ -270,9 +292,9 @@ function arranged(d, ctx) {
 ```
 
   The demo's `topbar.js` does exactly this; its third variant lays itself out and never calls `ctx.arrange`.
-- A variant that lays itself out and never calls `ctx.arrange` keeps its own order, and the Order card says so.
+- A variant that lays itself out and never calls `ctx.arrange` keeps its own order, and the Order tab says so ("its own").
 
-The Order card is shared by every layout; the arrangement is written as `order=header/summary/rows,footer` and left out when it equals `orderRec`.
+The Order tab is shared by every layout; the arrangement is written as `order=header/summary/rows,footer` and left out when it equals `orderRec`.
 
 ## Sketches and glyphs
 
@@ -288,6 +310,28 @@ sketch: { frame: false, rows: [[2, 2]] }         // no outline
 ```
 
 Densities, modes, icon sets, skins and the three views have generic glyphs from the kit; a config item may carry its own `glyph` or `sketch`.
+
+**Icons instead of words.** The owner prefers a picture to a sentence. A part's looks, a variant's shapes, an option's values and a state each get a glyph or a sketch; the rail then draws them as one line of icons and moves the words to the hover card. The rule is all-or-nothing per control: an option draws as icons only when every value has a glyph, and a part's looks only when every look has a `glyph` or `sketch`, so one missing glyph sends the whole control back to words. The kit adds `LAB_GLYPHS.place` for where something sits (`top bottom left right centre off`; `LAB.glyphPlace(id, size)` draws one). A lucide name the kit lacks is added with `build-icons --add` (`config.md`).
+
+## The rail's DOM hooks
+
+For a block's own CSS, a probe or a screenshot script. The `data-bl-*` hooks are stable; the classes are the kit's.
+
+| Hook | Where | Meaning |
+|---|---|---|
+| `.bl-rtabs` | rail | the tab bar, `role=tablist`; `data-n` is the number of panes; drawn only with two or more |
+| `.bl-rtab`, `data-bl-rtab=<id>` | in the bar | a tab (`shape`, `elements`, `order`, `look`, `fields`); `.on` and `aria-selected=true` mark the open one; `data-deps=<N>` is the lit count while something is lit |
+| `.bl-rpane`, `data-bl-rpane=<id>` | rail | a pane, always in the page, `hidden` while closed; `data-card=<id>` too |
+| `.bl-rpane-h` | in a pane | the pane's one-line head; `data-away` carries the "in other shapes" note on Fields while lit |
+| `.bl-opts` | rail header | the options row (absent when the block has no such option) |
+| `.bl-modepick`, `[data-bl-set=mode][data-v=<mode id>]` | top bar, last item | the Layout picker (two or more layouts, block pages only); the drawer's twin is the card `#bl-rail .bl-c-layout`, shown at 900px and under |
+| `.bl-hid[data-bl-act=field-show][data-f=<field id>]`, `.bl-part-hid` | a Look row | the "hidden · show" pill, and the row it dims |
+| `data-bl-set`, `data-bl-opt`, `data-bl-field`, `data-bl-part`, `data-bl-act`, `data-bl-railfold`, `data-bl-item`, `data-bl-jump` | rail | the pick controls, as before; a keyboard focus on any of them (and on a tab or a go-to link) survives a redraw |
+| `.bl-part-go[data-bl-jump=<part id>]`, `[data-bl-jump="el:<element id>"]` | rail, Focus only | a go-to link (`role=button`, `tabindex=0`): a Look part's name, or an Elements band's icon (`.bl-band-go`) |
+| `.bl-jump` | on the stage | the ring on the box just gone to, for 1.9 s |
+| `#bl-back` | child of `body` | the Go back pill (`role=status`); it exists only while there is something to go back to. Inside: `button.bl-back-go[data-bl-back]`, `span.bl-back-what`, `button.bl-back-x[data-bl-back-x]` |
+| `button.bl-head-copy[data-bl-act=copy]` | head bar | the icon-only Copy; `.bl-done` while its tick shows |
+| `button.bl-head-undo[data-bl-act=undo]` | head bar | Undo; `disabled` while nothing is kept; the count is in the `data-tip-b` hover text |
 
 ## Icons
 

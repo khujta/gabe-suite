@@ -3,8 +3,8 @@ name: gabe-lab
 description: "A block lab for tuning an existing app's UI with its owner. Claude maps the app's blocks (regions of a screen the owner names), captures the running app, and builds one static page per block: a matrix of variants by densities, a Focus view beside the app as it ships, a Components view of every look, and a settings rail for the app state, layout, shape, look and fields. The owner copies one complete line per layout and pastes it back; a tool turns the lines into rulings, a dated log and a port checklist. Pages open from disk with no server, so it fits any web app."
 when_to_use: "Redesign or declutter an existing web UI by looking at real variants before touching code; compare layouts and densities for the regions of a screen; let the owner decide field by field what shows, folds or hides; record those decisions as lines a port can follow. Not for a single mockup (gabe-mockup), a flow audit (gabe-ux) or a design from a blank page."
 metadata:
-  version: 0.2.0
-  status: "v0.1: block lab, matrix, focus, components, screen composer, capture, rulings. The layout composer with presets and narrated walkthroughs are not built."
+  version: 0.3.1
+  status: "v0.3: block lab, matrix, focus, components, screen composer, capture, rulings; the settings rail in tabs, the Layout picker in the top bar, go-to-it in Focus with a Go back pill, and Undo. The layout composer with presets and narrated walkthroughs are not built."
   method: "Capture the running app, draw every variant from the capture only, let the owner tune and paste complete lines, rule them, port from a checklist, recapture"
 ---
 
@@ -16,7 +16,7 @@ This skill runs under the suite execution contract — E1 EVIDENCE · E2 RUN-BEF
 
 ## What it does
 
-It lets the owner go to all the different blocks in an application, see them as a matrix, focus on components, and modify them. A block is a region of a screen the owner names (a top bar, a list, a side card). Claude captures the running app, then draws each block in a few variants at every density from that capture, next to the app exactly as it ships ("Today"). A rail on the left holds every section where the owner tunes what example of the app's state is shown, the layout, the shape, the look and the fields, and a "Your lines" section that carries the decisions back. The owner pastes the lines into chat; `rule.mjs` records them. Nothing in a lab is typed by hand: every value comes from the capture, and a field the app does not draw today is marked "Needs code".
+It lets the owner go to all the different blocks in an application, see them as a matrix, focus on components, and modify them. A block is a region of a screen the owner names (a top bar, a list, a side card). Claude captures the running app, then draws each block in a few variants at every density from that capture, next to the app exactly as it ships ("Today"). A rail on the left holds the settings, one tab at a time (shape, elements, order, look, fields), above a "Your lines" section that carries the decisions back; the layout being set is picked in the top bar. The settings that name an app state, a layout, a shape, a look or a field are all here. The owner pastes the lines into chat; `rule.mjs` records them. Nothing in a lab is typed by hand: every value comes from the capture, and a field the app does not draw today is marked "Needs code".
 
 ## Usage
 
@@ -49,27 +49,31 @@ Never run steps 3 or 4 on blocks the owner did not name, and never fan out agent
 
 ## What the owner sees
 
-The settings rail, top to bottom. A control drawn as a glyph or one word carries its story in a hover card. The light runs both ways: hovering a box on the stage lights the controls that change it, and hovering or picking a control outlines and flashes the box. Details: `references/rail-and-views.md`.
+The settings rail, top to bottom: a head, a header (Preview, then the options row), a bar of tabs, the open tab's pane, and Your lines. The Layout picker is in the top bar, at its right end. A control drawn as a glyph or one word carries its story in a hover card, and every value that can has a glyph (words are the fallback). The light runs both ways: hovering a box on the stage puts a count on the tabs that hold the controls that change it (it never opens a tab), and hovering or picking a control outlines and flashes the box. Details: `references/rail-and-views.md`.
 
-| Rail section | The owner tunes | Changes the line |
-|---|---|---|
-| Head | block name, info card, **Copy** (always reachable) | no |
-| Preview | which captured state of the app the stage draws (typical, empty, failed, derived) | no |
-| Options | choices that are not fields or looks and name no element | yes |
-| Layout | which layout (mode) is being set; each keeps its own variant, density and pins | yes |
-| Shape | the variant (★ marks the recommendation) and the density dial | yes |
-| Elements | the options that name what they change (`on`), one band per element: its icon, then a row of glyphs per option | yes |
-| Order | the block's parts as chips in regions: drag or arrow keys | yes |
-| Look | icon set, skin, and the look of each component | yes |
-| Fields | per field: Auto, Show, Fold, Hide; the "+ more" row | yes |
-| Your lines | the complete line per layout, Copy, Recommended or Ruled, Clear pins, paste and Load | is the line |
+| Where | Section | The owner tunes | Changes the line |
+|---|---|---|---|
+| Rail head | Head | block name, info card, **Copy** (an icon, always reachable), **Undo** (steps back through this visit's changes; Ctrl/Cmd+Z too) | no |
+| Rail header | Preview | which captured state of the app the stage draws (typical, empty, failed, derived) | no |
+| Rail header | Options row | choices that are not fields or looks and name no element (no `on`) | yes |
+| Top bar, right | Layout | which layout (mode) is being set; each keeps its own variant, density and pins. Under 900px it is a card in the rail's drawer | yes |
+| Tab 1 | Shape | the variant (★ marks the recommendation) and the density dial | yes |
+| Tab 2 | Elements | the options that name what they change (`on`), one band per element: its icon, then a row of glyphs per option. A tab only for a block that has such options | yes |
+| Tab 3 | Order | the block's parts as chips in regions: drag or arrow keys. A tab only for a block with `order` | yes |
+| Tab 4 | Look | icon set, skin, and the look of each component; a part whose field is hidden here carries a "hidden · show" pill | yes |
+| Tab 5 | Fields | per field: Auto, Show, Fold, Hide; the "+ more" row | yes |
+| Below the tabs | Your lines | the complete line per layout, Copy, Recommended or Ruled, Clear pins, paste and Load | is the line |
+
+The open tab is the owner's own (kept in this browser for every block page), never part of a line. A block without a pane for a tab simply has no such tab; with one pane there is no tab bar.
+
+**Go to it, Go back, Undo.** In Focus, a name in the rail that stands for something on the stage is a link to it: the owner clicks it and the stage scrolls to that box and rings it for a moment. When the layout does not draw it, the lab draws it first (picks a variant that does, pins the field to show), opens whatever hides it (a closed fold, a "+N more", another stage tab) and says what it did in a pill over the stage, **Go back**, which puts everything back with one tap. **Undo** in the rail's head (or Ctrl/Cmd+Z) steps back through every change made on this visit, because going to a thing can switch on something the owner did not want. Neither is stored or goes into a line. Details: `references/rail-and-views.md`, "Go to it", "Go back" and "Undo".
 
 The stage has three views, plus two pages that are not one block's.
 
 | View | Shows |
 |---|---|
 | Matrix | every variant at every density, Today above, a tag on the cell each layout uses; click a cell to open Focus |
-| Focus | Today beside the live variant, what shows, folds and hides, the components in use, "Needs code" |
+| Focus | Today beside the live variant, what shows, folds and hides, the components in use, "Needs code"; a part's name in the Look tab, an Elements band's icon and a look picked in the rail go to their box on the stage |
 | Components | every look of every part side by side, drawn in the current variant's frame; hover a look and the rail lights what changes it |
 | All lines | every block's lines to copy at once, the cards drawn from the saved picks |
 | Screen | the blocks placed on a grid as one screen, or the captured screen as it ships |
@@ -113,6 +117,26 @@ kit/                                                      vendored by scaffold f
 rulings.js  RULINGS.md                                    written by rule.mjs; never edited by hand
 ```
 
+## What changed in 0.3.1
+
+Go to it in a block drawn in islands, and Go back, made sound. A kit vendored at 0.3.0 should be re-vendored (`scaffold --update`).
+
+- A part drawn first is rung even when its island lays its ghost boxes again before the ring (they are looked for again), and the ring survives a later re-lay; a part an island draws inside a closed tab, `<details>` or fold is opened to by its island.
+- Go back puts a variant or pin back in the layout it was changed in and only while it still holds what the jump set; it is kept the moment a jump changes something, so jumps fired back to back make one chain. From the keyboard it returns focus to the link.
+- `check` adds a drawn-first guard (each part gone to from a variant that leaves it out), keys, back-to-back and layout-switch guards, and fails a "draws nothing" that is not true and Look rows with no link.
+
+## What changed in 0.3.0
+
+The rail went from a stack of folding cards to **tabs**, and the **Layout picker moved to the top bar**.
+
+- The rail is a head, a header (Preview and the options row), a tab bar (Shape, Elements, Order, Look, Fields), one open pane, then Your lines. The open tab is remembered per browser (`<storage>::railTab`), never in a line or the hash.
+- A hover on the stage badges the tabs that hold the controls it lights; it does not open a tab or scroll the rail.
+- A Look row whose field is hidden in this layout gets a "hidden · show" pill that shows the field.
+- Every option value, look and state should carry a glyph ("icons instead of so much wording"); `LAB_GLYPHS.place` gives placement glyphs (top, bottom, left, right, centre, off).
+- The kit has a second stylesheet, `kit/lab-rail.css`. `scaffold --update` links it right after `lab.css`; a page written by hand must add `<link rel="stylesheet" href="kit/lab-rail.css">` after `kit/lab.css` or the tabs draw unstyled. To move an older lab up, run `scaffold --update` (it re-vendors `kit/` and regenerates the pages), then `check`.
+- **Go to it in Focus, Go back, Undo** (one new kit script, `kit/lab-go.js`). A Look part's name and an Elements band's icon go to their box on the stage; a part the layout leaves out is drawn first and the **Go back** pill undoes that and any other thing the jump opened; **Undo** (head bar, Ctrl/Cmd+Z) keeps up to 80 steps for this visit; **Copy** in the head is an icon. A part may say `spot: "pane" | "tabbar"` to be rung as a whole pane or tab strip. `scaffold --update` writes the new `<script>` tag (after `lab-stage.js`); a page written by hand must add `<script src="kit/lab-go.js"></script>` after `kit/lab-stage.js`, or the page works as before, with no links or pill and an Undo button that stays disabled.
+- No new `lab.config.js` key; the new words are `strings` keys (`references/config.md`). Probes and scripts that clicked rail controls must open the control's tab first (`references/rail-and-views.md`, "Driving the rail from a script").
+
 ## Rules that hold every run
 
 - **Honest by construction.** A variant draws only what the capture holds. A field the app does not draw today is `isNew` and shows under "Needs code". Absent data says "no due date", never a bare 0.
@@ -127,9 +151,9 @@ rulings.js  RULINGS.md                                    written by rule.mjs; n
 | Read | For |
 |---|---|
 | `references/method.md` | the loop with its gates, picking blocks, writing variants honestly, tuning rounds, rulings to port, scale limits, what is out of v0.1 |
-| `references/block-contract.md` | every `LAB.block` key and `ctx` member, extract patterns, sketches, states, options, order, a worked example |
+| `references/block-contract.md` | every `LAB.block` key and `ctx` member, extract patterns, sketches, glyphs, states, options (and which tab each lands in), order, the rail's DOM hooks, a worked example |
 | `references/lines.md` | the line grammar, completeness, modes, lint messages, hash and storage keys, `rulings.js`, `RULINGS.md` |
-| `references/rail-and-views.md` | each rail card, the three views, Today isolation, All lines, Screen, themes, accessibility rules |
+| `references/rail-and-views.md` | the top bar, the rail's tabs and panes, the Layout picker, the light, go to it / Go back / Undo, the three views, Today isolation, All lines, Screen, themes, accessibility rules, the kit's files, driving the rail from a script |
 | `references/capture.md` | before the first capture (serving the app, Playwright), `capture.config.json`, steps, hooks, privacy, fragments, tokens, CSS rewriting, limits, apps behind a login |
-| `references/config.md` | every `lab.config.js` key, skins, icon sets, themes |
+| `references/config.md` | every `lab.config.js` key, the `strings`, storage keys, skins, icon sets, themes |
 | `references/lessons.md` | the rules and anti-patterns for building and running a lab, each with its reason |

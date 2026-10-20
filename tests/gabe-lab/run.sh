@@ -48,11 +48,11 @@ relay(){
 need=(
   SKILL.md references/method.md references/block-contract.md references/lines.md references/rail-and-views.md
   references/capture.md references/config.md references/lessons.md
-  kit/VERSION kit/lab.css kit/skins/apple.css
+  kit/VERSION kit/lab.css kit/lab-rail.css kit/skins/apple.css
   kit/lab-icons.js kit/lab-glyphs.js kit/lab-core.js kit/lab-core-lines.js kit/lab-capture.js
-  kit/lab-rail-cards.js kit/lab-rail.js kit/lab-stage-views.js kit/lab-stage.js kit/lab-index.js
+  kit/lab-rail-cards.js kit/lab-rail.js kit/lab-stage-views.js kit/lab-stage.js kit/lab-go.js kit/lab-index.js
   tools/_playwright.mjs tools/build-icons.mjs tools/capture.mjs tools/capture-assets.mjs tools/capture-css.mjs
-  tools/capture-css.selftest.mjs tools/capture-inpage.mjs tools/check.mjs tools/check-block.mjs tools/check-lib.mjs
+  tools/capture-css.selftest.mjs tools/capture-inpage.mjs tools/check.mjs tools/check-block.mjs tools/check-go.mjs tools/check-lib.mjs
   tools/check-pages.mjs tools/check-roundtrip.mjs tools/kit-order.mjs tools/lines.mjs tools/rule.mjs tools/rule-diff.mjs
   tools/scaffold.mjs tools/scaffold-pages.mjs tools/icons.mjs
   templates/block.example.js templates/capture.config.example.json templates/capture.hooks.example.mjs templates/lab.config.example.js
@@ -66,7 +66,7 @@ need=(
 for f in "${need[@]}"; do
   [ -f "$SK/$f" ] || { echo "⛔ missing: ${SK#$REPO/}/$f"; exit 2; }
 done
-for f in "$HERE"/{lib,static.test,core.test,guards.test,tools.test,scaffold.test,lines.test,rule.test,browser.test}.mjs; do
+for f in "$HERE"/{lib,static.test,core.test,rail.test,go.test,guards.test,tools.test,scaffold.test,lines.test,rule.test,browser.test,browser-rail.test,browser-go.test}.mjs; do
   [ -f "$f" ] || { echo "⛔ missing: tests/gabe-lab/$(basename "$f")"; exit 2; }
 done
 command -v node >/dev/null || { echo "⛔ node is required"; exit 2; }
@@ -85,6 +85,10 @@ echo "static: words, ES5, size, syntax, vendored kit, skill text"
 relay static node "$HERE/static.test.mjs"
 echo "kit core (node only)"
 relay core node "$HERE/core.test.mjs"
+echo "rail: tabs, the open tab, strings, lab-rail.css (node only)"
+relay rail node "$HERE/rail.test.mjs"
+echo "go to it, Go back, Undo: part.spot, the script on every page, the strings (node only)"
+relay go node "$HERE/go.test.mjs"
 echo "guards: the mistakes the kit and tools name"
 relay guards node "$HERE/guards.test.mjs"
 echo "tools: selftest, usage, refusals"
@@ -101,10 +105,14 @@ if [ "${GABE_LAB_BROWSER:-}" = "1" ]; then
   HEAVY="$HOME/.local/bin/heavy"
   if [ -x "$HEAVY" ]; then wrap=("$HEAVY"); else wrap=(); echo "  note: ~/.local/bin/heavy not found, browser cases run unwrapped"; fi
   if node --input-type=module -e "await import('$SK/tools/_playwright.mjs')" >/dev/null 2>&1; then
-    for c in capture capture-fire capture-guards kit-capture kit-light check-demo check-guards check-single check-fire; do
+    for c in capture capture-fire capture-guards kit-capture kit-light rail-tabs check-demo check-guards check-single check-fire; do
       echo "browser: $c"
       relay "browser $c" "${wrap[@]}" node "$HERE/browser.test.mjs" "$c"
     done
+    echo "browser: rail-fixes"
+    relay "browser rail-fixes" "${wrap[@]}" node "$HERE/browser-rail.test.mjs"
+    echo "browser: go-to, Go back, Undo, Copy"
+    relay "browser go" "${wrap[@]}" node "$HERE/browser-go.test.mjs"
   else
     echo "browser"
     bad "playwright does not resolve (PLAYWRIGHT_DIR, npm i playwright, or the suite's gabe-docsite): browser cases cannot run"
