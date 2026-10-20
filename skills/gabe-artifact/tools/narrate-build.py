@@ -211,7 +211,7 @@ def page_tokens(p):
     "(three)"). A [[fig:k]] token (alone or glued to the token after it) lands on that token, so a figure's step lights
     when the voice reaches it. Cues and pair markup are never spoken."""
     held = []
-    if "]][[n:" in p:
+    if any(p.startswith("[[n:", m.end()) for m in PAIR.finditer(p)):   # a pair's ]] straight into the next pair; a cue's ]] is not glue
         die("two number pairs with nothing between them — the voice would say one run-together word; put a space or a word between them")
 
     def hold(m):

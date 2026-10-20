@@ -14,15 +14,20 @@
 #   animates by itself at rest, a widget resting on its first frame —
 # and (script v4, number pairs [[n:SHOWN|SPOKEN]]) a shown number that lost the
 # words the voice says (the spoken digit check, and the number check alone).
+# 1.9.0 adds the defects the Inside GPT-2 case reported: a page of one section
+# (silent, its five two-section checks said as SKIP), a figure carrying its own
+# .w (silent), and the engine counting that .w as a word (fires); and, with no
+# browser, a cue glued to a pair (lint silent, one cued .w.n span built) beside
+# the builder still refusing two glued pairs.
 #
-# Before the gate cases, nine fast checks with no browser: the lint of
+# Before the gate cases, twelve fast checks with no browser: the lint of
 # narrate-tts.py stays silent on the example and FIRES on a bare digit, a
 # malformed pair, a digit on the spoken side, a shown side with no digit, two
 # glued pairs and a reserved `@fig n`; the
 # spoken text (and so the synthesis stamp) is the same with the pair as with
 # plain "three"; the builder renders the pair as one .w.n span.
 #
-# Each gate case is one run (the silent case ~65 s — the gate plays real audio; a firing case stops early): ~4 min in all.
+# Each gate case is one run (a silent case ~65 s — the gate plays real audio; a firing case stops early): ~5 min in all (272 s measured, 2026-10-20).
 # Run it alone; it drives a browser. Hermetic: temp dir only, cleans up.
 # Runs from the fork's own tests/ or, unchanged, from the suite repo's tests/.
 set -u
@@ -89,6 +94,24 @@ PY
   python3 -I "$SKILL/tools/narrate-tts.py" "$wd" --lint-only >/dev/null 2>&1; LX=$?
 }
 
+# variant <name> <file> <old> <new> [<file> <old> <new> …] — a temp copy of the example with each edit applied; prints
+# its path. Call it as V="$(variant …)" || exit 2: a stale anchor aborts the run, like mutate().
+variant(){
+  local wd; wd="$(mktemp -d "$TMP/$1.XXXXXX")"; shift
+  cp -r "$EX/." "$wd/"
+  python3 -I - "$wd" "$@" <<'PY' || { echo "  FAIL: variant anchor no longer matches the example — fixture not built" >&2; return 2; }
+import sys
+from pathlib import Path
+wd, e = Path(sys.argv[1]), sys.argv[2:]
+for f, old, new in zip(e[0::3], e[1::3], e[2::3]):
+    p = wd / f
+    s = p.read_text(encoding="utf-8")
+    if old not in s: sys.exit("anchor missing: " + old[:70])
+    p.write_text(s.replace(old, new, 1), encoding="utf-8")
+PY
+  echo "$wd"
+}
+
 echo "narration battery"
 
 # ── 0 · the script side: number pairs (no browser) ─────────────────────────
@@ -119,6 +142,19 @@ assert src == (ex / "mp3" / "00-script.src.sha256").read_text().strip(), "stamp 
 PY
 then ok "the pair leaves the spoken text and the synthesis stamp unchanged"; else bad "the pair changed the spoken text or the stamp"; fi
 if [ "$(grep -o '<span class="w n" data-say="three">3</span>' "$PAGE" | wc -l)" = "1" ]; then ok "the builder renders the pair as one .w.n span"; else bad "the pair is not rendered as one .w.n span"; fi
+# 1.9.0, defect d: a cue glued to a pair ([[parts:1]][[n:3|three]]) is a cue landing on the pair, not two glued pairs —
+# the lint and the builder both read the cue's ]] as glue. The spoken text is unchanged, so the committed mp3 still fits.
+CUED_PAIR_OLD='arrives in [[n:3|three]] parts. [[parts:1]]A paragraph'
+CUED_PAIR_NEW='arrives in [[parts:1]][[n:3|three]] parts. A paragraph'
+lint_exit "$CUED_PAIR_OLD" "$CUED_PAIR_NEW"; if [ "$LX" = "0" ]; then ok "lint is silent on a cue glued to a pair"; else bad "the lint reads a cue glued to a pair as two glued pairs"; fi
+CP="$(variant cued-pair txt/00-script.txt "$CUED_PAIR_OLD" "$CUED_PAIR_NEW")" || exit 2
+if python3 -I "$SKILL/tools/narrate-build.py" "$CP" -o "$TMP/cued-pair.html" >/dev/null 2>&1 \
+   && [ "$(grep -o '<span class="w n" data-cue="parts:1" data-say="three">3</span>' "$TMP/cued-pair.html" | wc -l)" = "1" ]; then
+  ok "the builder lands a cue glued to a pair on the pair's one .w.n span"
+else bad "a cue glued to a pair does not build into one cued .w.n span"; fi
+GP="$(variant glued-pairs txt/00-script.txt '[[n:3|three]]' '[[n:3|three]][[n:4|four]]')" || exit 2
+if ! python3 -I "$SKILL/tools/narrate-build.py" "$GP" -o "$TMP/glued-pairs.html" >"$TMP/out" 2>&1 && grep -q "two number pairs with nothing between them" "$TMP/out"; then
+  ok "the builder still refuses two glued pairs"; else bad "the builder let two glued pairs through"; fi
 
 # ── 1 · SILENT on the worked example ────────────────────────────────────────
 if [ "$(run_gate "$PAGE")" = "0" ]; then ok "silent on the worked example"; else bad "the gate fails the worked example"; fi
@@ -178,6 +214,54 @@ if [ "$(run_gate "$TMP/pair-lost.html")" != "0" ]; then ok "fires when a shown n
 # just says nothing (the digit check of case 10 passes on this page).
 mutate pair-nosay.html literal '<span class="w n" data-say="three">3</span>' '<span class="w n" data-say="">3</span>'
 if [ "$(run_gate "$TMP/pair-nosay.html")" != "0" ]; then ok "fires when a shown number has no spoken words"; else bad "a number with empty spoken words not caught"; fi
+
+# ── 12 · SILENT on a page of one section, and says what it skipped (1.9.0, defect e) ──
+# The gate took ORDER[1] for "another section's bar" and stopped INCOMPLETE on a page with one. Now every check one
+# section can answer runs; the ones that need a second print SKIP and are not counted as passed. The example's "cues"
+# section alone: its moving stage and a paragraph after its figure keep the rest, reset and wave checks in play.
+ONE="$(mktemp -d "$TMP/one.XXXXXX")"; cp -r "$EX/." "$ONE/"
+python3 -I - "$ONE" <<'PY' || { echo "  FAIL: the one-section anchors no longer match the example — fixture not built"; exit 2; }
+import json, sys
+from pathlib import Path
+wd = Path(sys.argv[1])
+cfg = json.loads((wd / "narration.json").read_text(encoding="utf-8"))
+cfg["sections"] = [s for s in cfg["sections"] if s["id"] == "cues"]
+assert len(cfg["sections"]) == 1, "the example lost its cues section"
+(wd / "narration.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+b = (wd / "body.html").read_text(encoding="utf-8")
+a, z = b.index("<!-- ── the script ── -->"), b.index("<!-- ── cues ── -->")
+b = b[:a] + b[z:]
+a = b.index("<!-- ── the bar ── -->")
+b = b[:a] + b[b.index("</section>", a) + len("</section>"):]
+(wd / "body.html").write_text(b, encoding="utf-8")
+for clip in ("00-script", "02-bar"):
+    (wd / "txt" / f"{clip}.txt").unlink()
+    for f in (wd / "mp3").glob(f"{clip}.*"): f.unlink()
+PY
+python3 -I "$SKILL/tools/narrate-build.py" "$ONE" -o "$TMP/one.html" >/dev/null 2>&1 || { echo "  FAIL: the one-section page did not build"; exit 2; }
+node "$GATE" "$TMP/one.html" >"$TMP/out" 2>&1; code=$?
+if [ "$code" = "0" ] && grep -q "^SKIP  Next goes to the following section" "$TMP/out" && grep -q "checks passed, 5 skipped" "$TMP/out"; then
+  ok "silent on a page of one section, the five checks that need a second said as SKIP"
+else bad "one section: expected exit 0 with five SKIP lines (got exit $code: $(tail -1 "$TMP/out"))"; fi
+
+# ── 13 · SILENT when a figure carries its own .w (1.9.0, defect f) ──────────
+# A figure's .w was counted as a transcript word: one timing per word failed, and every word after the figure lit off
+# its voice. Four of them in the bar figure, which a paragraph follows in the clip the gate plays.
+mutate fig-w.html literal '<b>Left</b>' '<b>Left</b><span class="w">one</span><span class="w">two</span><span class="w">three</span><span class="w">four</span>'
+if [ "$(run_gate "$TMP/fig-w.html")" = "0" ]; then ok "silent when a figure carries its own .w"; else bad "a figure's own .w broke the narration"; fi
+
+# ── 14 · FIRES when the engine counts a figure's words (1.9.0, defect f) ───
+# The same page with the engine's word list widened back to every .w in the transcript block: the wave past the
+# figure lights four words behind the voice.
+python3 -I - "$TMP/fig-w.html" "$TMP/fig-w-wide.html" <<'PY' || { echo "  FAIL: the engine's word selector is not in the page — fixture not built"; exit 2; }
+import sys
+s = open(sys.argv[1], encoding="utf-8").read()
+old = """'.tx[data-clip="' + clip + '"] > p > .w'"""
+if s.count(old) != 1: sys.exit("anchor missing")
+open(sys.argv[2], "w", encoding="utf-8").write(s.replace(old, """'.tx[data-clip="' + clip + '"] .w'"""))
+PY
+node "$GATE" "$TMP/fig-w-wide.html" >"$TMP/out" 2>&1; code=$?
+if [ "$code" != "0" ] && grep -q "^FAIL  the wave stays on the voice past a figure" "$TMP/out"; then ok "fires when the wave counts a figure's words"; else bad "a wave counting a figure's words not caught (exit $code)"; fi
 
 echo "narration: $pass passed, $fail failed"
 [ "$fail" -eq 0 ] || exit 1

@@ -58,6 +58,12 @@ def pair_sides(body):
     return (shown, say) if shown and say else None
 
 
+def glued(line):
+    """True when a pair's closing ]] runs straight into the next pair. A cue's ]] before a pair is not glue: a cue lands on
+    the token after it, and a pair is a token."""
+    return any(line.startswith("[[n:", m.end()) for m in PAIR.finditer(line))
+
+
 def resolve(line):
     """A paragraph line with every number pair replaced by its spoken side (a malformed pair is left for the lint)."""
     return PAIR.sub(lambda m: (pair_sides(m.group(1)) or (None, m.group(0)))[1], line)
@@ -94,7 +100,7 @@ def lint(clip, text):
                 badpair.add(n)
             elif not re.search(r"\d", sides[0]):
                 errs.append(f"{clip} ¶{n}: the pair {m.group(0)!r} shows no digit — a pair is for a number the page shows (the gate refuses a shown side without one); spell a plain word out instead")
-        if "]][[n:" in p and n not in badpair:
+        if glued(p) and n not in badpair:
             errs.append(f"{clip} ¶{n}: two number pairs with nothing between them — the voice would say one run-together word; put a space or a word between them")
             badpair.add(n)
         q = PAIR.sub(" pair ", p)   # cues are checked around the pairs, never inside them

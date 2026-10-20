@@ -55,7 +55,9 @@
      c = a fractional word index (onset ≤ now, plus the fraction of the gap to the next onset), so the
      crest glides through pauses instead of stepping. Reduced motion or Motion: Paused → the current word only. */
   var words = {}, lit = [], raf = 0;
-  ORDER.forEach(function (clip) { words[clip] = [].slice.call(document.querySelectorAll('.tx[data-clip="' + clip + '"] .w')); });
+  /* the transcript's words only (the builder writes them as .tx > p > .w): a figure between the paragraphs may carry
+     its own .w, and counting it would shift every word after it off its timing */
+  ORDER.forEach(function (clip) { words[clip] = [].slice.call(document.querySelectorAll('.tx[data-clip="' + clip + '"] > p > .w')); });
   function unlight() { lit.forEach(function (w) { w.style.removeProperty("--w"); }); lit = []; }
   function centre(clip, ms) {
     var t = TIMES[clip] || [], lo = 0, hi = t.length - 1;

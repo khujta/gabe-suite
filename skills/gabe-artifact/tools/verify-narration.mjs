@@ -12,7 +12,11 @@
  * and stop returns every figure whole; the reading wave lights the word the timings predict, with its neighbours,
  * on ONE copy of each word — and narrows to the current word under reduced motion or Motion: Paused; nothing in the
  * dock or the transcript falls under 12px; the page reflows at 390px with the menu inside the screen and no dock
- * control overlapping another.
+ * control overlapping another. The wave's words are the transcript's (.tx > p > .w): a figure's own .w is not a word,
+ * and the wave stays on the voice past it.
+ *
+ * A page of one section runs every check one section can answer; the checks that need a second (the arrows walking
+ * the rows, Next, next and previous, Play all chaining) print SKIP with the reason and are never counted as passed.
  *
  * Usage:  node tools/verify-narration.mjs <page.html>
  * Audio really plays (headless Chromium, autoplay allowed), so the run takes ~40 s. Run it alone (WSL2 rule).
@@ -32,6 +36,9 @@ const check = (name, ok, detail) => {
   results.push({ name, ok: !!ok });
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail !== undefined && detail !== '' ? `  — ${detail}` : ''}`);
 };
+/* a check this page cannot answer (one section has no next) — said out loud, and never counted as passed */
+const skipped = [];
+const skip = (name, why) => { skipped.push(name); console.log(`SKIP  ${name}  — ${why}`); };
 if (!/data-narration="recorded"/.test(html)) {
   check('the page carries the recorded-narration dock (nav#dock[data-narration="recorded"])', false, 'build it with tools/narrate-build.py');
   process.exit(1);
@@ -57,7 +64,7 @@ const st = (p) => p.evaluate(() => {
 const waveNow = (p) => p.evaluate(() => {
   const n = window.__narration, s = n.state();
   if (!s.clip) return { k: -1, top: -1, n: 0, stroke: 0, kids: false };
-  const list = [...document.querySelectorAll(`.tx[data-clip="${s.clip}"] .w`)], T = n.TIMES[s.clip], ms = n.audio.currentTime * 1000;
+  const list = [...document.querySelectorAll(`.tx[data-clip="${s.clip}"] > p > .w`)], T = n.TIMES[s.clip], ms = n.audio.currentTime * 1000;
   let k = -1; while (k + 1 < T.length && T[k + 1] <= ms) k++;
   const lit = list.map((w, i) => [i, parseFloat(w.style.getPropertyValue('--w')) || 0]).filter((x) => x[1] > 0);
   const top = lit.reduce((a, b) => (b[1] > a[1] ? b : a), [-1, 0]);
@@ -81,11 +88,11 @@ try {
     const right = Math.max(...[...dock.querySelectorAll('button, input, .pl-time')].filter((e) => !e.closest('.af-chrome')).map((e) => e.getBoundingClientRect().right));
     const secs = n ? n.ORDER.map((clip) => {
       const tx = document.querySelector(`.tx[data-clip="${clip}"]`), T = n.TIMES[clip] || [];
-      return { clip, dur: n.DURS[clip], times: T.length, words: tx ? tx.querySelectorAll('.w').length : -1, rising: T.every((v, i) => !i || v >= T[i - 1]),
+      return { clip, dur: n.DURS[clip], times: T.length, words: tx ? tx.querySelectorAll(':scope > p > .w').length : -1, rising: T.every((v, i) => !i || v >= T[i - 1]),
         listen: !!document.querySelector(`.listen[data-clip="${clip}"]`), say: !!(tx && [...tx.querySelectorAll(':scope > p')].some((q) => q.textContent.trim())),
         figs: tx ? tx.querySelectorAll(':scope > .fig').length : 0,
-        text: tx ? [...tx.querySelectorAll('.w')].map((w) => (w.classList.contains('n') ? (w.getAttribute('data-say') || '') : w.textContent)).join(' ') : '',   /* what the voice says: a number pair speaks its data-say */
-        pairs: tx ? [...tx.querySelectorAll('.w.n')].map((w) => ({ shown: w.textContent, say: w.getAttribute('data-say') || '' })) : [] };
+        text: tx ? [...tx.querySelectorAll(':scope > p > .w')].map((w) => (w.classList.contains('n') ? (w.getAttribute('data-say') || '') : w.textContent)).join(' ') : '',   /* what the voice says: a number pair speaks its data-say */
+        pairs: tx ? [...tx.querySelectorAll(':scope > p > .w.n')].map((w) => ({ shown: w.textContent, say: w.getAttribute('data-say') || '' })) : [] };
     }) : [];
     const toc = document.getElementById('toc');
     const mis = [...document.querySelectorAll('#toc .ti')].map((ti) => ({ id: ti.dataset.target, icon: !!ti.querySelector('.ti-ico svg'), play: !!ti.querySelector('.ti-play'), sec: !!document.querySelector(`section.sec[id="${ti.dataset.target}"]`) }));
@@ -151,9 +158,11 @@ try {
   await page.click('#toc-btn'); await sleep(80);
   const m0 = await tm();
   check('the menu button opens the menu and moves focus into it', m0.open && m0.exp === 'true' && m0.focusIn);
-  await page.keyboard.press('ArrowDown'); await sleep(60);
-  const m1 = await tm();
-  check('the arrow keys walk the rows', m1.row === m0.row + 1, `row ${m0.row} → ${m1.row}`);
+  if (S.mis.length > 1) {
+    await page.keyboard.press('ArrowDown'); await sleep(60);
+    const m1 = await tm();
+    check('the arrow keys walk the rows', m1.row === m0.row + 1, `row ${m0.row} → ${m1.row}`);
+  } else skip('the arrow keys walk the rows', 'one section: the menu has one row');
   await page.keyboard.press('Escape'); await sleep(80);
   const me = await tm();
   check('Escape closes it and returns focus to the menu button', !me.open && me.focusBtn && me.exp === 'false');
@@ -177,16 +186,18 @@ try {
   const landed = await where(S.ids[third]);
   check('a menu row lands its section just under the dock', landed.top >= landed.d - 2 && landed.top <= landed.d + 48, `top ${landed.top}px, dock ${landed.d}px`);
   check('the scrollspy marks it current (data-current + aria-current) and the button counts it', landed.cur === 'true' && landed.aria === 'location' && landed.count === `${third + 1} / ${S.ids.length}`, `"${landed.count}"`);
-  if (third + 1 < S.ids.length) {
+  if (S.ids.length > 1) {
+    /* from the section in view, or from the one before it when that is the last: Next is proved on every page of two sections or more */
+    const from = third + 1 < S.ids.length ? third : third - 1;
+    if (from !== third) { await page.click('#toc-btn'); await sleep(80); await page.click(`#toc .ti[data-target="${S.ids[from]}"] .ti-go`); await settle(); }
     await page.click('#gonext'); await settle();
-    const nx = await where(S.ids[third + 1]);
-    check('Next goes to the following section', nx.top >= nx.d - 2 && nx.top <= nx.d + 48 && nx.cur === 'true', `top ${nx.top}px, ${nx.count}`);
-    await page.click(`#toc-btn`); await sleep(80);
-    await page.click(`#toc .ti[data-target="${S.ids[third]}"] .ti-go`); await settle();
-  }
+    const nx = await where(S.ids[from + 1]);
+    check('Next goes to the following section', nx.top >= nx.d - 2 && nx.top <= nx.d + 48 && nx.cur === 'true', `${from + 1} → ${from + 2}: top ${nx.top}px, ${nx.count}`);
+    if (from + 1 !== third) { await page.click('#toc-btn'); await sleep(80); await page.click(`#toc .ti[data-target="${S.ids[third]}"] .ti-go`); await settle(); }
+  } else skip('Next goes to the following section', 'one section: there is none to go to');
 
   /* ── 3 · the player ────────────────────────────────────────────────────── */
-  const ORDER = S.secs.map((s) => s.clip);
+  const ORDER = S.secs.map((s) => s.clip), ONE = ORDER.length < 2;
   await page.click('#pl-play');
   const started = await until(page, () => window.__narration.audio.currentTime > 0.4);
   let s = await st(page);
@@ -196,7 +207,7 @@ try {
   const target = await page.evaluate((c) => {
     const n = window.__narration, fig = document.querySelector(`.tx[data-clip="${c}"] > .fig`);
     if (!fig) return null;
-    const p = fig.dataset.p, list = [...document.querySelectorAll(`.tx[data-clip="${c}"] .w`)];
+    const p = fig.dataset.p, list = [...document.querySelectorAll(`.tx[data-clip="${c}"] > p > .w`)];
     const k = list.indexOf(document.querySelector(`.tx[data-clip="${c}"] > p[data-p="${p}"] .w`));
     return { p, frac: (n.TIMES[c][k] + 200) / 1000 / (n.audio.duration || n.DURS[c]) };
   }, s.clip);
@@ -212,25 +223,58 @@ try {
   check('the wave lights the word the timings put under the voice', w1.top >= 0 && Math.abs(w1.top - w1.k) <= 2, `lit ${w1.top}, timed ${w1.k}`);
   check('the wave carries the neighbours too (a crest, not one word)', w1.n >= 2 && w1.n <= 9, `${w1.n} words lit`);
   check('the crest is drawn as a stroke on ONE copy of each word', w1.stroke > 0 && !w1.kids, `stroke ${w1.stroke}px`);
+  /* past a figure: seek to the first word of a paragraph that follows a figure (in the clip playing, else the first
+     clip that has one) — the word lit is still the word timed. A figure's own .w counted as a word shifts every
+     word after it; the check above sits before the figure and cannot see it */
+  const past = await page.evaluate((c) => {
+    const n = window.__narration, pick = (clip) => {
+      const tx = document.querySelector(`.tx[data-clip="${clip}"]`), q = tx && tx.querySelector(':scope > .fig ~ p[data-p]');
+      if (!q) return null;
+      const k = [...tx.querySelectorAll(':scope > p > .w')].indexOf(q.querySelector(':scope > .w'));
+      return k < 0 ? null : { clip, k, frac: (n.TIMES[clip][k] + 200) / 1000 / ((clip === c && n.audio.duration) || n.DURS[clip]) };
+    };
+    return pick(c) || n.ORDER.map(pick).find(Boolean) || null;
+  }, s.clip);
+  if (!past) {
+    skip('the wave stays on the voice past a figure', 'no paragraph follows a figure on this page');
+  } else {
+    if (past.clip === s.clip) {
+      await page.evaluate((f) => { const k = document.getElementById('pl-seek'); k.value = Math.round(f * 1000); k.dispatchEvent(new Event('input', { bubbles: true })); }, past.frac);
+    } else {
+      await page.evaluate((q) => { const k = document.querySelector(`.listen[data-clip="${q.clip}"] .seek`); k.value = Math.round(q.frac * 1000); k.dispatchEvent(new Event('input', { bubbles: true })); }, past);
+      await until(page, (c) => { const n = window.__narration; return n.state().clip === c && n.audio.currentTime > 0; }, past.clip);
+    }
+    await sleep(900);
+    const wf = await waveNow(page);
+    check('the wave stays on the voice past a figure (a figure\'s own .w is not a word)', wf.top >= 0 && Math.abs(wf.top - wf.k) <= 2,
+      `${past.clip}: lit ${wf.top}, timed ${wf.k}`);
+  }
   await page.evaluate(() => { const k = document.getElementById('pl-seek'); k.value = 500; k.dispatchEvent(new Event('input', { bubbles: true })); });
   await sleep(500); s = await st(page);
   check('the dock seek bar moves the audio', s.dur > 0 && Math.abs(s.t / s.dur - 0.5) < 0.06, `${(100 * s.t / (s.dur || 1)).toFixed(1)}% of ${s.dur.toFixed(1)}s`);
-  const other = ORDER[third === 1 ? 0 : 1];
+  const other = ONE ? ORDER[0] : ORDER[third === 1 ? 0 : 1];   /* one section: its own bar */
   await page.evaluate((c) => { const k = document.querySelector(`.listen[data-clip="${c}"] .seek`); k.value = 250; k.dispatchEvent(new Event('input', { bubbles: true })); }, other);
   await until(page, (c) => { const n = window.__narration; return n.state().clip === c && n.audio.duration > 0 && n.audio.currentTime > 0; }, other);
   await sleep(300); s = await st(page);
-  check("dragging another section's bar plays that clip from there", s.clip === other && Math.abs(s.t / (s.dur || 1) - 0.25) < 0.06, `clip ${s.clip} at ${(100 * s.t / (s.dur || 1)).toFixed(1)}%`);
+  check(ONE ? "dragging the section's own bar plays its clip from there" : "dragging another section's bar plays that clip from there",
+    s.clip === other && Math.abs(s.t / (s.dur || 1) - 0.25) < 0.06, `clip ${s.clip} at ${(100 * s.t / (s.dur || 1)).toFixed(1)}%`);
   await page.click('#pl-restart'); await sleep(350); s = await st(page);
   check('restart takes the section back to its start', s.clip === other && s.t < 1.2, `t ${s.t.toFixed(2)}s`);
   await page.click('#pl-rate'); await sleep(100);
   const r1 = await st(page);
-  await page.click('#pl-next'); await until(page, () => window.__narration.audio.currentTime > 0.2); s = await st(page);
-  const nextOfOther = ORDER[ORDER.indexOf(other) + 1];
   check('speed changes the playback rate', r1.pr === 1.15 && r1.rate === 1.15, `${r1.pr}×`);
-  check('next plays the next section, at the chosen speed', s.clip === nextOfOther && s.pr === 1.15, `clip ${s.clip}, ${s.pr}×`);
-  for (let i = 0; i < 3; i++) await page.click('#pl-rate');
-  await page.click('#pl-prev'); await sleep(350); s = await st(page);
-  check('previous, early in a clip, plays the section before', s.clip === other, `clip ${s.clip}`);
+  if (ONE) {
+    skip('next plays the next section, at the chosen speed', 'one section: there is no next clip');
+    for (let i = 0; i < 3; i++) await page.click('#pl-rate');
+    skip('previous, early in a clip, plays the section before', 'one section: there is none before');
+  } else {
+    await page.click('#pl-next'); await until(page, () => window.__narration.audio.currentTime > 0.2); s = await st(page);
+    const nextOfOther = ORDER[ORDER.indexOf(other) + 1];
+    check('next plays the next section, at the chosen speed', s.clip === nextOfOther && s.pr === 1.15, `clip ${s.clip}, ${s.pr}×`);
+    for (let i = 0; i < 3; i++) await page.click('#pl-rate');
+    await page.click('#pl-prev'); await sleep(350); s = await st(page);
+    check('previous, early in a clip, plays the section before', s.clip === other, `clip ${s.clip}`);
+  }
   await page.evaluate(() => document.activeElement && document.activeElement.blur());
   await page.keyboard.press('Space'); await sleep(200);
   const sp1 = (await st(page)).paused;
@@ -316,10 +360,13 @@ try {
   check('stop pauses, clears the clip and unlights every word', s.paused && s.clip === null && s.title.startsWith('Nothing playing') && litAfterStop === 0 && w0.n === 0);
   await page.click('#pl-top'); await until(page, () => window.__narration.audio.currentTime > 0.2); s = await st(page);
   check('start over plays the first section and chains', s.clip === ORDER[0] && s.chain, `clip ${s.clip}, chain ${s.chain}`);
-  await until(page, () => window.__narration.audio.duration > 0);
-  await page.evaluate(() => { const a = window.__narration.audio; a.currentTime = Math.max(0, a.duration - 0.6); });
-  const chained = await until(page, (c) => window.__narration.state().clip === c && window.__narration.audio.currentTime > 0.1, ORDER[1], 8000);
-  check('Play all chains into the next section when a clip ends', chained, `now ${(await st(page)).clip}`);
+  if (ONE) skip('Play all chains into the next section when a clip ends', 'one section: there is no next clip');
+  else {
+    await until(page, () => window.__narration.audio.duration > 0);
+    await page.evaluate(() => { const a = window.__narration.audio; a.currentTime = Math.max(0, a.duration - 0.6); });
+    const chained = await until(page, (c) => window.__narration.state().clip === c && window.__narration.audio.currentTime > 0.1, ORDER[1], 8000);
+    check('Play all chains into the next section when a clip ends', chained, `now ${(await st(page)).clip}`);
+  }
   await page.click('#pl-stop');
   await page.close();
 
@@ -387,5 +434,5 @@ try {
 await browser.close();
 server.close();
 const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed — ${target}`);
+console.log(`\n${results.length - failed.length}/${results.length} checks passed${skipped.length ? `, ${skipped.length} skipped (each SKIP line says why)` : ''} — ${target}`);
 process.exit(failed.length ? 1 : 0);

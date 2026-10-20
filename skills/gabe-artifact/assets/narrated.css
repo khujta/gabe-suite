@@ -207,8 +207,9 @@
 
   /* ── the reading wave: ONE copy of each word; --w (0–1) thickens its strokes and lifts its ink.
      A stroke never changes a glyph's advance, so nothing reflows and nothing doubles.
-     Never cross-fade a regular and a bold copy — in a proportional face they read as two words. ── */
-  .w {
+     Never cross-fade a regular and a bold copy — in a proportional face they read as two words.
+     Scoped to the transcript's words, so a figure's own .w keeps its ink; :where() keeps the weight of a bare .w. ── */
+  :where(.tx > p) > .w {
     -webkit-text-stroke: calc(var(--w, 0) * 0.8px) currentColor;
     color: color-mix(in srgb, var(--ink) calc(var(--w, 0) * 100%), var(--ink-soft));
   }

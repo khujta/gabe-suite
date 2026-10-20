@@ -8,6 +8,9 @@
     BLOCK 2  the markup block  → the cog button + options panel (paste last in the body)
     BLOCK 3  the script block  → font roster, skin roster, motion switch
 
+  Each block runs from its marker to the next "══" marker. The DEMO marker
+  after block 1 opens the page this file shows in a browser: it is not a block.
+
   Note for anything that extracts these blocks programmatically: this comment
   deliberately spells the tags out in words. A literal <style>…</style> here is
   the first thing a non-greedy regex finds, and the page it assembles has no CSS.
@@ -314,6 +317,7 @@
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 
+<!-- ══ DEMO · not a block: the page this file shows in a browser. Do not copy it. ══ -->
 <div class="artifact-page">
   <header>
     <p style="font-size:var(--fs-min);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0">gabe-artifact · chrome kit</p>
@@ -375,7 +379,7 @@
     <div class="af-divider"></div>
     <div class="af-group" role="radiogroup" aria-label="Theme" id="af-skins"><p class="af-legend">Theme</p></div>
     <div class="af-divider"></div>
-    <!-- Drop this Motion group only if the page has no animation at all. -->
+    <!-- Drop this Motion group (and the divider above it) only if the page has no animation at all. The script runs without it. -->
     <div class="af-group" role="radiogroup" aria-label="Motion" id="af-motion"><p class="af-legend">Motion</p></div>
     <p class="af-foot" id="af-foot">—</p>
   </div>
@@ -485,7 +489,7 @@ var MOTION = { on: true };   /* animations read this before scheduling work */
     document.querySelectorAll("svg").forEach(function (s) {
       if (s.pauseAnimations && s.unpauseAnimations) { on ? s.unpauseAnimations() : s.pauseAnimations(); }
     });
-    mark(mhost, on ? "on" : "off");
+    if (mhost) mark(mhost, on ? "on" : "off");
   }
 
   FONTS.forEach(function (f) { opt(fhost, f, f.size + " / " + f.track, applyFont); });
@@ -501,7 +505,8 @@ var MOTION = { on: true };   /* animations read this before scheduling work */
     b.title = s.label + " — line height " + s.lh;
   });
   SKINS.forEach(function (s) { opt(shost, s, s.note, applySkin); });
-  [{ id: "on", label: "Playing" }, { id: "off", label: "Paused" }].forEach(function (m) {
+  /* a page with no animation drops the Motion group; MOTION and data-motion still follow reduced motion */
+  if (mhost) [{ id: "on", label: "Playing" }, { id: "off", label: "Paused" }].forEach(function (m) {
     opt(mhost, m, m.id === "on" ? "loops + replays" : "frozen", function (id) { setMotion(id === "on"); });
   });
 

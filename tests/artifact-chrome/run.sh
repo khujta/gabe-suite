@@ -166,5 +166,43 @@ if [ "$(run_gate "$TMP/cog-scrolls.html")" != "0" ]; then ok "fires when the cog
 mutate shrunk-size.html '{ id: "100", label: "A", z: 1,    px: 12 },' '{ id: "100", label: "A", z: 0.8,  px: 12 },'
 if [ "$(run_gate "$TMP/shrunk-size.html")" != "0" ]; then ok "fires when a size step shrinks below the base"; else bad "shrunk size step not caught"; fi
 
+# ── 25 · SILENT on a page that drops the Motion group (1.9.0, defect a) ─────
+# The kit says to drop it when a page has no animation; the script then threw on the missing host before it wired the
+# cog, so the page lost its panel, its type and its skin.
+mutate no-motion.html '    <div class="af-group" role="radiogroup" aria-label="Motion" id="af-motion"><p class="af-legend">Motion</p></div>
+' ''
+if [ "$(run_gate "$TMP/no-motion.html")" = "0" ]; then ok "silent on a page without the Motion group"; else bad "dropping the Motion group breaks the chrome"; fi
+
+# ── 26 · each block holds only itself (1.9.0, defect h) ─────────────────────
+# Copying a block from its marker to the next marker must give exactly that block: block 1 ran on into the demo page
+# (the case cut it at </style> by hand). No browser.
+blocks_ok(){ python3 -I - "$1" <<'PY'
+import re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+ms = list(re.finditer(r"<!-- ══ (BLOCK \d|[A-Z]+)\b.*?-->", s))
+seg = {}
+for i, m in enumerate(ms):   # a block = its marker to the next marker, comments aside
+    seg[m.group(1)] = re.sub(r"<!--.*?-->", "", s[m.end():ms[i + 1].start() if i + 1 < len(ms) else len(s)], flags=re.S).strip()
+def one(t, tag):   # exactly one <tag>…</tag>, nothing before or after it
+    return t.startswith(f"<{tag}>") and t.endswith(f"</{tag}>") and t.count(f"<{tag}") == 1 and t.count(f"</{tag}>") == 1
+def one_div(t):    # the .af-chrome div, closing exactly where the block ends
+    if not t.startswith('<div class="af-chrome">'): return False
+    d = 0
+    for m in re.finditer(r"<div\b|</div>", t):
+        d += 1 if m.group(0) == "<div" else -1
+        if d == 0: return m.end() == len(t)
+    return False
+bad = [n for n, ok in (("BLOCK 1", one(seg.get("BLOCK 1", ""), "style")), ("BLOCK 2", one_div(seg.get("BLOCK 2", ""))),
+                       ("BLOCK 3", one(seg.get("BLOCK 3", ""), "script"))) if not ok]
+sys.exit("blocks not clean: " + ", ".join(bad) if bad else 0)
+PY
+}
+if blocks_ok "$KIT" >/dev/null 2>&1; then ok "each kit block, marker to next marker, holds only itself"; else bad "a kit block carries more than itself"; fi
+
+# ── 27 · FIRES when the demo page slips back into block 1 ──────────────────
+mutate demo-in-block.html '<!-- ══ DEMO · not a block: the page this file shows in a browser. Do not copy it. ══ -->
+' ''
+if ! blocks_ok "$TMP/demo-in-block.html" >/dev/null 2>&1; then ok "fires when block 1 runs on into the demo page"; else bad "block 1 carrying the demo not caught"; fi
+
 echo "artifact-chrome: $pass passed, $fail failed"
 [ "$fail" -eq 0 ] || exit 1

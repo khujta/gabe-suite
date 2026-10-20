@@ -150,7 +150,8 @@ The panel lists [[n:10,407|about ten thousand]] requests, and [[n:3|three]] of t
 - Only the spoken side is spoken, counted (the 60–230 words, the sentence and paragraph lengths) and hashed, so turning a spelled number into a pair — or
   editing the shown side — re-synthesizes nothing.
 - Lint adds four errors: a malformed or unclosed pair (both sides filled, no pair inside a pair, a closing `]]`); a pair whose shown side holds no
-  digit (a word needs no pair); two pairs glued together (`]][[n:` would speak as one run-on word — put a space between); and the figure id `n`, which is
+  digit (a word needs no pair); two pairs glued together (`]][[n:` would speak as one run-on word — put a space between; a cue's `]]` before a pair
+  is not glue: `[[parts:1]][[n:3|three]]` is a cue landing on the pair, since a cue lands on the token after it); and the figure id `n`, which is
   reserved (`[[n:3]]` is not a cue, and `@fig n` is refused). A digit or a symbol on the spoken side fails the ordinary spoken-text rules above, naming
   the clip and the paragraph. The builder stops on the same malformed, unclosed or glued pair.
 - Cues may sit beside a pair, never inside it.
@@ -257,6 +258,9 @@ The wave lights the word under the voice and its neighbours, a crest that moves 
 - The centre word is a fractional index, binary-searched in the clip's onset times each frame.
 - Each word within ±4 of the centre gets a weight `w = exp(−(j − c)² / (2 · 0.9²))`, set as `--w` on the word.
 - `.w` draws the weight as `-webkit-text-stroke: calc(var(--w) * 0.8px)` and a `color-mix` toward `--ink`.
+- Only the script's words are words: the engine times `.tx > p > .w`, and the stroke rule is `:where(.tx > p) > .w` (the specificity of a bare
+  `.w`). A figure that reuses the class for its own labels sits at `.tx > .fig`, outside that scope, so it never shifts the timings — the 1.8.0
+  engine read every `.w` in the clip, so past a figure the wave lit a word behind the voice, one place behind for every label before it.
 
 **ONE copy of each word.** A stroke never changes a glyph's advance, so nothing reflows. Never cross-fade a regular and a bold copy: in a
 proportional face the two read as two words.
@@ -316,7 +320,7 @@ H4 binds as everywhere, with two additions:
 (one stage, `meter`, ~25 lines: a `MutationObserver` on its figure's `data-step`, `rest()` at load); the drill-down recap's `page.js` (`paths`) is
 the full-size one.
 
-## 11 · The gate (`tools/verify-narration.mjs`, 53 checks, ~65 s with real audio)
+## 11 · The gate (`tools/verify-narration.mjs`, 54 checks, ~65 s with real audio)
 
 Chromium runs with `--autoplay-policy=no-user-gesture-required` over a local http server. Five groups:
 
@@ -328,9 +332,12 @@ Chromium runs with `--autoplay-policy=no-user-gesture-required` over a local htt
    gaps, then replayed through `FXREPLAY` and left to settle: the settled frame must be the frame it rested on.
 2. **Sections menu** — focus moves in; the arrows walk the rows; Escape returns focus; an outside click (in the left gutter — the page centre can sit
    under the open menu) closes it, and so does opening the cog; a row lands its section under the dock once the smooth scroll settles; the scrollspy
-   marks it and the button counts it (`3 / 7`); Next goes to the following section.
+   marks it and the button counts it (`3 / 7`); Next goes to the following section — from the section under test, or from the one before it when
+   that is the last, so the check runs on every page of two sections or more (the 1.8.0 gate dropped it, unreported, when the section under test was
+   the last: 52 checks on its own three-section example, reported green).
 3. **Player** — play starts the section in view and names it; **the figure tied to the paragraph under the voice goes live, and only it**; the wave's
-   top word sits within ±2 of the timed index with 2–9 words lit, drawn as a stroke on one copy; dock seek, row seek, restart, speed (persisting
+   top word sits within ±2 of the timed index with 2–9 words lit, drawn as a stroke on one copy; **the wave stays on the voice past a figure** —
+   seeked into the first paragraph that follows a figure, the top word is still within ±2 (a figure's own `.w` is not a word, §7); dock seek, row seek, restart, speed (persisting
    into next), previous, Space; Motion: Paused narrows to one word; **a cue word steps its figure** — seeked through a section bar to a cue of step
    2 or more, clear of the next cue, the figure shows that step with its part *now* and an earlier one *past*; **play resets a cued figure to
    its first frame** — a clip played from its start shows a figure cued more than 2.5 s in on step 0, every part waiting, its moving stage off the
@@ -341,6 +348,11 @@ Chromium runs with `--autoplay-policy=no-user-gesture-required` over a local htt
    box; what is playing keeps ≥ 120px; the menu opens inside the screen; nothing in the dock (the cog's panel aside — chrome), the script, listen
    rows or section foot under 12px.
 
+**A check the page cannot answer says so.** Five checks need a second section — the arrows walking the rows, Next, next, previous, and Play all
+chaining — and on a page of one they print `SKIP` with the reason; a page with no paragraph after a figure skips the past-figure check the same way.
+A SKIP is never counted as passed: the summary reads `49/49 checks passed, 5 skipped (each SKIP line says why)`. The 1.8.0 gate, on the same
+one-section page, reached for a second section's seek bar and stopped INCOMPLETE 30/31 — a page of one section could not pass it at all.
+
 A run that crashes prints `INCOMPLETE n/m` and exits 2 — never a pass. **Fire-proof:** with the `[hidden]` rule stripped (the v1 defect —
 `.dd { display:flex }` beats `hidden`, every dropdown renders open) the v2 gate failed three checks and stopped INCOMPLETE 13/16. With the phone's
 `.dock .toc-btn { width: auto }` stripped (the v3 defect — a 32px square squeezed "3 / 7" under Play all) the gate fails one check, *toc-btn spills
@@ -349,10 +361,13 @@ A run that crashes prints `INCOMPLETE n/m` and exits 2 — never a pass. **Fire-
 **The battery** `tests/narration/run.sh` keeps that proof standing: it builds the worked example and requires the gate SILENT on it and FIRING on
 ten mutations — the menu shipped without `hidden`, the phone's `.dock .toc-btn { width: auto }` stripped, every `data-cue` removed, the `--tail` rule
 removed, the dock made fixed, play without the step-0 reset, a widget that animates when scrolled into view, a widget resting on its first
-frame, a shown number that lost the words the voice says, a shown number whose spoken words are empty. Eleven gate runs, ~4 min; run it alone. Nine
-fast checks with no browser come first: the lint silent on the example and firing on a bare digit, a malformed pair, a digit on the spoken side, a
-shown side with no digit, two glued pairs and a reserved `@fig n`; the spoken text (so the synthesis stamp) the same with the pair as without; the
-builder rendering the pair as one `.w.n` span.
+frame, a shown number that lost the words the voice says, a shown number whose spoken words are empty, and the engine's word selector widened back
+to every `.w` in the clip while a figure carries `.w` labels of its own. It also requires the gate to pass, with 5 SKIPs, on the example cut to
+one section, and to stay SILENT on a figure with `.w` labels when the selector is scoped. Fourteen gate runs, ~5 min (272 s measured
+2026-10-20); run it alone. Twelve fast checks with no browser come first: the lint silent on the example and firing on a bare digit, a malformed
+pair, a digit on the spoken side, a shown side with no digit, two glued pairs and a reserved `@fig n`; the lint silent on a cue set right before a
+pair; the spoken text (so the synthesis stamp) the same with the pair as without; the builder rendering the pair as one `.w.n` span, rendering a cued
+pair as one `.w.n` span carrying its `data-cue`, and refusing two glued pairs.
 
 **Waits are measured, never slept.** A jump on a long page is a smooth scroll that can take over a second (1.3 s on the recap's 18,000px page); the
 gate polls `scrollY` until two reads agree before it checks where the section landed. A fixed sleep passed on a short page and failed on a long one.
