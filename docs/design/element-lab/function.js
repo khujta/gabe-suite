@@ -271,10 +271,18 @@
         delete LIVE[id]; live.setAttribute("data-lab-root", ""); c.parentNode.replaceChild(live, c); swapped++;
       });
       if (!swapped && !root.querySelector("[data-fnx-live]")) return;
+      themed(root);
       if (!root.__fnx) { root.__fnx = 1; root.addEventListener("click", onClick); }
       if (host.parentNode && host.parentNode.classList.contains("fnx-wrap")) LAB.ghosts(host.parentNode, root);
     });
     LIVE = {};
+  }
+  /* the page's dark palette is its own (.lab-app-root[data-theme="dark"] in snapshot.css) and the capture drew light: dark is set on
+     each island the block drew. Today, the capture as it ships, holds no live node and returns before this */
+  function themed(root) {
+    var app = root.querySelector(".lab-app-root"), V = LAB.view();
+    if (!app) return;
+    if (V && V.opts && V.opts.theme === "dark") app.setAttribute("data-theme", "dark"); else app.removeAttribute("data-theme");
   }
   function optOk(id, v) { var o = BLOCK.options.filter(function (x) { return x.id === id; })[0]; return o && o.values.some(function (x) { return x[0] === v; }); }
   function act(e, id, v) { e.stopPropagation(); e.preventDefault(); if (optOk(id, v) && LAB.setOpt) LAB.setOpt(id, v); }
@@ -573,6 +581,9 @@
          so a line on the Call chain does not rule that the portrait opens there. Each option names what it changes (on), so
          it sits in the Elements card in that element's band; a portrait option shows while its view does (when) */
       options: [
+        { id: "theme", name: "light or dark", icon: "moon", def: "light", noLine: true,
+          about: "The frozen page's own palette on every card and portrait the stage draws: light, as captured, or the dark one it draws when the reader's system asks for dark. Today stays as captured. Kept out of the lines: how the page is read, not a decision.",
+          values: vals([["light", "light", "The catalog light palette, as the capture drew it.", "@sun"], ["dark", "dark", "The catalog dark palette, the page's own (its dark theme).", "@moon"]]) },
         { id: "list", name: "the list under the card", icon: "list", on: ["card"], def: "closed", noLine: true, only: ["column", "card"],
           about: "The card as it opens, or with its list open under it, as a click on the card does. Kept out of the lines: a click, not a decision.",
           values: vals([["closed", "closed", "The card as it opens: a click on it shows its list.", G.list.closed], ["open", "open", "The list under the card, open.", G.list.open]]) },
