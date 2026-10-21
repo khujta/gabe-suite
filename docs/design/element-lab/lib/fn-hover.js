@@ -1,0 +1,73 @@
+/* The function block's hover (his, 2026-10-21: "I need the hover action to work just like they do in all endpoints"). The page's
+ * hover card is its own: _ae-card.js builds it (window.__allepCard: the subject under the pointer, then the card), and the page's
+ * inline script shows it on its one #tip. The lab loads _ae-card.js but not that script, and a document listener sees only an
+ * island's host, never what is under the pointer inside it. So this file reads the true target (the event's composed path), asks
+ * the page's card builder for the card and shows it on a #tip of its own: a light-DOM host whose shadow root holds the page's
+ * CSS (the capture's, every .tip.cd rule included) in the same wrapper an island has. Placed as the page places it (under the
+ * item, above it when there is no room), quiet bands kept (t._quiet, D-092). A hover the page has no card for says its own
+ * label, as the page's plain tips do. A card builder that throws is a console error, once per kind, which fails the check.
+ * Browser file: ES5. */
+(function () {
+  var TIP = null, WRAP = null, AT = null, QUIET = null, SAID = {};
+  function mine() { var s = LAB._st; return !!(s && s.def && s.def.id === "function"); }
+  function box() {
+    if (TIP) return TIP;
+    var host = document.createElement("div");
+    host.className = "fnx-tiphost";
+    document.body.appendChild(host);
+    var root = host.attachShadow({ mode: "open" });
+    /* the wrapper's own boxes (the page's html and body) would paint its ground at the window's edge: only the tip is seen */
+    root.innerHTML = "<style>.lab-app-root,.lab-app-body{visibility:hidden!important}#tip{visibility:visible!important}</style>" +
+      LAB.islandHtml('<div class="tip" id="tip" role="tooltip"></div>');
+    var c = window.ELAB_SNAPCSS, l = root.querySelector('link[rel="stylesheet"]');
+    if (c && c.at === (window.LAB_SNAP || {}).captured_at && root.adoptedStyleSheets && l) {   /* the shared copy; a stale one keeps the link */
+      var s = new CSSStyleSheet(); s.replaceSync(c.css); root.adoptedStyleSheets = [s]; l.remove();
+    }
+    WRAP = root.querySelector(".lab-app-root");
+    TIP = root.getElementById("tip");
+    return TIP;
+  }
+  function off() { AT = null; QUIET = null; if (TIP) { TIP.setAttribute("data-show", "false"); TIP.classList.remove("cd"); } }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
+  function cardOf(t) {
+    var C = window.__allepCard, k = t.getAttribute("data-tip"), S0 = null;
+    if (!C) return null;
+    try { S0 = C.subject(t); return S0 ? C.make(S0.ck, S0) : null; }
+    catch (e) { if (!SAID[k]) { SAID[k] = 1; console.error("function block: the page's hover card for " + k + " threw: " + (e && e.message)); } return null; }
+  }
+  function show(t) {
+    var tip = box(), h = cardOf(t), plain = h ? null : t.getAttribute("aria-label") || t.getAttribute("data-w");
+    if (!h && !plain) return off();
+    var V = LAB.view();
+    if (V && V.opts && V.opts.theme === "dark") WRAP.setAttribute("data-theme", "dark"); else WRAP.removeAttribute("data-theme");
+    tip.classList.toggle("cd", !!h);
+    tip.innerHTML = h || esc(plain);
+    var bx = t.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    var x = Math.min(window.innerWidth - tw - 8, Math.max(8, bx.left)), y = bx.bottom + 6;
+    if (y + th > window.innerHeight - 4) y = Math.max(4, bx.top - th - 6);
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+    tip.setAttribute("data-show", "true");
+    AT = t;
+  }
+  /* what is under the pointer, inside an island on the stage: the item that hovers, or null */
+  function itemOf(e) {
+    var p = e.composedPath ? e.composedPath() : [e.target], t0 = p[0], r = t0 && t0.getRootNode ? t0.getRootNode() : null;
+    if (!r || !r.host || !r.host.closest || !r.host.closest("#bl-stage .bl-island") || !t0.closest) return null;
+    return t0.closest("[data-tip]");
+  }
+  document.addEventListener("mouseover", function (e) {
+    if (!mine()) return;
+    var t = itemOf(e);
+    QUIET = null;
+    if (!t) return off();
+    if (t._quiet && t._quiet(e)) { off(); QUIET = t; return; }
+    if (t !== AT) show(t);
+  });
+  document.addEventListener("mousemove", function (e) {
+    if (!QUIET || QUIET._quiet(e)) return;
+    var t = QUIET; QUIET = null;
+    if (itemOf(e) === t) show(t);
+  });
+  document.addEventListener("scroll", off, true);   /* capture: a scroll anywhere, the stage's own included */
+  if (LAB.after) LAB.after.push(off);   /* a redraw takes the item away: its card goes with it */
+})();
