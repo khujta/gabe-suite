@@ -22,6 +22,9 @@
 # 1.10.0 (KIT-2, defect b): a stage that draws a line by stroke-dashoffset
 # (silent) and the same stage resting on that line left undrawn (fires; 1.9.0's
 # rest frame could not see it).
+# 1.10.0 (KIT-3, defect g): the engine's figure follow cut (fires: the stepped
+# figure stays off screen) and the reader's hand widened back to any wheel
+# (fires: a wheel the page dispatches holds the follow — the hush() door).
 #
 # Before the gate cases, twelve fast checks with no browser: the lint of
 # narrate-tts.py stays silent on the example and FIRES on a bare digit, a
@@ -30,7 +33,7 @@
 # spoken text (and so the synthesis stamp) is the same with the pair as with
 # plain "three"; the builder renders the pair as one .w.n span.
 #
-# Each gate case is one run (a silent case ~65 s — the gate plays real audio; a firing case stops early): ~5½ min in all (16 gate runs; 320 s measured 2026-10-20).
+# Each gate case is one run (a silent case ~65 s — the gate plays real audio; a firing case stops early): ~8½ min in all (18 gate runs; 502 s measured 2026-10-20).
 # Run it alone; it drives a browser. Hermetic: temp dir only, cleans up.
 # Runs from the fork's own tests/ or, unchanged, from the suite repo's tests/.
 set -u
@@ -222,6 +225,8 @@ if [ "$(run_gate "$TMP/pair-nosay.html")" != "0" ]; then ok "fires when a shown 
 # The gate took ORDER[1] for "another section's bar" and stopped INCOMPLETE on a page with one. Now every check one
 # section can answer runs; the ones that need a second print SKIP and are not counted as passed. The example's "cues"
 # section alone: its moving stage and a paragraph after its figure keep the rest, reset and wave checks in play.
+# 1.10.0 (KIT-3): the page is too short to scroll its figure off screen, so the two figure-follow checks SKIP as well
+# and say so — seven in all.
 ONE="$(mktemp -d "$TMP/one.XXXXXX")"; cp -r "$EX/." "$ONE/"
 python3 -I - "$ONE" <<'PY' || { echo "  FAIL: the one-section anchors no longer match the example — fixture not built"; exit 2; }
 import json, sys
@@ -243,9 +248,11 @@ for clip in ("00-script", "02-bar"):
 PY
 python3 -I "$SKILL/tools/narrate-build.py" "$ONE" -o "$TMP/one.html" >/dev/null 2>&1 || { echo "  FAIL: the one-section page did not build"; exit 2; }
 node "$GATE" "$TMP/one.html" >"$TMP/out" 2>&1; code=$?
-if [ "$code" = "0" ] && grep -q "^SKIP  Next goes to the following section" "$TMP/out" && grep -q "checks passed, 5 skipped" "$TMP/out"; then
-  ok "silent on a page of one section, the five checks that need a second said as SKIP"
-else bad "one section: expected exit 0 with five SKIP lines (got exit $code: $(tail -1 "$TMP/out"))"; fi
+if [ "$code" = "0" ] && grep -q "^SKIP  Next goes to the following section" "$TMP/out" \
+   && grep -q "^SKIP  the page brings the figure the voice steps into view.*cannot be scrolled off screen" "$TMP/out" \
+   && grep -q "checks passed, 7 skipped" "$TMP/out"; then
+  ok "silent on a page of one section, the five checks that need a second and the two a short page cannot scroll for said as SKIP"
+else bad "one section: expected exit 0 with seven SKIP lines (got exit $code: $(tail -1 "$TMP/out"))"; fi
 
 # ── 13 · SILENT when a figure carries its own .w (1.9.0, defect f) ──────────
 # A figure's .w was counted as a transcript word: one timing per word failed, and every word after the figure lit off
@@ -290,6 +297,23 @@ node "$GATE" "$TMP/undrawn.html" >"$TMP/out" 2>&1; code=$?
 if [ "$code" != "0" ] && grep -q "^FAIL  at rest a moving figure shows its finished frame.*meter rests on a frame its replay does not end on" "$TMP/out"; then
   ok "fires when a stage rests on a line left undrawn"
 else bad "a stage resting on an undrawn line not caught (exit $code)"; grep "^FAIL" "$TMP/out" | head -3; fi
+
+# ── 17 · FIRES when the page no longer follows the figure the voice steps (1.10.0, KIT-3 defect g) ──
+# The engine's figure follow is cut: the paragraph follow alone is 1.9.0's, which let a figure the voice was naming
+# sit off screen (Inside GPT-2: 9 of 11 clips cue a figure another paragraph placed).
+mutate nofollow.html literal '  function keep(c) {' '  function keep(c) { return;'
+node "$GATE" "$TMP/nofollow.html" >"$TMP/out" 2>&1; code=$?
+if [ "$code" != "0" ] && grep -q "^FAIL  the page brings the figure the voice steps into view" "$TMP/out"; then ok "fires when the page does not follow the figure the voice steps"
+else bad "a page that does not follow the stepped figure not caught (exit $code)"; grep "^FAIL" "$TMP/out" | head -3; fi
+
+# ── 18 · FIRES when a wheel the page dispatches holds the follow (1.10.0, KIT-3: the hush() door) ──
+# The engine hears any wheel as the reader's hand again, as 1.9.0 did; a page could then keep the follow quiet by
+# dispatching one. The figure follow itself still works, so only the hand check may fire.
+mutate anywheel.html literal 'window.addEventListener(ev, function (e) { if (e.isTrusted) userAt = Date.now(); }' 'window.addEventListener(ev, function (e) { userAt = Date.now(); }'
+node "$GATE" "$TMP/anywheel.html" >"$TMP/out" 2>&1; code=$?
+if [ "$code" != "0" ] && grep -q "^FAIL  only the reader's own hand holds the follow.*after a page's wheel: held" "$TMP/out" \
+   && grep -q "^PASS  the page brings the figure the voice steps into view" "$TMP/out"; then ok "fires when a wheel the page dispatches holds the follow"
+else bad "a page's wheel holding the follow not caught alone (exit $code)"; grep "^FAIL" "$TMP/out" | head -3; fi
 
 echo "narration: $pass passed, $fail failed"
 [ "$fail" -eq 0 ] || exit 1

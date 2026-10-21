@@ -349,6 +349,80 @@ try {
       `${ahead.clip} · ${ahead.fig} step ${r0.step} at ${(r0.t / 1000).toFixed(1)}s, cue at ${(ahead.at / 1000).toFixed(1)}s · ${r0.next}/${r0.parts} waiting`
       + (r0.st.length ? ` · ${r0.st.length} stage(s) ${unreset.length ? 'still finished: ' + unreset.join(', ') : 'reset'}` : ''));
   }
+  /* the figure the voice is stepping (1.10.0, KIT-3 defect g): the page keeps it in view wherever its paragraph is.
+     Seek, paused, a second before a cue of step 1 or later, inside that cue's own paragraph (so no paragraph change can
+     carry the figure in; a cue naming a figure another paragraph placed is preferred — the shape the paragraph follow
+     alone never reached); scroll the figure off screen; play through the cue: its frame must come under the dock, the
+     way narrated.js measures a frame (data-follow-box parts, else the drawing less figcaption and data-follow-skip).
+     Twice more from the same place: a wheel the page dispatches must not hold the follow (1.9.0 heard any wheel as the
+     reader's hand, and a page hushed the follow with one), and the reader's own wheel must. */
+  const fq = await page.evaluate(() => {
+    const n = window.__narration, cands = [];
+    for (const clip of n.ORDER) {
+      const C = n.CUES[clip] || [], T = n.TIMES[clip], W = [...document.querySelectorAll(`.tx[data-clip="${clip}"] > p > .w`)];
+      for (const q of C) {
+        if (q.k < 1 || !W[q.i]) continue;
+        const p = W[q.i].closest('p'), first = W.findIndex((w) => w.closest('p') === p), f = document.querySelector(`.fig[data-fig="${q.fig}"]`);
+        if (!f || T[q.i] - T[first] < 1300) continue;
+        cands.push({ clip, fig: q.fig, k: q.k, at: T[q.i], from: (T[q.i] - 1100) / 1000 / n.DURS[clip], away: f.closest('.tx') !== p.closest('.tx') || f.getAttribute('data-p') !== p.getAttribute('data-p') });
+      }
+    }
+    return cands.find((c) => c.away) || cands[0] || null;
+  });
+  const frameNow = (id) => page.evaluate((id) => {
+    const vis = (e) => e.getBoundingClientRect().height > 0 && getComputedStyle(e).visibility !== 'hidden';
+    const f = [...document.querySelectorAll(`.fig[data-fig="${id}"]`)].find(vis); if (!f) return null;
+    let t = Infinity, b = -Infinity;
+    const add = (e) => { if (!vis(e)) return; const r = e.getBoundingClientRect(); t = Math.min(t, r.top); b = Math.max(b, r.bottom); };
+    f.querySelectorAll('[data-follow-box]').forEach(add);
+    if (t === Infinity) { const w = f.querySelector('.widget') || f; [...w.children].forEach((c) => { if (!c.matches('figcaption, [data-follow-skip]')) add(c); }); if (t === Infinity) add(w); }
+    const top0 = document.getElementById('dock').offsetHeight + 12, foot = innerHeight - 8;
+    return { top: Math.round(t), bottom: Math.round(b), top0, foot, y: Math.round(scrollY), step: f.getAttribute('data-step'),
+      inView: b - t > foot - top0 ? Math.abs(t - top0) < 24 : t >= top0 - 2 && b <= foot + 2, off: b <= top0 || t >= foot };
+  }, id);
+  const followPass = async (q, hand) => {
+    if ((await st(page)).clip !== q.clip) {
+      await page.evaluate((q) => { const k = document.querySelector(`.listen[data-clip="${q.clip}"] .seek`); k.value = Math.round(q.from * 1000); k.dispatchEvent(new Event('input', { bubbles: true })); }, q);
+      await until(page, (c) => window.__narration.state().clip === c && window.__narration.audio.currentTime > 0, q.clip);
+    }
+    if (!(await st(page)).paused) await page.click('#pl-play');
+    await page.evaluate((q) => { const k = document.querySelector(`.listen[data-clip="${q.clip}"] .seek`); k.value = Math.round(q.from * 1000); k.dispatchEvent(new Event('input', { bubbles: true })); }, q);
+    await sleep(300);
+    const dir = await page.evaluate((id) => {   /* the figure off screen: below the window if there is room above it, else above the dock */
+      const f = document.querySelector(`.fig[data-fig="${id}"]`), r = f.getBoundingClientRect(), H = document.documentElement.scrollHeight - innerHeight;
+      const top0 = document.getElementById('dock').offsetHeight + 12, below = r.top + scrollY - innerHeight - 120, above = r.bottom + scrollY - top0 + 120;
+      if (below >= 0) { scrollTo({ top: below, behavior: 'instant' }); return -1; }
+      if (above <= H) { scrollTo({ top: above, behavior: 'instant' }); return 1; }
+      return 0;
+    }, q.fig);
+    await sleep(200);
+    if (hand === 'page') await page.evaluate(() => window.dispatchEvent(new WheelEvent('wheel', { deltaY: 1 })));
+    if (hand === 'reader') { await page.mouse.move(640, 600); await page.mouse.wheel(0, 40 * (dir || 1)); await sleep(350); }
+    const y0 = (await frameNow(q.fig)).y, off0 = (await frameNow(q.fig)).off;
+    await page.click('#pl-play');
+    await until(page, (q) => +document.querySelector(`.fig[data-fig="${q.fig}"]`).getAttribute('data-step') >= q.k, q, 5000);
+    await sleep(400); await settle();
+    const fr = await frameNow(q.fig);
+    if (!(await st(page)).paused) await page.click('#pl-play');
+    return { ...fr, y0, off0, dir };
+  };
+  if (!fq) {
+    skip('the page brings the figure the voice steps into view, under the dock', 'no cue of step 1 or later has a second of its own paragraph before it');
+    skip('only the reader\'s own hand holds the follow: a wheel the page dispatches does not', 'no cue to follow (see above)');
+  } else {
+    const p1 = await followPass(fq, null);
+    if (!p1.off0) {
+      skip('the page brings the figure the voice steps into view, under the dock', `${fq.fig} cannot be scrolled off screen on this page`);
+      skip('only the reader\'s own hand holds the follow: a wheel the page dispatches does not', 'no figure to scroll away (see above)');
+    } else {
+      check('the page brings the figure the voice steps into view, under the dock', p1.inView,
+        `${fq.clip} · ${fq.fig}${fq.away ? ' (placed by another paragraph)' : ''} step ${p1.step} · frame ${p1.top}–${p1.bottom}px, room ${p1.top0}–${p1.foot}px`);
+      const p2 = await followPass(fq, 'page'), p3 = await followPass(fq, 'reader');
+      const held3 = !p3.inView && Math.abs(p3.y - p3.y0) <= 3;
+      check('only the reader\'s own hand holds the follow: a wheel the page dispatches does not', p2.inView && held3,
+        `after a page's wheel: ${p2.inView ? 'followed' : `held (frame ${p2.top}–${p2.bottom}px)`} · after the reader's wheel: ${held3 ? 'held' : `moved ${p3.y - p3.y0}px`}`);
+    }
+  }
   await page.click('#pl-stop'); await sleep(250); s = await st(page);
   const whole = await page.evaluate(() => document.querySelectorAll('.fig[data-step], [data-at]').length);
   check('stop returns every cued figure whole (no step, no part dimmed)', whole === 0, `${whole} still stepped`);
