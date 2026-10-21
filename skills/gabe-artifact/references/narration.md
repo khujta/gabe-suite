@@ -21,7 +21,7 @@
 | Engine | Voice | Text | Use for |
 |---|---|---|---|
 | **browser** (`references/read-aloud.md`) | the viewer's speechSynthesis voice | generated from the page's data at view time | pages read in place when the operator asks for read-aloud — reports, dashboards, decision pages whose text changes |
-| **recorded** (this file) | edge-tts neural voice, recorded at build | fixed scripts, one per section | explainers the operator asked to have narrated, listened to start to finish — a plan recap, a design walk-through |
+| **recorded** (this file) | a neural voice recorded at build — edge-tts, or Kokoro-82M on the machine (§4) | fixed scripts, one per section | explainers the operator asked to have narrated, listened to start to finish — a plan recap, a design walk-through |
 
 A page carries one engine, never both. The recorded page marks itself `nav#dock[data-narration="recorded"]`; `verify-read-aloud.mjs` SKIPs it by
 that mark and names this gate instead. **Nothing is narrated by default: a page is plain unless the operator says the word *narrated*** (`SKILL.md` H7). When one is asked for, the engine is recorded,
@@ -56,8 +56,8 @@ Copy it as the starting work dir of a new explainer when no earlier one exists.
   "slug": "tier3-operability",              // output file name
   "description": "…",                       // optional — the standalone <meta name="description">
   "lang": "en",                             // optional — the standalone <html lang>
-  "voice": "en-US-AndrewNeural",            // any edge-tts voice
-  "rate": "+4%",
+  "voice": "en-US-AndrewNeural",            // any edge-tts voice — or "kokoro-82m:<name>", the local engine (§4)
+  "rate": "+4%",                            // edge-tts: a percentage · Kokoro: a speed, "1.0"
   "icons": { "name": "<svg inner markup>" }, // optional, beyond the builder's ~47 Lucide icons
   "sections": [
     { "id": "plan", "clip": "00-plan", "menu": "Plan", "title": "The plan in one minute", "icon": "map" }
@@ -187,8 +187,32 @@ python3 <skill>/tools/narrate-build.py <workdir> -o <out.html> --fragment       
 offsets in 100 ns ticks (÷ 1e4 → ms). The CLI's subtitles give sentences only. It encodes mono 48 kbps with ffmpeg, retries three times, and checks
 that the voice spoke as many words as the script holds (tolerance max(2, n/50) — a hyphenated compound may speak as two; a pair counts as its spoken
 side). An unchanged script, voice and rate skips (`mp3/<clip>.src.sha256`) — a figure-only edit does not re-record, and neither does a change to the shown
-side of a pair; `--force` does. Exit 0 ok · 1 lint or word mismatch ·
-2 could not run.
+side of a pair; `--force` does. A recording that fails its word check loses its stamp, so the next run records it again (1.9.0 kept the old
+stamp beside the failed recording and skipped it as current). Exit 0 ok · 1 lint or word mismatch · 2 could not run.
+
+**The local engine** (1.10.0, KIT-6). edge-tts answered 403 on 2026-10-12, with 7.2.8 already the last release; `narrate-kokoro.py` records the
+same three files with Kokoro-82M (Apache-2.0) on the machine, and imports `narrate-tts.py`'s lint, spoken text, stamp and pacing unchanged. A
+page names its engine through its voice: `"voice": "kokoro-82m:af_heart"`, `"rate": "1.0"` (a Kokoro speed; the name's first letter is
+Kokoro's language — `a` American English, `b` British, `e` Spanish, …). Each tool refuses the other's voice, so one engine records a page.
+Word timings come from Kokoro's duration predictor (token `start_ts`/`end_ts`, already scaled by speed), regrouped on the script's spaces, so
+each `words.json` entry is one script word and the count check is exact; untimed tokens (punctuation alone) take the gap between their
+neighbours. Paragraphs are joined by 0.55 s of silence, Kokoro's 510-phoneme chunks by 0.12 s. Inside GPT-2 was recorded this way: 100 % of
+its words aligned, and an independent Whisper transcription of eight clips heard 3.4 % of words differently, almost all number normalisation.
+
+```bash
+# once per machine — torch from the user site, so the venv reuses it
+python3 -m venv --system-site-packages <scratchpad>/kokoro-venv
+<scratchpad>/kokoro-venv/bin/python -E -P -m pip install kokoro soundfile
+<scratchpad>/kokoro-venv/bin/python -E -P -m spacy download en_core_web_sm
+cp -r <scratchpad>/kokoro-venv/lib/python3.12/site-packages/espeakng_loader/espeak-ng-data <scratchpad>/esd   # a short path
+
+HF_HOME=<weights dir> <scratchpad>/kokoro-venv/bin/python -E -P <skill>/tools/narrate-kokoro.py <workdir> [clip …] --espeak-data <scratchpad>/esd
+```
+
+Three traps, each of which cost a run. `-E -P`, never `-I`: torch lives in the user site, which `-I` switches off (`-P` still keeps the cwd
+out of the import path). espeak-ng holds its data path in a 160-byte buffer: inside a scratchpad venv the path runs past it, espeak falls back to
+its compiled-in path and the process dies on `phontab: No such file or directory` without flushing stdout — hence `--espeak-data` with a copy
+at a short path. The weights are never shipped: Kokoro fetches `hexgrad/Kokoro-82M` into `HF_HOME` on its first run.
 
 `narrate-build.py` pastes the kit's three blocks, injects `assets/narrated.css` (+ `page.css`) before the cog's CSS, generates the dock, lifts the
 figure blocks out of `body.html`, fills the placeholders, places every figure after its paragraph, aligns every script word to a boundary, embeds
@@ -426,12 +450,14 @@ to every `.w` in the clip while a figure carries `.w` labels of its own, and a s
 (`stroke-dashoffset`; the 1.9.0 gate passes it), the engine's figure follow cut, the reader's hand widened back to any wheel
 (a wheel the page dispatches holds the follow — the door Inside GPT-2's `hush()` used), the page seam's `seekTo` cut back to load-and-play, and the seam ending a Play all on a move inside the clip it plays. It also requires the gate to pass, with 7 SKIPs, on the example cut to one section, and to stay
 SILENT on a figure with `.w` labels when the selector is scoped and on a stage that draws its line by `stroke-dashoffset`. Twenty gate runs,
-~10½ min (638 s measured 2026-10-20); run it alone. Seventeen fast checks with no browser come first: the lint silent on the example and firing on a bare digit, a malformed
+~10½ min (638 s measured 2026-10-20); run it alone. Twenty-three fast checks with no browser come first: the lint silent on the example and firing on a bare digit, a malformed
 pair, a digit on the spoken side, a shown side with no digit, two glued pairs and a reserved `@fig n`; the lint silent on a cue set right before a
 pair; the spoken text (so the synthesis stamp) the same with the pair as without; the builder rendering the pair as one `.w.n` span, rendering a cued
 pair as one `.w.n` span carrying its `data-cue`, and refusing two glued pairs; the builder printing its icon map with `--icons`; the pacing
 lint silent on the example, firing on a step with no room to play and on a late first step, both measured on the recording, and on a late
-first step estimated before recording.
+first step estimated before recording; the local engine, on a stand-in Kokoro, writing the three files under the shared
+stamp with one `words.json` entry a script word, taking its voice and speed from `narration.json`, building with every word aligned,
+skipping a current clip, unstamping a recording that dropped a word, and refusing an edge-tts voice (as `narrate-tts.py` refuses a Kokoro one).
 
 **Waits are measured, never slept.** A jump on a long page is a smooth scroll that can take over a second (1.3 s on the recap's 18,000px page); the
 gate polls `scrollY` until two reads agree before it checks where the section landed. A fixed sleep passed on a short page and failed on a long one.

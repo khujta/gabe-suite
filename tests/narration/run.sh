@@ -31,8 +31,11 @@
 # 1.10.0 (KIT-5): the pacing lint, no browser — silent on the example (whose parts:1 cue moved one word earlier: it left
 # its step 1.4 s), firing on that cue as it shipped, on a figure's first step pushed back, and on a lead-in estimated
 # before recording.
+# 1.10.0 (KIT-6): the local engine narrate-kokoro.py on a stand-in kokoro package and a stand-in torch (no model) —
+# the recording contract, voice and speed from narration.json, a full alignment, the skip, a failed recording losing its
+# stamp (1.9.0 kept it), and each engine refusing the other's voice.
 #
-# Before the gate cases, seventeen fast checks with no browser: the lint of
+# Before the gate cases, twenty-three fast checks with no browser: the lint of
 # narrate-tts.py stays silent on the example and FIRES on a bare digit, a
 # malformed pair, a digit on the spoken side, a shown side with no digit, two
 # glued pairs and a reserved `@fig n`; the
@@ -40,7 +43,8 @@
 # plain "three"; the builder renders the pair as one .w.n span; the builder
 # prints its icon map with --icons (1.10.0, KIT-4: the seam a tool reads); the
 # pacing lint stays silent on the example and FIRES on a step under one and a
-# half seconds, on a first step over four, and on that estimated before recording.
+# half seconds, on a first step over four, and on that estimated before recording;
+# the local engine keeps the recording contract on a stand-in Kokoro (six checks).
 #
 # Each gate case is one run (a silent case ~65 s — the gate plays real audio; a firing case stops early): ~10½ min in all (20 gate runs; 638 s measured, 2026-10-20).
 # Run it alone; it drives a browser. Hermetic: temp dir only, cleans up.
@@ -199,6 +203,76 @@ lint_exit 'Each idea arrives' 'Before any of that, think of the way a good teach
 if [ "$LX" = "0" ] && grep -q '^WARN  00-script ¶2: \[\[parts:1\]\] is the first thing that moves, [0-9.]* s after its figure goes live (estimated at 2.8 words a second, before recording)' "$TMP/lint.out" \
    && grep -q 'pace measured on the recording for 2, estimated for 1' "$TMP/lint.out"; then
   ok "pacing fires, estimated before recording, on a lead-in that holds the first step back"; else bad "a late first step not caught before recording"; fi
+
+# the local engine (1.10.0, KIT-6): narrate-kokoro.py writes the same three files as narrate-tts.py under the same stamp,
+# timed by Kokoro's own duration predictor. Proved on a stand-in kokoro package (no model; one token a word at a steady
+# 0.3 s, punctuation as a token of its own, the way Kokoro splits it) and a stand-in torch, so nothing loads a model.
+STUB="$TMP/kokoro-stub"; mkdir -p "$STUB/kokoro" "$STUB/torch"
+printf 'class cuda:\n    @staticmethod\n    def is_available():\n        return False\n' >"$STUB/torch/__init__.py"
+cat >"$STUB/kokoro/__init__.py" <<'PY'
+import os, re
+from types import SimpleNamespace
+import numpy as np
+SR, WORD = 24000, 0.3
+class _A:
+    def __init__(self, a): self.a = a
+    def detach(self): return self
+    def cpu(self): return self
+    def numpy(self): return self.a
+class KPipeline:
+    def __init__(self, lang_code, repo_id=None, device=None): self.lang = lang_code
+    def __call__(self, text, voice=None, speed=1.0, split_pattern=None):
+        drop, log = os.environ.get("KOKORO_STUB_DROP"), os.environ.get("KOKORO_STUB_LOG")
+        if log:
+            with open(log, "a", encoding="utf-8") as f: f.write(f"{self.lang}|{voice}|{speed}\n")
+        toks, t, words = [], 0.0, [w for w in text.split() if w != drop]
+        for i, w in enumerate(words):
+            core, punct = re.match(r"^(.*?)([.,;:!?]*)$", w).groups()
+            gap = "" if i == len(words) - 1 else " "
+            if core:
+                toks.append(SimpleNamespace(text=core, start_ts=t, end_ts=t + WORD / speed, whitespace="" if punct else gap)); t += WORD / speed
+            if punct:
+                toks.append(SimpleNamespace(text=punct, start_ts=None, end_ts=None, whitespace=gap))
+        n = int((t + 0.2) * SR)
+        yield SimpleNamespace(audio=_A((0.05 * np.sin(2 * np.pi * 220 * np.arange(n) / SR)).astype(np.float32)), tokens=toks)
+PY
+# kokoro_run <workdir> [<word the voice drops>] [args …] — sets KX; output in $TMP/kokoro.out, one line per paragraph
+# the stand-in spoke in $TMP/kokoro.log. -P, not -I: the engine needs numpy and soundfile from the user site.
+kokoro_run(){ local wd="$1" drop="$2"; shift 2
+  ( cd "$TMP" && env PYTHONPATH="$STUB" KOKORO_STUB_LOG="$TMP/kokoro.log" KOKORO_STUB_DROP="$drop" \
+    python3 -P "$SKILL/tools/narrate-kokoro.py" "$wd" "$@" >"$TMP/kokoro.out" 2>&1 ); KX=$?; }
+KV="$(variant kokoro narration.json '"voice": "en-US-AndrewNeural"' '"voice": "kokoro-82m:bf_emma"' narration.json '"rate": "+4%"' '"rate": "1.0"')" || exit 2
+rm -f "$KV"/mp3/*; : >"$TMP/kokoro.log"
+kokoro_run "$KV" ''
+if [ "$KX" = "0" ] && [ "$(ls "$KV"/mp3/*.mp3 | wc -l)" = "3" ] && python3 -I - "$SKILL/tools/narrate-tts.py" "$KV" <<'PY'
+import importlib.util, json, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("t", sys.argv[1]); t = importlib.util.module_from_spec(spec); spec.loader.exec_module(t)
+wd = Path(sys.argv[2]); cfg = json.loads((wd / "narration.json").read_text(encoding="utf-8"))
+for s in cfg["sections"]:
+    c = s["clip"]; text = t.spoken((wd / "txt" / f"{c}.txt").read_text(encoding="utf-8"))
+    w = json.loads((wd / "mp3" / f"{c}.words.json").read_text(encoding="utf-8"))
+    assert [x[2] for x in w] == text.split(), f"{c}: words.json is not the script, one entry a word"
+    assert all(isinstance(x[0], int) and x[1] >= 0 for x in w) and all(b[0] >= a[0] for a, b in zip(w, w[1:])), f"{c}: onsets not ms, rising"
+    assert t.current(wd, c, cfg["voice"], cfg["rate"], text), f"{c}: the stamp is not the shared one"
+PY
+then ok "the local engine writes the mp3, one words.json entry a script word and the shared stamp (a stand-in Kokoro)"; else bad "the local engine broke the recording contract"; fi
+if [ "$(sort -u "$TMP/kokoro.log")" = "b|bf_emma|1.0" ] && grep -q 'pace measured on the recording for 3, estimated for 0' "$TMP/kokoro.out"; then
+  ok "the local engine takes voice, language and speed from narration.json, and the pacing lint reads its timings as a recording"
+else bad "the local engine ignored narration.json's voice, or its timings do not read as a recording"; fi
+if python3 -I "$SKILL/tools/narrate-build.py" "$KV" -o "$TMP/kokoro.html" >"$TMP/out" 2>&1 && [ "$(grep -c 'align .*: \([0-9]*\)/\1 words matched' "$TMP/out")" = "3" ]; then
+  ok "the builder aligns every word of a local recording"; else bad "the builder cannot align a local recording"; fi
+: >"$TMP/kokoro.log"; kokoro_run "$KV" ''
+if [ "$KX" = "0" ] && [ ! -s "$TMP/kokoro.log" ] && [ "$(grep -c '^skip ' "$TMP/kokoro.out")" = "3" ]; then
+  ok "the local engine skips a clip whose script, voice and rate are unchanged"; else bad "the local engine re-recorded a current clip"; fi
+kokoro_run "$KV" 'parts.' 00-script --force
+if [ "$KX" = "1" ] && grep -q '^FAIL  00-script: 98 words for 99' "$TMP/kokoro.out" && [ ! -e "$KV/mp3/00-script.src.sha256" ]; then
+  ok "a recording that drops a word fails and loses its stamp, so the next run records it again (1.9.0 kept the old one)"
+else bad "a recording that dropped a word kept a stamp"; fi
+EV="$(variant edge-voice)" || exit 2
+kokoro_run "$EV" ''; KE="$KX"; python3 -I "$SKILL/tools/narrate-tts.py" "$KV" >"$TMP/out" 2>&1; TE=$?
+if [ "$KE" = "2" ] && grep -q 'records only kokoro-82m:' "$TMP/kokoro.out" && [ "$TE" = "2" ] && grep -q 'record it with narrate-kokoro.py' "$TMP/out"; then
+  ok "each engine refuses the other's voice, so a page is recorded by one"; else bad "an engine took a voice that is not its own"; fi
 
 # ── 1 · SILENT on the worked example ────────────────────────────────────────
 if [ "$(run_gate "$PAGE")" = "0" ]; then ok "silent on the worked example"; else bad "the gate fails the worked example"; fi

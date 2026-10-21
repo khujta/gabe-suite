@@ -153,6 +153,27 @@ def lint(clip, text):
     return errs, warns
 
 
+def stamp(voice, rate, text):
+    """What a recording was made from: both engines write it to mp3/<clip>.src.sha256, and a clip is current while it
+    matches. Cues and the shown side of a pair are not in the spoken text, so editing them never re-records."""
+    return hashlib.sha256(f"{voice}|{rate}|{text}".encode()).hexdigest()
+
+
+def current(wd, clip, voice, rate, text):
+    s, mp3 = wd / "mp3" / f"{clip}.src.sha256", wd / "mp3" / f"{clip}.mp3"
+    return mp3.exists() and s.exists() and s.read_text().strip() == stamp(voice, rate, text)
+
+
+def seal(wd, clip, ok, voice, rate, text):
+    """Stamp a recording that passed its word check; unstamp one that failed, so the next run records it again (1.9.0
+    left the old stamp beside a failed recording, and the next run skipped that recording as current)."""
+    s = wd / "mp3" / f"{clip}.src.sha256"
+    if ok:
+        s.write_text(stamp(voice, rate, text))
+    else:
+        s.unlink(missing_ok=True)
+
+
 def builder():
     """narrate-build.py beside this file: pacing is measured with the tokenizer and aligner the page is built with."""
     spec = importlib.util.spec_from_file_location("narrate_build", Path(__file__).resolve().with_name("narrate-build.py"))
@@ -267,6 +288,9 @@ def main():
         print(f"lint clean · {len(texts)} scripts · pace measured on the recording for {exact}, estimated for {est}")
         return
 
+    if voice.startswith("kokoro-82m:"):
+        print(f"narration.json names the local voice {voice!r} — record it with narrate-kokoro.py (this tool speaks edge-tts voices)")
+        sys.exit(2)
     try:
         import edge_tts
     except ImportError:
@@ -275,9 +299,8 @@ def main():
 
     for clip in clips:
         text = texts[clip]
-        src = hashlib.sha256(f"{voice}|{rate}|{text}".encode()).hexdigest()
-        stamp, mp3 = wd / "mp3" / f"{clip}.src.sha256", wd / "mp3" / f"{clip}.mp3"
-        if not a.force and mp3.exists() and stamp.exists() and stamp.read_text().strip() == src:
+        mp3 = wd / "mp3" / f"{clip}.mp3"
+        if not a.force and current(wd, clip, voice, rate, text):
             print(f"skip  {clip}: unchanged since its last synthesis")
             continue
         raw = wd / "mp3" / f"{clip}.raw.mp3"
@@ -297,8 +320,7 @@ def main():
         n_script = len(text.split())
         ok = abs(len(words) - n_script) <= max(2, n_script // 50)   # a hyphenated compound may speak as two words
         print(f"{'ok  ' if ok else 'FAIL'}  {clip}: {len(words)} boundaries for {n_script} script words · {mp3.stat().st_size // 1024} KB")
-        if ok:
-            stamp.write_text(src)
+        seal(wd, clip, ok, voice, rate, text)
         bad |= not ok
     exact, est = pace_report(wd, raws)
     print(f"pace measured on the recording for {exact}, estimated for {est}")
