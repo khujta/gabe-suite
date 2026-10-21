@@ -422,9 +422,9 @@
      the endpoint reaches, a card each, in a row per level of its walk (L0 its own function), in the page's own panel; the card
      clicked opens in the portrait, a frame of its own beside it. The minimap and the command join this row later ---------- */
   var PICK = {};                                         /* the card picked in the middle, per captured function: a click, not a decision */
-  var PCT = [0.48, 0.64, 0.8, 1], ACROSS = 2, LBL = 44, GAP = 8;   /* the page's widths (data-w) by density · cards across at full width */
+  var PCT = [0.48, 0.64, 0.8, 1], ACROSS = 2, LBL = 44, GAP = 8, MMW = 240;   /* the page's widths (data-w) by density · cards across · the minimap's frame */
   function midW() { var w = wCard(); return w ? ACROSS * w + (ACROSS - 1) * GAP + LBL + GAP + 22 : null; }   /* + the panel's padding and border */
-  function wConsole() { var m = midW(), p = wPort(); return m && p ? m + 16 + p : null; }
+  function wConsole() { var m = midW(), p = wPort(); return m && p ? MMW + 16 + m + 16 + p : null; }
   function lvName(q) { return q == null ? PF.fn.nolv : String(PF.fn.lvl).replace("{n}", q); }
   function lvWords(q) { var Y = PF.fn; return q == null ? Y.nolv : q === 0 ? Y.lvl0W : String(Y.lvlW[q === 1 ? "one" : "many"]).replace("{n}", q); }
   function txt(tag, cls, t, css) { var n = document.createElement(tag); n.className = cls; n.textContent = t; if (css) n.setAttribute("style", css); return n; }
@@ -459,7 +459,9 @@
     var mid = middle(d, ctx, its.id);
     A = arranged(ctx); B = blockOf(its, lookOf(ctx, A.rows, A.off), false);   /* the portrait wears the card's look, as the column's does */
     var port = portraitFor(d, ctx, its, B.blk).map(function (x) { return island(x[1], d.pfChain, d.pfW, 0, null, "portrait of " + label + ", " + PF.v[x[0]].name); });
-    return h("div.fnx-console", [mid, port.length > 1 ? h("div.fnx-col", port) : port[0]]);
+    /* the minimap (lib/fn-minimap.js): the world at the console's left, the camera on this endpoint; it never reads the pick */
+    var mm = ctx.f("minimap", window.ELAB_MINIMAP ? ELAB_MINIMAP({ rows: AE_DATA.rows, ep: d.ep, kind: ctx.o("mm-world"), size: MMW - 14 }) : null);
+    return h("div.fnx-console", [mm, mid, port.length > 1 ? h("div.fnx-col", port) : port[0]]);
   }
 
   /* ---------- the variants ---------- */
@@ -625,7 +627,9 @@
         if (p === "commit") f.about = commitAbout;
         if (p === "pat") f.about = XW.parts[K].pat.plain;
         return f;
-      }).concat([{ id: "marks", label: CT.marks, group: "Card", prio: 1, only: ["console", "card"], icon: "marks", about: KN.marks }])
+      }).concat([{ id: "marks", label: CT.marks, group: "Card", prio: 1, only: ["console", "card"], icon: "marks", about: KN.marks },
+        { id: "minimap", label: "the minimap", group: "Console", prio: 1, isNew: true, only: ["console"], icon: "globe",
+          about: "The world at the console's left, as the station's minimap draws it (g-console-25): every endpoint of the app a dot in its entity's island, the camera square on the one the middle shows. Static: north-up, no pan. The page draws none today." }])
         .concat([].concat.apply([], PTV.fn.map(function (v) {
           return SECS[v].map(function (s) {
             var id = v + "." + s[0];
@@ -636,7 +640,7 @@
       variants: [
         { id: "console", name: "Console", rec: true, width: function () { return wConsole(); }, sketch: { dir: "col", rows: [[1, 1, 1], [1, 1, 1], [5]] },
           summary: "The endpoint's functions as cards in the middle, a row per level; the card clicked opens its portrait beside them, a frame of its own.",
-          about: "The console's middle and portrait, as the endpoint lab lays them: every function the endpoint reaches, a card each, in a row per level of its walk (L0 its own function), the picked one ringed. A click on a card opens its portrait. The density is the page's width switch on every card; the middle keeps its width, so narrower cards fit more to a row. Cost: the widest cell. The minimap and the command come next.",
+          about: "The console's middle and portrait, as the endpoint lab lays them: every function the endpoint reaches, a card each, in a row per level of its walk (L0 its own function), the picked one ringed. A click on a card opens its portrait. The density is the page's width switch on every card; the middle keeps its width, so narrower cards fit more to a row. The minimap at the left is the world, static, its camera on this endpoint. Cost: the widest cell. The command comes next.",
           render: function (d, ctx) { return draw(d, ctx, true, true, true); } },
         { id: "card", name: "Card", width: wCard, sketch: [[1, 3, 1], [3, 1], [2, 2]],
           summary: "The card alone, at the four widths: compare the lines and the forms without the portrait's height.",
@@ -654,6 +658,10 @@
         { id: "theme", name: "light or dark", icon: "moon", def: "light", noLine: true,
           about: "The frozen page's own palette on every card and portrait the stage draws: light, as captured, or the dark one it draws when the reader's system asks for dark. Today follows too: the page's own theme, nothing picked on it. Kept out of the lines: how the page is read, not a decision.",
           values: vals([["light", "light", "The catalog light palette, as the capture drew it.", "@sun"], ["dark", "dark", "The catalog dark palette, the page's own (its dark theme).", "@moon"]]) },
+        { id: "mm-world", name: "the minimap's world", icon: "globe", on: ["minimap"], def: "endpoints", only: ["console"],
+          about: "What the minimap seats. Both read the station's seats and colours; the dots are the app's endpoints either way.",
+          values: vals([["codebase", "codebase", "The station's whole roster, each island sized by its pieces: the endpoints' entities among the rest, the screens' homes included.", "@globe"],
+            ["endpoints", "endpoints", "Only the entities that hold the app's endpoints, each island sized by them.", "@map-pin"]]) },
         { id: "list", name: "the list under the card", icon: "list", on: ["card"], def: "closed", noLine: true, only: ["card"],
           about: "The card as it opens, or with its list open under it, as a click on the card does. Kept out of the lines: a click, not a decision.",
           values: vals([["closed", "closed", "The card as it opens: a click on it shows its list.", G.list.closed], ["open", "open", "The list under the card, open.", G.list.open]]) },

@@ -54,6 +54,8 @@ window.LAB_CONFIG = {
         "../workflow-panel/_ae-run.js",
         "../workflow-panel/_ae-fnx.js",
         "../workflow-panel/_ae-gate.js",
+        "../workflow-panel/_minimap.js",
+        "lib/fn-minimap.js",
         "lib/fn-register.js"] }
     /* { id: "toolbar", title: "Toolbar", icon: "panel-top" }, */
   ],
