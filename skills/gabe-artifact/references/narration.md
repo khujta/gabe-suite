@@ -106,7 +106,16 @@ Warnings — rewrite unless there is a reason:
 - a paragraph over 70 words (it is one idea the reader holds until its figure lands);
 - three paragraphs in a row with no figure between them;
 - a script with no figure at all;
-- a script outside 60–230 spoken words (about 25 s to 1.5 min — longer wants a split).
+- a script outside 60–230 spoken words (about 25 s to 1.5 min — longer wants a split);
+- a clip whose first step comes more than 4 s after its figure goes live — live from the first word of the paragraph before its `@fig` line,
+  or of the cue's own paragraph when that one comes first: the reader watches a still picture while the voice explains;
+- a step that starts less than 1.5 s after the step before it, any figure, in the same clip — the shortest action a step is given; one
+  sentence per step.
+
+The two pacing warnings are timed on `mp3/<clip>.words.json`, through the builder's own tokenizer and aligner, while the recording still spells
+at least 95 % of the script's words (cues are never spoken, so moving one keeps a recording current); before a recording, or once the words
+have changed, they are estimated at 2.8 spoken words a second (recordings measured 2.5–3.5) and say so. The lint's last line counts both —
+`pace measured on the recording for N, estimated for M`.
 
 ### Cues (v3) — the voice steps a figure
 
@@ -417,10 +426,12 @@ to every `.w` in the clip while a figure carries `.w` labels of its own, and a s
 (`stroke-dashoffset`; the 1.9.0 gate passes it), the engine's figure follow cut, the reader's hand widened back to any wheel
 (a wheel the page dispatches holds the follow — the door Inside GPT-2's `hush()` used), the page seam's `seekTo` cut back to load-and-play, and the seam ending a Play all on a move inside the clip it plays. It also requires the gate to pass, with 7 SKIPs, on the example cut to one section, and to stay
 SILENT on a figure with `.w` labels when the selector is scoped and on a stage that draws its line by `stroke-dashoffset`. Twenty gate runs,
-~10½ min (638 s measured 2026-10-20); run it alone. Thirteen fast checks with no browser come first: the lint silent on the example and firing on a bare digit, a malformed
+~10½ min (638 s measured 2026-10-20); run it alone. Seventeen fast checks with no browser come first: the lint silent on the example and firing on a bare digit, a malformed
 pair, a digit on the spoken side, a shown side with no digit, two glued pairs and a reserved `@fig n`; the lint silent on a cue set right before a
 pair; the spoken text (so the synthesis stamp) the same with the pair as without; the builder rendering the pair as one `.w.n` span, rendering a cued
-pair as one `.w.n` span carrying its `data-cue`, and refusing two glued pairs; the builder printing its icon map with `--icons`.
+pair as one `.w.n` span carrying its `data-cue`, and refusing two glued pairs; the builder printing its icon map with `--icons`; the pacing
+lint silent on the example, firing on a step with no room to play and on a late first step, both measured on the recording, and on a late
+first step estimated before recording.
 
 **Waits are measured, never slept.** A jump on a long page is a smooth scroll that can take over a second (1.3 s on the recap's 18,000px page); the
 gate polls `scrollY` until two reads agree before it checks where the section landed. A fixed sleep passed on a short page and failed on a long one.

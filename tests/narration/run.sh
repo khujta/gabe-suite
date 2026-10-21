@@ -28,14 +28,19 @@
 # 1.10.0 (KIT-4): the page seam's seekTo(clip, t) cut back to load-and-play (fires: the voice
 # does not land at the time a page asked for), and the seam ending a Play all on a move inside the
 # clip it plays (fires: a page's jump button would stop Play all at the end of that section).
+# 1.10.0 (KIT-5): the pacing lint, no browser — silent on the example (whose parts:1 cue moved one word earlier: it left
+# its step 1.4 s), firing on that cue as it shipped, on a figure's first step pushed back, and on a lead-in estimated
+# before recording.
 #
-# Before the gate cases, thirteen fast checks with no browser: the lint of
+# Before the gate cases, seventeen fast checks with no browser: the lint of
 # narrate-tts.py stays silent on the example and FIRES on a bare digit, a
 # malformed pair, a digit on the spoken side, a shown side with no digit, two
 # glued pairs and a reserved `@fig n`; the
 # spoken text (and so the synthesis stamp) is the same with the pair as with
 # plain "three"; the builder renders the pair as one .w.n span; the builder
-# prints its icon map with --icons (1.10.0, KIT-4: the seam a tool reads).
+# prints its icon map with --icons (1.10.0, KIT-4: the seam a tool reads); the
+# pacing lint stays silent on the example and FIRES on a step under one and a
+# half seconds, on a first step over four, and on that estimated before recording.
 #
 # Each gate case is one run (a silent case ~65 s — the gate plays real audio; a firing case stops early): ~10½ min in all (20 gate runs; 638 s measured, 2026-10-20).
 # Run it alone; it drives a browser. Hermetic: temp dir only, cleans up.
@@ -85,7 +90,8 @@ PY
 run_gate(){ node "$GATE" "$1" >/dev/null 2>&1; echo $?; }
 
 # lint_exit <old> <new> — the tts lint on a temp copy of the example whose 00-script.txt has <old> replaced by <new>
-# (old "" = no edit); sets LX to the exit code. A stale anchor aborts the run, like mutate().
+# (old "" = no edit); sets LX to the exit code and leaves what the lint printed in $TMP/lint.out. A stale anchor aborts
+# the run, like mutate().
 LX=""
 lint_exit(){
   local wd; wd="$(mktemp -d "$TMP/lint.XXXXXX")"
@@ -101,7 +107,7 @@ PY
     echo "  FAIL: lint anchor no longer matches the example script — fixture not built" >&2
     exit 2
   fi
-  python3 -I "$SKILL/tools/narrate-tts.py" "$wd" --lint-only >/dev/null 2>&1; LX=$?
+  python3 -I "$SKILL/tools/narrate-tts.py" "$wd" --lint-only >"$TMP/lint.out" 2>&1; LX=$?
 }
 
 # variant <name> <file> <old> <new> [<file> <old> <new> …] — a temp copy of the example with each edit applied; prints
@@ -154,7 +160,7 @@ then ok "the pair leaves the spoken text and the synthesis stamp unchanged"; els
 if [ "$(grep -o '<span class="w n" data-say="three">3</span>' "$PAGE" | wc -l)" = "1" ]; then ok "the builder renders the pair as one .w.n span"; else bad "the pair is not rendered as one .w.n span"; fi
 # 1.9.0, defect d: a cue glued to a pair ([[parts:1]][[n:3|three]]) is a cue landing on the pair, not two glued pairs —
 # the lint and the builder both read the cue's ]] as glue. The spoken text is unchanged, so the committed mp3 still fits.
-CUED_PAIR_OLD='arrives in [[n:3|three]] parts. [[parts:1]]A paragraph'
+CUED_PAIR_OLD='arrives in [[n:3|three]] [[parts:1]]parts. A paragraph'
 CUED_PAIR_NEW='arrives in [[parts:1]][[n:3|three]] parts. A paragraph'
 lint_exit "$CUED_PAIR_OLD" "$CUED_PAIR_NEW"; if [ "$LX" = "0" ]; then ok "lint is silent on a cue glued to a pair"; else bad "the lint reads a cue glued to a pair as two glued pairs"; fi
 CP="$(variant cued-pair txt/00-script.txt "$CUED_PAIR_OLD" "$CUED_PAIR_NEW")" || exit 2
@@ -176,6 +182,23 @@ assert isinstance(m, dict) and len(m) >= 10 and all(isinstance(v, str) and "<" i
 assert need and all(n in m for n in need), f"missing: {[n for n in need if n not in m]}"
 PY
 then ok "the builder prints its icon map (--icons), every icon the example names in it"; else bad "the builder's --icons seam is missing or incomplete"; fi
+
+# pacing (1.10.0, KIT-5): a clip's first step within four seconds of its figure going live, and no step starting under one
+# and a half seconds after the one before it — measured on the committed recording (cues are never spoken, so moving one
+# keeps it current), estimated at the lint's words-a-second rate once the words change and nothing has been recorded
+lint_exit '' ''
+if [ "$LX" = "0" ] && ! grep -q '^WARN' "$TMP/lint.out" && grep -q 'pace measured on the recording for 3, estimated for 0' "$TMP/lint.out"; then
+  ok "pacing is silent on the example, measured on its recording"; else bad "the pacing lint is not silent on the example, or did not measure it"; fi
+lint_exit '[[parts:1]]parts. A paragraph' 'parts. [[parts:1]]A paragraph'
+if [ "$LX" = "0" ] && grep -q '^WARN  00-script ¶2: \[\[parts:2\]\] starts 1\.[0-4] s after \[\[parts:1\]\] — ' "$TMP/lint.out" && [ "$(grep -c '^WARN' "$TMP/lint.out")" = "1" ]; then
+  ok "pacing fires, measured, on a step with no room to play (the example's cue as it shipped before 1.10.0)"; else bad "a step under one and a half seconds not caught"; fi
+lint_exit '[[parts:1]]parts. A paragraph says it. [[parts:2]]A figure' 'parts. A paragraph says it. A figure'
+if [ "$LX" = "0" ] && grep -q '^WARN  00-script ¶2: \[\[parts:3\]\] is the first thing that moves, [0-9.]* s after its figure goes live — ' "$TMP/lint.out"; then
+  ok "pacing fires, measured, on a figure that sits still too long before its first step"; else bad "a late first step not caught on the recording"; fi
+lint_exit 'Each idea arrives' 'Before any of that, think of the way a good teacher walks a class through an idea. Each idea arrives'
+if [ "$LX" = "0" ] && grep -q '^WARN  00-script ¶2: \[\[parts:1\]\] is the first thing that moves, [0-9.]* s after its figure goes live (estimated at 2.8 words a second, before recording)' "$TMP/lint.out" \
+   && grep -q 'pace measured on the recording for 2, estimated for 1' "$TMP/lint.out"; then
+  ok "pacing fires, estimated before recording, on a lead-in that holds the first step back"; else bad "a late first step not caught before recording"; fi
 
 # ── 1 · SILENT on the worked example ────────────────────────────────────────
 if [ "$(run_gate "$PAGE")" = "0" ]; then ok "silent on the worked example"; else bad "the gate fails the worked example"; fi
