@@ -59,6 +59,7 @@ Copy it as the starting work dir of a new explainer when no earlier one exists.
   "voice": "en-US-AndrewNeural",            // any edge-tts voice — or "kokoro-82m:<name>", the local engine (§4)
   "rate": "+4%",                            // edge-tts: a percentage · Kokoro: a speed, "1.0"
   "icons": { "name": "<svg inner markup>" }, // optional, beyond the builder's ~47 Lucide icons
+  "ui": "es",                               // optional — the dock's own words: a kit set, or a map of texts (below)
   "sections": [
     { "id": "plan", "clip": "00-plan", "menu": "Plan", "title": "The plan in one minute", "icon": "map" }
   ]
@@ -68,6 +69,13 @@ Copy it as the starting work dir of a new explainer when no earlier one exists.
 `id` is the section element's id · `clip` names the script and the audio · `title` is what the sections menu and the player show · `icon` leads
 the menu row and the player's title, on the section's own tone. `menu` (a one-word label) is read by nothing since the one-bar dock (§6, D11);
 an old config may keep it.
+
+**`ui` — the page's own words** (1.10.0, KIT-7). Everything the kit writes on the page beside the script — the dock's names and hovers, the
+player's idle line, the listen rows, a still's or a clip's caption hint, the next buttons, the runtime words — is English unless `ui` says
+otherwise; before 1.10.0 it was English always, so no explainer could be in Spanish. `"ui": "es"` takes the kit's set `assets/ui.es.json`;
+a map overrides texts one by one (`"ui": { "idle": "…" }`) over the English. The builder refuses a text it does not have (and lists the 39 it
+has), an empty one, and a placeholder the text is never given (`row_play_aria` takes `{t}` and `{d}`; `idle` takes none). `lang` stays its own
+field: it sets `<html lang>`, `ui` sets the words. The cog's panel is the chrome kit's and stays English.
 
 ## 3 · The script (v2, cues v3, numbers v4) — the section IS its script
 
@@ -253,6 +261,10 @@ One sticky `nav#dock` at the top of the flow, never fixed. Since v3 it is **one 
 - **Centre · the player.** Start over · previous · play/pause · next | what is playing — the section's icon on its tone, its title, the time — over the
   seek bar | restart this section · stop · speed (1 → 1.15 → 1.3 → 0.85, saved as `gabe:narration:rate`).
 - **Right · the cog**, the kit's own, riding in the bar; its panel drops under it.
+- **Its words are the page's** (`ui`, §2). The builder writes each in the page's language, and the idle line twice: as the title's text and
+  as `#pl-title[data-idle-text]`, the line the engine paints whenever nothing is loaded (on arrival, after Stop); `#player[data-idle]` says whether anything is loaded (the builder
+  writes `true`; 1.9.0 left it unset until the first play, so the idle line was not muted on arrival). The gate asks "is nothing playing"
+  through those two, never through an English sentence.
 - Under 980px *start over* and *restart* leave the bar (the menu's first row and the previous button cover them). Under 640px the bar takes two rows:
   menu · Play all · Next … cog, then the player, with the title on its own line and the time beside the seek bar. A jump parks the section below the
   dock: `--dock-h` is measured (ResizeObserver) and `.sec { scroll-margin-top: calc(var(--dock-h) + 14px) }`.
@@ -392,12 +404,13 @@ H4 binds as everywhere, with two additions:
 (one stage, `meter`, ~25 lines: a `MutationObserver` on its figure's `data-step`, `rest()` at load); the drill-down recap's `page.js` (`paths`) is
 the full-size one.
 
-## 11 · The gate (`tools/verify-narration.mjs`, 57 checks, real audio: 29 s on the worked example, 142 s on Inside GPT-2 — 2026-10-20)
+## 11 · The gate (`tools/verify-narration.mjs`, 58 checks, real audio: 29 s on the worked example, 142 s on Inside GPT-2 — 2026-10-20)
 
 Chromium runs with `--autoplay-policy=no-user-gesture-required` over a local http server. Five groups:
 
 1. **Structure** — no console errors; the hook exists; the dock is sticky, nothing on the page is fixed and the cog rides in the dock, the dock's
-   controls end before it; one iconed, playable menu row per clip; the menu hidden; Play all and Next named icons; every clip has a duration, a
+   controls end before it; **the dock says nothing is playing in the page's own words** (`#player[data-idle]`, and the title equal to
+   `#pl-title[data-idle-text]` — 1.10.0, KIT-7); one iconed, playable menu row per clip; the menu hidden; Play all and Next named icons; every clip has a duration, a
    listen row and its script; **every section lands its script on at least one
    figure**; one rising timing per word; no digit or symbol in the spoken text (a number pair is read by its spoken side, `data-say`); every number the page shows carries the words the voice says (the shown side holds a digit, the spoken side is non-empty with no digit or symbol); `--dock-h` and the scroll margin agree; the next-button chain ends
    at the top; no sideways scroll at 1280px; **at rest a moving figure shows its finished frame and holds still** — each stage sampled at uneven
@@ -416,7 +429,8 @@ Chromium runs with `--autoplay-policy=no-user-gesture-required` over a local htt
    into next), previous, Space; Motion: Paused narrows to one word; **a cue word steps its figure** — seeked through a section bar to a cue of step
    2 or more, clear of the next cue, the figure shows that step with its part *now* and an earlier one *past*; **play resets a cued figure to
    its first frame** — a clip played from its start shows a figure cued more than 2.5 s in on step 0, every part waiting, its moving stage off the
-   finished frame (a figure with a stage is preferred); stop clears the clip, returns every figure whole and **every moving figure to its
+   finished frame (a figure with a stage is preferred; the stage is measured paused and centred, where its finished frame was — measured wherever
+   the voice had scrolled the page, a rounded size could differ and pass a stage still on its finished frame, 1.10.0, KIT-7); stop clears the clip, returns every figure whole and **every moving figure to its
    finished frame** (each stage measured centred in view, where its rest frame was, and the page put back: a part's rounded box can differ by a
    pixel far below the window, 1.10.0, KIT-4); start over and Play all chain; **the page brings the figure the voice steps into view** — paused 1.1 s before a cue of
    step 1 or more (a figure placed by another paragraph preferred), the figure scrolled off screen, then played: once it shows that step its
@@ -434,7 +448,7 @@ Chromium runs with `--autoplay-policy=no-user-gesture-required` over a local htt
 **A check the page cannot answer says so.** Five checks need a second section — the arrows walking the rows, Next, next, previous, and Play all
 chaining — and on a page of one they print `SKIP` with the reason; a page with no paragraph after a figure skips the past-figure check the same way,
 and a page too short to scroll a cued figure off screen skips the two figure-follow checks. A SKIP is never counted as passed: the worked example
-cut to one section reads `49/49 checks passed, 7 skipped (each SKIP line says why)`. The 1.8.0 gate, on the same
+cut to one section reads `51/51 checks passed, 7 skipped (each SKIP line says why)` (measured 2026-10-21; this line said 49/49, stale since KIT-4). The 1.8.0 gate, on the same
 one-section page, reached for a second section's seek bar and stopped INCOMPLETE 30/31 — a page of one section could not pass it at all.
 
 A run that crashes prints `INCOMPLETE n/m` and exits 2 — never a pass. **Fire-proof:** with the `[hidden]` rule stripped (the v1 defect —
@@ -448,16 +462,18 @@ removed, the dock made fixed, play without the step-0 reset, a widget that anima
 frame, a shown number that lost the words the voice says, a shown number whose spoken words are empty, the engine's word selector widened back
 to every `.w` in the clip while a figure carries `.w` labels of its own, and a stage resting on a line its replay draws but left undrawn
 (`stroke-dashoffset`; the 1.9.0 gate passes it), the engine's figure follow cut, the reader's hand widened back to any wheel
-(a wheel the page dispatches holds the follow — the door Inside GPT-2's `hush()` used), the page seam's `seekTo` cut back to load-and-play, and the seam ending a Play all on a move inside the clip it plays. It also requires the gate to pass, with 7 SKIPs, on the example cut to one section, and to stay
-SILENT on a figure with `.w` labels when the selector is scoped and on a stage that draws its line by `stroke-dashoffset`. Twenty gate runs,
-~10½ min (638 s measured 2026-10-20); run it alone. Twenty-three fast checks with no browser come first: the lint silent on the example and firing on a bare digit, a malformed
+(a wheel the page dispatches holds the follow — the door Inside GPT-2's `hush()` used), the page seam's `seekTo` cut back to load-and-play, and the seam ending a Play all on a move inside the clip it plays, and — on the example built with `"ui": "es"` — the engine writing its own idle line in English (it fails on arrival and after Stop). It also requires the gate to pass, with 7 SKIPs, on the example cut to one section, and to stay
+SILENT on a figure with `.w` labels when the selector is scoped, on a stage that draws its line by `stroke-dashoffset` and on the example in Spanish. Twenty-two gate runs,
+~11 min (675 s measured 2026-10-21); run it alone. Twenty-six fast checks with no browser come first: the lint silent on the example and firing on a bare digit, a malformed
 pair, a digit on the spoken side, a shown side with no digit, two glued pairs and a reserved `@fig n`; the lint silent on a cue set right before a
 pair; the spoken text (so the synthesis stamp) the same with the pair as without; the builder rendering the pair as one `.w.n` span, rendering a cued
 pair as one `.w.n` span carrying its `data-cue`, and refusing two glued pairs; the builder printing its icon map with `--icons`; the pacing
 lint silent on the example, firing on a step with no room to play and on a late first step, both measured on the recording, and on a late
 first step estimated before recording; the local engine, on a stand-in Kokoro, writing the three files under the shared
 stamp with one `words.json` entry a script word, taking its voice and speed from `narration.json`, building with every word aligned,
-skipping a current clip, unstamping a recording that dropped a word, and refusing an edge-tts voice (as `narrate-tts.py` refuses a Kokoro one).
+skipping a current clip, unstamping a recording that dropped a word, and refusing an edge-tts voice (as `narrate-tts.py` refuses a Kokoro one);
+the builder refusing a `ui` text it does not have and a placeholder a text is never given, and `"ui": "es"` leaving none of thirteen English
+texts only the kit writes (the English page, with a still added so the figure texts are proven too, shows all thirteen).
 
 **Waits are measured, never slept.** A jump on a long page is a smooth scroll that can take over a second (1.3 s on the recap's 18,000px page); the
 gate polls `scrollY` until two reads agree before it checks where the section landed. A fixed sleep passed on a short page and failed on a long one.

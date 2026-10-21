@@ -7,13 +7,15 @@
    view wherever its paragraph sits, and only the reader's own input holds that follow — a
    page asks for a figure with the narration:follow event and moves the voice with
    window.__narration.seekTo / pause (the seams: references/narration.md §7). Spec: references/narration.md.
-   tools/narrate-build.py fills the four placeholders below; the file travels alone, so the
-   clips ride inline. */
+   tools/narrate-build.py fills the five placeholders below; the file travels alone, so the
+   clips ride inline. Every text it sets comes from UI (1.10.0, KIT-7: narration.json "ui"), and the
+   idle line from #pl-title's data-idle-text, the one the gate reads beside #player's data-idle. */
 (function () {
   "use strict";
   var SECS = {{SECS}};
   var DURS = {{DURS}};
   var TIMES = {{TIMES}};
+  var UI = {{UI}};
   var CLIPS = {
 {{CLIPS}}
   };
@@ -31,9 +33,11 @@
     rate: document.getElementById("pl-rate"), ico: document.getElementById("pl-ico")
   };
   var IDLE_ICO = pl.ico ? pl.ico.innerHTML : "";
+  var IDLE = pl.title.getAttribute("data-idle-text") || UI.idle;   /* the idle line is the builder's, so the gate and the page agree */
   function ti(id) { return document.querySelector('.ti[data-target="' + id + '"]'); }
   function row(clip) { return document.querySelector('.listen[data-clip="' + clip + '"]'); }
   function secOf(clip) { return SECS[ORDER.indexOf(clip)]; }
+  function say(key, kw) { return UI[key].replace(/\{(\w+)\}/g, function (_, k) { return kw[k]; }); }
   function mmss(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
   function go(id) {
     if (id === "top") { window.scrollTo({ top: 0 }); return; }
@@ -47,7 +51,7 @@
   var rate = (function () { try { var v = parseFloat(window.localStorage.getItem(RKEY)); return RATES.indexOf(v) >= 0 ? v : 1; } catch (e) { return 1; } })();
   function applyRate() {
     audio.defaultPlaybackRate = rate; audio.playbackRate = rate;   /* a new src resets playbackRate to the default */
-    if (pl.rate) { pl.rate.textContent = rate + "×"; pl.rate.setAttribute("aria-label", "Speed " + rate + "×, press for the next speed"); }
+    if (pl.rate) { pl.rate.textContent = rate + "×"; pl.rate.setAttribute("aria-label", say("speed_aria", { r: rate + "×" })); }
   }
   applyRate();
   if (pl.rate) pl.rate.addEventListener("click", function () {
@@ -262,15 +266,15 @@
       var item = ti(secOf(clip).id);
       if (item) {
         item.setAttribute("data-playing", String(playing));
-        var b = item.querySelector(".ti-play"), name = secOf(clip).title + ", " + mmss(DURS[clip]);
-        b.setAttribute("aria-label", (playing ? "Pause " : "Play ") + name);
+        var b = item.querySelector(".ti-play"), kw = { t: secOf(clip).title, d: mmss(DURS[clip]) };
+        b.setAttribute("aria-label", say(playing ? "row_pause_aria" : "row_play_aria", kw));
       }
     });
     var playing = !!current && !audio.paused;
     pl.play.setAttribute("data-playing", String(playing));
-    pl.play.setAttribute("aria-label", playing ? "Pause" : "Play");
+    pl.play.setAttribute("aria-label", UI[playing ? "pause" : "play"]);
     allBtn.setAttribute("data-playing", String(playing && chain));
-    var t = current ? secOf(current).title : "Nothing playing · press play";
+    var t = current ? secOf(current).title : IDLE;
     if (pl.title.textContent !== t) {
       pl.title.textContent = t;
       /* what is playing wears its section's icon and tone, the same key as the menu and the section pill */
@@ -421,7 +425,7 @@
     /* the menu button carries the reader's place: "3 / 7", named in full on hover */
     var k = here ? ids.indexOf(here) : -1, cur = document.getElementById("toc-cur");
     if (cur) cur.textContent = (k < 0 ? "–" : k + 1) + " / " + ids.length;
-    tocBtn.title = k < 0 ? "Sections" : "Sections · you are in " + (k + 1) + " of " + ids.length + ": " + SECS[k].title;
+    tocBtn.title = k < 0 ? UI.sections : say("sections_in", { k: k + 1, n: ids.length, t: SECS[k].title });
     if (!current) paint();
   }
   /* --dock-h keeps a jump from parking a section's title pill under the dock; a font switch in the cog

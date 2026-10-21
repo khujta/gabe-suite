@@ -63,7 +63,8 @@ async function until(p, fn, arg, ms = 6000) {
 }
 const st = (p) => p.evaluate(() => {
   const n = window.__narration, s = n.state(), a = n.audio;
-  return { clip: s.clip, chain: s.chain, here: s.here, rate: s.rate, t: a.currentTime, paused: a.paused, dur: a.duration || 0, pr: a.playbackRate, title: document.getElementById('pl-title').textContent };
+  return { clip: s.clip, chain: s.chain, here: s.here, rate: s.rate, t: a.currentTime, paused: a.paused, dur: a.duration || 0, pr: a.playbackRate, title: document.getElementById('pl-title').textContent,
+    idle: document.getElementById('player')?.dataset.idle === 'true', idleText: document.getElementById('pl-title').dataset.idleText };
 });
 /* the wave as rendered: which word the timings put under the voice now, and which word is lit hardest */
 const waveNow = (p) => p.evaluate(() => {
@@ -105,13 +106,21 @@ try {
     const dh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-h'));
     const margins = [...document.querySelectorAll('section.sec')].map((s) => parseFloat(getComputedStyle(s).scrollMarginTop));
     const foots = mis.map((m) => document.querySelector(`section.sec[id="${m.id}"] .next-btn`)?.dataset.goto || null);
+    const plt = document.getElementById('pl-title');
     return { hook: !!n, position: cs.position, fixed: fixed.map((e) => e.id || e.className || e.tagName), cogInDock: !!cogEl && dock.contains(cogEl), clear: cog ? right <= cog.left - 4 : false, right: Math.round(right), cogLeft: cog ? Math.round(cog.left) : -1,
-      secs, mis, tocHidden: !!toc && toc.hidden && getComputedStyle(toc).display === 'none', iconOnly, dh, dockH: dock.offsetHeight, margins, foots, ids: mis.map((m) => m.id), overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      secs, mis, tocHidden: !!toc && toc.hidden && getComputedStyle(toc).display === 'none', iconOnly, dh, dockH: dock.offsetHeight, margins, foots, ids: mis.map((m) => m.id), idleText: plt?.dataset.idleText || '', title0: plt?.textContent || '', idle0: document.getElementById('player')?.dataset.idle || '', overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
   });
   check('the narration engine is on the page (window.__narration)', S.hook);
   check('the dock is sticky in the flow, not fixed', S.position === 'sticky', S.position);
   check('nothing on the page is fixed; the cog rides in the dock', S.fixed.length === 0 && S.cogInDock, S.fixed.length ? `fixed: ${S.fixed.slice(0, 3).join(', ')}` : 'cog in #dock');
   check('the dock\'s controls end before the cog', S.clear, `controls end at ${S.right}px, cog at ${S.cogLeft}px`);
+  /* idle is a state, not an English sentence (1.10.0, KIT-7): the engine flags it on #player[data-idle], and the builder
+     writes the line it shows, in the page's language, as #pl-title[data-idle-text]. Every check below that asks "is
+     nothing playing" reads both, never an English literal — a Spanish page would otherwise fail on its own words. */
+  check('the dock says nothing is playing, in the page\'s own words (#player data-idle, #pl-title data-idle-text)',
+    S.idle0 === 'true' && !!S.idleText && S.title0 === S.idleText,
+    S.idleText ? `"${S.title0}"` + (S.title0 === S.idleText ? '' : ` ≠ data-idle-text "${S.idleText}"`) + ` · data-idle ${S.idle0 || 'missing'}`
+      : '#pl-title has no data-idle-text — build it with the 1.10.0 narrate-build.py');
   check('the sections menu lists every narrated section, each iconed, playable and pointing at its section', S.mis.length === S.secs.length && S.mis.every((m) => m.icon && m.play && m.sec), `${S.mis.length} rows · ${S.secs.length} clips`);
   check('the sections menu is hidden until asked (the [hidden] rule is in the page)', S.tocHidden);
   check('Play all and Next are icons, named on hover and to a screen reader', S.iconOnly.every((b) => b.ok), S.iconOnly.map((b) => `${b.id}: ${b.title.split(' · ')[0] || 'no title'}`).join(' · '));
@@ -207,7 +216,7 @@ try {
   const started = await until(page, () => window.__narration.audio.currentTime > 0.4);
   let s = await st(page);
   check('play starts the clip of the section in view, and the audio advances', started && s.clip === ORDER[third], `clip ${s.clip}, t ${s.t.toFixed(2)}s`);
-  check('the dock names the playing section', s.title && s.title !== 'Nothing playing · press play', s.title);
+  check('the dock names the playing section', s.title && !s.idle && s.title !== s.idleText, s.title);
   /* the figure under the voice: seek (through the dock's own bar) to the first word of a paragraph that has a figure */
   const target = await page.evaluate((c) => {
     const n = window.__narration, fig = document.querySelector(`.tx[data-clip="${c}"] > .fig`);
@@ -340,9 +349,21 @@ try {
     const r0 = await page.evaluate((q) => {
       const f = document.querySelector(`.fig[data-fig="${q.fig}"]`), parts = [...f.querySelectorAll('[data-k]')];
       return { step: f.getAttribute('data-step'), t: window.__narration.audio.currentTime * 1000, parts: parts.length,
-        next: parts.filter((e) => e.dataset.at === 'next').length,
-        st: [...f.querySelectorAll('[data-fx]')].map((e) => ({ slug: e.getAttribute('data-fx'), fp: window.__fp(e) })) };
+        next: parts.filter((e) => e.dataset.at === 'next').length, slugs: [...f.querySelectorAll('[data-fx]')].map((e) => e.getAttribute('data-fx')) };
     }, ahead);
+    /* each stage is fingerprinted where its finished frame was (1.10.0, KIT-7): paused, centred. Taken wherever the voice
+       had scrolled the page, a size rounds another way, the print differs from the finished one, and a stage still on its
+       finished frame reads as reset — the check could only pass wrongly. Pausing holds the frame; the scroll is put back. */
+    await page.evaluate(() => window.__narration.pause());
+    const y1 = await page.evaluate(() => scrollY);
+    r0.st = [];
+    for (const slug of r0.slugs) {
+      const q = `.fig[data-fig="${ahead.fig}"] [data-fx="${slug}"]`;
+      await page.evaluate((q) => document.querySelector(q).scrollIntoView({ block: 'center', behavior: 'instant' }), q);
+      await sleep(150);
+      r0.st.push({ slug, fp: await page.evaluate((q) => window.__fp(document.querySelector(q)), q) });
+    }
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y1);
     const unreset = r0.st.filter((x) => x.fp === restFP[x.slug]).map((x) => x.slug);
     check('play resets a cued figure to its first frame until its cue (step 0, every part waiting, a moving stage off its finished frame)',
       r0.t < ahead.at && r0.step === '0' && r0.next === r0.parts && r0.parts > 0 && unreset.length === 0,
@@ -449,7 +470,7 @@ try {
       let k2 = null;
       if (other) { await page.evaluate((c) => window.__narration.seekTo(c, 1), other); await sleep(300); k2 = await st(page); }
       const kept = k1.chain === true && k1.clip === sc && !k1.paused, ended = !other || (k2.chain === false && k2.clip === other);
-      const landed = a.clip === sc && !a.paused && a.t >= t1 - 0.3 && a.t <= t1 + 2.5, heard = Math.abs(w.top - w.k) <= 2 && a.title !== 'Nothing playing · press play';
+      const landed = a.clip === sc && !a.paused && a.t >= t1 - 0.3 && a.t <= t1 + 2.5, heard = Math.abs(w.top - w.k) <= 2 && !a.idle && a.title !== a.idleText;
       ok = r.ok === true && r.bad === false && landed && heard && pz.paused && b.paused && b.clip === sc && Math.abs(b.t - t2) <= 0.3 && kept && ended;
       detail = `${sc}: seekTo(${t1}s) → ${a.clip} at ${a.t.toFixed(2)}s ${a.paused ? 'paused' : 'playing'}, wave word ${w.top} vs ${w.k} · pause() → ${pz.paused ? 'paused' : 'playing'}`
         + ` · seekTo(${t2}s, { play: false }) → ${b.t.toFixed(2)}s ${b.paused ? 'paused' : 'playing'} · unknown clip → ${r.bad}`
@@ -475,7 +496,8 @@ try {
   check('stop returns every moving figure to its finished frame', back.length === 0, stages.length ? (back.length ? `not finished: ${back.join(', ')}` : `${stages.length} stage(s)`) : 'no moving stage on this page');
   const w0 = await waveNow(page);
   const litAfterStop = await page.evaluate(() => [...document.querySelectorAll('.w')].filter((w) => w.style.getPropertyValue('--w')).length);
-  check('stop pauses, clears the clip and unlights every word', s.paused && s.clip === null && s.title.startsWith('Nothing playing') && litAfterStop === 0 && w0.n === 0);
+  check('stop pauses, clears the clip and unlights every word', s.paused && s.clip === null && s.idle && !!s.idleText && s.title === s.idleText && litAfterStop === 0 && w0.n === 0,
+    `${s.paused ? 'paused' : 'playing'} · clip ${s.clip} · "${s.title}"` + (s.title === s.idleText ? '' : ` ≠ data-idle-text "${s.idleText}"`) + ` · ${litAfterStop} word(s) lit`);
   await page.click('#pl-top'); await until(page, () => window.__narration.audio.currentTime > 0.2); s = await st(page);
   check('start over plays the first section and chains', s.clip === ORDER[0] && s.chain, `clip ${s.clip}, chain ${s.chain}`);
   if (ONE) skip('Play all chains into the next section when a clip ends', 'one section: there is no next clip');

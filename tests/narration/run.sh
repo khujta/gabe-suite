@@ -34,8 +34,12 @@
 # 1.10.0 (KIT-6): the local engine narrate-kokoro.py on a stand-in kokoro package and a stand-in torch (no model) —
 # the recording contract, voice and speed from narration.json, a full alignment, the skip, a failed recording losing its
 # stamp (1.9.0 kept it), and each engine refusing the other's voice.
+# 1.10.0 (KIT-7): narration.json "ui", the dock's own words — the builder refusing an unknown text and an unknown
+# placeholder, "ui": "es" leaving no English text only the kit writes (no browser); the gate silent on the example in
+# Spanish (1.9.0 compared the idle line with an English sentence) and firing when the engine writes its own idle line
+# in English (on arrival and after Stop).
 #
-# Before the gate cases, twenty-three fast checks with no browser: the lint of
+# Before the gate cases, twenty-six fast checks with no browser: the lint of
 # narrate-tts.py stays silent on the example and FIRES on a bare digit, a
 # malformed pair, a digit on the spoken side, a shown side with no digit, two
 # glued pairs and a reserved `@fig n`; the
@@ -44,9 +48,9 @@
 # prints its icon map with --icons (1.10.0, KIT-4: the seam a tool reads); the
 # pacing lint stays silent on the example and FIRES on a step under one and a
 # half seconds, on a first step over four, and on that estimated before recording;
-# the local engine keeps the recording contract on a stand-in Kokoro (six checks).
+# the local engine keeps the recording contract on a stand-in Kokoro (six checks); the interface texts (three).
 #
-# Each gate case is one run (a silent case ~65 s — the gate plays real audio; a firing case stops early): ~10½ min in all (20 gate runs; 638 s measured, 2026-10-20).
+# Each gate case is one run (a silent case ~65 s — the gate plays real audio; a firing case stops early): ~11 min in all (22 gate runs; 675 s measured, 2026-10-21).
 # Run it alone; it drives a browser. Hermetic: temp dir only, cleans up.
 # Runs from the fork's own tests/ or, unchanged, from the suite repo's tests/.
 set -u
@@ -274,6 +278,46 @@ kokoro_run "$EV" ''; KE="$KX"; python3 -I "$SKILL/tools/narrate-tts.py" "$KV" >"
 if [ "$KE" = "2" ] && grep -q 'records only kokoro-82m:' "$TMP/kokoro.out" && [ "$TE" = "2" ] && grep -q 'record it with narrate-kokoro.py' "$TMP/out"; then
   ok "each engine refuses the other's voice, so a page is recorded by one"; else bad "an engine took a voice that is not its own"; fi
 
+# ── 0c · the interface texts (1.10.0, KIT-7, no browser): narration.json "ui" ──
+# The dock, the player, the listen rows and the figures spoke English whatever the page's language. "ui" names a kit
+# set ("es": assets/ui.es.json) or maps texts; the builder refuses a text it does not have and a placeholder the text is
+# never given. TELL lists English texts only the kit's defaults carry — the English page must show every one, the
+# Spanish page none.
+TELL='Nothing playing|Restart this section|Sections and narration|Narration player|Seek within|click it to enlarge|Enlarged figure|Back to the top|press for the next speed|you are in|Start over from|Go to the next section|Previous section'
+UK="$(variant ui-key narration.json '"voice": "en-US-AndrewNeural"' '"ui": {"nope": "x"}, "voice": "en-US-AndrewNeural"')" || exit 2
+python3 -I "$SKILL/tools/narrate-build.py" "$UK" -o "$TMP/uk.html" >"$TMP/out" 2>&1; code=$?
+if [ "$code" = "2" ] && grep -q "\"ui\" has no text 'nope'" "$TMP/out" && [ ! -f "$TMP/uk.html" ]; then
+  ok "the builder refuses an interface text it does not have, and lists the ones it has"; else bad "an unknown ui text built (exit $code)"; fi
+UP="$(variant ui-ph narration.json '"voice": "en-US-AndrewNeural"' '"ui": {"idle": "Nada {x}"}, "voice": "en-US-AndrewNeural"')" || exit 2
+python3 -I "$SKILL/tools/narrate-build.py" "$UP" -o "$TMP/up.html" >"$TMP/out" 2>&1; code=$?
+if [ "$code" = "2" ] && grep -q "names {x}, which it is never given" "$TMP/out" && [ ! -f "$TMP/up.html" ]; then
+  ok "the builder refuses a placeholder the interface text is never given"; else bad "a ui text with an unknown placeholder built (exit $code)"; fi
+ES="$(variant spanish narration.json '"voice": "en-US-AndrewNeural"' '"ui": "es", "lang": "es", "voice": "en-US-AndrewNeural"')" || exit 2
+python3 -I "$SKILL/tools/narrate-build.py" "$ES" -o "$TMP/es.html" >/dev/null 2>&1 || { echo "⛔ the Spanish example did not build"; exit 2; }
+# the example places no still, so the figure texts are proven on a copy that adds one (a 4×3 PNG written here), in each language
+STILL='keeps a line of its own.'; STILL_TO="$STILL"$'\n''@img still.png | The dock on a phone'
+ENF="$(variant en-still txt/02-bar.txt "$STILL" "$STILL_TO")" || exit 2
+ESF="$(variant es-still txt/02-bar.txt "$STILL" "$STILL_TO" narration.json '"voice": "en-US-AndrewNeural"' '"ui": "es", "voice": "en-US-AndrewNeural"')" || exit 2
+python3 -I - "$ENF/still.png" "$ESF/still.png" <<'PY'
+import struct, sys, zlib
+def chunk(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 4, 3, 8, 2, 0, 0, 0)) \
+      + chunk(b"IDAT", zlib.compress(b"".join(b"\x00" + b"\x40\x60\xc0" * 4 for _ in range(3)))) + chunk(b"IEND", b"")
+for f in sys.argv[1:]: open(f, "wb").write(png)
+PY
+python3 -I "$SKILL/tools/narrate-build.py" "$ENF" -o "$TMP/en-still.html" >/dev/null 2>&1 && python3 -I "$SKILL/tools/narrate-build.py" "$ESF" -o "$TMP/es-still.html" >/dev/null 2>&1 \
+  || { echo "⛔ the example with a still did not build"; exit 2; }
+tell(){ python3 -I - "$1" "$TELL" <<'PY'
+import sys; s = open(sys.argv[1], encoding="utf-8").read(); print(sum(t in s for t in sys.argv[2].split("|")))
+PY
+}
+en_n="$(tell "$TMP/en-still.html")"; es_n="$(tell "$TMP/es-still.html")"; tn="$(echo "$TELL" | tr '|' '\n' | wc -l)"
+if [ "$en_n" = "$tn" ] && [ "$es_n" = "0" ] && grep -q 'data-idle-text="Nada en reproducción · presiona reproducir"' "$TMP/es.html" \
+   && grep -q '<div class="player" id="player" role="group" aria-label="Reproductor de la narración" data-idle="true">' "$TMP/es.html" \
+   && grep -q 'aria-label="Ampliar: The dock on a phone"' "$TMP/es-still.html"; then
+  ok "\"ui\": \"es\" builds the dock, the rows and the figures in Spanish: none of the kit's $tn English texts left (the English page shows all)"
+else bad "the Spanish build kept English texts: $es_n of $tn left (the English page shows $en_n)"; fi
+
 # ── 1 · SILENT on the worked example ────────────────────────────────────────
 if [ "$(run_gate "$PAGE")" = "0" ]; then ok "silent on the worked example"; else bad "the gate fails the worked example"; fi
 
@@ -442,6 +486,26 @@ mutate chainend.html literal 'if (clip !== current || audio.paused) chain = fals
 node "$GATE" "$TMP/chainend.html" >"$TMP/out" 2>&1; code=$?
 if [ "$code" != "0" ] && grep -q "^FAIL  a page moves the voice through the seam.*chain ended, a move to" "$TMP/out" && [ "$(grep -c '^FAIL' "$TMP/out")" = "1" ]; then ok "fires when the page seam ends Play all on a move inside its clip"
 else bad "a seam that ends Play all inside its clip not caught alone (exit $code)"; grep "^FAIL" "$TMP/out" | head -3; fi
+
+# ── 21 · SILENT on the example in Spanish (1.10.0, KIT-7) ───────────────────
+# The 1.9.0 gate failed any page whose dock was not in English: three checks compared the player's title with
+# "Nothing playing · press play". They now read #player[data-idle] and the page's own #pl-title[data-idle-text].
+node "$GATE" "$TMP/es.html" >"$TMP/out" 2>&1; code=$?
+if [ "$code" = "0" ] && grep -q '^PASS  the dock says nothing is playing, in the page.s own words.*"Nada en reproducción' "$TMP/out"; then
+  ok "silent on the example in Spanish, the idle line read in the page's own words"
+else bad "the gate fails the example in Spanish (exit $code)"; grep "^FAIL" "$TMP/out" | head -3; fi
+
+# ── 22 · FIRES when the engine writes its idle line in English (1.10.0, KIT-7) ──
+# The builder writes the Spanish idle line, but the engine paints its own on arrival and again after Stop. Exactly the
+# two checks that read the idle line may fire: the one on arrival and the one after Stop.
+PAGE_EN="$PAGE"; PAGE="$TMP/es.html"
+mutate es-idle-en.html literal 'var t = current ? secOf(current).title : IDLE;' 'var t = current ? secOf(current).title : "Nothing playing · press play";'
+PAGE="$PAGE_EN"
+node "$GATE" "$TMP/es-idle-en.html" >"$TMP/out" 2>&1; code=$?
+if [ "$code" != "0" ] && grep -q '^FAIL  the dock says nothing is playing, in the page.s own words.*≠ data-idle-text' "$TMP/out" \
+   && grep -q '^FAIL  stop pauses, clears the clip and unlights every word.*≠ data-idle-text' "$TMP/out" && [ "$(grep -c '^FAIL' "$TMP/out")" = "2" ]; then
+  ok "fires when the engine writes its idle line in English on a Spanish page"
+else bad "an English idle line on a Spanish page not caught by its two checks alone (exit $code)"; grep "^FAIL" "$TMP/out" | head -3; fi
 
 echo "narration: $pass passed, $fail failed"
 [ "$fail" -eq 0 ] || exit 1
