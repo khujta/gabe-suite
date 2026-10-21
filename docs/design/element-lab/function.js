@@ -270,19 +270,29 @@
         if (!live || live === c) return;
         delete LIVE[id]; live.setAttribute("data-lab-root", ""); c.parentNode.replaceChild(live, c); swapped++;
       });
+      themed(root, host);
       if (!swapped && !root.querySelector("[data-fnx-live]")) return;
-      themed(root);
       if (!root.__fnx) { root.__fnx = 1; root.addEventListener("click", onClick); }
       if (host.parentNode && host.parentNode.classList.contains("fnx-wrap")) LAB.ghosts(host.parentNode, root);
     });
     LIVE = {};
   }
   /* the page's dark palette is its own (.lab-app-root[data-theme="dark"] in snapshot.css) and the capture drew light: dark is set on
-     each island the block drew. Today, the capture as it ships, holds no live node and returns before this */
-  function themed(root) {
-    var app = root.querySelector(".lab-app-root"), V = LAB.view();
+     every island on the stage, Today's too (the page's own theme, not a pick), and the light-DOM frame takes the island's dark ground */
+  /* a new island's stylesheet loads after the render: its ground reads transparent until then, so the last one read is kept and the
+     frame is set again when the sheet lands */
+  var GROUND = "";
+  function themed(root, host) {
+    var app = root.querySelector(".lab-app-root"), V = LAB.view(), dark = !!(V && V.opts && V.opts.theme === "dark"), frame = host.closest(".bv");
     if (!app) return;
-    if (V && V.opts && V.opts.theme === "dark") app.setAttribute("data-theme", "dark"); else app.removeAttribute("data-theme");
+    if (dark) app.setAttribute("data-theme", "dark"); else app.removeAttribute("data-theme");
+    if (!frame) return;
+    if (!dark) return frame.style.removeProperty("--fnx-ground");
+    var bg = [root.querySelector(".lab-app-body"), app].map(function (n) { return n && getComputedStyle(n).backgroundColor; })
+      .filter(function (c) { return c && !/^(transparent|rgba\(.*,\s*0\))$/.test(c); })[0];
+    if (bg) GROUND = bg;
+    else [].forEach.call(root.querySelectorAll('link[rel="stylesheet"]'), function (l) { if (!l.sheet) l.addEventListener("load", function () { themed(root, host); }, { once: true }); });
+    if (bg || GROUND) frame.style.setProperty("--fnx-ground", bg || GROUND);
   }
   function optOk(id, v) { var o = BLOCK.options.filter(function (x) { return x.id === id; })[0]; return o && o.values.some(function (x) { return x[0] === v; }); }
   function act(e, id, v) { e.stopPropagation(); e.preventDefault(); if (optOk(id, v) && LAB.setOpt) LAB.setOpt(id, v); }
@@ -582,7 +592,7 @@
          it sits in the Elements card in that element's band; a portrait option shows while its view does (when) */
       options: [
         { id: "theme", name: "light or dark", icon: "moon", def: "light", noLine: true,
-          about: "The frozen page's own palette on every card and portrait the stage draws: light, as captured, or the dark one it draws when the reader's system asks for dark. Today stays as captured. Kept out of the lines: how the page is read, not a decision.",
+          about: "The frozen page's own palette on every card and portrait the stage draws: light, as captured, or the dark one it draws when the reader's system asks for dark. Today follows too: the page's own theme, nothing picked on it. Kept out of the lines: how the page is read, not a decision.",
           values: vals([["light", "light", "The catalog light palette, as the capture drew it.", "@sun"], ["dark", "dark", "The catalog dark palette, the page's own (its dark theme).", "@moon"]]) },
         { id: "list", name: "the list under the card", icon: "list", on: ["card"], def: "closed", noLine: true, only: ["column", "card"],
           about: "The card as it opens, or with its list open under it, as a click on the card does. Kept out of the lines: a click, not a decision.",
