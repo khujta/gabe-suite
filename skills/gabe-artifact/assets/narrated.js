@@ -5,7 +5,8 @@
    unless the reader has just scrolled; (script v3) a cue word steps a figure, so a diagram
    lights the part the voice is naming; (1.10.0) the figure the voice is stepping is kept in
    view wherever its paragraph sits, and only the reader's own input holds that follow — a
-   page asks for a figure with the narration:follow event. Spec: references/narration.md.
+   page asks for a figure with the narration:follow event and moves the voice with
+   window.__narration.seekTo / pause (the seams: references/narration.md §7). Spec: references/narration.md.
    tools/narrate-build.py fills the four placeholders below; the file travels alone, so the
    clips ride inline. */
 (function () {
@@ -298,7 +299,13 @@
   }
   function seekTo(frac) {
     if (audio.readyState >= 1 && audio.duration) audio.currentTime = frac * audio.duration;
-    else pendingSeek = frac;
+    else pendingSeek = { frac: frac };
+    paint(); kick();
+  }
+  /* the same on the clip's own clock, in seconds (the page seam, below): a share of the bar is 1/1000 of the clip */
+  function seekSec(sec) {
+    if (audio.readyState >= 1 && audio.duration) audio.currentTime = Math.min(sec, audio.duration);
+    else pendingSeek = { sec: sec };
     paint(); kick();
   }
   function pause() { audio.pause(); paint(); }
@@ -308,7 +315,10 @@
     play(clip);
   }
   audio.addEventListener("loadedmetadata", function () {
-    if (pendingSeek != null) { audio.currentTime = pendingSeek * audio.duration; pendingSeek = null; }
+    if (pendingSeek != null) {
+      audio.currentTime = pendingSeek.sec != null ? Math.min(pendingSeek.sec, audio.duration) : pendingSeek.frac * audio.duration;
+      pendingSeek = null;
+    }
     paint();
   });
   audio.addEventListener("timeupdate", paint);
@@ -500,10 +510,23 @@
   }
   if (vids.length && window.MutationObserver) new MutationObserver(syncVids).observe(root, { attributes: true, attributeFilter: ["data-motion"] });
 
-  /* read-only handle for tools/verify-narration.mjs — the gate reads state, it never drives through this */
+  /* the page seam (references/narration.md §7, "The seams"). The data is read-only: page code reads the timings, the
+     cues and state(), and listens to the audio's events — it never sets audio.src or audio.currentTime, which the
+     dock, the rows, the wave and the cues would not hear. Two verbs move the voice (1.10.0, KIT-4):
+     seekTo(clip, t[, { play: false }]) — t in seconds on that clip's clock; loads the clip and plays unless play is
+     false; a Play all chain survives a move inside the clip it is playing and ends on any other, as with the row's own
+     seek bar; false for an unknown clip or a bad time. pause() — pauses, if anything plays. */
   window.__narration = {
     audio: audio, TIMES: TIMES, DURS: DURS, ORDER: ORDER,
     state: function () { return { clip: current, chain: chain, here: here, rate: rate, live: liveKey, steps: JSON.parse(JSON.stringify(shown)) }; },
-    CUES: CUES
+    CUES: CUES,
+    seekTo: function (clip, t, opts) {
+      if (ORDER.indexOf(clip) < 0 || typeof t !== "number" || !(t >= 0)) return false;
+      if (clip !== current || audio.paused) chain = false;
+      load(clip); seekSec(t);
+      if (!opts || opts.play !== false) play(clip);
+      return true;
+    },
+    pause: function () { if (current && !audio.paused) pause(); }
   };
 })();

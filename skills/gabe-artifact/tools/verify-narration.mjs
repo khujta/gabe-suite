@@ -423,16 +423,55 @@ try {
         `after a page's wheel: ${p2.inView ? 'followed' : `held (frame ${p2.top}–${p2.bottom}px)`} · after the reader's wheel: ${held3 ? 'held' : `moved ${p3.y - p3.y0}px`}`);
     }
   }
+  /* the page seam (1.10.0, KIT-4): page code moves the voice through window.__narration.seekTo(clip, t) — seconds on the
+     clip's clock — and pause(), never by setting the audio or faking a row's input. On another clip than the one loaded
+     (the one when the page has one section), at 40 % of it: the clip loads, plays from t, and the wave and the dock hear
+     it; pause() pauses; { play: false } moves to 70 % without playing; an unknown clip is refused. */
+  {
+    const cur = (await st(page)).clip, sc = ORDER.find((c) => c !== cur) || ORDER[0];
+    const D = await page.evaluate((c) => window.__narration.DURS[c], sc), t1 = Math.max(1, +(D * 0.4).toFixed(2)), t2 = +(D * 0.7).toFixed(2);
+    const has = await page.evaluate(() => typeof window.__narration.seekTo === 'function' && typeof window.__narration.pause === 'function');
+    let detail = 'window.__narration has no seekTo / pause', ok = false;
+    if (has) {
+      const r = await page.evaluate(([c, t]) => ({ ok: window.__narration.seekTo(c, t), bad: window.__narration.seekTo('no-such-clip', 1) }), [sc, t1]);
+      await until(page, (c) => { const n = window.__narration; return n.state().clip === c && !n.audio.paused && n.audio.currentTime > 0; }, sc, 8000);
+      await sleep(300);
+      const a = await st(page), w = await waveNow(page);
+      await page.evaluate(() => window.__narration.pause()); await sleep(250);
+      const pz = await st(page);
+      await page.evaluate(([c, t]) => window.__narration.seekTo(c, t, { play: false }), [sc, t2]); await sleep(600);
+      const b = await st(page);
+      /* Play all survives a move inside the clip it is playing (as the row's own seek bar) and ends on a move to another */
+      await page.click('#playall');
+      await until(page, () => { const n = window.__narration; return n.state().chain && !n.audio.paused; }, null, 4000);
+      await page.evaluate(([c, t]) => window.__narration.seekTo(c, t), [sc, t1]); await sleep(300);
+      const k1 = await st(page), other = ORDER.find((c) => c !== sc);
+      let k2 = null;
+      if (other) { await page.evaluate((c) => window.__narration.seekTo(c, 1), other); await sleep(300); k2 = await st(page); }
+      const kept = k1.chain === true && k1.clip === sc && !k1.paused, ended = !other || (k2.chain === false && k2.clip === other);
+      const landed = a.clip === sc && !a.paused && a.t >= t1 - 0.3 && a.t <= t1 + 2.5, heard = Math.abs(w.top - w.k) <= 2 && a.title !== 'Nothing playing · press play';
+      ok = r.ok === true && r.bad === false && landed && heard && pz.paused && b.paused && b.clip === sc && Math.abs(b.t - t2) <= 0.3 && kept && ended;
+      detail = `${sc}: seekTo(${t1}s) → ${a.clip} at ${a.t.toFixed(2)}s ${a.paused ? 'paused' : 'playing'}, wave word ${w.top} vs ${w.k} · pause() → ${pz.paused ? 'paused' : 'playing'}`
+        + ` · seekTo(${t2}s, { play: false }) → ${b.t.toFixed(2)}s ${b.paused ? 'paused' : 'playing'} · unknown clip → ${r.bad}`
+        + ` · Play all, a move inside ${sc} → ${kept ? 'chain kept' : 'chain ended'}${other ? `, a move to ${other} → ${ended ? 'chain ended' : 'chain kept'}` : ''}`;
+    }
+    check('a page moves the voice through the seam: seekTo(clip, t) lands at t and plays, pause() pauses, { play: false } only moves, Play all survives a move inside its clip', ok, detail);
+  }
   await page.click('#pl-stop'); await sleep(250); s = await st(page);
   const whole = await page.evaluate(() => document.querySelectorAll('.fig[data-step], [data-at]').length);
   check('stop returns every cued figure whole (no step, no part dimmed)', whole === 0, `${whole} still stepped`);
   /* a widget settles back to its finished frame on its own clock (bars ease, counters climb): poll for it, bounded — a figure that never gets there still fails */
+  /* each stage measured where its rest frame was, centred in view, and the page put back after: a part's rounded box can
+     differ by a pixel 17 000 px below the window (Inside GPT-2's stk-iso, 45 → 46 px, when Stop left the page at its top) */
   let back = [];
+  const y0 = await page.evaluate(() => scrollY);
+  const fpCentred = (slug) => page.evaluate((q) => { const e = document.querySelector(q); e.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.__fp(e); }, `.tx .fig [data-fx="${slug}"]`);
   for (let waited = 0; waited <= 3000; waited += 150) {
     await sleep(150); back = [];
-    for (const slug of stages) if (await page.evaluate((q) => window.__fp(document.querySelector(q)), `.tx .fig [data-fx="${slug}"]`) !== restFP[slug]) back.push(slug);
+    for (const slug of stages) if (await fpCentred(slug) !== restFP[slug]) back.push(slug);
     if (!back.length) break;
   }
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y0);
   check('stop returns every moving figure to its finished frame', back.length === 0, stages.length ? (back.length ? `not finished: ${back.join(', ')}` : `${stages.length} stage(s)`) : 'no moving stage on this page');
   const w0 = await waveNow(page);
   const litAfterStop = await page.evaluate(() => [...document.querySelectorAll('.w')].filter((w) => w.style.getPropertyValue('--w')).length);

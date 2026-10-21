@@ -25,15 +25,19 @@
 # 1.10.0 (KIT-3, defect g): the engine's figure follow cut (fires: the stepped
 # figure stays off screen) and the reader's hand widened back to any wheel
 # (fires: a wheel the page dispatches holds the follow — the hush() door).
+# 1.10.0 (KIT-4): the page seam's seekTo(clip, t) cut back to load-and-play (fires: the voice
+# does not land at the time a page asked for), and the seam ending a Play all on a move inside the
+# clip it plays (fires: a page's jump button would stop Play all at the end of that section).
 #
-# Before the gate cases, twelve fast checks with no browser: the lint of
+# Before the gate cases, thirteen fast checks with no browser: the lint of
 # narrate-tts.py stays silent on the example and FIRES on a bare digit, a
 # malformed pair, a digit on the spoken side, a shown side with no digit, two
 # glued pairs and a reserved `@fig n`; the
 # spoken text (and so the synthesis stamp) is the same with the pair as with
-# plain "three"; the builder renders the pair as one .w.n span.
+# plain "three"; the builder renders the pair as one .w.n span; the builder
+# prints its icon map with --icons (1.10.0, KIT-4: the seam a tool reads).
 #
-# Each gate case is one run (a silent case ~65 s — the gate plays real audio; a firing case stops early): ~8½ min in all (18 gate runs; 502 s measured 2026-10-20).
+# Each gate case is one run (a silent case ~65 s — the gate plays real audio; a firing case stops early): ~10½ min in all (20 gate runs; 638 s measured, 2026-10-20).
 # Run it alone; it drives a browser. Hermetic: temp dir only, cleans up.
 # Runs from the fork's own tests/ or, unchanged, from the suite repo's tests/.
 set -u
@@ -161,6 +165,17 @@ else bad "a cue glued to a pair does not build into one cued .w.n span"; fi
 GP="$(variant glued-pairs txt/00-script.txt '[[n:3|three]]' '[[n:3|three]][[n:4|four]]')" || exit 2
 if ! python3 -I "$SKILL/tools/narrate-build.py" "$GP" -o "$TMP/glued-pairs.html" >"$TMP/out" 2>&1 && grep -q "two number pairs with nothing between them" "$TMP/out"; then
   ok "the builder still refuses two glued pairs"; else bad "the builder let two glued pairs through"; fi
+
+# the builder's icon seam (1.10.0, KIT-4): --icons prints the map a tool reads instead of parsing narrate-build.py, and
+# every icon the example's sections name is in it (the 1.9.0 builder refuses the flag)
+if python3 -I "$SKILL/tools/narrate-build.py" --icons >"$TMP/icons.json" 2>"$TMP/out" && python3 -I - "$TMP/icons.json" "$EX/narration.json" <<'PY'
+import json, sys
+m = json.load(open(sys.argv[1], encoding="utf-8"))
+need = [s["icon"] for s in json.load(open(sys.argv[2], encoding="utf-8"))["sections"] if s.get("icon")]
+assert isinstance(m, dict) and len(m) >= 10 and all(isinstance(v, str) and "<" in v for v in m.values()), "not an icon map"
+assert need and all(n in m for n in need), f"missing: {[n for n in need if n not in m]}"
+PY
+then ok "the builder prints its icon map (--icons), every icon the example names in it"; else bad "the builder's --icons seam is missing or incomplete"; fi
 
 # ── 1 · SILENT on the worked example ────────────────────────────────────────
 if [ "$(run_gate "$PAGE")" = "0" ]; then ok "silent on the worked example"; else bad "the gate fails the worked example"; fi
@@ -314,6 +329,22 @@ node "$GATE" "$TMP/anywheel.html" >"$TMP/out" 2>&1; code=$?
 if [ "$code" != "0" ] && grep -q "^FAIL  only the reader's own hand holds the follow.*after a page's wheel: held" "$TMP/out" \
    && grep -q "^PASS  the page brings the figure the voice steps into view" "$TMP/out"; then ok "fires when a wheel the page dispatches holds the follow"
 else bad "a page's wheel holding the follow not caught alone (exit $code)"; grep "^FAIL" "$TMP/out" | head -3; fi
+
+# ── 19 · FIRES when the page seam ignores the time it is given (1.10.0, KIT-4) ──
+# seekTo(clip, t) loads the clip and plays, but no longer seeks: the voice starts where the clip happens to be. Page code
+# (a "play this figure" button) would land on the wrong sentence; only the seam check may fire.
+mutate noseek.html literal 'load(clip); seekSec(t);' 'load(clip);'
+node "$GATE" "$TMP/noseek.html" >"$TMP/out" 2>&1; code=$?
+if [ "$code" != "0" ] && grep -q "^FAIL  a page moves the voice through the seam" "$TMP/out" && [ "$(grep -c '^FAIL' "$TMP/out")" = "1" ]; then ok "fires when the page seam ignores the time it is given"
+else bad "a seam that ignores its time not caught alone (exit $code)"; grep "^FAIL" "$TMP/out" | head -3; fi
+
+# ── 20 · FIRES when the page seam ends Play all on a move inside the clip it plays (1.10.0, KIT-4) ──
+# The row's own seek bar keeps the chain when it moves inside the playing clip; a seam that always ends it would stop a
+# Play all at the end of the section whenever a page button jumped back inside it. Only the seam check may fire.
+mutate chainend.html literal 'if (clip !== current || audio.paused) chain = false;' 'chain = false;'
+node "$GATE" "$TMP/chainend.html" >"$TMP/out" 2>&1; code=$?
+if [ "$code" != "0" ] && grep -q "^FAIL  a page moves the voice through the seam.*chain ended, a move to" "$TMP/out" && [ "$(grep -c '^FAIL' "$TMP/out")" = "1" ]; then ok "fires when the page seam ends Play all on a move inside its clip"
+else bad "a seam that ends Play all inside its clip not caught alone (exit $code)"; grep "^FAIL" "$TMP/out" | head -3; fi
 
 echo "narration: $pass passed, $fail failed"
 [ "$fail" -eq 0 ] || exit 1

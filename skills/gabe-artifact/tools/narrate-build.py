@@ -26,6 +26,7 @@ Placeholders in body.html:
 
 The chrome is read from assets/artifact-chrome.html (blocks 1–3), so a kit fix reaches every rebuild.
 Usage:  python3 narrate-build.py <workdir> [-o out.html] [--fragment]
+        python3 narrate-build.py --icons      the kit's icon map as JSON (name → Lucide inner SVG), for tools outside the builder
 Spec:   references/narration.md · gate: tools/verify-narration.mjs
 """
 import argparse
@@ -280,10 +281,17 @@ def align(tokens, bounds):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("workdir")
+    ap.add_argument("workdir", nargs="?")
     ap.add_argument("-o", "--out")
     ap.add_argument("--fragment", action="store_true", help="the Artifact host form: no doctype/html/head/body, 15 MB cap")
+    ap.add_argument("--icons", action="store_true",
+                    help="print the kit's icon map as JSON and exit: the seam a tool reads instead of parsing this file (1.10.0, KIT-4)")
     a = ap.parse_args()
+    if a.icons:
+        print(json.dumps(ICONS, ensure_ascii=False, indent=1))
+        return
+    if not a.workdir:
+        ap.error("the work dir is required (or --icons)")
     wd = Path(a.workdir).resolve()
     cfg = json.loads((wd / "narration.json").read_text(encoding="utf-8"))
     ICONS.update(cfg.get("icons", {}))

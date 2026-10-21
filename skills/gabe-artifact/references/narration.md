@@ -232,8 +232,26 @@ One sticky `nav#dock` at the top of the flow, never fixed. Since v3 it is **one 
 
 One `Audio()` for the page. Play on a section loads its clip, applies the rate (after every `load()` — a new source resets it), and paints every
 view of the state: listen rows, the menu's rows, the player's icon, tone and title. `ended` plays the next clip and scrolls to it when the chain is on (Play all, Start over).
-Space on the page body toggles. The test hook `window.__narration = { audio, TIMES, DURS, ORDER, CUES, state() }` is what the gate and `page.js`
-read; `state().live` names the live paragraph as `<clip>:<p>`, `state().steps` the step each cued figure shows.
+Space on the page body toggles. The page seam `window.__narration` (below) is what the gate and a page's own `page.js` use;
+`state().live` names the live paragraph as `<clip>:<p>`, `state().steps` the step each cued figure shows.
+
+**The seams** (1.10.0, KIT-4). What a page's own code or a tool outside the kit may lean on; anything else — function names inside
+`narrated.js`, the dock's inner markup, a section row's `.seek` and `.play` — can change in any release, and code that drives those breaks
+silently (Inside GPT-2's jump buttons faked a row's `input` event, at a thousandth of the clip, until 1.10.0).
+
+| Seam | What it is | Direction |
+|---|---|---|
+| `window.__narration` data | `ORDER` (clip ids in page order) · `DURS[clip]` (seconds) · `TIMES[clip]` (ms per word) · `CUES[clip]` (`{ i, fig, k }`) · `state()` (`{ clip, chain, here, rate, live, steps }`) · `audio` (listen to its events, read `currentTime` and `paused`) | read only — never set `audio.src` or `audio.currentTime`: the dock, the rows, the wave and the cues would not hear it |
+| `window.__narration.seekTo(clip, t[, { play: false }])` | moves the voice to *t* seconds on that clip's clock; loads the clip and plays unless `play` is `false`; a Play all chain survives a move inside the clip it is playing and ends on any other, as with the row's own seek bar; returns `false` for an unknown clip or a bad time | page → kit |
+| `window.__narration.pause()` | pauses, if anything plays | page → kit |
+| `narration:follow` event, `{ detail: { fig } }` on `document` | holds that figure for the follow (§7, the figure follow) | page → kit |
+| `data-follow-box` · `data-follow-skip` | name a figure's frame for the follow | page → kit |
+| `data-fx` + `window.FXREPLAY[slug]` · `data-k` parts + `[[fig:k]]` cues | a stage the kit replays and rests; the parts a cue steps (H4, §3) | page → kit |
+| `data-step` on a cued figure · `data-at` (now · past · next) on its parts · `data-live` on a figure | what the engine is showing | kit → page (read) |
+| `narrate-build.py --icons` | the kit's icon map as JSON (name → Lucide inner SVG) | kit → tool |
+| `narrate-build.py` as a module: `ICONS`, `chrome_blocks()` | the icon map and the chrome blocks 1–3 (gabe-ux imports both) | kit → tool |
+
+The gate drives the two verbs (§11, group 3) and the battery fires when `seekTo` ignores its time; `--icons` is one of its fast checks.
 
 **Live figures.** Each frame the engine finds the paragraph under the voice. When it changes, every figure tied to it gets `data-live="true"` and
 every other figure loses it; a live clip restarts from its first frame, and a live widget replays each `[data-fx]` stage inside it through
@@ -265,7 +283,7 @@ it), and the paragraph follow, which moves only when the paragraph changes, left
 - **Release.** A second and a half after the voice passes the held figure's last cue in the clip the hold ends; if the paragraph changed
   meanwhile, the paragraph follow catches up. A clip change, or stop, ends it too.
 - **A page asks; it never fakes a hand.** `document.dispatchEvent(new CustomEvent("narration:follow", { detail: { fig: "<data-fig>" } }))`
-  holds that figure (a jump button, before it seeks). `window.__narration` stays read-only.
+  holds that figure (a jump button, before it calls `seekTo`). The data on `window.__narration` stays read-only (the seams, above).
 
 **Clips on the page.** Every `@vid` is muted, looping and `playsinline`; an IntersectionObserver plays it while it is in view and pauses it when it
 leaves. Motion: Paused pauses every clip. Under reduced motion a clip never plays: it rests on its last frame — the finished state — with native
@@ -341,7 +359,7 @@ H4 binds as everywhere, with two additions:
 (one stage, `meter`, ~25 lines: a `MutationObserver` on its figure's `data-step`, `rest()` at load); the drill-down recap's `page.js` (`paths`) is
 the full-size one.
 
-## 11 · The gate (`tools/verify-narration.mjs`, 56 checks, real audio: 29 s on the worked example, 142 s on Inside GPT-2 — 2026-10-20)
+## 11 · The gate (`tools/verify-narration.mjs`, 57 checks, real audio: 29 s on the worked example, 142 s on Inside GPT-2 — 2026-10-20)
 
 Chromium runs with `--autoplay-policy=no-user-gesture-required` over a local http server. Five groups:
 
@@ -366,11 +384,15 @@ Chromium runs with `--autoplay-policy=no-user-gesture-required` over a local htt
    2 or more, clear of the next cue, the figure shows that step with its part *now* and an earlier one *past*; **play resets a cued figure to
    its first frame** — a clip played from its start shows a figure cued more than 2.5 s in on step 0, every part waiting, its moving stage off the
    finished frame (a figure with a stage is preferred); stop clears the clip, returns every figure whole and **every moving figure to its
-   finished frame**; start over and Play all chain; **the page brings the figure the voice steps into view** — paused 1.1 s before a cue of
+   finished frame** (each stage measured centred in view, where its rest frame was, and the page put back: a part's rounded box can differ by a
+   pixel far below the window, 1.10.0, KIT-4); start over and Play all chain; **the page brings the figure the voice steps into view** — paused 1.1 s before a cue of
    step 1 or more (a figure placed by another paragraph preferred), the figure scrolled off screen, then played: once it shows that step its
    frame sits between the dock and the window's foot; **only the reader's own hand holds the follow** — the same pass with a wheel the page
    dispatches still brings the figure, and with a real wheel the page stays where the reader left it (1.10.0, KIT-3; the 1.9.0 kit failed both on the
-   worked example: the frame stayed above the window, from −270 to −126 px).
+   worked example: the frame stayed above the window, from −270 to −126 px); **a page moves the voice through the seam** — on a clip other than
+   the one loaded, `seekTo(clip, t)` at 40 % lands within 0.3 s of *t* and plays, the wave on the voice and the dock naming it; `pause()` pauses;
+   `seekTo(clip, t, { play: false })` at 70 % moves there without playing; an unknown clip returns `false`; under Play all, a move inside the
+   playing clip keeps the chain and a move to another clip ends it (1.10.0, KIT-4).
 4. **Reduced motion** — exactly one word lit.
 5. **Phone (390px)** — no sideways scroll; the dock ≤ 30% of the screen; no dock control overlaps another, and no dock button spills out of its own
    box; what is playing keeps ≥ 120px; the menu opens inside the screen; nothing in the dock (the cog's panel aside — chrome), the script, listen
@@ -388,17 +410,17 @@ A run that crashes prints `INCOMPLETE n/m` and exits 2 — never a pass. **Fire-
 29px*; a box-overlap test alone passed it, because the button's box never touched its neighbour, only its text did.
 
 **The battery** `tests/narration/run.sh` keeps that proof standing: it builds the worked example and requires the gate SILENT on it and FIRING on
-thirteen mutations — the menu shipped without `hidden`, the phone's `.dock .toc-btn { width: auto }` stripped, every `data-cue` removed, the `--tail` rule
+fifteen mutations — the menu shipped without `hidden`, the phone's `.dock .toc-btn { width: auto }` stripped, every `data-cue` removed, the `--tail` rule
 removed, the dock made fixed, play without the step-0 reset, a widget that animates when scrolled into view, a widget resting on its first
 frame, a shown number that lost the words the voice says, a shown number whose spoken words are empty, the engine's word selector widened back
 to every `.w` in the clip while a figure carries `.w` labels of its own, and a stage resting on a line its replay draws but left undrawn
-(`stroke-dashoffset`; the 1.9.0 gate passes it), the engine's figure follow cut, and the reader's hand widened back to any wheel
-(a wheel the page dispatches holds the follow — the door Inside GPT-2's `hush()` used). It also requires the gate to pass, with 7 SKIPs, on the example cut to one section, and to stay
-SILENT on a figure with `.w` labels when the selector is scoped and on a stage that draws its line by `stroke-dashoffset`. Eighteen gate runs,
-~8½ min (502 s measured 2026-10-20); run it alone. Twelve fast checks with no browser come first: the lint silent on the example and firing on a bare digit, a malformed
+(`stroke-dashoffset`; the 1.9.0 gate passes it), the engine's figure follow cut, the reader's hand widened back to any wheel
+(a wheel the page dispatches holds the follow — the door Inside GPT-2's `hush()` used), the page seam's `seekTo` cut back to load-and-play, and the seam ending a Play all on a move inside the clip it plays. It also requires the gate to pass, with 7 SKIPs, on the example cut to one section, and to stay
+SILENT on a figure with `.w` labels when the selector is scoped and on a stage that draws its line by `stroke-dashoffset`. Twenty gate runs,
+~10½ min (638 s measured 2026-10-20); run it alone. Thirteen fast checks with no browser come first: the lint silent on the example and firing on a bare digit, a malformed
 pair, a digit on the spoken side, a shown side with no digit, two glued pairs and a reserved `@fig n`; the lint silent on a cue set right before a
 pair; the spoken text (so the synthesis stamp) the same with the pair as without; the builder rendering the pair as one `.w.n` span, rendering a cued
-pair as one `.w.n` span carrying its `data-cue`, and refusing two glued pairs.
+pair as one `.w.n` span carrying its `data-cue`, and refusing two glued pairs; the builder printing its icon map with `--icons`.
 
 **Waits are measured, never slept.** A jump on a long page is a smooth scroll that can take over a second (1.3 s on the recap's 18,000px page); the
 gate polls `scrollY` until two reads agree before it checks where the section landed. A fixed sleep passed on a short page and failed on a long one.
