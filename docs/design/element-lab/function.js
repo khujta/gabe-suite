@@ -321,12 +321,14 @@
   var GROUND = "";
   /* the page's CSS parsed once for every island: the kit's <link> to capture/snapshot.css is fetched again on each redraw and lands
      after it, so a click drew the islands before their styles. lib/fn-snapcss.js holds the same file as text; a copy whose stamp is
-     not the capture's leaves the kit's link (html[data-fnx-css] says which) */
-  var SHEETS = null;
+     not the capture's leaves the kit's link (html[data-fnx-css] says which) and says so as a console error, which fails the
+     check that follows every capture: the regeneration is never a step to remember */
+  var SHEETS = null, STALE = false;
   function shared(root) {
-    var c = window.ELAB_SNAPCSS, l = root.querySelector('link[rel="stylesheet"]'), s = root.querySelector("style");
-    var ok = !!(c && root.adoptedStyleSheets && window.LAB_SNAP && c.at === LAB_SNAP.captured_at);
-    document.documentElement.setAttribute("data-fnx-css", ok ? "shared" : c ? "stale" : "kit");
+    var c = window.ELAB_SNAPCSS, at = (window.LAB_SNAP || {}).captured_at, l = root.querySelector('link[rel="stylesheet"]'), s = root.querySelector("style");
+    var stale = !!(c && c.at !== at), ok = !!(c && !stale && root.adoptedStyleSheets);
+    document.documentElement.setAttribute("data-fnx-css", ok ? "shared" : stale ? "stale" : "kit");
+    if (stale && !STALE) { STALE = true; console.error("function block: lib/fn-snapcss.js is stamped " + c.at + ", the capture " + at + ": run node lib/fn-snapcss.mjs"); }
     if (!ok || !l) return;
     if (!SHEETS) { SHEETS = [new CSSStyleSheet(), new CSSStyleSheet()]; SHEETS[0].replaceSync(c.css); SHEETS[1].replaceSync(s ? s.textContent : ""); }
     root.adoptedStyleSheets = SHEETS; l.remove(); if (s) s.remove();   /* the kit's order kept: the app's CSS, then the island's */
