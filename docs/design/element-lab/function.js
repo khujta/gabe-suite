@@ -10,7 +10,7 @@
  * (so the page's descendant selectors match) and hands it to LAB.island. The island is a string, so the live node is
  * registered and, once the stage has hydrated, swapped back into the shadow root (LAB.after): the diagram's wires, its
  * resize observers and the chips' measures stay the page's own. Fields and elements (the card, the view tabs, the chips,
- * each section's rows) are marked on the live nodes and LAB.ghosts lays a light-DOM box over each, so the rail and the stage
+ * each section's rows) are marked on the live nodes and ghosts() (the kit's LAB.ghosts, read before written) lays a light-DOM box over each, so the rail and the stage
  * light each other. Folded parts and sections are parked in islands of their own, in "+N more".
  *
  * What it holds of the portrait (D-145, his: "Section layouts and row forms should go to the block"): each section's
@@ -276,18 +276,61 @@
         if (!live || live === c) return;
         delete LIVE[id]; live.setAttribute("data-lab-root", ""); c.parentNode.replaceChild(live, c); swapped++;
       });
+      shared(root);
       themed(root, host);
       if (!swapped && !root.querySelector("[data-fnx-live]")) return;
       if (!root.__fnx) { root.__fnx = 1; root.addEventListener("click", onClick); }
-      if (host.parentNode && host.parentNode.classList.contains("fnx-wrap")) LAB.ghosts(host.parentNode, root);
+      if (host.parentNode && host.parentNode.classList.contains("fnx-wrap")) ghosts(host.parentNode, root);
     });
     LIVE = {};
+  }
+  /* the kit's LAB.ghosts with its reads before its writes: the kit measures a box after laying the last one's ghost, so each read
+     laid the whole stage out again (40 of a click's 87 ms on the console). The same boxes, classes and kept lights; and the
+     observer's first call, which only repeats the lay, is skipped while the drawing's size holds */
+  var GKEEP = ["bl-hl", "bl-flash", "bl-jump"];
+  function ghosts(wrap, root) {
+    var app = root.querySelector(".lab-app-root"), size = "";
+    function lay() {
+      var kept = {}, frag = document.createDocumentFragment();
+      [].slice.call(wrap.children).forEach(function (g) {
+        if (!g.classList.contains("bl-ghost")) return;
+        GKEEP.forEach(function (c) { if (g.classList.contains(c)) kept[g.getAttribute("data-bl-f") + " " + c] = 1; });
+        wrap.removeChild(g);
+      });
+      var W = wrap.getBoundingClientRect(), s = wrap.offsetWidth ? W.width / wrap.offsetWidth : 1;
+      var boxes = [].map.call(root.querySelectorAll("[data-bl-f]"), function (n) { return [n.getAttribute("data-bl-f"), n.getBoundingClientRect()]; });
+      if (app) size = app.offsetWidth + "x" + app.offsetHeight;
+      boxes.forEach(function (b) {
+        var f = b[0], r = b[1], g = document.createElement("span");
+        if (r.width < 1 || r.height < 1) return;
+        g.className = "bl-ghost" + GKEEP.filter(function (c) { return kept[f + " " + c]; }).map(function (c) { return " " + c; }).join("");
+        g.setAttribute("data-bl-f", f); g.setAttribute("aria-hidden", "true");
+        g.style.left = (r.left - W.left) / s + "px"; g.style.top = (r.top - W.top) / s + "px";
+        g.style.width = r.width / s + "px"; g.style.height = r.height / s + "px";
+        frag.appendChild(g);
+      });
+      wrap.appendChild(frag);
+    }
+    lay();
+    if (app && typeof ResizeObserver !== "undefined") new ResizeObserver(function () { if (app.offsetWidth + "x" + app.offsetHeight !== size) lay(); }).observe(app);
   }
   /* the page's dark palette is its own (.lab-app-root[data-theme="dark"] in snapshot.css) and the capture drew light: dark is set on
      every island on the stage, Today's too (the page's own theme, not a pick), and the light-DOM frame takes the island's dark ground */
   /* a new island's stylesheet loads after the render: its ground reads transparent until then, so the last one read is kept and the
      frame is set again when the sheet lands */
   var GROUND = "";
+  /* the page's CSS parsed once for every island: the kit's <link> to capture/snapshot.css is fetched again on each redraw and lands
+     after it, so a click drew the islands before their styles. lib/fn-snapcss.js holds the same file as text; a copy whose stamp is
+     not the capture's leaves the kit's link (html[data-fnx-css] says which) */
+  var SHEETS = null;
+  function shared(root) {
+    var c = window.ELAB_SNAPCSS, l = root.querySelector('link[rel="stylesheet"]'), s = root.querySelector("style");
+    var ok = !!(c && root.adoptedStyleSheets && window.LAB_SNAP && c.at === LAB_SNAP.captured_at);
+    document.documentElement.setAttribute("data-fnx-css", ok ? "shared" : c ? "stale" : "kit");
+    if (!ok || !l) return;
+    if (!SHEETS) { SHEETS = [new CSSStyleSheet(), new CSSStyleSheet()]; SHEETS[0].replaceSync(c.css); SHEETS[1].replaceSync(s ? s.textContent : ""); }
+    root.adoptedStyleSheets = SHEETS; l.remove(); if (s) s.remove();   /* the kit's order kept: the app's CSS, then the island's */
+  }
   function themed(root, host) {
     var app = root.querySelector(".lab-app-root"), V = LAB.view(), dark = !!(V && V.opts && V.opts.theme === "dark"), frame = host.closest(".bv");
     if (!app) return;
