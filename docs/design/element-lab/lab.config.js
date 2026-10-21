@@ -57,6 +57,7 @@ window.LAB_CONFIG = {
         "../workflow-panel/_minimap.js",
         "lib/fn-minimap.js",
         "lib/fn-snapcss.js",
+        "lib/fn-light.js",
         "lib/fn-register.js"] }
     /* { id: "toolbar", title: "Toolbar", icon: "panel-top" }, */
   ],

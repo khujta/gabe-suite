@@ -287,7 +287,7 @@
   /* the kit's LAB.ghosts with its reads before its writes: the kit measures a box after laying the last one's ghost, so each read
      laid the whole stage out again (40 of a click's 87 ms on the console). The same boxes, classes and kept lights; and the
      observer's first call, which only repeats the lay, is skipped while the drawing's size holds */
-  var GKEEP = ["bl-hl", "bl-flash", "bl-jump"];
+  var GKEEP = ["bl-hl", "bl-flash", "bl-jump", "fnx-once"];
   function ghosts(wrap, root) {
     var app = root.querySelector(".lab-app-root"), size = "";
     function lay() {

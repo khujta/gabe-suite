@@ -14,3 +14,10 @@
 .bv-function .fnx-wrap, .bv-more-body .fnx-wrap { position: relative; }
 /* the island fills its wrap, which holds the captured width: an inline-block host shrank a short card under it */
 .fnx-wrap > .bl-island { display: block; }
+/* the light once per section (lib/fn-light.js): the kit's steady outline and its flash after each pick are hidden on this
+   block's stage; a section new to the pointer fades its boxes once, as the kit's flash does */
+html[data-fnx-light] #bl-stage .bl-hl:not(.fnx-once) { outline: none !important; }
+html[data-fnx-light] #bl-stage .bl-flash:not(.fnx-once)[data-bl-f] { outline: none !important; animation: none !important; }
+html[data-fnx-light] #bl-stage .fnx-once[data-bl-f] { outline: 3px solid var(--bl-field) !important; outline-offset: 2px !important; }
+@media (prefers-reduced-motion: no-preference) { html[data-fnx-light] #bl-stage .fnx-once[data-bl-f] { animation: fnx-once 1.2s ease-out forwards !important; } }
+@keyframes fnx-once { 0%, 40% { outline-color: var(--bl-field); } 100% { outline-color: transparent; } }
