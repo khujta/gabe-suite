@@ -6,9 +6,12 @@
  * CSS (the capture's, every .tip.cd rule included) in the same wrapper an island has. Placed as the page places it (under the
  * item, above it when there is no room), quiet bands kept (t._quiet, D-092). A hover the page has no card for says its own
  * label, as the page's plain tips do. A card builder that throws is a console error, once per kind, which fails the check.
- * Browser file: ES5. */
+ * A Matrix or Components cell draws inert (the kit's cell takes the click that opens Focus, so the pointer passes through the
+ * drawing and no event reaches an item): there the item is the smallest hover box under the pointer, found by where the pointer
+ * is, as the kit finds the field it lights. Browser file: ES5. */
 (function () {
-  var TIP = null, WRAP = null, AT = null, QUIET = null, SAID = {};
+  var TIP = null, WRAP = null, AT = null, AT0 = null, QUIET = null, SAID = {};
+  var INERT = "#bl-stage .bl-cell, #bl-stage [data-bl-deps]";
   function mine() { var s = LAB._st; return !!(s && s.def && s.def.id === "function"); }
   function box() {
     if (TIP) return TIP;
@@ -27,7 +30,7 @@
     TIP = root.getElementById("tip");
     return TIP;
   }
-  function off() { AT = null; QUIET = null; if (TIP) { TIP.setAttribute("data-show", "false"); TIP.classList.remove("cd"); } }
+  function off() { AT = null; AT0 = null; QUIET = null; if (TIP) { TIP.setAttribute("data-show", "false"); TIP.classList.remove("cd"); } }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
   function cardOf(t) {
     var C = window.__allepCard, k = t.getAttribute("data-tip"), S0 = null;
@@ -47,27 +50,42 @@
     if (y + th > window.innerHeight - 4) y = Math.max(4, bx.top - th - 6);
     tip.style.left = x + "px"; tip.style.top = y + "px";
     tip.setAttribute("data-show", "true");
-    AT = t;
+    AT = t; AT0 = [bx.left, bx.top];
   }
-  /* what is under the pointer, inside an island on the stage: the item that hovers, or null */
+  /* what is under the pointer, inside an island on the stage: the item that hovers, or null. The search by place runs here, in
+     the handler: once an event is dispatched its composed path is empty */
   function itemOf(e) {
     var p = e.composedPath ? e.composedPath() : [e.target], t0 = p[0], r = t0 && t0.getRootNode ? t0.getRootNode() : null;
-    if (!r || !r.host || !r.host.closest || !r.host.closest("#bl-stage .bl-island") || !t0.closest) return null;
-    return t0.closest("[data-tip]");
+    if (r && r.host && r.host.closest && r.host.closest("#bl-stage .bl-island") && t0.closest) return t0.closest("[data-tip]");
+    var c = e.target && e.target.closest ? e.target.closest(INERT) : null, best = null, ba = Infinity, x = e.clientX, y = e.clientY;
+    if (c) [].forEach.call(c.querySelectorAll(".bl-island"), function (h) {
+      if (h.shadowRoot) [].forEach.call(h.shadowRoot.querySelectorAll("[data-tip]"), function (n) {
+        var b = n.getBoundingClientRect(), a = b.width * b.height;
+        if (a > 0 && a < ba && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) { best = n; ba = a; }
+      });
+    });
+    return best;
   }
-  document.addEventListener("mouseover", function (e) {
-    if (!mine()) return;
+  /* the pointer is at e: the card of the item under it, none, or none while it rests in the item's quiet band */
+  function at(e) {
     var t = itemOf(e);
+    if (QUIET && t === QUIET && QUIET._quiet(e)) return;
     QUIET = null;
     if (!t) return off();
     if (t._quiet && t._quiet(e)) { off(); QUIET = t; return; }
     if (t !== AT) show(t);
-  });
+  }
+  document.addEventListener("mouseover", function (e) { if (mine()) at(e); });
+  /* no new mouseover comes while the pointer crosses an inert cell's drawing, or leaves a quiet band over the same item: the moves do */
   document.addEventListener("mousemove", function (e) {
-    if (!QUIET || QUIET._quiet(e)) return;
-    var t = QUIET; QUIET = null;
-    if (itemOf(e) === t) show(t);
+    if (mine() && (QUIET || (e.target && e.target.closest && e.target.closest(INERT)))) at(e);
   });
-  document.addEventListener("scroll", off, true);   /* capture: a scroll anywhere, the stage's own included */
+  /* a scroll that moves the item (the stage's own) takes its card away; one that leaves it where it was (the kit rolling the rail
+     to a lit control) does not. Capture: a scroll anywhere */
+  document.addEventListener("scroll", function () {
+    if (!AT) return;
+    var b = AT.getBoundingClientRect();
+    if (!AT.isConnected || Math.abs(b.left - AT0[0]) > 1 || Math.abs(b.top - AT0[1]) > 1) off();
+  }, true);
   if (LAB.after) LAB.after.push(off);   /* a redraw takes the item away: its card goes with it */
 })();
