@@ -318,7 +318,13 @@
      every island on the stage, Today's too (the page's own theme, not a pick), and the light-DOM frame takes the island's dark ground */
   /* a new island's stylesheet loads after the render: its ground reads transparent until then, so the last one read is kept and the
      frame is set again when the sheet lands */
-  var GROUND = "";
+  var GROUND = {};
+  /* the skin (rail > Look > Skin): Apple is the page's own Apple look (D-110 · D-137, html[data-skin="apple"] in the capture), set on
+     every island but Today's, which keeps the look it ships with (the capture's "grp"); lib/fn-hover.js dresses its card the same way */
+  function skinOf(host) {
+    var V = LAB.view(), cap = (((window.LAB_SNAP || {}).html || {}).attrs || {})["data-skin"] || "";
+    return V && V.skin === "apple" && !host.closest(".bl-today-frame") ? "apple" : cap;
+  }
   /* the page's CSS parsed once for every island: the kit's <link> to capture/snapshot.css is fetched again on each redraw and lands
      after it, so a click drew the islands before their styles. lib/fn-snapcss.js holds the same file as text; a copy whose stamp is
      not the capture's leaves the kit's link (html[data-fnx-css] says which) and says so as a console error, which fails the
@@ -337,13 +343,15 @@
     var app = root.querySelector(".lab-app-root"), V = LAB.view(), dark = !!(V && V.opts && V.opts.theme === "dark"), frame = host.closest(".bv");
     if (!app) return;
     if (dark) app.setAttribute("data-theme", "dark"); else app.removeAttribute("data-theme");
+    var skin = skinOf(host), key = skin + (dark ? ":dark" : "");
+    if (skin) app.setAttribute("data-skin", skin); else app.removeAttribute("data-skin");
     if (!frame) return;
-    if (!dark) return frame.style.removeProperty("--fnx-ground");
+    if (!dark && skin !== "apple") return frame.style.removeProperty("--fnx-ground");
     var bg = [root.querySelector(".lab-app-body"), app].map(function (n) { return n && getComputedStyle(n).backgroundColor; })
       .filter(function (c) { return c && !/^(transparent|rgba\(.*,\s*0\))$/.test(c); })[0];
-    if (bg) GROUND = bg;
+    if (bg) GROUND[key] = bg;
     else [].forEach.call(root.querySelectorAll('link[rel="stylesheet"]'), function (l) { if (!l.sheet) l.addEventListener("load", function () { themed(root, host); }, { once: true }); });
-    if (bg || GROUND) frame.style.setProperty("--fnx-ground", bg || GROUND);
+    if (bg || GROUND[key]) frame.style.setProperty("--fnx-ground", bg || GROUND[key]);
   }
   function optOk(id, v) { var o = BLOCK.options.filter(function (x) { return x.id === id; })[0]; return o && o.values.some(function (x) { return x[0] === v; }); }
   function act(e, id, v) { e.stopPropagation(); e.preventDefault(); if (optOk(id, v) && LAB.setOpt) LAB.setOpt(id, v); }

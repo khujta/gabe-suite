@@ -86,7 +86,8 @@ window.LAB_CONFIG = {
 
   /* the formats every block page can draw in. A skin with `css` is linked on every page (after lab.css, before the blocks'). */
   skins: [
-    { id: "today", name: "Today", about: "The frozen page as it ships: its look \"lab, grouped\" (the portrait's sections each on a card) on the catalog light palette" }
+    { id: "today", name: "Today", about: "The frozen page as it ships: its look \"lab, grouped\" (the portrait's sections each on a card) on the catalog light palette" },
+    { id: "apple", name: "Apple", about: "The page's own Apple look (D-110, D-137), read off Apple's Human Interface Guidelines: the system font, Apple's grouped ground, the hover cards a translucent material, the portrait a grouped list with hairline separators, sentence-case labels. On every card, portrait and hover card the stage draws; Today stays as it ships" }
   ],
 
   /* the capture: `attr` is the attribute the app marks its parts with (data-testid, data-qa, ...). Leave it out to follow the

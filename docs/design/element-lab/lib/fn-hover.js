@@ -41,8 +41,11 @@
   function show(t) {
     var tip = box(), h = cardOf(t), plain = h ? null : t.getAttribute("aria-label") || t.getAttribute("data-w");
     if (!h && !plain) return off();
-    var V = LAB.view();
+    var V = LAB.view(), host = t.getRootNode().host, cap = (((window.LAB_SNAP || {}).html || {}).attrs || {})["data-skin"] || "";
     if (V && V.opts && V.opts.theme === "dark") WRAP.setAttribute("data-theme", "dark"); else WRAP.removeAttribute("data-theme");
+    /* the skin as function.js themed() sets it on the item's island: Apple's material on the card, Today's card as it ships */
+    var skin = V && V.skin === "apple" && host && !host.closest(".bl-today-frame") ? "apple" : cap;
+    if (skin) WRAP.setAttribute("data-skin", skin); else WRAP.removeAttribute("data-skin");
     tip.classList.toggle("cd", !!h);
     tip.innerHTML = h || esc(plain);
     var bx = t.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
