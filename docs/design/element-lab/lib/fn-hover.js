@@ -6,6 +6,8 @@
  * CSS (the capture's, every .tip.cd rule included) in the same wrapper an island has. Placed as the page places it (under the
  * item, above it when there is no room), quiet bands kept (t._quiet, D-092). A hover the page has no card for says its own
  * label, as the page's plain tips do. A card builder that throws is a console error, once per kind, which fails the check.
+ * Every move asks again: as the pointer goes from item to item inside one island the document hears no mouseover (the browser
+ * stops one at the shadow root when the pointer leaves and enters nodes of the same root), so only a move says where it is.
  * A Matrix or Components cell draws inert (the kit's cell takes the click that opens Focus, so the pointer passes through the
  * drawing and no event reaches an item): there the item is the smallest hover box under the pointer, found by where the pointer
  * is, as the kit finds the field it lights. Browser file: ES5. */
@@ -30,7 +32,8 @@
     TIP = root.getElementById("tip");
     return TIP;
   }
-  function off() { AT = null; AT0 = null; QUIET = null; if (TIP) { TIP.setAttribute("data-show", "false"); TIP.classList.remove("cd"); } }
+  /* a card shows exactly while AT is set, so a move over nothing writes nothing */
+  function off() { var was = AT; AT = null; AT0 = null; QUIET = null; if (TIP && was) { TIP.setAttribute("data-show", "false"); TIP.classList.remove("cd"); } }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
   function cardOf(t) {
     var C = window.__allepCard, k = t.getAttribute("data-tip"), S0 = null;
@@ -79,10 +82,9 @@
     if (t !== AT) show(t);
   }
   document.addEventListener("mouseover", function (e) { if (mine()) at(e); });
-  /* no new mouseover comes while the pointer crosses an inert cell's drawing, or leaves a quiet band over the same item: the moves do */
-  document.addEventListener("mousemove", function (e) {
-    if (mine() && (QUIET || (e.target && e.target.closest && e.target.closest(INERT)))) at(e);
-  });
+  /* no mouseover reaches the document as the pointer goes from item to item inside one island, crosses an inert cell's drawing,
+     or leaves a quiet band over the same item: the moves do */
+  document.addEventListener("mousemove", function (e) { if (mine()) at(e); });
   /* a scroll that moves the item (the stage's own) takes its card away; one that leaves it where it was (the kit rolling the rail
      to a lit control) does not. Capture: a scroll anywhere */
   document.addEventListener("scroll", function () {
