@@ -345,6 +345,7 @@
     if (dark) app.setAttribute("data-theme", "dark"); else app.removeAttribute("data-theme");
     var skin = skinOf(host), key = skin + (dark ? ":dark" : "");
     if (skin) app.setAttribute("data-skin", skin); else app.removeAttribute("data-skin");
+    if (window.FNX_CHIPS) FNX_CHIPS.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the chip's face and letters, Today's as it ships */
     if (!frame) return;
     if (!dark && skin !== "apple") return frame.style.removeProperty("--fnx-ground");
     var bg = [root.querySelector(".lab-app-body"), app].map(function (n) { return n && getComputedStyle(n).backgroundColor; })
@@ -535,11 +536,23 @@
   function vals(list) {
     return list.map(function (x) { var y = [String(x[0]), String(x[1])]; if (x[2] || x[3]) y.push(x[2] || ""); if (x[3]) y.push(x[3]); return y; });
   }
+  /* a scale the rail draws as a slider (lib/opt-slider.js): its steps, as the page's own sliders take them (_ae-bench.js xRange) */
+  function steps(lo, hi, by, unit) { var out = []; for (var v = lo; v <= hi; v += by) out.push([v, v + unit]); return vals(out); }
+  /* ...and its value seen while the thumb moves: the page's own variable on each card's frame (xLookOn), Today's as it ships */
+  function liveOn(prop, px, thin, then) {
+    return function (v) { [].forEach.call(document.querySelectorAll("#bl-stage .bl-island"), function (host) {
+      if (!host.shadowRoot || host.closest(".bl-today-frame")) return;
+      [].forEach.call(host.shadowRoot.querySelectorAll(".exw"), function (w) { w.style.setProperty(prop, v + px); if (thin) w.classList.toggle(thin, v < 50); });
+      if (then) then(host.shadowRoot);
+    }); };
+  }
+  /* a face's glyph: "ab" in it (lib/fn-chips.js holds the faces) */
+  function faceG(f) { return '<text x="12" y="16.5" text-anchor="middle" font-size="13" font-weight="700" stroke="none" fill="currentColor" font-family=\'' + ((window.FNX_CHIPS || { FACE: {} }).FACE[f] || "inherit") + "'>ab</text>"; }
+  function tintG(a) { return '<rect x="3" y="7" width="18" height="10" rx="5" fill="currentColor" fill-opacity="' + a + '"/>'; }
 
   /* ---------- the glyphs the page has none for: its card controls are selects (_ae-bench.js xPick) ---------- */
   var EB = '<rect x="4" y="5" width="16" height="14" rx="2" opacity=".4"/>', TX = '<path d="M13 7h8M13 12h8M13 17h6" opacity=".4"/>';
-  var F = ' fill="currentColor" fill-opacity=".35"', GAUGE = '<rect x="5" y="4" width="14" height="16" rx="2"/>';
-  var gauge = function (y, ht) { return GAUGE + '<rect x="5" y="' + y + '" width="14" height="' + ht + '" rx="1.5" fill="currentColor" stroke="none"/>'; };
+  var F = ' fill="currentColor" fill-opacity=".35"';
   var box = function (x, w, rx, inner0, line) { return '<rect x="' + x + '" y="7" width="' + w + '" height="10" rx="' + rx + '"' + (line === 1 ? "" : line === 2 ? ' stroke-dasharray="2 2" opacity=".35"' : F) + "/>" + inner0; };
   var CHIPIN = '<path d="M8 12h8"/>', ONE = '<path d="M10.5 10.6l2-1.4V15"/>', SQ = '<rect x="3" y="3" width="18" height="18" rx="4"/>';
   var MARK2 = function (rx) { return '<rect x="2.5" y="7.5" width="9" height="9" rx="' + rx + '" fill="currentColor" stroke="none"/><rect x="12.5" y="7.5" width="9" height="9" rx="' + rx + '" fill="currentColor" stroke="none"/>'; };
@@ -551,10 +564,10 @@
     side: { left: EB + '<path d="M4.5 6.5v11" stroke-width="4"/>', right: EB + '<path d="M19.5 6.5v11" stroke-width="4"/>', top: EB + '<path d="M6.5 5.5h11" stroke-width="4"/>',
       bottom: EB + '<path d="M6.5 18.5h11" stroke-width="4"/>', none: EB + '<path d="M6 18L18 6"/>' },
     pat: { solid: '<path d="M7 4v16" stroke-width="3"/>' + TX, dashed: '<path d="M7 4v4M7 10v4M7 16v4" stroke-width="3"/>' + TX, dotted: '<path d="M7 4.5v.01M7 12v.01M7 19.5v.01" stroke-width="3.5"/>' + TX },
-    w: { 1: '<path d="M6 4v16" stroke-width="1.5"/>' + TX, 2: '<path d="M6 4v16" stroke-width="3"/>' + TX, 3: '<path d="M6 4v16" stroke-width="4.5"/>' + TX, 4: '<path d="M6 4v16" stroke-width="6"/>' + TX },
     chip: BOXES(2.5, 19, CHIPIN), count: BOXES(6, 12, ONE),
-    chipA: { 40: gauge(13.6, 6.4), 60: gauge(10.4, 9.6), 90: gauge(5.6, 14.4), 100: gauge(4, 16) },
-    cntA: { 40: gauge(13.6, 6.4), 70: gauge(8.8, 11.2), 100: gauge(4, 16) },
+    /* where a chip's letters sit: the band of its letters low in the box, as the font's line puts it, or in the middle */
+    mid: { font: '<rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><path d="M8.5 14.5h7" stroke-width="2.5"/>', letters: '<rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><path d="M8.5 12h7" stroke-width="2.5"/>',
+      caps: '<rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><path d="M8.5 13h7M9.5 9.5v3.5" stroke-width="2.5"/>' },
     enc: { symbol: SQ + '<path d="M8 12.5l3 3 5-6"/>', colour: '<rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor"/>', char: SQ + '<path d="M8.5 17L12 7l3.5 10M9.7 14h4.6"/>' },
     shape: { round: MARK2(3), square: MARK2(0) }
   };
@@ -715,6 +728,8 @@
           about: "The face of the card a hover shows (lib/fn-hover.js). The page's: as the frozen page draws it, in Apple's material under the Apple skin. The dashboard's: the claude-lab panel's card, its brief line in italics under the name, its type a step larger, its rows on the card, up to 400px wide. Today's card stays as it ships.",
           values: vals([["page", "the page's", "The frozen page's card (D-088), its Apple look under the Apple skin.", "@message-square"],
             ["board", "the dashboard's", "The claude-lab panel's card: the brief line in italics under the name (a function's one line, its docstring after it), 13px type, rows on the card with hairlines, 240 to 400px wide.", "@layout-template"]]) },
+        { id: "hover-chips", name: "the hover card's chips", icon: "paintbrush", def: "30", slide: { unit: "%" }, values: steps(0, 100, 5, "%"),
+          about: "How strongly the hover card fills its chips: R and W on a table, a status code, the role's pill (lib/fn-chips.js). 100 is the page's solid colour; under 50 the letters take the colour and the box a tint, as the role's chip does. The status code is the portrait's pill. Today's card stays as it ships." },
         { id: "mm-world", name: "the minimap's world", icon: "globe", on: ["minimap"], def: "endpoints", only: ["console"],
           about: "What the minimap seats. Both read the station's seats and colours; the dots are the app's endpoints either way.",
           values: vals([["codebase", "codebase", "The station's whole roster, each island sized by its pieces: the endpoints' entities among the rest, the screens' homes included.", "@globe"],
@@ -727,15 +742,28 @@
         { id: "edge-pattern", name: CT.edgePat, about: FM.edgePat, icon: "grip-vertical", on: ["card"], def: "solid", only: ["console", "card"],
           values: vals(picks([["solid", "solid"], ["dashed", "dashed"], ["dotted", "dotted"]], G.pat)) },
         { id: "edge-width", name: CT.edgeW, about: FM.edgeW, icon: "ruler", on: ["card"], def: "2", only: ["console", "card"],
-          values: vals(picks([[1, "1px"], [2, "2px"], [3, "3px"], [4, "4px"]], G.w)) },
+          slide: { unit: "px", live: liveOn("--rail-w", "px") }, values: steps(1, 8, 1, "px") },
         { id: "chip-box", name: CT.chipBox, about: FM.chipBox + pills, icon: "tag", on: ["role", "record.tests"], def: "pill", only: ["console", "card", "portrait"],
           values: vals(picks([["pill", "pill"], ["tag", "tag"], ["square", "square"], ["outline", "outline"], ["bare", "bare"]], G.chip)) },
-        { id: "chip-fill", name: CT.chipFill, about: FM.chipFill + pills, icon: "paintbrush", on: ["role", "record.tests"], def: "90", only: ["console", "card", "portrait"],
-          values: vals(picks([[40, "40%"], [60, "60%"], [90, "90%"], [100, "100%"]], G.chipA)) },
+        { id: "chip-fill", name: CT.chipFill, about: FM.chipFill + pills, icon: "paintbrush", on: ["role", "record.tests"], def: "75", only: ["console", "card", "portrait"],
+          slide: { unit: "%", live: liveOn("--rw-a", "", "rw-thin") }, values: steps(0, 100, 5, "%") },
+        { id: "chip-font", name: "the chip's face", icon: "type", on: ["role", "record.tests"], def: "page", only: ["console", "card", "portrait"],
+          about: "The face of the role's chip, on the card, in the portrait's pills and on the hover card (lib/fn-chips.js). The page's: its mono face, the system face under the Apple skin." + pills,
+          values: vals([["page", "the page's", "As the page sets it: its mono face, the system face (Segoe UI on Windows) under the Apple skin.", "@type"], ["mono", "mono", "A fixed-width face: Cascadia Mono, SF Mono, Menlo or Consolas.", faceG("mono")],
+            ["sans", "system", "The system face: Segoe UI on Windows, SF on a Mac.", faceG("sans")], ["narrow", "condensed", "A condensed face: Bahnschrift on Windows, DIN Alternate on a Mac.", faceG("narrow")]]) },
+        { id: "chip-mid", name: "the letters in a chip", icon: "chevrons-up-down", on: ["role", "record.tests"], def: "letters", only: ["console", "card", "portrait"],
+          about: "Where a chip's letters sit: the role's chip, the portrait's pills and the hover card's flags (lib/fn-chips.js). A face with a tall ascent (Segoe UI) puts a word low in a box centred on its line.",
+          values: vals([["font", "on the font's line", "As the page draws it: the box centred on the font's line, a word a little low under a tall face.", G.mid.font],
+            ["letters", "on the small letters", "The box trimmed to a word's small letters (its x-height) and padded back to the same height: the body of the word in the middle, a tall letter (l, d) rising above it. A number or R/W sits on its capitals.", G.mid.letters],
+            ["caps", "on the capitals", "The box trimmed to a word's capitals and tall letters (its cap height) and padded back to the same height: l and d in the middle, the small letters a hair low. A number or R/W sits on its capitals.", G.mid.caps]]) },
         { id: "count-box", name: CT.cntBox, about: FM.cntBox, icon: "box", on: ["count"], def: "pill", only: ["console", "card"],
           values: vals(picks([["pill", "pill"], ["tag", "tag"], ["square", "square"], ["outline", "outline"], ["bare", "bare"]], G.count)) },
-        { id: "count-fill", name: CT.cntFill, about: FM.cntFill, icon: "paintbrush", on: ["count"], def: "100", only: ["console", "card"],
-          values: vals(picks([[40, "40%"], [70, "70%"], [100, "100%"]], G.cntA)) },
+        { id: "count-tint", name: "the count's colour", icon: "palette", on: ["count"], def: "grey", only: ["console", "card"],
+          about: "What the count's box is filled from (lib/fn-chips.js), the fill slider setting how much. The page fills it from the card's own white, so on a white card no fill shows. The letters take the card's colour or the ink, whichever reads better on the box as drawn. Today's card stays as it ships.",
+          values: vals([["page", "the page's", "The card's own white, as the page draws it: on a white card the fill and the box barely show.", tintG(0.12)],
+            ["grey", "grey", "The page's muted grey: a light chip at a low fill, a solid one at a full fill.", tintG(0.45)], ["ink", "ink", "The page's ink: the strongest chip the count can wear.", tintG(1)]]) },
+        { id: "count-fill", name: CT.cntFill, about: FM.cntFill, icon: "paintbrush", on: ["count"], def: "15", only: ["console", "card"],
+          slide: { unit: "%", live: liveOn("--cnt-a", "", "", function (r) { if (window.FNX_CHIPS) FNX_CHIPS.inks(r); }) }, values: steps(0, 100, 5, "%") },
         { id: "mark-enc", name: CT.enc, about: FM.enc, icon: "shapes", on: ["marks"], def: "symbol", only: ["console", "card"],
           values: vals(picks([["symbol", "symbol"], ["colour", "colour"], ["char", "char"]], G.enc)) },
         { id: "mark-shape", name: CT.shape, about: FM.shape, icon: "square", on: ["marks"], def: "round", only: ["console", "card"],

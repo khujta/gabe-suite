@@ -23,3 +23,16 @@ html[data-fnx-light] #bl-stage .fnx-once[data-bl-f] { outline: 3px solid var(--b
 @keyframes fnx-once { 0%, 40% { outline-color: var(--bl-field); } 100% { outline-color: transparent; } }
 /* the hover's own #tip (lib/fn-hover.js): a host of no size over everything, the tip fixed inside it */
 .fnx-tiphost { position: fixed; left: 0; top: 0; width: 0; height: 0; overflow: visible; z-index: 1000; pointer-events: none; }
+/* a scale drawn as a slider (lib/opt-slider.js): the range across the row, its value at the end in the rail's own ink */
+#bl-rail .lab-slide { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; }
+#bl-rail .lab-slide .lab-track { display: flex; flex-direction: column; flex: 1; min-width: 60px; }
+#bl-rail .lab-slide input[type="range"] { width: 100%; height: 18px; margin: 0; accent-color: var(--bl-pick); cursor: pointer; }
+/* the kit's buttons as the slider's ticks: one per stop, centred under the thumb (8px its half width) */
+#bl-rail .lab-slide .lab-ticks { --r: 8px; display: flex; height: 8px; border: 0; border-radius: 0; overflow: visible;
+  width: calc((100% - 2 * var(--r)) * var(--n) / (var(--n) - 1)); margin-left: calc(var(--r) - (100% - 2 * var(--r)) / (var(--n) - 1) / 2); }
+#bl-rail .lab-slide .lab-ticks button { position: relative; flex: 1; min-width: 0; height: 8px; padding: 0; border: 0; background: transparent; }
+#bl-rail .lab-slide .lab-ticks button > * { display: none; }
+#bl-rail .lab-slide .lab-ticks button::after { content: ""; position: absolute; left: 50%; top: 1px; width: 1px; height: 4px; background: var(--bl-line); }
+#bl-rail .lab-slide .lab-ticks button:hover::after { background: var(--bl-dim); height: 6px; }
+#bl-rail .lab-slide .lab-ticks button.on::after { width: 2px; height: 6px; margin-left: -0.5px; background: var(--bl-pick); }
+#bl-rail .lab-slide output { min-width: 4.5ch; text-align: right; font: 600 12px/1 var(--bl-mono); font-variant-numeric: tabular-nums; color: var(--bl-ink); }

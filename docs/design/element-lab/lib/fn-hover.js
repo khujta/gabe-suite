@@ -16,7 +16,8 @@
  * 400px wide, the kind a quiet word, the rows on the card with hairlines between groups instead of a grey inset, and the brief line
  * under the name in italics. The brief line is the card's own: a function's one line (the portrait's, D-139, its name cut since
  * the head says it) with its docstring as "in its own words", else the card's line on what the thing is, else its first sentence
- * row. Browser file: ES5. */
+ * row. The chips on either face follow the rail (lib/fn-chips.js): the role's face and letters, the flags' fill and the status
+ * code's pill. Browser file: ES5. */
 (function () {
   var TIP = null, WRAP = null, AT = null, AT0 = null, QUIET = null, SAID = {}, S0 = null;
   var INERT = "#bl-stage .bl-cell, #bl-stage [data-bl-deps]";
@@ -62,7 +63,8 @@
     document.body.appendChild(host);
     var root = host.attachShadow({ mode: "open" });
     /* the wrapper's own boxes (the page's html and body) would paint its ground at the window's edge: only the tip is seen */
-    root.innerHTML = "<style>.lab-app-root,.lab-app-body{visibility:hidden!important}#tip{visibility:visible!important}\n" + BOARD + "</style>" +
+    root.innerHTML = "<style>.lab-app-root,.lab-app-body{visibility:hidden!important}#tip{visibility:visible!important}\n" + BOARD +
+      "\n" + (window.FNX_CHIPS ? FNX_CHIPS.tipCss : "") + "</style>" +
       LAB.islandHtml('<div class="tip" id="tip" role="tooltip"></div>');
     var c = window.ELAB_SNAPCSS, l = root.querySelector('link[rel="stylesheet"]');
     if (c && c.at === (window.LAB_SNAP || {}).captured_at && root.adoptedStyleSheets && l) {   /* the shared copy; a stale one keeps the link */
@@ -127,6 +129,8 @@
     tip.classList.toggle("cd", !!h);
     tip.innerHTML = h || esc(plain);
     if (look) board(tip, S0);
+    /* the chips as the rail sets them (lib/fn-chips.js): the role's face and letters, the flags' fill; Today's as it ships */
+    if (window.FNX_CHIPS) FNX_CHIPS.tip(tip, !host || !!host.closest(".bl-today-frame"), V);
     var bx = t.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
     var x = Math.min(window.innerWidth - tw - 8, Math.max(8, bx.left)), y = bx.bottom + 6;
     if (y + th > window.innerHeight - 4) y = Math.max(4, bx.top - th - 6);
