@@ -14,6 +14,9 @@
  * lib/fn-hover.js adds tipCss to its card. Dark is the page's dark panel, whatever the cards wear.
  * The card's name, in either theme: its weight on a slider, from the page's 900 down to 400 (600 by default: Apple's weight for a
  * title, and what the mono face, bold only, draws as its bold anyway); its ink the page's or its soft ink.
+ * The view's title, the portrait's first line under its tabs (.ptvt: Overview, Calls, ...), as the page draws it, small or gone.
+ * The operator, 2026-10-23: "the title when we select different sections in the portrait. It's using a lot of space, and we might
+ * want to get rid of it." The lit tab names the view too, and with all six views each portrait keeps its own tabs.
  * Today stays as it ships. Browser file: ES5. */
 (function () {
   var A = ".lab-app-root";
@@ -36,7 +39,11 @@
     rule(PFA + " .ptbody", ["scrollbar-color:rgba(0,0,0,.24) transparent"]),
     rule(PFA + " .rcchip", ["background:color-mix(in srgb,var(--rwc,var(--muted)) 16%,transparent)", "color:color-mix(in srgb,var(--rwc,var(--muted)) 78%,black)"]),
     rule(A + '[data-fnx-name="soft"] .exw .bkhd b[data-part="name"]', ["color:var(--ink-soft)!important"]),
-    rule(A + '[data-fnx-nw] .exw .bkhd b[data-part="name"]', ["font-weight:var(--fnx-nw)!important"])
+    rule(A + '[data-fnx-nw] .exw .bkhd b[data-part="name"]', ["font-weight:var(--fnx-nw)!important"]),
+    rule(A + '[data-fnx-vt="hide"] #sec-ex .expf .ptbody > .rchd.ptvt', ["display:none!important"]),
+    rule(A + '[data-fnx-vt="small"] #sec-ex .expf .ptbody > .rchd.ptvt', ["padding:0 2px 5px!important", "gap:6px!important"]),
+    rule(A + '[data-fnx-vt="small"] #sec-ex .expf .ptbody > .rchd.ptvt b', ["font-size:12px!important", "line-height:1.4!important"]),
+    rule(A + '[data-fnx-vt="small"] #sec-ex .expf .ptbody > .rchd.ptvt .rci svg', ["width:14px!important", "height:14px!important"])
   ].join("\n");
   /* the hover card (its own island, lib/fn-hover.js): the page's card, its Apple card and the dashboard's, each in light */
   var TIP = A + '[data-fnx-tip="light"]';
@@ -55,6 +62,7 @@
     tipCss: TIPCSS,
     /* the options, in rail order after the cards' light or dark: vals, steps and liveOn are function.js's own helpers */
     options: function (vals, steps, liveOn) {
+      LAB.icons({ heading: '<path d="M6 12h12"/><path d="M6 20V4"/><path d="M18 20V4"/>' });
       function light(id, name, icon, about, d, l, only) {
         var o = { id: id, name: name, icon: icon, def: "light", about: about, values: vals([["light", "light", l, "@sun"], ["dark", "dark", d, "@moon"]]) };
         if (only) o.only = only;
@@ -71,7 +79,12 @@
           about: "How heavy a card's name is, in either theme (lib/fn-day.js). 900 is the page's; 700 bold, 600 semibold (Apple's weight for a title), 400 regular. The mono face has a bold only, so it draws 600 to 900 alike; the Apple skin's system face draws every step. Today stays as it ships." },
         { id: "name-ink", name: "the card's name: ink", icon: "palette", def: "page",
           about: "The ink of a card's name, in either theme (lib/fn-day.js): the page's darkest ink (its lightest in dark), or its soft ink, the one a card's second line wears. Today stays as it ships.",
-          values: vals([["page", "the page's", "The page's ink: near black in light, near white in dark.", "@circle"], ["soft", "soft", "The page's soft ink, a step back from the page's.", "@minus"]]) }
+          values: vals([["page", "the page's", "The page's ink: near black in light, near white in dark.", "@circle"], ["soft", "soft", "The page's soft ink, a step back from the page's.", "@minus"]]) },
+        { id: "view-title", name: "the view's title", icon: "heading", on: ["views"], def: "show", only: ["console", "portrait"],
+          about: "The portrait's first line under its tabs, naming the view they picked: its icon and name (Overview, Calls, ...). The lit tab names the view too, so the line can go small or go; with all six views, each portrait keeps its own tabs (lib/fn-day.js). Today stays as it ships.",
+          values: vals([["show", "as the page", "Its icon and name at the page's 15px (16px under Apple), with air under it.", "@heading"],
+            ["small", "small", "Its icon and name at the rows' 12px, less air under it.", '<text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" stroke="none" fill="currentColor">Ab</text>'],
+            ["hide", "hidden", "Gone: the lit tab names the view.", "@eye-off"]]) }
       ];
     },
     /* an island's root (function.js themed()): the picks on every island but Today's, the sheet adopted once */
@@ -80,6 +93,7 @@
       set(app, "data-fnx-pf", !today && o["pf-light"] === "light" ? "light" : "");
       set(app, "data-fnx-name", !today && o["name-ink"] === "soft" ? "soft" : "");
       set(app, "data-fnx-nw", w || "");
+      set(app, "data-fnx-vt", !today && (o["view-title"] === "small" || o["view-title"] === "hide") ? o["view-title"] : "");
       if (w) app.style.setProperty("--fnx-nw", w); else app.style.removeProperty("--fnx-nw");
       if (!root.adoptedStyleSheets || typeof CSSStyleSheet === "undefined") return;
       if (!SHEET) { SHEET = new CSSStyleSheet(); SHEET.replaceSync(CSS); }

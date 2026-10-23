@@ -631,6 +631,7 @@
           about: secAbout(id),
           values: vals(LAYS.map(function (L) { return [L, PF.ctl.lays[L].name, PF.ctl.lays[L].plain, layGlyph(L)]; })) });
         secOpts.push.apply(secOpts, forms);
+        if (id === "over.plain" && window.FNX_FACE) secOpts.push.apply(secOpts, FNX_FACE.options(vals, steps));   /* the one line's face, italic, size */
       });
     });
     LAB.icons(icons);
