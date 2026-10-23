@@ -61,6 +61,7 @@ window.LAB_CONFIG = {
         "lib/fn-chips.js",
         "lib/fn-day.js",
         "lib/fn-face.js",
+        "lib/fn-steps.js",
         "lib/opt-slider.js",
         "lib/rail-keep.js",
         "lib/fn-hover.js",
