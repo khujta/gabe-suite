@@ -17,12 +17,13 @@
  * under the name in italics. The brief line is the card's own: a function's one line (the portrait's, D-139, its name cut since
  * the head says it) with its docstring as "in its own words", else the card's line on what the thing is, else its first sentence
  * row. The chips on either face follow the rail (lib/fn-chips.js): the role's face and letters, the flags' fill and the status
- * code's pill. Browser file: ES5. */
+ * code's pill. In the light theme every face goes light by the rail (lib/fn-day.js: the page's light set, Apple's light material,
+ * a light glass); the page's own card is dark in both themes (D-088). Browser file: ES5. */
 (function () {
   var TIP = null, WRAP = null, AT = null, AT0 = null, QUIET = null, SAID = {}, S0 = null;
   var INERT = "#bl-stage .bl-cell, #bl-stage [data-bl-deps]";
-  /* the dashboard's card (claude-lab/panel-setup.html: .tip.cd, tarjetaInfo, its dark tokens), always dark as the page's card is
-     (D-088). An id in every selector: it outranks the page's card rules, none of which holds one once the skin is off */
+  /* the dashboard's card (claude-lab/panel-setup.html: .tip.cd, tarjetaInfo, its dark tokens), dark as the page's card is (D-088),
+     light in the light theme by lib/fn-day.js. An id in every selector: it outranks the page's card rules, none of which holds one */
   var B = '#tip[data-look="board"]', BOARD = [
     B + "{--cd-panel:rgb(28 28 30/.8);--cd-ink:#f2f2f7;--cd-muted:#c7c7cc;--cd-line:rgba(235,235,245,.14);--cd-edge:#98989d;--cd-chip:rgba(120,120,128,.18);" +
       '--cd-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;--cd-mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;' +
@@ -64,7 +65,7 @@
     var root = host.attachShadow({ mode: "open" });
     /* the wrapper's own boxes (the page's html and body) would paint its ground at the window's edge: only the tip is seen */
     root.innerHTML = "<style>.lab-app-root,.lab-app-body{visibility:hidden!important}#tip{visibility:visible!important}\n" + BOARD +
-      "\n" + (window.FNX_CHIPS ? FNX_CHIPS.tipCss : "") + "</style>" +
+      "\n" + (window.FNX_CHIPS ? FNX_CHIPS.tipCss : "") + "\n" + (window.FNX_DAY ? FNX_DAY.tipCss : "") + "</style>" +
       LAB.islandHtml('<div class="tip" id="tip" role="tooltip"></div>');
     var c = window.ELAB_SNAPCSS, l = root.querySelector('link[rel="stylesheet"]');
     if (c && c.at === (window.LAB_SNAP || {}).captured_at && root.adoptedStyleSheets && l) {   /* the shared copy; a stale one keeps the link */
@@ -126,6 +127,7 @@
     var skin = look ? "" : V && V.skin === "apple" && host && !host.closest(".bl-today-frame") ? "apple" : cap;
     if (skin) WRAP.setAttribute("data-skin", skin); else WRAP.removeAttribute("data-skin");
     if (look) tip.setAttribute("data-look", look); else tip.removeAttribute("data-look");
+    if (window.FNX_DAY) FNX_DAY.tip(WRAP, !host || !!host.closest(".bl-today-frame"), V);   /* light in the light theme */
     tip.classList.toggle("cd", !!h);
     tip.innerHTML = h || esc(plain);
     if (look) board(tip, S0);
