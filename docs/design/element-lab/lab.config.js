@@ -64,6 +64,7 @@ window.LAB_CONFIG = {
         "lib/fn-steps.js",
         "lib/fn-tests.js",
         "lib/fn-command.js",
+        "lib/fn-middle.js",
         "lib/opt-slider.js",
         "lib/fn-hover.js",
         "lib/fn-register.js"] }
