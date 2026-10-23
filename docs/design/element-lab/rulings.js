@@ -2,9 +2,9 @@
 window.LAB_RULINGS = {
   "function": {
     lines: [
-      "block:function variant=console density=3 icons=line skin=today role.style=chip file.style=both count.style=badge via.style=both pat.style=both | auto: icon=show name=show commit=show file=show count=show role=show via=show pat=show marks=show minimap=show over.plain=show over.diagram=show calls.callers=show calls.self=show calls.calls=show calls.story=show data.about=show data.tables=show data.below=show decides.own=show decides.through=show decides.raises=show record.about=show record.tables=show record.calls=show record.pat=show record.tests=show tests.sum=show tests.tests=show"
+      "block:function variant=console density=3 icons=line skin=apple pf-light=dark mm-light=dark tip-light=dark name-weight=500 hover-chips=75 edge-width=3 count-fill=55 mark-fact=corners role.style=chip file.style=both count.style=bare via.style=both pat.style=icon | auto: icon=show name=show commit=show file=show count=show role=show via=show pat=show marks=show minimap=show over.plain=show over.diagram=show calls.callers=show calls.self=show calls.calls=show calls.story=show data.about=show data.tables=show data.below=show decides.own=show decides.through=show decides.raises=show record.about=show record.tables=show record.calls=show record.pat=show record.tests=show tests.sum=show tests.tests=show"
     ],
-    at: "2026-10-21",
-    note: "the function's default so far: the console at density 3 (shorter), the minimap shown"
+    at: "2026-10-22",
+    note: "the cards as the operator wants them in function: the Apple skin, the name at 500, the hover chips at 75%, edges 3px, the count bare at 55% fill, corner marks, the pattern as an icon; the portrait, the minimap and the hover card dark, the portrait still being tuned"
   }
 };

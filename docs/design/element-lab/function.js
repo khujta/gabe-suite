@@ -346,7 +346,8 @@
     var skin = skinOf(host), key = skin + (dark ? ":dark" : "");
     if (skin) app.setAttribute("data-skin", skin); else app.removeAttribute("data-skin");
     if (window.FNX_CHIPS) FNX_CHIPS.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the chip's face and letters, Today's as it ships */
-    if (window.FNX_DAY) FNX_DAY.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the light theme's portrait, the card's name */
+    if (window.FNX_DAY) FNX_DAY.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the portrait's light or dark, the card's name */
+    if (window.FNX_FACE) FNX_FACE.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the skin's one face on every text */
     if (!frame) return;
     if (!dark && skin !== "apple") return frame.style.removeProperty("--fnx-ground");
     var bg = [root.querySelector(".lab-app-body"), app].map(function (n) { return n && getComputedStyle(n).backgroundColor; })
@@ -516,7 +517,7 @@
     var port = portraitFor(d, ctx, its, B.blk).map(function (x) { return island(x[1], d.pfChain, d.pfW, 0, null, "portrait of " + label + ", " + PF.v[x[0]].name); });
     /* the minimap (lib/fn-minimap.js): the world at the console's left, the camera on this endpoint; it never reads the pick */
     var mm = ctx.f("minimap", window.ELAB_MINIMAP ? ELAB_MINIMAP({ rows: AE_DATA.rows, ep: d.ep, kind: ctx.o("mm-world"), size: MMW - 14,
-      day: ctx.o("theme") !== "dark" && ctx.o("mm-light") === "light" }) : null);
+      day: ctx.o("mm-light") === "light", face: window.FNX_FACE ? FNX_FACE.stack(LAB.view(), false) : null }) : null);
     return h("div.fnx-console", [mm, mid, port.length > 1 ? h("div.fnx-col", port) : port[0]]);
   }
 
@@ -723,8 +724,8 @@
          so a line on the Call chain does not rule that the portrait opens there. Each option names what it changes (on), so
          it sits in the Elements card in that element's band; a portrait option shows while its view does (when) */
       options: [
-        { id: "theme", name: "light or dark", icon: "moon", def: "light", noLine: true,
-          about: "The frozen page's own palette on every card and portrait the stage draws: light, as captured, or the dark one it draws when the reader's system asks for dark. Today follows too: the page's own theme, nothing picked on it. Kept out of the lines: how the page is read, not a decision.",
+        { id: "theme", name: "the cards: light or dark", icon: "credit-card", def: "light", noLine: true,
+          about: "The frozen page's own palette on every card the stage draws: light, as captured, or the dark one it draws when the reader's system asks for dark. Today follows too: the page's own theme, nothing picked on it. The portrait, the minimap and the hover card have their own switch beside it (lib/fn-day.js). Kept out of the lines: how the page is read, not a decision.",
           values: vals([["light", "light", "The catalog light palette, as the capture drew it.", "@sun"], ["dark", "dark", "The catalog dark palette, the page's own (its dark theme).", "@moon"]]) },
         { id: "hover-card", name: "the hover card", icon: "message-square", def: "page",
           about: "The face of the card a hover shows (lib/fn-hover.js). The page's: as the frozen page draws it, in Apple's material under the Apple skin. The dashboard's: the claude-lab panel's card, its brief line in italics under the name, its type a step larger, its rows on the card, up to 400px wide. Today's card stays as it ships.",
@@ -787,7 +788,7 @@
       orderOnly: ["console", "card"],
       heads: { 1: "Line 1", 2: "Line 2", 3: "Line 3" }
     };
-    if (window.FNX_DAY) [].splice.apply(BLOCK.options, [1, 0].concat(FNX_DAY.options(vals, steps, liveOn)));   /* the light theme's and the name's options, after light or dark */
+    if (window.FNX_DAY) [].splice.apply(BLOCK.options, [1, 0].concat(FNX_DAY.options(vals, steps, liveOn)));   /* the portrait's, the minimap's and the hover card's light or dark, the name's options, after the cards' */
     LAB.icons({ marks: KNICO.marks });
     LAB.block(BLOCK);
   }

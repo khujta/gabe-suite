@@ -65,7 +65,7 @@
     var root = host.attachShadow({ mode: "open" });
     /* the wrapper's own boxes (the page's html and body) would paint its ground at the window's edge: only the tip is seen */
     root.innerHTML = "<style>.lab-app-root,.lab-app-body{visibility:hidden!important}#tip{visibility:visible!important}\n" + BOARD +
-      "\n" + (window.FNX_CHIPS ? FNX_CHIPS.tipCss : "") + "\n" + (window.FNX_DAY ? FNX_DAY.tipCss : "") + "</style>" +
+      "\n" + (window.FNX_CHIPS ? FNX_CHIPS.tipCss : "") + "\n" + (window.FNX_DAY ? FNX_DAY.tipCss : "") + "\n" + (window.FNX_FACE ? FNX_FACE.tipCss : "") + "</style>" +
       LAB.islandHtml('<div class="tip" id="tip" role="tooltip"></div>');
     var c = window.ELAB_SNAPCSS, l = root.querySelector('link[rel="stylesheet"]');
     if (c && c.at === (window.LAB_SNAP || {}).captured_at && root.adoptedStyleSheets && l) {   /* the shared copy; a stale one keeps the link */
@@ -127,7 +127,8 @@
     var skin = look ? "" : V && V.skin === "apple" && host && !host.closest(".bl-today-frame") ? "apple" : cap;
     if (skin) WRAP.setAttribute("data-skin", skin); else WRAP.removeAttribute("data-skin");
     if (look) tip.setAttribute("data-look", look); else tip.removeAttribute("data-look");
-    if (window.FNX_DAY) FNX_DAY.tip(WRAP, !host || !!host.closest(".bl-today-frame"), V);   /* light in the light theme */
+    if (window.FNX_DAY) FNX_DAY.tip(WRAP, !host || !!host.closest(".bl-today-frame"), V);   /* its own light or dark */
+    if (window.FNX_FACE) FNX_FACE.tip(WRAP, !host || !!host.closest(".bl-today-frame"), V);   /* the skin's one face, the dashboard's card too */
     tip.classList.toggle("cd", !!h);
     tip.innerHTML = h || esc(plain);
     if (look) board(tip, S0);

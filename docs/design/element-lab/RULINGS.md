@@ -22,3 +22,45 @@ PORT CHECKLIST
 
 - [ ] today's variant unknown — compare by hand (ruled: Console)
 - [ ] needs code: the minimap (the app does not draw it today; the ruling shows it)
+
+## 2026-10-22 — function
+
+Note: the cards as the operator wants them in function: the Apple skin, the name at 500, the hover chips at 75%, edges 3px, the count bare at 55% fill, corner marks, the pattern as an icon; the portrait, the minimap and the hover card dark, the portrait still being tuned
+
+### block:function
+
+Ruled lines:
+
+```text
+block:function variant=console density=3 icons=line skin=apple pf-light=dark mm-light=dark tip-light=dark name-weight=500 hover-chips=75 edge-width=3 count-fill=55 mark-fact=corners role.style=chip file.style=both count.style=bare via.style=both pat.style=icon | auto: icon=show name=show commit=show file=show count=show role=show via=show pat=show marks=show minimap=show over.plain=show over.diagram=show calls.callers=show calls.self=show calls.calls=show calls.story=show data.about=show data.tables=show data.below=show decides.own=show decides.through=show decides.raises=show record.about=show record.tables=show record.calls=show record.pat=show record.tests=show tests.sum=show tests.tests=show
+```
+
+Change vs the previous ruling:
+
+- skin: today → apple
+- option pf-light: light → dark
+- option mm-light: light → dark
+- option tip-light: light → dark
+- option name-weight: 600 → 500
+- option hover-chips: 30 → 75
+- option edge-width: 2 → 3
+- option count-fill: 15 → 55
+- option mark-fact: off → corners
+- look count: badge → bare
+- look pat: both → icon
+
+PORT CHECKLIST
+
+- [ ] today's variant unknown — compare by hand (ruled: Console)
+- [ ] needs code: the minimap (the app does not draw it today; the ruling shows it)
+- [ ] build look the number of Lines (the app draws number and unit, boxed today)
+- [ ] build look the glyph of Pattern (the app draws glyph and word today)
+- [ ] option the portrait: light or dark: dark (the block's default is light)
+- [ ] option the minimap: light or dark: dark (the block's default is light)
+- [ ] option the hover card: light or dark: dark (the block's default is light)
+- [ ] option the card's name: weight: 500 (the block's default is 600)
+- [ ] option the hover card's chips: 75% (the block's default is 30%)
+- [ ] option edge thickness: 3px (the block's default is 2px)
+- [ ] option count fill: 55% (the block's default is 15%)
+- [ ] option extra mark: corners (the block's default is not marked)
+- [ ] skin: Apple — apply its look across the block

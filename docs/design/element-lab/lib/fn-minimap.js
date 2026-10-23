@@ -5,8 +5,9 @@
  * Nothing on it is typed. A dot is an endpoint of the capture (AE_DATA.rows, each with its entity). An island is an entity
  * seated where the station seats it, read off the frozen _minimap.js (MM_ENTS: EX/EZ from the station's own force seed,
  * the colours _C4.colors verbatim) and sized by RENT (gabe-universe.html:1919). The square is the camera: the endpoint
- * whose functions the middle shows. The disc, rim and camera colours are _minimap.js's own; in the light theme the rail can
- * pick a pale disc instead (rail > Options: "the minimap in light", o.day), its rim, labels and camera from the page's light set.
+ * whose functions the middle shows. The disc, rim and camera colours are _minimap.js's own; in either theme the rail can pick
+ * a pale disc instead (rail > Options: "the minimap: light or dark", o.day), its rim, labels and camera from the page's light set.
+ * Its words take the skin's face (o.face from lib/fn-face.js: the Apple face under Apple, the page's mono under its own skin).
  * Browser file: ES5. Read at render only, so the kit's node loader runs this file with no DOM. */
 (function () {
   var GA = Math.PI * (3 - Math.sqrt(5));
@@ -55,14 +56,14 @@
     });
     big.concat(home && big.indexOf(home) < 0 ? [home] : []).forEach(function (e) {
       labels.push(h("text", { x: r1(e.px), y: r1(Math.max(10, e.py - e.hr - 3)), "text-anchor": "middle", fill: e === home ? P.cam : P.ink,
-        "font-size": "9", "font-weight": "700", "font-family": "ui-monospace, monospace" }, name(e.slug)));
+        "font-size": "9", "font-weight": "700" }, name(e.slug)));
     });
     var svg = h("svg", { viewBox: "0 0 " + S + " " + S, width: S, height: S, role: "img",
         "aria-label": "minimap: " + o.rows.length + " endpoints in " + W.isl.length + " islands" + (home ? ", the camera on " + o.ep : "") },
       h("circle", { cx: c, cy: c, r: mapR, fill: P.disc }), halos, dots, labels,
       cam ? h("rect", { x: r1(cam.x - 4.5), y: r1(cam.y - 4.5), width: 9, height: 9, fill: P.camFill, stroke: P.cam, "stroke-width": "1.4", "data-mm-cam": o.ep }) : null,
       h("circle", { cx: c, cy: c, r: mapR, fill: "none", stroke: P.rim }));
-    return h("div.fnx-mm", { "data-mm-kind": o.kind, "data-mm-day": o.day ? "1" : null },
+    return h("div.fnx-mm", { "data-mm-kind": o.kind, "data-mm-day": o.day ? "1" : null, "data-fnx-sf": o.face ? o.face.k : null, style: o.face ? "font-family:" + o.face.f : null },
       h("span.fnx-mmhd", "MINIMAP", home ? h("b", name(home.slug)) : null), svg,
       W.lost ? h("span.fnx-mmlost", W.lost + " endpoints have no seat on the map") : null);
   };
