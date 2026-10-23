@@ -348,7 +348,7 @@
     if (window.FNX_CHIPS) FNX_CHIPS.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the chip's face and letters, Today's as it ships */
     if (window.FNX_DAY) FNX_DAY.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the portrait's light or dark, the card's name */
     if (window.FNX_FACE) FNX_FACE.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the skin's one face on every text */
-    [window.FNX_STEPS, window.FNX_TESTS].forEach(function (X) { if (X) X.island(root, app, !!host.closest(".bl-today-frame"), V); });   /* the rows' own controls: the run, told's number column, a test's file */
+    [window.FNX_STEPS, window.FNX_TESTS, window.FNX_CMD].forEach(function (X) { if (X) X.island(root, app, !!host.closest(".bl-today-frame"), V); });   /* the rows' own controls (the run, told's number column, a test's file), the command */
     if (!frame) return;
     if (!dark && skin !== "apple") return frame.style.removeProperty("--fnx-ground");
     var bg = [root.querySelector(".lab-app-body"), app].map(function (n) { return n && getComputedStyle(n).backgroundColor; })
@@ -475,13 +475,13 @@
     });
   }
 
-  /* ---------- the console (his: "the card and the portrait are completely different things"): the middle holds every function
-     the endpoint reaches, a card each, in a row per level of its walk (L0 its own function), in the page's own panel; the card
-     clicked opens in the portrait, a frame of its own beside it. The minimap and the command join this row later ---------- */
+  /* ---------- the console (his: "the card and the portrait are completely different things"), the bar of four pieces: the minimap,
+     the middle (every function the endpoint reaches, a card each in a row per level of its walk, L0 its own), the portrait of the card
+     clicked, and the command (lib/fn-command.js). Each piece is a field: any of them shows or hides on its own ---------- */
   var PICK = {};                                         /* the card picked in the middle, per captured function: a click, not a decision */
   var PCT = [0.48, 0.64, 0.8, 1], ACROSS = 2, LBL = 44, GAP = 8, MMW = 240;   /* the page's widths (data-w) by density · cards across · the minimap's frame */
   function midW() { var w = wCard(); return w ? ACROSS * w + (ACROSS - 1) * GAP + LBL + GAP + 22 : null; }   /* + the panel's padding and border */
-  function wConsole() { var m = midW(), p = wPort(); return m && p ? MMW + 16 + m + 16 + p : null; }
+  function wConsole(d, o) { var m = midW(), p = wPort(); return m && p ? (window.FNX_CMD ? FNX_CMD.bar(d, o, [MMW, m, p]) : MMW + 16 + m + 16 + p) : null; }
   function lvName(q) { return q == null ? PF.fn.nolv : String(PF.fn.lvl).replace("{n}", q); }
   function lvWords(q) { var Y = PF.fn; return q == null ? Y.nolv : q === 0 ? Y.lvl0W : String(Y.lvlW[q === 1 ? "one" : "many"]).replace("{n}", q); }
   function txt(tag, cls, t, css) { var n = document.createElement(tag); n.className = cls; n.textContent = t; if (css) n.setAttribute("style", css); return n; }
@@ -512,14 +512,15 @@
     return island(box, d.cardChain.slice(0, -1), midW(), 0, null, "the middle: " + fns.length + " functions of " + d.ep);
   }
   function consoleOf(d, ctx, it) {
-    var its = itemOf({ ep: d.ep, id: PICK[d.ep + "|" + d.id] || d.id }) || it, A, B, label = its.id.replace(/^fn(name)?:/, "");
-    var mid = middle(d, ctx, its.id);
+    var its = itemOf({ ep: d.ep, id: PICK[d.ep + "|" + d.id] || d.id }) || it, A, B, label = its.id.replace(/^fn(name)?:/, ""), on = function (f) { return ctx.state(f) !== "hide"; };
+    var mid = on("middle") ? ctx.f("middle", middle(d, ctx, its.id)) : null, pfs = [], port;
     A = arranged(ctx); B = blockOf(its, lookOf(ctx, A.rows, A.off), false);   /* the portrait wears the card's look, as the column's does */
-    var port = portraitFor(d, ctx, its, B.blk).map(function (x) { return island(x[1], d.pfChain, d.pfW, 0, null, "portrait of " + label + ", " + PF.v[x[0]].name); });
+    if (on("portrait")) { pfs = portraitFor(d, ctx, its, B.blk); port = pfs.map(function (x) { return island(x[1], d.pfChain, d.pfW, 0, null, "portrait of " + label + ", " + PF.v[x[0]].name); }); }
     /* the minimap (lib/fn-minimap.js): the world at the console's left, the camera on this endpoint; it never reads the pick */
     var mm = ctx.f("minimap", window.ELAB_MINIMAP ? ELAB_MINIMAP({ rows: AE_DATA.rows, ep: d.ep, kind: ctx.o("mm-world"), size: MMW - 14,
       day: ctx.o("mm-light") === "light", face: window.FNX_FACE ? FNX_FACE.stack(LAB.view(), false) : null }) : null);
-    return h("div.fnx-console", [mm, mid, port.length > 1 ? h("div.fnx-col", port) : port[0]]);
+    var cmd = on("command") && window.FNX_CMD ? ctx.f("command", FNX_CMD.draw(d, ctx, its, pfs, function (n, w, l) { return island(n, d.cardChain.slice(0, -1), w, 0, null, l); })) : null;
+    return h("div.fnx-console", [mm, mid, port ? ctx.f("portrait", port.length > 1 ? h("div.fnx-col", port) : port[0]) : null, cmd]);
   }
 
   /* ---------- the variants ---------- */
@@ -701,7 +702,7 @@
         return f;
       }).concat([{ id: "marks", label: CT.marks, group: "Card", prio: 1, only: ["console", "card"], icon: "marks", about: KN.marks },
         { id: "minimap", label: "the minimap", group: "Console", prio: 1, isNew: true, only: ["console"], icon: "globe",
-          about: "The world at the console's left, as the station's minimap draws it (g-console-25): every endpoint of the app a dot in its entity's island, the camera square on the one the middle shows. Static: north-up, no pan. The page draws none today." }])
+          about: "The world at the console's left, as the station's minimap draws it (g-console-25): every endpoint of the app a dot in its entity's island, the camera square on the one the middle shows. Static: north-up, no pan. The page draws none today." }]).concat(window.FNX_CMD ? FNX_CMD.fields() : [])
         .concat([].concat.apply([], PTV.fn.map(function (v) {
           return SECS[v].map(function (s) {
             var id = v + "." + s[0];
@@ -710,9 +711,9 @@
         }))),
       parts: parts,
       variants: [
-        { id: "console", name: "Console", rec: true, width: function () { return wConsole(); }, sketch: { dir: "col", rows: [[1, 1, 1], [1, 1, 1], [5]] },
-          summary: "The endpoint's functions as cards in the middle, a row per level; the card clicked opens its portrait beside them, a frame of its own.",
-          about: "The console's middle and portrait, as the endpoint lab lays them: every function the endpoint reaches, a card each, in a row per level of its walk (L0 its own function), the picked one ringed. A click on a card opens its portrait. The density is the page's width switch on every card; the middle keeps its width, so narrower cards fit more to a row. The minimap at the left is the world, static, its camera on this endpoint. Cost: the widest cell. The command comes next.",
+        { id: "console", name: "Console", rec: true, width: function (d, o) { return wConsole(d, o); }, sketch: { dir: "col", rows: [[1, 1, 1], [1, 1, 1], [5]] },
+          summary: "The bar: the minimap, the endpoint's functions as cards in the middle, the clicked card's portrait, and the command. Each piece on or off in Fields.",
+          about: "The console's middle and portrait, as the endpoint lab lays them: every function the endpoint reaches, a card each, in a row per level of its walk (L0 its own function), the picked one ringed. A click on a card opens its portrait. The density is the page's width switch on every card; the middle keeps its width, so narrower cards fit more to a row. The minimap at the left is the world, static, its camera on this endpoint; the command at the right is the half you act with: the six views, then a view's sections. Each of the four pieces shows or hides on its own (Fields, the Console band). Cost: the widest cell.",
           render: function (d, ctx) { return draw(d, ctx, true, true, true); } },
         { id: "card", name: "Card", width: wCard, sketch: [[1, 3, 1], [3, 1], [2, 2]],
           summary: "The card alone, at the four widths: compare the lines and the forms without the portrait's height.",
@@ -781,7 +782,7 @@
           values: vals(PTV.fn.map(function (v) { return [v, VN[v], PF.v[v].plain, inner(AE_DATA.icons[PF.v[v].icon])]; }).concat([["all", "all six", "The six views, one under another.", "@rows-3"]])) },
         { id: "chips", name: PF.ctl.cp.label, about: CHIPS, icon: "tags", on: ["row-chips"], def: "end", when: { view: ["calls", "data", "decides", "all"] }, only: ["console", "portrait"],
           values: vals(PCP.map(function (g) { return [g, PF.ctl.cp.opts[g].name, cap(PF.ctl.cp.opts[g].copy) + ".", PCPICO[g]]; })) }
-      ].concat(secOpts),
+      ].concat(secOpts, window.FNX_CMD ? FNX_CMD.options(vals, steps) : []),
       order: ORDER.map(function (id) {
         if (SIDE.test(id)) return { id: id, label: "| right side", icon: "columns-3", what: "What follows it in this line sits on the line's right." };
         return { id: id, label: XW.parts[K][id].name, field: id, icon: PICONS[id] };
@@ -792,8 +793,7 @@
       heads: { 1: "Line 1", 2: "Line 2", 3: "Line 3" }
     };
     if (window.FNX_DAY) [].splice.apply(BLOCK.options, [1, 0].concat(FNX_DAY.options(vals, steps, liveOn)));   /* the portrait's, the minimap's and the hover card's light or dark, the name's options, after the cards' */
-    LAB.icons({ marks: KNICO.marks });
-    LAB.block(BLOCK);
+    LAB.icons({ marks: KNICO.marks }); LAB.block(BLOCK);
   }
   window.ELAB_FUNCTION = register;
 })();
