@@ -3,8 +3,8 @@ name: gabe-lab
 description: "A block lab for tuning an existing app's UI with its owner. Claude maps the app's blocks (regions of a screen the owner names), captures the running app, and builds one static page per block: a matrix of variants by densities, a Focus view beside the app as it ships, a Components view of every look, and a settings rail for the app state, layout, shape, look and fields. The owner copies one complete line per layout and pastes it back; a tool turns the lines into rulings, a dated log and a port checklist. Pages open from disk with no server, so it fits any web app."
 when_to_use: "Redesign or declutter an existing web UI by looking at real variants before touching code; compare layouts and densities for the regions of a screen; let the owner decide field by field what shows, folds or hides; record those decisions as lines a port can follow. Not for a single mockup (gabe-mockup), a flow audit (gabe-ux) or a design from a blank page."
 metadata:
-  version: 0.3.2
-  status: "v0.3: block lab, matrix, focus, components, screen composer, capture, rulings; the settings rail in tabs, the Layout picker in the top bar, go-to-it in Focus with a Go back pill, and Undo. The layout composer with presets and narrated walkthroughs are not built."
+  version: 0.4.0
+  status: "v0.4: block lab, matrix, focus, components, screen composer, capture, rulings; the settings rail in tabs, the Layout picker in the top bar, go-to-it in Focus with a Go back pill, and Undo; a block on several screens, the Look tab in sections. The layout composer with presets and narrated walkthroughs are not built."
   method: "Capture the running app, draw every variant from the capture only, let the owner tune and paste complete lines, rule them, port from a checklist, recapture"
 ---
 
@@ -49,18 +49,19 @@ Never run steps 3 or 4 on blocks the owner did not name, and never fan out agent
 
 ## What the owner sees
 
-The settings rail, top to bottom: a head, a header (Preview, then the options row), a bar of tabs, the open tab's pane, and Your lines. The Layout picker is in the top bar, at its right end. A control drawn as a glyph or one word carries its story in a hover card, and every value that can has a glyph (words are the fallback). The light runs both ways: hovering a box on the stage puts a count on the tabs that hold the controls that change it (it never opens a tab), and hovering or picking a control outlines and flashes the box. Details: `references/rail-and-views.md`.
+The settings rail, top to bottom: a head, a header (Preview, the Screen row for a block on several screens, then the options row), a bar of tabs, the open tab's pane, and Your lines. The Layout picker is in the top bar, at its right end. A control drawn as a glyph or one word carries its story in a hover card, and every value that can has a glyph (words are the fallback). The light runs both ways: hovering a box on the stage puts a count on the tabs that hold the controls that change it (it never opens a tab), and hovering or picking a control outlines and flashes the box. Details: `references/rail-and-views.md`.
 
 | Where | Section | The owner tunes | Changes the line |
 |---|---|---|---|
 | Rail head | Head | block name, info card, **Copy** (an icon, always reachable), **Undo** (steps back through this visit's changes; Ctrl/Cmd+Z too) | no |
 | Rail header | Preview | which captured state of the app the stage draws (typical, empty, failed, derived) | no |
+| Rail header | Screen | for a block the app shows in more than one place (a card and the reply box it opens): which screen the stage draws, and how the app gets there | no |
 | Rail header | Options row | choices that are not fields or looks and name no element (no `on`) | yes |
 | Top bar, right | Layout | which layout (mode) is being set; each keeps its own variant, density and pins. Under 900px it is a card in the rail's drawer | yes |
 | Tab 1 | Shape | the variant (★ marks the recommendation) and the density dial | yes |
 | Tab 2 | Elements | the options that name what they change (`on`), one band per element: its icon, then a row of glyphs per option. A tab only for a block that has such options | yes |
 | Tab 3 | Order | the block's parts as chips in regions: drag or arrow keys. A tab only for a block with `order` | yes |
-| Tab 4 | Look | icon set, skin, and the look of each component; a part whose field is hidden here carries a "hidden · show" pill | yes |
+| Tab 4 | Look | icon set, skin, and the look of each component, with the component's own options under its looks; a part whose field is hidden here carries a "hidden · show" pill. A block may list its components in sections, each with Show for its screen | yes |
 | Tab 5 | Fields | per field: Auto, Show, Fold, Hide; the "+ more" row | yes |
 | Below the tabs | Your lines | the complete line per layout, Copy, Recommended or Ruled, Clear pins, paste and Load | is the line |
 
@@ -116,6 +117,18 @@ kit/                                                      vendored by scaffold f
 <block>.html  index.html  screen.html                     generated by scaffold
 rulings.js  RULINGS.md                                    written by rule.mjs; never edited by hand
 ```
+
+## What changed in 0.4.0
+
+A block on several screens, and the Look tab in sections, ported from a lab that needed them (a card and the reply box it opens; a details panel with nested panes). Nothing changes for a block that does not declare them. A kit vendored earlier should be re-vendored (`scaffold --update`).
+
+- `screens`: the places the app shows the block. The Screen row sits under Preview and, like it, changes nothing in the lines (`sc=` in the hash). A screen may draw a variant of its own: Shape then lists only the layouts, and a line keeps the layout picked on every screen while carrying every screen's looks. A line or hash from before that named such a variant opens its screen.
+- `lookGroups`: the Look tab in sections (nested with `kids`), every section listed whatever the screen on show; Show puts a section's screen on the stage, and a part two sections show is set in one and named, a click away, in the other.
+- `unlisted(kind, id, layout, screen)` keeps a field, option or part out of the rail where it means nothing; `option.part` puts an option under its part's looks; `part.screen` names the screen a part is drawn on.
+- `ctx.take()` and `ctx.more(word, taken)` let a variant draw a head's folds in the head; `ctx.screen` and `ctx.layout` name the screen on show and the layout picked.
+- Go to it puts the part's screen on the stage when the screen on show does not draw it ("Reply opened"), and Go back puts the screen back.
+- check: a guard per screen (each draws every cell, Shape keeps the layouts, the lines do not move) and one for the sections (Show, and the named part's row); the matrix, Shape and Components counts follow the screen on show.
+- The demo's card has a second screen, the reply box, with four sections, an `unlisted`, a part only the reply box draws and an option on it.
 
 ## What changed in 0.3.2
 

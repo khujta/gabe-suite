@@ -27,7 +27,8 @@
 
   /* ---------- the rail ---------- */
   LAB.rail = function () {
-    var s = st(), def = s.def, V = s.V, variant = find(def.variants, V.variant) || def.variants[0];
+    /* variant: what the stage draws (a screen's own, or the layout picked in Shape) */
+    var s = st(), def = s.def, V = s.V, variant = _.shown(def, V);
     return [R.headBar(def), R.previewHead(def, V), R.layoutCard(def, V),
       R.tabs([R.shapeCard(def, V, variant), R.elementsCard(def, V), R.orderCard(def, V, variant), R.lookCard(def, V, variant), R.fieldsCard(def, V, variant)]),
       R.linesCard(def, V)];
@@ -88,7 +89,7 @@
   function focusMap() {
     if (FOCUSMAP) return FOCUSMAP;
     FOCUSMAP = {};
-    var s = st(), def = s.def, V = s.V, v = find(def.variants, V.variant) || def.variants[0], d0 = LAB.extractWith(def.id, V, V.state);
+    var s = st(), def = s.def, V = s.V, v = _.shown(def, V), d0 = LAB.extractWith(def.id, V, V.state);
     (def.parts || []).forEach(function (p) {
       if (p.only && p.only.indexOf(v.id) < 0) return;
       var el = null;
@@ -164,7 +165,7 @@
       ons.forEach(function (e) { lit('[data-bl-rrow="el:' + cssq(e) + '"]', "bl-dep-all"); });
     }
     if (fid && !cell && V.view === "focus") {
-      var fm = focusMap(), v = find(def.variants, V.variant) || def.variants[0];
+      var fm = focusMap(), v = _.shown(def, V);
       [fid].concat(around).forEach(function (f, i) {
         if (i) lit('.bl-field[data-bl-row="' + cssq(f) + '"]');
         (fm[f] || []).forEach(function (p) {
@@ -289,10 +290,11 @@
       copy.classList.replace(to, from);
       return changed;
     };
-    var dNow = now(/^bv-d\d+$/), vNow = "bv-" + def.id + "-" + V.variant, iNow = now(/^bv-i-[\w-]+$/);
+    var vid = _.shown(def, V).id, dNow = now(/^bv-d\d+$/), vNow = "bv-" + def.id + "-" + vid, iNow = now(/^bv-i-[\w-]+$/);
     var dens = (cell.getAttribute("data-bl-dens") || "").split(",").filter(Boolean);
     if (x.indexOf("density") < 0 && dens.some(function (n) { return moves(dNow, "bv-d" + n); })) x.push("density");
-    if (x.indexOf("variant") < 0 && def.variants.some(function (v) { return v.id !== V.variant && moves(vNow, "bv-" + def.id + "-" + v.id); })) x.push("variant");
+    /* only a layout is a pick: a screen's own variant is drawn whatever Shape says */
+    if (x.indexOf("variant") < 0 && _.layoutsOf(def).some(function (v) { return v.id !== vid && moves(vNow, "bv-" + def.id + "-" + v.id); })) x.push("variant");
     if (x.indexOf("icons") < 0 && LAB.iconSetsFor(def).some(function (k) { return k.id !== V.icons && moves(iNow, "bv-i-" + k.id); })) x.push("icons");
     copy.remove();
     cell.setAttribute("data-bl-deps", JSON.stringify(dp));
@@ -371,6 +373,19 @@
     }
   }
   R.railTab = railTab;
+  /* a part a Look section names as set in another (data-bl-goto): its row brought into view and lit a moment, its look focused */
+  var GOTO = 0;
+  R.railGo = function (pid) {
+    var row = $('#bl-rail .bl-part[data-bl-prow="' + cssq(pid) + '"]');
+    if (!row) return false;
+    var still = W.matchMedia && W.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+    row.classList.remove("bl-rgo"); void row.offsetWidth; row.classList.add("bl-rgo");
+    clearTimeout(GOTO); GOTO = setTimeout(function () { row.classList.remove("bl-rgo"); }, 1600);
+    var f = $("[data-bl-part].on", row) || $("[data-bl-part]", row);
+    if (f) f.focus({ preventScroll: true });
+    return true;
+  };
   /* the roving tabindex makes the bar one Tab stop; the arrows move and focus, no wrap; Home and End go to the ends */
   function tabKey(e, rt) {
     var ts = $$("#bl-rail [data-bl-rtab]"), at = ts.indexOf(rt), to = -1;

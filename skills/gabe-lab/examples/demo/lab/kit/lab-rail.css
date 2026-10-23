@@ -138,3 +138,46 @@
   .bl-back-go, .bl-back-x { min-height: 36px; }
   .bl-back-x { min-width: 36px; }
 }
+
+/* ---------- a block's screens: the Screen row under Preview, the Shape note, the Focus caption ---------- */
+.bl-screens { flex-wrap: wrap; row-gap: 4px; }
+.bl-screens .bl-seg { align-items: center; }
+.bl-screens .bl-seg button { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; }
+.bl-screen-sep { padding: 0 1px; color: var(--bl-dim); font-size: 11px; }
+.bl-screen-how { flex-basis: 100%; margin: 0; color: var(--bl-dim); font-size: 11px; line-height: 1.4; }
+.bl-shape-note { margin: 0 0 8px; font-size: 11px; line-height: 1.4; }
+.bl-fig-screen { color: var(--bl-dim); }
+
+/* ---------- the Look tab in sections (def.lookGroups): a section's head, Show, the parts set under another ---------- */
+.bl-lg { display: flex; flex-direction: column; gap: 9px; }
+.bl-lg-top + .bl-lg-top { margin-top: 8px; }
+.bl-lg-h { display: flex; align-items: center; gap: 6px; min-height: 22px; }
+.bl-lg-top > .bl-lg-h {
+  padding: 2px 4px 2px 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--bl-strong);
+  background: color-mix(in srgb, var(--bl-pick) 11%, transparent); border-left: 3px solid color-mix(in srgb, var(--bl-pick) 40%, transparent); border-radius: 3px 6px 6px 3px;
+}
+.bl-lg-top.bl-lg-on > .bl-lg-h { border-left-color: var(--bl-pick); }
+.bl-lg-sub { margin-left: 2px; padding-left: 9px; border-left: 2px solid var(--bl-line); }
+.bl-lg-sub.bl-lg-on { border-left-color: color-mix(in srgb, var(--bl-pick) 55%, transparent); }
+.bl-lg-sub > .bl-lg-h { font-size: 11px; font-weight: 600; color: var(--bl-dim); }
+.bl-lg-sub.bl-lg-on > .bl-lg-h { color: var(--bl-ink); }
+.bl-lg-h > .bv-svg { flex: none; color: color-mix(in srgb, var(--bl-pick) 80%, var(--bl-ink)); }
+.bl-lg-sub:not(.bl-lg-on) > .bl-lg-h > .bv-svg { color: var(--bl-dim); }
+.bl-lg-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: help; }
+.bl-lg-now, .bl-lg-show {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; font: inherit; font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; border-radius: 999px;
+}
+.bl-lg-now { color: var(--bl-pick); cursor: help; }
+.bl-lg-show { color: var(--bl-dim); background: transparent; border: 1px dashed var(--bl-line); cursor: pointer; }
+.bl-lg-show:hover, .bl-lg-show:focus-visible { color: var(--bl-ink); border-style: solid; border-color: var(--bl-pick-edge); }
+.bl-lg-also { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 11px; color: var(--bl-dim); }
+.bl-lg-ak { margin-right: 2px; }
+.bl-lg-ref { padding: 1px 8px; font: inherit; font-size: 11px; color: var(--bl-ink); background: transparent; border: 1px solid color-mix(in srgb, var(--bl-pick) 22%, var(--bl-line)); border-radius: 999px; cursor: pointer; }
+.bl-lg-ref:hover, .bl-lg-ref:focus-visible { border-color: var(--bl-pick); }
+/* a part a section names as set in another, brought into view (R.railGo): lit a moment */
+#bl-rail .bl-part.bl-rgo { border-radius: 6px; box-shadow: 0 0 0 2px var(--bl-pick); }
+@media (prefers-reduced-motion: no-preference) { #bl-rail .bl-part.bl-rgo { animation: bl-rgo 1.6s ease-out forwards; } }
+@keyframes bl-rgo { 0%, 35% { background: var(--bl-pick-wash); box-shadow: 0 0 0 2px var(--bl-pick); } 100% { background: transparent; box-shadow: 0 0 0 2px transparent; } }
+/* a part's own options (option.part), under its looks behind a rule down their left */
+.bl-popts { flex-basis: 100%; margin: 2px 0 2px 1px; padding: 3px 0 1px 9px; border-left: 2px solid var(--bl-line); row-gap: 5px; }
+.bl-popts .bl-preview-k { font-size: 11px; color: var(--bl-dim); }

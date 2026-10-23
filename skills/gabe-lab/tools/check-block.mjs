@@ -18,7 +18,10 @@ const MATRIX_CELL = '#bl-stage .bl-mx-row .bl-cell';
 
 export async function checkBlock(c, def) {
   const { browser, labDir, config, rec, guard, LAB } = c;
-  const id = def.id, B = id, N = config.N, modes = config.modeIds, nVar = def.variants.length;
+  const id = def.id, B = id, N = config.N, modes = config.modeIds, _ = LAB._;
+  /* with screens (def.screens) Shape picks among the layouts, and the matrix draws the screen on show: the page opens on the
+     first, whose own variant is one row and which otherwise draws every layout */
+  const layouts = _.layoutsOf(def), nLay = layouts.length, nVar = def.screens ? _.screenSet(def, def.screens[0]).length : nLay;
   const ruling = LAB.ruling ? LAB.ruling(id) : null;
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   try {
@@ -27,6 +30,7 @@ export async function checkBlock(c, def) {
     catch (e) { rec(B, 'page opens', false, `${id}.html did not open: ${e.message.split('\n')[0]} (run tools/scaffold.mjs)`); return; }
     const { page, take } = P;
     const wait = (ms) => page.waitForTimeout(ms);
+    const toScreen = (sid) => page.evaluate((x) => LAB.set('screen', x), sid);
     /* a control in a closed pane is clicked after its tab: returns the tab it opened, or null when it was already showing */
     const openFor = async (sel) => {
       const tab = await page.evaluate((x) => { const e = document.querySelector(x), p = e && e.closest('[data-bl-rpane]'); return p && p.hasAttribute('hidden') ? p.getAttribute('data-bl-rpane') : null; }, sel);
@@ -76,9 +80,9 @@ export async function checkBlock(c, def) {
     });
 
     /* ---------- rail and matrix are derived from the registry ---------- */
-    await guard(B, 'rail: one .bl-var per variant', async () => {
+    await guard(B, def.screens ? 'rail: one .bl-var per layout' : 'rail: one .bl-var per variant', async () => {
       const n = await stageCount('#bl-rail .bl-var');
-      return { ok: n === nVar, detail: `${n} vs ${nVar}` };
+      return { ok: n === nLay, detail: `${n} vs ${nLay}` };
     });
     /* the tabbed rail: panes in the page (closed ones hidden), tabs wired to them, one open, the layout picker in the top bar */
     const declaredOn = (def.options || []).some((o) => o.on && o.on.length);
@@ -311,7 +315,9 @@ export async function checkBlock(c, def) {
     if ((def.parts || []).length) {
       await guard(B, 'Components: every look of every part drawn, none empty; hovering a look lights the rail', async () => {
         await click('#bl-top [data-bl-set=view][data-v=parts]');
-        const want = def.parts.reduce((a, p) => a + p.styles.length, 0);
+        /* with screens, the parts the screen on show draws (the others are listed on theirs) */
+        const v0 = await view(), listed = def.parts.filter((p) => _.partListed(def, v0, p));
+        const want = listed.reduce((a, p) => a + p.styles.length, 0);
         const r = await page.$$eval('#bl-stage .bl-pcell', (xs) => ({ n: xs.length, withBv: xs.filter((x) => x.querySelector('.bv')).length }));
         const empty = await stageCount('#bl-stage .bl-pt-empty');
         const rows = await stageCount('#bl-stage .bl-pt-row');
@@ -324,7 +330,7 @@ export async function checkBlock(c, def) {
         await page.mouse.move(box.x + 12, box.y + 12); await page.mouse.move(box.x + 16, box.y + 14); await wait(300);
         const lit = await stageCount('#bl-rail .bl-dep, #bl-rail .bl-dep-look, #bl-rail .bl-dep-all, #bl-rail .bl-dep-here');
         await page.mouse.move(700, 890);
-        return { ok: r.n === want && r.withBv === want && empty === 0 && rows === def.parts.length && lit >= 1, detail: `${r.n}/${want} looks, ${r.withBv} drawn, ${empty} empty, ${rows} rows, ${lit} lit` };
+        return { ok: r.n === want && r.withBv === want && empty === 0 && rows === listed.length && lit >= 1, detail: `${r.n}/${want} looks, ${r.withBv} drawn, ${empty} empty, ${rows} rows, ${lit} lit` };
       });
       await guard(B, 'Components: clicking a look puts it in the line and lights the cell', async () => {
         const pick = await page.evaluate(() => {
@@ -371,7 +377,7 @@ export async function checkBlock(c, def) {
       return { ok: back.join('\n') === base.join('\n') && saved === null, detail: `same=${back.join('\n') === base.join('\n')} saved=${saved === null ? 'none' : clip(saved, 60)}` };
     });
     await guard(B, 'Load: pasted lines round-trip, also run together on one line; unknown text is refused', async () => {
-      if (nVar > 1) await click(`#bl-rail [data-bl-set=variant][data-v="${def.variants.filter((v) => v.id !== (base[0].match(/variant=(\S+)/) || [])[1])[0].id}"]`);
+      if (nLay > 1) await click(`#bl-rail [data-bl-set=variant][data-v="${layouts.filter((v) => v.id !== (base[0].match(/variant=(\S+)/) || [])[1])[0].id}"]`);
       await page.evaluate(() => { var f = document.querySelector('#bl-rail .bl-field[data-bl-row]:not([data-bl-row=more]) [data-bl-field][data-v=hide]'); if (f) f.click(); });
       await wait(40);
       const mine = await lines();
@@ -395,7 +401,7 @@ export async function checkBlock(c, def) {
         const l1 = await lines();
         const keeps = l1.length === modes.length && l1.join('\n') === l0.join('\n');
         const a = await page.evaluate(() => LAB.view().variant);
-        const other2 = def.variants.filter((v) => v.id !== a)[0];
+        const other2 = layouts.filter((v) => v.id !== a)[0];
         if (other2) await click(`#bl-rail [data-bl-set=variant][data-v="${other2.id}"]`);
         const l2 = await lines();
         await click(modeBtn(modes[0]));
@@ -415,7 +421,14 @@ export async function checkBlock(c, def) {
           const s = `#bl-rail [data-bl-opt="${k}"][data-v="${vs[0]}"]`;
           if (await page.$(s)) await click(s); else { await page.evaluate((a) => LAB.setOpt(a[0], a[1]), [k, vs[0]]); await wait(30); }
         }
-        if (o.only && o.only.indexOf((await view()).variant) < 0) await click(`#bl-rail [data-bl-set=variant][data-v="${o.only[0]}"]`);
+        /* an option only a screen's own variant draws is shown on that screen; one the screen on show leaves out (a part's on
+           another screen, def.unlisted) on the first screen that lists it */
+        const own = o.only && _.screenAt(def, o.only[0]);
+        if (own) await toScreen(own.id);
+        else if (o.only && o.only.indexOf((await view()).variant) < 0) await click(`#bl-rail [data-bl-set=variant][data-v="${o.only[0]}"]`);
+        if (def.screens && !(await page.$(`#bl-rail [data-bl-opt="${o.id}"]`))) {
+          for (const s of def.screens) { await toScreen(s.id); await wait(30); if (await page.$(`#bl-rail [data-bl-opt="${o.id}"]`)) break; }
+        }
         for (const val of o.values) {
           const sel = `#bl-rail [data-bl-opt="${o.id}"][data-v="${val[0]}"]`;
           if (!(await page.$(sel))) { bad.push(`${val[0]}: no rail control`); continue; }
@@ -426,6 +439,7 @@ export async function checkBlock(c, def) {
           if (none) bad.push(`${val[0]}: ${none} cells drew nothing`);
           if (!inLine) bad.push(`${val[0]}: not in the line`);
         }
+        if (def.screens) await toScreen(def.screens[0].id);
         await click('#bl-rail [data-bl-act=rec]');
         return { ok: bad.length === 0, detail: bad.join(' | ') };
       });
@@ -443,11 +457,64 @@ export async function checkBlock(c, def) {
       });
     }
 
+    /* ---------- screens (def.screens): each draws, the Screen row moves the stage, Shape keeps the layouts ---------- */
+    if (def.screens) {
+      await guard(B, `screens: each of the ${def.screens.length} draws every cell, the Screen row presses it, Shape keeps the ${nLay} layouts, the lines do not move`, async () => {
+        const bad = [], l0 = await lines();
+        for (const s of def.screens) {
+          await click(`#bl-rail [data-bl-set=screen][data-v="${s.id}"]`);
+          const v = await view(), want = _.screenSet(def, s).length * N;
+          const r = await page.$$eval(MATRIX_CELL, (cs) => ({ n: cs.length, none: cs.filter((x) => x.querySelector('.bv-none')).length }));
+          const pressed = await page.$$eval('#bl-rail [data-bl-set=screen][aria-pressed=true]', (xs) => xs.map((x) => x.getAttribute('data-v')));
+          const vars = await stageCount('#bl-rail .bl-var');
+          if (v.screen !== s.id) bad.push(`${s.id}: the stage is on ${v.screen}`);
+          if (r.n !== want || r.none) bad.push(`${s.id}: ${r.n}/${want} cells, ${r.none} drew nothing`);
+          if (pressed.join() !== s.id) bad.push(`${s.id}: the Screen row presses ${pressed.join() || 'nothing'}`);
+          if (vars !== nLay) bad.push(`${s.id}: Shape lists ${vars} (want the ${nLay} layouts)`);
+          if ((await lines()).join('\n') !== l0.join('\n')) bad.push(`${s.id}: picking the screen changed the lines`);
+        }
+        await toScreen(def.screens[0].id); await wait(30);
+        return { ok: bad.length === 0, detail: bad.slice(0, 5).join(' | ') || def.screens.map((s) => s.id).join(', ') + ' each draw' };
+      });
+    }
+    /* ---------- the Look tab in sections (def.lookGroups): Show, and a part named under another section ---------- */
+    if (def.lookGroups) {
+      await guard(B, 'Look sections: each Show puts its screen on the stage; a part named under another section goes to its row and lights it', async () => {
+        const bad = [];
+        await openFor('#bl-rail [data-bl-lgroup]');
+        const shows = await page.$$eval('#bl-rail [data-bl-show]', (xs) => [...new Set(xs.map((x) => x.getAttribute('data-bl-show')))]);
+        for (const sid of shows) {
+          const sel = `#bl-rail [data-bl-show="${sid}"]`;
+          if (!(await page.$(sel))) continue;
+          await click(sel);
+          const v = await view();
+          if (v.screen !== sid) bad.push(`Show ${sid}: the stage is on ${v.screen}`);
+          if (await page.$(sel)) bad.push(`Show ${sid}: still offered with its screen on show`);
+        }
+        if (def.screens) { await toScreen(def.screens[0].id); await wait(30); }
+        const refs = await page.$$eval('#bl-rail [data-bl-goto]', (xs) => [...new Set(xs.map((x) => x.getAttribute('data-bl-goto')))]);
+        for (const pid of refs.slice(0, 4)) {
+          await page.evaluate(() => { document.getElementById('bl-rail').scrollTop = 0; });
+          await click(`#bl-rail [data-bl-goto="${pid}"]`);
+          await wait(700);   /* the row scrolls in smoothly */
+          const r = await page.evaluate((p) => {
+            const row = document.querySelector('#bl-rail .bl-part[data-bl-prow="' + p + '"]'), rail = document.getElementById('bl-rail');
+            if (!row) return null;
+            const a = row.getBoundingClientRect(), b = rail.getBoundingClientRect();
+            return { lit: row.classList.contains('bl-rgo'), seen: a.bottom > b.top && a.top < b.bottom };
+          }, pid);
+          if (!r) bad.push(`${pid}: named, but it has no row of its own`);
+          else if (!r.lit || !r.seen) bad.push(`${pid}: its row lit=${r.lit}, in view=${r.seen}`);
+        }
+        return { ok: bad.length === 0 && shows.length + refs.length > 0, detail: bad.slice(0, 5).join(' | ') || `${shows.length} Show, ${refs.length} part(s) named under another section` };
+      });
+    }
+
     /* ---------- the Order card: drag, keys ---------- */
     if ((def.order || []).length) {
       await guard(B, 'Order card: a part drags to another region and the arrow keys move it', async () => {
         const shapes = [];
-        for (const v of def.variants) {
+        for (const v of layouts) {
           await page.evaluate((x) => LAB.set('variant', x), v.id);
           const chips = await stageCount('#bl-rail [data-bl-item]');
           if (chips >= 2) { shapes.push(v.id); break; }

@@ -66,7 +66,7 @@ need=(
 for f in "${need[@]}"; do
   [ -f "$SK/$f" ] || { echo "⛔ missing: ${SK#$REPO/}/$f"; exit 2; }
 done
-for f in "$HERE"/{lib,static.test,core.test,rail.test,go.test,guards.test,tools.test,scaffold.test,lines.test,rule.test,browser.test,browser-rail.test,browser-go.test}.mjs; do
+for f in "$HERE"/{lib,static.test,core.test,rail.test,screens.test,go.test,guards.test,tools.test,scaffold.test,lines.test,rule.test,browser.test,browser-rail.test,browser-go.test}.mjs; do
   [ -f "$f" ] || { echo "⛔ missing: tests/gabe-lab/$(basename "$f")"; exit 2; }
 done
 command -v node >/dev/null || { echo "⛔ node is required"; exit 2; }
@@ -87,6 +87,8 @@ echo "kit core (node only)"
 relay core node "$HERE/core.test.mjs"
 echo "rail: tabs, the open tab, strings, lab-rail.css (node only)"
 relay rail node "$HERE/rail.test.mjs"
+echo "screens, the Look tab in sections, unlisted, a part's options, ctx.take (node only)"
+relay screens node "$HERE/screens.test.mjs"
 echo "go to it, Go back, Undo: part.spot, the script on every page, the strings (node only)"
 relay go node "$HERE/go.test.mjs"
 echo "guards: the mistakes the kit and tools name"

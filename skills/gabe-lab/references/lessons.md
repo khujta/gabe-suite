@@ -70,6 +70,13 @@ The owner's own words, each with what the kit does about it. They are the reason
   - Jump only in Focus, and never switch the view for the owner.
 - **"Whenever I change an option ... the left bar moves a lot" → the control used keeps its place on the screen.** The rail is drawn again on every pick and a block's hooks may reshape it after; its scroll, put back before the hooks, drifted by what they took away above the view (263 px a pick in one lab, with the browser's scroll anchoring). The kit turns anchoring off on the rail and, after the hooks, scrolls the rail so the control the pointer or the keys used sits where it was. Why: a rail that jumps under the pointer makes the owner hunt for the control after every pick.
 
+### From a lab whose blocks open more blocks (2026-10)
+
+- **A block the app shows in more than one place gets screens, not more variants.** A card's reply box drawn as a fifth "variant" turned up in Shape as a layout to pick, and a line that picked it lost the card's own layout. A screen is where the block is, picked like Preview and kept out of the lines; a variant of its own is drawn there whatever the layout. Why: the owner tunes the card and its reply box in one line, and a line is a layout, not a place.
+- **The rail lists what the screen on show draws, and the line keeps the rest.** On the reply box, the card's actions placement and the fields it never draws were controls that changed nothing (`unlisted`). Why: a control with no effect on the stage looks broken; leaving it out of the rail, never out of the line, keeps the line complete.
+- **A long Look tab reads in sections, each on its own screen, every one listed.** A details panel's Look tab ran to fourteen parts in one column. Sections name what they hold, the one on show is marked, and Show moves the stage to another's screen. A part two sections show is set once and named, a click away, in the other. Why: the owner tunes by where a thing sits on the screen; a part listed twice with two sets of looks would have two answers for one line token.
+- **A part's own options sit under its looks.** "Send says" belongs to the Send button, not to the block. Why: an option far from what it changes is hunted for.
+
 ## Lines and rulings
 
 - **Lines are complete**: every option, every look the variant draws, pins, then the auto states. Never a diff against defaults. Why: a diff cannot tell a choice from a default once the lab's recommendation changes.

@@ -200,6 +200,39 @@
       });
       return c;
     });
+    /* screens: the places the app shows the block (the first is where the stage opens); one may draw a variant of its own */
+    o.screens = null;
+    if (def.screens != null) {
+      if (!isArr(def.screens) || !def.screens.length) bad("screens must be a list of { id, name } (the first is where the stage opens)");
+      else {
+        o.screens = def.screens.map(function (s) { var z = {}; s = s && typeof s === "object" ? s : {}; for (var q in s) if (has(s, q)) z[q] = s[q]; z.name = s.name || s.id; return z; });
+        ids(o.screens, "screen");
+        o.screens.forEach(function (s) { if (s.variant != null && !vseen[s.variant]) bad('screen "' + s.id + '" variant "' + s.variant + '" is not a variant of this block'); });
+        if (!layoutsOf(o).length) { bad("every variant is a screen's own, so Shape has no layout to pick: leave at least one variant to no screen"); o.screens = null; }
+      }
+    }
+    o.parts.forEach(function (p) { if (p.screen != null && !find(o.screens || [], p.screen)) bad('part "' + p.id + '" screen "' + p.screen + '" is not one of the block\'s screens'); });
+    /* an option a part carries is drawn under that part's looks in the Look tab */
+    o.options.forEach(function (op) { if (op.part != null && !pseen[op.part]) bad('option "' + op.id + '" part "' + op.part + '" is not a part of this block'); });
+    /* the Look tab in sections: every part in one at least, so none drops out of the rail */
+    if (def.lookGroups != null) {
+      var gseen = {}, inGroup = {};
+      var walk = function (list, at) {
+        if (!isArr(list)) { bad(at + " must be a list of { id, name, parts }"); return; }
+        list.forEach(function (g) {
+          g = g && typeof g === "object" ? g : {};
+          if (typeof g.id !== "string" || !SLUG.test(g.id)) bad('look group id "' + g.id + '" must match ' + SLUG);
+          else if (gseen[g.id]) bad('look group id "' + g.id + '" is used twice');
+          gseen[g.id] = 1;
+          (isArr(g.parts) ? g.parts : []).forEach(function (pid) { if (!pseen[pid]) bad('look group "' + g.id + '" parts names unknown part "' + pid + '"'); else inGroup[pid] = 1; });
+          [g.screen].concat(isArr(g.on) ? g.on : []).forEach(function (sid) { if (sid != null && !find(o.screens || [], sid)) bad('look group "' + g.id + '" names screen "' + sid + '", which is not one of the block\'s screens'); });
+          if (g.kids != null) walk(g.kids, 'look group "' + g.id + '" kids');
+        });
+      };
+      walk(def.lookGroups, "lookGroups");
+      o.parts.forEach(function (p) { if (!inGroup[p.id]) bad('part "' + p.id + '" is in no look group, so the Look tab would leave it out'); });
+    }
+    if (def.unlisted != null && typeof def.unlisted !== "function") { bad("unlisted must be a function (kind, id, layout, screen) returning true for what the rail leaves out"); o.unlisted = null; }
     /* order, regions, the block's own icon set, start lines */
     o.order = (isArr(def.order) ? def.order : []).map(function (x) { return typeof x === "string" ? { id: x, label: x } : x && typeof x === "object" ? x : {}; });
     var odseen = ids(o.order, "order entry");
@@ -245,16 +278,65 @@
     return best;
   };
 
+  /* ---------- a block's screens (def.screens) ----------
+     A block the app shows in more than one place (a card and the reply box it opens, a wizard's steps) declares its screens.
+     The screen on show is what the stage previews, as the Preview state is: picked in the rail's Screen row (or by the
+     block, LAB.set("screen", id)), kept out of the lines. A screen that names a variant draws it; one that names none draws
+     the layout picked in Shape. A variant a screen draws is no layout to pick: Shape and the matrix leave it out, and every
+     line carries its looks and fields. A block without screens draws the variant picked, as before */
+  var screenOf = function (def, v) { return def.screens ? find(def.screens, v && v.screen) || def.screens[0] : null; };
+  var screenVars = function (def) {
+    var out = [];
+    (def.screens || []).forEach(function (s) { if (s.variant && out.indexOf(s.variant) < 0) out.push(s.variant); });
+    return out;
+  };
+  var layoutsOf = function (def) { var sv = screenVars(def); return def.variants.filter(function (x) { return sv.indexOf(x.id) < 0; }); };
+  /* the layout picked: a line that named a screen's variant falls back to the recommended layout */
+  var layoutOf = function (def, v) {
+    var ls = layoutsOf(def);
+    return find(ls, v && v.variant) || (def.screens && ls.filter(function (x) { return x.rec; })[0]) || ls[0];
+  };
+  /* the variant the stage draws: the screen's own, else the layout picked */
+  var shown = function (def, v) { var s = screenOf(def, v); return (s && s.variant && find(def.variants, s.variant)) || layoutOf(def, v); };
+  /* the variants a screen draws: its own, or every layout */
+  var screenSet = function (def, s) { return s && s.variant ? [s.variant] : layoutsOf(def).map(function (x) { return x.id; }); };
+  /* the deepest screen that draws a variant (a line from before the screens that named it opens there) */
+  var screenAt = function (def, vid) { return (def.screens || []).filter(function (s) { return s.variant === vid; }).pop() || null; };
+  /* the variant a line reads a part, field or option in (only: [variant ids]): the layout when it draws it, else the first
+     screen's own variant that does; null when none does */
+  var drawer = function (def, layout, only) { return [layout].concat(screenVars(def).map(function (id) { return find(def.variants, id); })).filter(function (x) { return !only || only.indexOf(x.id) >= 0; })[0] || null; };
+  /* a part, field or option the block keeps out of the rail for the layout picked on the screen on show (def.unlisted) */
+  var unlisted = function (def, kind, id, v) { var s = screenOf(def, v); return !!(def.unlisted && def.unlisted(kind, id, layoutOf(def, v).id, s ? s.id : null)); };
+  /* a part the screen on show draws, in one of its variants, is listed in the rail; another screen's is not */
+  var partListed = function (def, v, p) {
+    if (unlisted(def, "part", p.id, v)) return false;
+    if (!p.only || !def.screens) return true;
+    var ids = screenSet(def, screenOf(def, v));
+    return p.only.some(function (x) { return ids.indexOf(x) >= 0; });
+  };
+  /* the screen a part is drawn on: its own (part.screen), else the one on show when it draws the part, else the first that does */
+  var screenFor = function (def, p, v) {
+    if (!def.screens) return null;
+    if (p.screen && find(def.screens, p.screen)) return find(def.screens, p.screen);
+    var draws = function (s) { var ids = screenSet(def, s); return !p.only || p.only.some(function (x) { return ids.indexOf(x) >= 0; }); };
+    var now = screenOf(def, v);
+    return draws(now) ? now : def.screens.filter(draws)[0] || now;
+  };
+  _.screenOf = screenOf; _.screenVars = screenVars; _.layoutsOf = layoutsOf; _.layoutOf = layoutOf; _.shown = shown; _.screenSet = screenSet;
+  _.screenAt = screenAt; _.drawer = drawer; _.unlisted = unlisted; _.partListed = partListed; _.screenFor = screenFor;
+
   /* ---------- the view model ---------- */
-  var recVariant = function (def) { return def.variants.filter(function (v) { return v.rec; })[0] || def.variants[0]; };
-  var variantOf = function (def, v) { return find(def.variants, v.variant) || def.variants[0]; };
+  var recVariant = function (def) { var ls = layoutsOf(def); return ls.filter(function (v) { return v.rec; })[0] || ls[0]; };
   var defIcons = function (def) { return def.icons && find(LAB.iconSetsFor(def), def.icons) ? def.icons : LAB.config().iconSets[0].id; };
   function baseDefaults(def, mode, skin) {
     var cfg = LAB.config(), rec = recVariant(def), opts = {}, modes = {};
     (def.options || []).forEach(function (o) { opts[o.id] = o.def; });
     cfg.modes.forEach(function (m) { modes[m.id] = { variant: rec.id, density: m.density, fields: {} }; });
     mode = mode && has(modes, mode) ? mode : labMode();
-    return { state: def.states[0].key, mode: mode, modes: modes, variant: rec.id, density: modes[mode].density, icons: defIcons(def), skin: skin || labSkin(def), view: "matrix", today: true, marks: false, opts: opts, fields: modes[mode].fields, parts: {}, order: "" };
+    var v = { state: def.states[0].key, mode: mode, modes: modes, variant: rec.id, density: modes[mode].density, icons: defIcons(def), skin: skin || labSkin(def), view: "matrix", today: true, marks: false, opts: opts, fields: modes[mode].fields, parts: {}, order: "" };
+    /* the screen on show, a block with screens only: the first, as the app opens */
+    if (def.screens) v.screen = def.screens[0].id;
+    return v;
   }
   /* the mode being set lives flat on the view (variant, density, fields), so every drawing reads it plainly; stash keeps it in
      v.modes, flat brings a mode back out */
@@ -296,7 +378,9 @@
     if (p.m && modeIds().indexOf(p.m) >= 0 && p.m !== v.mode) flat(stash(v), p.m);
     if (p.v) { v.fields = {}; v.parts = {}; v.order = ""; }
     if (p.s && def.states.some(function (s) { return s.key === p.s; })) v.state = p.s;
-    if (p.v && find(def.variants, p.v)) v.variant = p.v;
+    /* a hash from before the screens that named a screen's variant opens that screen */
+    if (p.v && find(def.variants, p.v)) { if (screenAt(def, p.v)) v.screen = screenAt(def, p.v).id; else v.variant = p.v; }
+    if (p.sc && def.screens && find(def.screens, p.sc)) v.screen = p.sc;
     if (p.d && dens(p.d)) v.density = +p.d;
     if (p.i && find(LAB.iconSetsFor(def), p.i)) v.icons = p.i;
     if (p.skin && skinIds().indexOf(p.skin) >= 0) v.skin = p.skin;
@@ -314,7 +398,7 @@
     var o = Object.keys(v.opts || {}).map(function (k) { return k + ":" + v.opts[k]; }).join(",");
     var f = Object.keys(v.fields || {}).map(function (k) { return k + ":" + v.fields[k]; }).join(",");
     var c = Object.keys(v.parts || {}).map(function (k) { return k + ":" + v.parts[k]; }).join(",");
-    return "s=" + v.state + (!cfg.single && cfg.modeIds.indexOf(v.mode) >= 0 ? "&m=" + v.mode : "") + "&v=" + v.variant + "&d=" + v.density + "&i=" + v.icons + "&skin=" + v.skin + "&view=" + v.view +
+    return "s=" + v.state + (v.screen ? "&sc=" + v.screen : "") + (!cfg.single && cfg.modeIds.indexOf(v.mode) >= 0 ? "&m=" + v.mode : "") + "&v=" + v.variant + "&d=" + v.density + "&i=" + v.icons + "&skin=" + v.skin + "&view=" + v.view +
       (v.today ? "" : "&today=0") + (v.marks ? "&marks=1" : "") + (o ? "&o=" + o : "") + (c ? "&c=" + c : "") + (f ? "&f=" + f : "") + (v.order ? "&ord=" + v.order : "");
   }
   LAB.readHash = readHash; LAB.hashOf = hashOf;
@@ -323,19 +407,20 @@
   /* ---------- the lines the owner pastes back ---------- */
   /* one mode's line, complete: every look the variant draws (and any pick it does not), the pins, then what the density
      gives every other field - so the line reads the same whatever the lab recommends later. mode= is named only when given
-     and the lab has more than one mode */
+     and the lab has more than one mode. A block with screens names the layout picked, and carries every screen's looks
+     and fields, each read in the variant that draws it (the screen on show is not in the line) */
   function lineOf(def, v, mode) {
-    var variant = variantOf(def, v), named = mode && !LAB.config().single;
-    var head = ["block:" + def.id].concat(named ? ["mode=" + mode] : [], ["variant=" + v.variant, "density=" + v.density, "icons=" + v.icons, "skin=" + (v.skin || skinIds()[0])]);
-    (def.options || []).forEach(function (o) { if (!o.noLine && v.opts[o.id] !== o.def && (!o.only || o.only.indexOf(variant.id) >= 0)) head.push(o.id + "=" + v.opts[o.id]); });
+    var variant = layoutOf(def, v), named = mode && !LAB.config().single, by = function (only) { return drawer(def, variant, only); };
+    var head = ["block:" + def.id].concat(named ? ["mode=" + mode] : [], ["variant=" + variant.id, "density=" + v.density, "icons=" + v.icons, "skin=" + (v.skin || skinIds()[0])]);
+    (def.options || []).forEach(function (o) { if (!o.noLine && v.opts[o.id] !== o.def && by(o.only)) head.push(o.id + "=" + v.opts[o.id]); });
     if (v.order) head.push("order=" + v.order);
     (def.parts || []).forEach(function (p) {
-      if (!p.only || p.only.indexOf(variant.id) >= 0 || (v.parts && v.parts[p.id])) head.push(p.id + ".style=" + _.styleOf(def, variant, v, p.id));
+      var at = by(p.only);
+      if (at || (v.parts && v.parts[p.id])) head.push(p.id + ".style=" + _.styleOf(def, at || variant, v, p.id));
     });
-    var drawn = function (f) { return !f.only || f.only.indexOf(variant.id) >= 0; };
     var pins = def.fields.filter(function (f) { return has(v.fields, f.id); }).map(function (f) { return f.id + "=" + v.fields[f.id]; })
       .concat(has(v.fields, MORE) ? [MORE + "=" + v.fields[MORE]] : []);
-    var auto = def.fields.filter(function (f) { return drawn(f) && !has(v.fields, f.id); }).map(function (f) { return f.id + "=" + _.autoState(_.prioOf(def, variant, f.id, v.opts), v.density); });
+    var auto = def.fields.filter(function (f) { return by(f.only) && !has(v.fields, f.id); }).map(function (f) { return f.id + "=" + _.autoState(_.prioOf(def, by(f.only), f.id, v.opts), v.density); });
     return head.join(" ") + (pins.length ? " | pinned: " + pins.join(" ") : "") + (auto.length ? " | auto: " + auto.join(" ") : "");
   }
   /* the block's text: one line per mode */
@@ -373,7 +458,9 @@
     }
     if (key === "variant") {
       if (!find(def.variants, val)) return 'unknown variant "' + val + '" (variants: ' + def.variants.map(function (x) { return x.id; }).join(", ") + ")";
-      v.variant = val; st.variant = true; return null;
+      /* a line from before the screens that named a screen's own variant opens that screen, on the recommended layout */
+      if (screenAt(def, val)) v.screen = screenAt(def, val).id; else v.variant = val;
+      st.variant = true; return null;
     }
     if (key === "density") {
       if (!dens(val)) return 'density "' + val + '" is not a whole number from 1 to ' + cfg.N;
@@ -441,12 +528,13 @@
       });
     });
     /* a look the variant draws is kept when it is off the variant's own; a look of a part the variant does not draw is
-       named only when it was picked, so it is kept as named (a ruled pick under it must not come back) */
-    var base = find(def.variants, v.variant);
+       named only when it was picked, so it is kept as named (a ruled pick under it must not come back). A part another
+       screen draws is read in that screen's variant, as the line was written */
+    var base = layoutOf(def, v);
     v.parts = {};
     Object.keys(looks).forEach(function (pid) {
-      var part = find(def.parts, pid), off = part.only && part.only.indexOf(base.id) < 0;
-      if (off || looks[pid] !== _.baseStyle(base, part)) v.parts[pid] = looks[pid];
+      var part = find(def.parts, pid), at = drawer(def, base, part.only);
+      if (!at || looks[pid] !== _.baseStyle(at, part)) v.parts[pid] = looks[pid];
     });
     /* what the line did not say follows from what it did: a named mode brings its own density, and a line from before the
        modes sets the mode nearest its density */
@@ -478,14 +566,16 @@
      part its variant does not draw and it leaves out had no pick: that pick goes, so one from the defaults does not come
      back under a view that had none. { v, mode: the last line's } or null when no line is this block's */
   function parseBlock(text, id, base) {
-    var v = base ? clone(stash(base)) : defaults(need(id)), parts = has(DEFS, id) ? DEFS[id].parts || [] : [], mode = null, unpicked = {};
+    var v = base ? clone(stash(base)) : defaults(need(id)), def0 = has(DEFS, id) ? DEFS[id] : null, parts = def0 ? def0.parts || [] : [], mode = null, unpicked = {};
     splitLines(text).forEach(function (l) {
       var got = parseLine(l);
       if (!got || got.id !== id) return;
-      var g = got.v;
-      parts.forEach(function (p) { if (p.only && p.only.indexOf(g.variant) < 0 && !has(got.looks, p.id)) unpicked[p.id] = 1; });
+      var g = got.v, lay = layoutOf(def0, g);
+      parts.forEach(function (p) { if (!drawer(def0, lay, p.only) && !has(got.looks, p.id)) unpicked[p.id] = 1; });
       (got.mode ? [got.mode] : modeIds()).forEach(function (k) { v.modes[k] = g.modes[k]; });
       v.icons = g.icons; v.opts = g.opts; v.skin = g.skin; v.order = g.order || "";
+      /* a line from before the screens that named a screen's variant opens on that screen */
+      if (g.screen && def0.screens && g.screen !== def0.screens[0].id) v.screen = g.screen;
       Object.keys(got.looks).forEach(function (k) {
         if (has(g.parts, k)) v.parts[k] = g.parts[k];
         else if (v.parts[k] !== got.looks[k]) delete v.parts[k];
@@ -520,15 +610,16 @@
   /* one mode of a block set from outside: the other modes stay. The icons are the block's, so they follow v; so do the
      looks, but only those v draws differently from the saved ones */
   LAB.saveMode = function (id, mode, v) {
-    var def = need(id), cur = savedView(id, mode), variant = variantOf(def, v);
+    var def = need(id), cur = savedView(id, mode), variant = layoutOf(def, v);
     cur.variant = variant.id; cur.density = v.density; cur.icons = v.icons; cur.fields = clone(v.fields || {});
     (def.parts || []).forEach(function (p) {
-      var shown = _.styleOf(def, variant, v, p.id);
-      if (shown !== _.styleOf(def, variant, cur, p.id)) cur.parts[p.id] = shown;
+      var at = drawer(def, variant, p.only) || variant, look = _.styleOf(def, at, v, p.id);
+      if (look !== _.styleOf(def, at, cur, p.id)) cur.parts[p.id] = look;
     });
     return LAB.persist(id, cur);
   };
-  var vrt = function (id, v) { return variantOf(need(id), v); };
+  /* the variant the stage draws for a view: the screen's own, else the layout picked */
+  var vrt = function (id, v) { return shown(need(id), v); };
   LAB.fieldState = function (id, v, fid) { var def = need(id); return _.fieldState(def, vrt(id, v), v.density, v, fid); };
   LAB.prioOf = function (id, v, fid) { var def = need(id); return _.prioOf(def, vrt(id, v), fid, v.opts); };
   LAB.autoState = function (id, v, fid) { var def = need(id); return _.autoState(_.prioOf(def, vrt(id, v), fid, v.opts), v.density); };
@@ -553,6 +644,9 @@
     if (!part) return null;
     if (!rv) return _.recStyle(part);
     var s = rv.modes[mode || rv.mode], variant = find(def.variants, s ? s.variant : rv.variant) || def.variants[0];
-    return (rv.parts && rv.parts[pid]) || _.baseStyle(variant, part);
+    return (rv.parts && rv.parts[pid]) || _.baseStyle(drawer(def, variant, part.only) || variant, part);
   };
+  LAB.screenOf = function (id, v) { return screenOf(need(id), v); };
+  LAB.layoutOf = function (id, v) { return layoutOf(need(id), v); };
+  LAB.shown = function (id, v) { return vrt(id, v); };
 })();

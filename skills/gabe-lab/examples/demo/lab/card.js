@@ -2,7 +2,9 @@
  * captured app. The card is one column, so the pieces that have several looks (the facts, the subtasks, the actions)
  * are parts the variants place; the rest are fields. The captured card has hooks for its title, status, priority, date,
  * description, subtasks, progress, comments, draft and actions; its tags and assignee have none, so those are read by
- * their class (still attributes and text only). Browser file: ES5, because the page opens from disk. */
+ * their class (still attributes and text only). The card has a second screen, the reply box it opens: that screen draws
+ * its own variant (composer), lists only the fields the box shows, and has a part (send) with an option of its own.
+ * Browser file: ES5, because the page opens from disk. */
 (function () {
   "use strict";
   var h = LAB.h, U = LAB.ui;
@@ -176,6 +178,16 @@
     if (look === "button") return ctx.f("draft", h("button.bv-btn.cd-replybtn", { type: "button" }, ctx.ic("message-square", { size: 13 }), h("span", d.draft ? "Continue the draft" : d.placeholder)));
     return draftNode(d, ctx);
   }
+  /* the Send button of the reply box, in its look; the word on it is the part's own option (send-word) */
+  function drawSend(d, ctx) {
+    if (d.state !== "task") return null;
+    var look = ctx.c("send"), word = ctx.o("send-word") === "post" ? "Post" : ctx.o("send-word") === "reply" ? "Reply" : "Send";
+    if (look === "icon") return ctx.f("draft", h("button.bv-btn.bv-pri.cd-send", { type: "button", title: word, "aria-label": word }, ctx.ic("send", { size: 14, always: true })));
+    if (look === "keys") return ctx.f("draft", h("span.cd-sendkeys", h("kbd.bv-kbd", "Ctrl"), "+", h("kbd.bv-kbd", "Enter"), " " + word.toLowerCase() + "s"));
+    return ctx.f("draft", h("button.bv-btn.bv-pri.cd-send", { type: "button" }, ctx.ic("send", { size: 13 }), h("span", word)));
+  }
+  /* the fields the reply box draws: on its screen the rail lists only these (def.unlisted) */
+  var REPLY_FIELDS = ["title", "comments", "draft", "description"];
   /* the sections of the card as tabs: details, subtasks, comments. Only the Tabbed layout draws them */
   function drawSections(d, ctx) {
     if (d.state !== "task") return null;
@@ -200,6 +212,22 @@
     width: 340,
     todayWidth: 340,
     mxCols: 3,
+    /* two screens: the card itself, and the reply box the card opens. The second draws its own variant (composer), so
+       Shape keeps picking among the card's four layouts */
+    screens: [
+      { id: "card", name: "Card", icon: "layout-grid", step: true, what: "The side panel on the selected task.", how: "Click a task in the list: its card opens beside it." },
+      { id: "reply", name: "Reply", icon: "message-square", step: true, variant: "composer", what: "The reply box, opened over the card.", how: "Click the card's comment box: it opens as a box of its own, the task's title above it." }
+    ],
+    unlisted: function (kind, id, layout, screen) {
+      if (screen !== "reply") return false;
+      return (kind === "field" && REPLY_FIELDS.indexOf(id) < 0) || (kind === "option" && id === "actions-at");
+    },
+    lookGroups: [
+      { id: "facts", name: "Facts", icon: "list", screen: "card", parts: ["meta"] },
+      { id: "work", name: "Work", icon: "list-checks", screen: "card", parts: ["subtasks", "next", "sections"] },
+      { id: "talk", name: "Talk", icon: "message-square", screen: "card", parts: ["reply", "actions"] },
+      { id: "box", name: "Reply box", icon: "pencil", screen: "reply", parts: ["reply", "send"] }
+    ],
 
     states: [
       { key: "typical", label: "A task is selected", group: "Capture", icon: "eye" },
@@ -313,6 +341,15 @@
           { id: "pills", name: "Pills", summary: "A round pill per tab.", sketch: [[2, 2, 2], [5]] }
         ],
         draw: drawSections
+      },
+      {
+        id: "send", name: "Send", field: "draft", only: ["composer"], what: "How the reply is sent.", width: 320,
+        styles: [
+          { id: "button", name: "Button", rec: true, summary: "A labelled button.", sketch: [[3]] },
+          { id: "icon", name: "Icon", summary: "An icon button, its word on hover.", sketch: [[1]] },
+          { id: "keys", name: "Keys", summary: "No button: the keys that send it.", sketch: [[1, 1, 2]] }
+        ],
+        draw: drawSend
       }
     ],
 
@@ -363,6 +400,20 @@
           var acts = ctx.part("actions");
           return h("div.cd", h("div.cd-head", titleNode(d, ctx), tagsNode(d, ctx)), placed(ctx, acts, "top"), ctx.part("meta"), ctx.part("sections"), placed(ctx, acts, "bottom"));
         }
+      },
+      {
+        id: "composer", name: "Composer", summary: "The reply box opened: the task's title, how many comments, the box and Send.",
+        about: "What the card opens when you reply. It is drawn on the Reply screen whatever the layout.",
+        parts: { reply: "box" },
+        sketch: [[4], [2], [5], [5], [3]],
+        render: function (d, ctx) {
+          if (d.state !== "task") return stateBody(d, ctx);
+          /* a fold stays where it was drawn: ctx.take() hands over the head's folds, ctx.more(word, taken) draws them in the
+             head; the rest fold at the foot as usual */
+          var head = [titleNode(d, ctx), commentsNode(d, ctx)], headFolds = ctx.take();
+          return h("div.cd.cd-composer", h("div.cd-head", head, ctx.more("about the task", headFolds)),
+            ctx.part("reply"), h("div.cd-sendrow", ctx.part("send")), descNode(d, ctx, true), ctx.more("details"));
+        }
       }
     ],
 
@@ -370,6 +421,11 @@
       { id: "actions-at", name: "Actions placement", def: "bottom", values: [
         ["bottom", "Below", "Under the details, as the app draws it."],
         ["top", "Above", "Right under the title, so Complete is within reach."]
+      ] },
+      { id: "send-word", name: "Send says", part: "send", def: "send", values: [
+        ["send", "Send", "The button says Send."],
+        ["post", "Post", "The button says Post."],
+        ["reply", "Reply", "The button says Reply."]
       ] }
     ]
   });

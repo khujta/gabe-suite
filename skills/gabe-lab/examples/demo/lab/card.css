@@ -56,3 +56,8 @@
 .bv-card .cd-replybtn { align-self: flex-start; }
 .bv-card .cd-fold { display: flex; flex-direction: column; gap: var(--row); }
 .bv-card .cd-fold-h { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--bv-dim); }
+
+/* the reply box (the Reply screen): Send at its foot */
+.bv-card .cd-composer .cd-draft { min-height: 5em; }
+.bv-card .cd-sendrow { display: flex; justify-content: flex-end; }
+.bv-card .cd-sendkeys { display: inline-flex; align-items: center; gap: 3px; color: var(--bv-dim); font-size: 11.5px; }

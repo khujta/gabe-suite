@@ -80,7 +80,7 @@
   /* the fields to look for: a part's (none while the variant shown does not draw it), an Elements band's */
   function fieldsOf(t) {
     if (!t.part) return t.ids;
-    var s = st(), v = find(s.def.variants, s.V.variant) || s.def.variants[0];
+    var s = st(), v = _.shown(s.def, s.V);
     return t.part.only && t.part.only.indexOf(v.id) < 0 ? [] : partFields(t.part);
   }
   /* its box on the stage: { el, els } (els are what is rung; inside: only its island was found), or null when this layout
@@ -101,13 +101,21 @@
   }
 
   /* ---------- drawn first ----------
-     A part its variant leaves out is drawn by a variant that does (the recommended one first); a field the layout hides - or
-     folds behind a "more" row that is hidden - is pinned to show. Each is kept in BACK to be undone, with the layout it was
-     done in and what it was set to. True when anything moved. */
+     A part another screen draws opens that screen (its own, part.screen, else the first that draws it); a part its variant
+     leaves out is drawn by a layout that does (the recommended one first); a field the layout hides - or folds behind a "more"
+     row that is hidden - is pinned to show. Each is kept in BACK to be undone, with the layout it was done in and what it was
+     set to. True when anything moved. */
   function drawFirst(t, back) {
-    var s = st(), def = s.def, V = s.V, v = find(def.variants, V.variant) || def.variants[0], changed = false, p = t.part;
+    var s = st(), def = s.def, V = s.V, changed = false, p = t.part;
+    var now = _.screenOf(def, V), to0 = p ? _.screenFor(def, p, V) : null;
+    if (to0 && now && to0.id !== now.id) {
+      back.screens.push([now.id, to0.id]);
+      V.screen = to0.id; changed = true;
+      back.did.push(fill("opened", to0.name));
+    }
+    var v = _.shown(def, V);
     if (p && p.only && p.only.indexOf(v.id) < 0) {
-      var to = def.variants.filter(function (x) { return p.only.indexOf(x.id) >= 0; }).sort(function (a, b) { return (S.starred(def, V, b) ? 1 : 0) - (S.starred(def, V, a) ? 1 : 0); })[0];
+      var to = _.layoutsOf(def).filter(function (x) { return p.only.indexOf(x.id) >= 0; }).sort(function (a, b) { return (S.starred(def, V, b) ? 1 : 0) - (S.starred(def, V, a) ? 1 : 0); })[0];
       if (to) {
         back.variants.push([V.mode, V.variant, to.id]);
         V.variant = to.id; v = to; changed = true;
@@ -171,7 +179,7 @@
     if (!s || !s.def || s.V.view !== "focus" || !stage || !r || typeof id !== "string") return;
     var t = resolve(id);
     if (!t) return;
-    var back = BACK || { from: id, stage: stage.scrollTop, page: W.pageYOffset || 0, rail: r.scrollTop, drawer: r.classList.contains("bl-rail-open"), tab: railTabId(), fields: [], variants: [], shut: [], tabs: [], folds: [], did: [] };
+    var back = BACK || { from: id, stage: stage.scrollTop, page: W.pageYOffset || 0, rail: r.scrollTop, drawer: r.classList.contains("bl-rail-open"), tab: railTabId(), fields: [], variants: [], screens: [], shut: [], tabs: [], folds: [], did: [] };
     var gen = GEN;
     /* the narrow-screen layout's drawer covers the stage: it closes (after the rail's scroll is kept) so the jump can be seen */
     if (r.classList.contains("bl-rail-open")) {
@@ -251,6 +259,12 @@
       var o = lay(x[0]);
       if (!o || o.variant !== x[2]) return;
       o.variant = x[1];
+      moved = true;
+    });
+    /* the screen is the page's, not a layout's: put back while it still shows the one the jump opened */
+    (b.screens || []).slice().reverse().forEach(function (x) {
+      if (V.screen !== x[1]) return;
+      V.screen = x[0];
       moved = true;
     });
     if (moved) LAB.render();

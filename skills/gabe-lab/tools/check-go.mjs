@@ -132,7 +132,8 @@ export async function checkGo(e) {
   /* ---------- drawn first: a part gone to from a variant that leaves it out ---------- */
   const NAME_FIRST = 'go to it, drawn first: a part gone to from a variant that leaves it out is drawn by one that has it, rung on a box with a size, and Go back puts the variant back';
   const lacks = (await page.evaluate(() => {
-    const def = LAB._st.def, vs = def.variants.map((v) => v.id);
+    /* the layouts: a part a screen's own variant draws is gone to from a layout, and drawn first by going to that screen */
+    const def = LAB._st.def, vs = LAB._.layoutsOf(def).map((v) => v.id);
     return (def.parts || []).filter((p) => p.only && p.only.length).map((p) => [p.id, vs.filter((v) => p.only.indexOf(v) < 0)[0]]).filter((x) => x[1]);
   })).filter((x) => all.indexOf(x[0]) >= 0).slice(0, 8);
   if (!lacks.length) skip(NAME_FIRST, 'every variant draws every part (no part sets only)');

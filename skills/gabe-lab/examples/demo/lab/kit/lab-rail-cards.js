@@ -99,10 +99,12 @@
       h("button.bl-rail-toggle", { type: "button", "data-bl-act": "rail-toggle", "aria-expanded": open ? "true" : "false", "aria-label": LAB.str("settings") }, h("span", LAB.str("settings")), h("span.bl-chev", LAB.svg("chevron-down", 14))));
   };
 
-  /* an option shows while its variant is picked (only: [variant ids]) and while each option it waits on (when: { id: [values] })
-     holds one of those values; a hidden option still reaches the line */
-  R.optShown = function (o, V) {
-    if (o.only && o.only.indexOf(V.variant) < 0) return false;
+  /* an option shows while its variant is drawn (only: [variant ids]; with screens, the screen's own or the layout picked), while
+     the block lists it (def.unlisted) and while each option it waits on (when: { id: [values] }) holds one of those values; a
+     hidden option still reaches the line */
+  R.optShown = function (o, V, def) {
+    if (o.only && o.only.indexOf(def ? _.shown(def, V).id : V.variant) < 0) return false;
+    if (def && _.unlisted(def, "option", o.id, V)) return false;
     return !o.when || Object.keys(o.when).every(function (k) { return o.when[k].indexOf(String(V.opts[k])) >= 0; });
   };
   /* a field this variant draws that the layout leaves off the stage: hidden (the density or a pin), or folded behind a "more" row
@@ -143,14 +145,29 @@
           return g.name ? h("div.bl-pgroup", h("span.bl-pgroup-k", g.name), seg) : seg;
         }),
         h("span.bl-preview-l", cur ? cur.label : "")),
-      /* the options, but those drawn in a pane of their own (the Order pane's region look, the Elements pane's bands) and
-         those one variant draws alone (only: [variant ids]), which show while it is picked and reach the line only from it */
+      def.screens ? R.screenRow(def, V) : null,
+      /* the options, but those drawn in a pane of their own (the Order pane's region look, the Elements pane's bands, a part's
+         own under its looks) and those one variant draws alone (only: [variant ids]), which show while it is drawn and reach
+         the line only from it */
       R.optsRow(def, V));
+  };
+  /* the Screen row, right after Preview: which screen of the block the stage draws, and under it how the app gets there.
+     Steps (screen.step) in a row are joined by a chevron */
+  R.screenRow = function (def, V) {
+    var scr = _.screenOf(def, V);
+    return h("div.bl-preview.bl-preview-opt.bl-screens", { "data-bl-rrow": "screen" },
+      h("span.bl-preview-k", tip({}, LAB.str("screenPick"), def.screensWhat || LAB.str("screenPickTip")), LAB.str("screenPick")),
+      h("div.bl-seg.bl-seg-wrap", { role: "group", "aria-label": LAB.str("screenPick") }, def.screens.map(function (s, i) {
+        return [s.step && i && def.screens[i - 1].step ? h("span.bl-screen-sep", { "aria-hidden": "true" }, "›") : null,
+          h("button", tip({ type: "button", class: s.id === scr.id ? "on" : "", "aria-pressed": s.id === scr.id ? "true" : "false", "data-bl-set": "screen", "data-v": s.id, "aria-label": s.name },
+            s.name, (s.what || "") + (s.how ? "\n" + s.how : "")), s.icon ? LAB.svg(s.icon, 13) : null, h("span", s.name))];
+      })),
+      scr.how || scr.what ? h("p.bl-screen-how", { "data-bl-how": scr.id }, scr.how || scr.what) : null);
   };
   /* the header's options flow in a wrapping row: a glyph option is as wide as its glyphs, so two short ones share a line;
      one in words takes its own line */
   R.optsRow = function (def, V) {
-    var rows = (def.options || []).filter(function (o) { return !o.card && !o.on && R.optShown(o, V); }).map(function (o) { return R.optRow(def, V, o); });
+    var rows = (def.options || []).filter(function (o) { return !o.card && !o.on && !o.part && R.optShown(o, V, def); }).map(function (o) { return R.optRow(def, V, o); });
     return rows.length ? h("div.bl-opts", rows) : null;
   };
 
@@ -159,9 +176,9 @@
      first id an option names; bands sit under the element's group (a field's own group). Hovering a band lights the element
      on the stage; hovering the element lights its band. */
   R.elementsCard = function (def, V) {
-    var bands = [], by = {}, focus = V.view === "focus", variant = find(def.variants, V.variant) || def.variants[0];
+    var bands = [], by = {}, focus = V.view === "focus", variant = _.shown(def, V);
     (def.options || []).forEach(function (o) {
-      if (o.card || !o.on || !R.optShown(o, V)) return;
+      if (o.card || !o.on || o.part || !R.optShown(o, V, def)) return;
       var g = o.on[0];
       if (!by[g]) { by[g] = { id: g, opts: [] }; bands.push(by[g]); }
       by[g].opts.push(o);
@@ -225,14 +242,16 @@
     return (n >= N ? "Every field has room. " : "Fields of priority " + (n === 1 ? "1" : "1–" + n) + " show, " + (n + 1) + " folds behind “+ " + LAB.str("more") + "”" + (n < N - 1 ? ", the rest hide. " : ". ")) +
       "Here: " + c.show + " show · " + c.fold + " fold · " + c.hide + " hide.";
   }
+  /* variant is what the stage draws; the variants listed are the layouts (a screen's own variant is no layout to pick) */
   R.shapeCard = function (def, V, variant) {
-    var cfg = LAB.config(), ruled = !!LAB.ruling(def.id), mv = LAB.markedVariant(def.id, V.mode);
+    var cfg = LAB.config(), ruled = !!LAB.ruling(def.id), mv = LAB.markedVariant(def.id, V.mode), layout = _.layoutOf(def, V), scr = _.screenOf(def, V);
     var others = cfg.modes.filter(function (m) { return m.id !== V.mode; });
     var isMarked = function (v) { return ruled ? v.id === mv : !!v.rec; };
-    return R.pane("shape", "shapes", variant.name + " · " + V.density, [
-      h("div.bl-vars.bl-vars-i", { "data-bl-rrow": "variant" }, def.variants.map(function (v) {
-        var users = others.filter(function (m) { return V.modes[m.id].variant === v.id; }), isOther = users.length > 0 && v.id !== V.variant, star = isMarked(v);
-        return h("button.bl-var", tip({ type: "button", class: (v.id === V.variant ? "on" : "") + (isOther ? " bl-var-other" : ""), "data-bl-set": "variant", "data-v": v.id,
+    return R.pane("shape", "shapes", layout.name + " · " + V.density, [
+      scr && scr.variant ? h("p.bl-dim.bl-shape-note", { "data-bl-rrow": "screen-note" }, LAB.str("screenNote").replace("{screen}", function () { return scr.name; }).replace("{name}", function () { return variant.name; })) : null,
+      h("div.bl-vars.bl-vars-i", { "data-bl-rrow": "variant" }, _.layoutsOf(def).map(function (v) {
+        var users = others.filter(function (m) { return V.modes[m.id].variant === v.id; }), isOther = users.length > 0 && v.id !== layout.id, star = isMarked(v);
+        return h("button.bl-var", tip({ type: "button", class: (v.id === layout.id ? "on" : "") + (isOther ? " bl-var-other" : ""), "data-bl-set": "variant", "data-v": v.id,
           "aria-label": v.name + (star ? ", " + (ruled ? "ruled" : "recommended") : "") + (isOther ? ", " + users.map(function (m) { return m.name; }).join(" and ") + "'s pick" : "") },
           v.name + (star ? " ★ " + (ruled ? "ruled" : "recommended") : ""), (v.summary || "") + users.map(function (m) { return "\n" + m.name + " uses it at " + V.modes[m.id].density + "."; }).join("")),
           LAB.glyph({ glyph: v.glyph, sketch: v.sketch, name: v.name }, 24), starred(star));
@@ -269,7 +288,7 @@
         "Drag it to its place, or move it with the up and down arrows. Down past the last part starts a region of its own."),
         LAB.svg("grip-vertical", 12), m.icon ? LAB.svg(m.icon, 13) : null, h("span.bl-item-l", m.label));
     };
-    var look = (def.options || []).filter(function (o) { return o.card === "order" && R.optShown(o, V); });
+    var look = (def.options || []).filter(function (o) { return o.card === "order" && R.optShown(o, V, def); });
     var recNow = !!def.orderRec && !V.order;
     return R.pane("order", "layers", now ? rs.length + " region" + (rs.length > 1 ? "s" : "") + (recNow ? " · recommended" : "") : variant.name + "'s own", [
       h("div.bl-order", { "data-bl-order": "" }, rs.map(function (r, ri) {
@@ -285,10 +304,91 @@
   };
 
   /* ---------- Look: the icon set, the skin, and the looks of each part ---------- */
+  /* the options a part carries (option.part), in rows under its looks while a variant that draws them is drawn */
+  R.partOpts = function (def, V, p, variant) {
+    var os = (def.options || []).filter(function (o) { return o.part === p.id && (!o.only || o.only.indexOf(variant.id) >= 0) && !_.unlisted(def, "option", o.id, V) && R.optShown(o, V); });
+    return os.length ? h("div.bl-opts.bl-popts", { "data-bl-popts": p.id }, os.map(function (o) { return R.optRow(def, V, o); })) : null;
+  };
+  /* a part's row in the Look tab: its name, its looks and its options, for the variant that draws it there */
+  R.partRow = function (def, V, p, variant) {
+    var cfg = LAB.config(), ruled = !!LAB.ruling(def.id), focus = V.view === "focus";
+    var used = !p.only || p.only.indexOf(variant.id) >= 0, cur = _.styleOf(def, variant, V, p.id), base = _.baseStyle(variant, p), mk = ruled ? LAB.markedLook(def.id, p.id, V.mode) : null;
+    /* a part whose every look has its drawing is one line of glyphs; until then its looks keep their words */
+    var drawnAll = p.styles.every(function (s) { return !!(s.glyph || s.sketch); });
+    /* a part whose field this layout hides (the density, or a pin) changes nothing on the stage: its row says so and offers
+       to show the field. The "+ more" row is no field a part reads, so it is never offered */
+    var pf = used && p.field && p.field !== MORE ? find(def.fields, p.field) : null;
+    var hid = !!pf && (!pf.only || pf.only.indexOf(variant.id) >= 0) && _.fieldState(def, variant, V.density, V, pf.id) === "hide";
+    return h("div.bl-part", { "data-bl-row": p.field || null, "data-bl-prow": p.id, class: (used ? "" : "bl-unused") + (drawnAll ? " bl-part-i" : "") + (hid ? " bl-part-hid" : "") },
+      /* in Focus a part's name goes to it on the stage (drawn there first when this layout leaves it out; Go back undoes that) */
+      h("span.bl-part-l", tip(focus ? { "data-bl-jump": p.id, role: "button", tabindex: "0", class: "bl-part-go" } : {}, p.name, (p.what || "") + (used ? "" : "\n" + variant.name + " draws its own; these looks apply to " +
+        def.variants.filter(function (x) { return !p.only || p.only.indexOf(x.id) >= 0; }).map(function (x) { return x.name; }).join(", ") + ".") +
+        (focus ? "\n" + LAB.str("jumpTip") + (used && !R.fieldGone(def, V, variant, p.field) ? "" : " — " + LAB.str("jumpDrawFirst")) + "." : "")), p.name, focus ? LAB.svg("locate", 11) : null),
+      hid ? h("button.bl-hid", tip({ type: "button", "data-bl-act": "field-show", "data-f": pf.id, "aria-label": LAB.str(cfg.single ? "showField" : "showFieldIn").replace("{field}", function () { return shortLabel(pf.label); }) }, LAB.str("hiddenTitle"),
+        LAB.str("hiddenWhy").replace("{why}", V.fields[pf.id] === "hide" ? LAB.str("hiddenPinned") : LAB.str("hiddenPast")).replace("{in}", function () { return cfg.single ? "" : LAB.str("hiddenIn").replace("{mode}", function () { return (find(cfg.modes, V.mode) || cfg.modes[0]).name; }); })),
+        LAB.svg("eye-off", 12), h("span", LAB.str("hiddenShow"))) : null,
+      h(drawnAll ? "div.bl-seg.bl-iseg.bl-lseg" : "div.bl-seg.bl-seg-wrap", { role: "group", "aria-label": p.name }, p.styles.map(function (s) {
+        var star = ruled ? s.id === mk : !!s.rec, mark = star ? starred(true) : s.id === base ? h("span.bl-base", { "aria-hidden": "true" }, "•") : null;
+        return h("button", tip({ type: "button", class: s.id === cur ? "on" : "", "data-bl-part": p.id, "data-v": s.id,
+          "aria-label": s.name + (star ? ", " + (ruled ? "ruled" : "recommended") : s.id === base ? ", this variant's own look" : "") },
+          s.name + (star ? " ★" : ""), (s.summary || "") + (s.id === base && !star ? "\nThis variant's own look." : "")),
+          drawnAll ? LAB.glyph({ glyph: s.glyph, sketch: s.sketch, name: s.name }, 18) : s.name, mark);
+      })), R.partOpts(def, V, p, variant));
+  };
+  /* the Look tab in the sections a block declares (def.lookGroups). Every section is listed whatever the screen on show, each
+     read on its own screen (group.screen): what it draws for the layout picked, greyed what that layout does not; the one on
+     show is marked (group.on lists more screens), and Show puts another's screen on the stage; a sub-section with no screen of
+     its own is read on its parent's. A part two sections draw has its looks in the first that draws it, and the others name
+     it a click away; one no section draws is greyed in the first that lists it. A section with nothing to list is left out */
+  R.lookGroups = function (def, V) {
+    var scr = _.screenOf(def, V), home = {}, first = {};
+    var read = function (g, up) {
+      var gv = { variant: V.variant, screen: g.screen || up || (scr && scr.id) }, variant = _.shown(def, gv);
+      return { variant: variant, ps: (g.parts || []).map(function (id) { return find(def.parts, id); }).filter(function (p) { return p && _.partListed(def, gv, p); }) };
+    };
+    var used = function (p, variant) { return !p.only || p.only.indexOf(variant.id) >= 0; };
+    var each = function (gs, trail, up) {
+      gs.forEach(function (g) {
+        var at = { g: g.id, at: trail.concat(g.name || g.id).join(" › ") }, r = read(g, up);
+        r.ps.forEach(function (p) { if (!first[p.id]) first[p.id] = at; if (!home[p.id] && used(p, r.variant)) home[p.id] = at; });
+        each(g.kids || [], trail.concat(g.name || g.id), g.screen || up);
+      });
+    };
+    each(def.lookGroups, [], null);
+    var named = function (also) {
+      var ats = [];
+      also.forEach(function (x) { if (ats.indexOf(x.at) < 0) ats.push(x.at); });
+      return ats.map(function (a) {
+        var say = function (k) { return LAB.str(k).replace("{at}", function () { return a; }); };
+        return h("div.bl-lg-also", h("span.bl-lg-ak", say("lookAlso")), also.filter(function (x) { return x.at === a; }).map(function (x) {
+          return h("button.bl-lg-ref", tip({ type: "button", "data-bl-goto": x.p.id, "aria-label": x.p.name + ", " + say("lookAlso").replace(/:$/, "") }, x.p.name, (x.p.what ? x.p.what + "\n" : "") + say("lookAlsoTip")), x.p.name);
+        }));
+      });
+    };
+    var draw = function (g, trail, sub, up) {
+      var r = read(g, up), rows = [], also = [];
+      r.ps.forEach(function (p) {
+        var at = home[p.id] || first[p.id];
+        if (at.g === g.id) rows.push(R.partRow(def, V, p, r.variant));
+        else if (used(p, r.variant)) also.push({ p: p, at: at.at });
+      });
+      var kids = (g.kids || []).map(function (k) { return draw(k, trail.concat(g.name || g.id), true, g.screen || up); }).filter(Boolean);
+      if (!rows.length && !also.length && !kids.length) return null;
+      var gs = g.screen ? find(def.screens || [], g.screen) : null, on = !!scr && (g.on || [g.screen || up]).indexOf(scr.id) >= 0, name = g.name || g.id;
+      var sayScr = function (k) { return LAB.str(k).replace("{screen}", function () { return gs.name; }); };
+      return h("div.bl-lg", { class: (sub ? "bl-lg-sub" : "bl-lg-top") + (on ? " bl-lg-on" : ""), "data-bl-lgroup": g.id },
+        h("div.bl-lg-h", g.icon ? LAB.svg(g.icon, sub ? 12 : 13) : null,
+          h("span.bl-lg-t", tip({}, name, (g.what || "") + (gs ? (g.what ? "\n" : "") + sayScr("drawnOn") : "")), name),
+          on ? (sub ? null : h("span.bl-lg-now", tip({}, LAB.str("lookOnShow"), LAB.str("lookOnShowTip")), LAB.svg("eye", 11), h("span", LAB.str("lookOnShow"))))
+            : gs ? h("button.bl-lg-show", tip({ type: "button", "data-bl-show": gs.id, "aria-label": LAB.str("lookShowName").replace("{name}", function () { return name; }) }, LAB.str("lookShowName").replace("{name}", function () { return name; }), sayScr("lookShowTip")),
+              LAB.svg("eye", 11), h("span", LAB.str("lookShow"))) : null),
+        named(also), rows, kids);
+    };
+    return def.lookGroups.map(function (g) { return draw(g, [], false, null); });
+  };
   R.lookCard = function (def, V, variant) {
     var cfg = LAB.config(), sets = LAB.iconSetsFor(def), skin = find(cfg.skins, V.skin) || cfg.skins[0], set = find(sets, V.icons) || sets[0];
-    var ruled = !!LAB.ruling(def.id), parts = def.parts || [], focus = V.view === "focus";
-    var onVariant = function (p) { return !p.only || p.only.indexOf(variant.id) >= 0; };
+    var ruled = !!LAB.ruling(def.id), parts = def.parts || [], scr = _.screenOf(def, V);
     /* a control with one choice does nothing, so it is not drawn: the Look card shows an icon set or a skin only where there is a pick */
     var pickSet = sets.length > 1, pickSkin = cfg.skins.length > 1;
     if (!pickSet && !pickSkin && !parts.length) return null;
@@ -302,33 +402,11 @@
           return h("button", tip({ type: "button", class: s.id === V.skin ? "on" : "", "data-bl-set": "skin", "data-v": s.id, "aria-label": s.name + " skin" }, s.name, (s.about ? s.about + ". " : "") + "Every block page takes it."), LAB.glyphSkin(s, 18));
         }))),
       parts.length ? [
-        h("div.bl-sub-row.bl-rule-row", h("span.bl-rule", tip({}, "Components", "The parts the block is built from, each in a few looks. Every variant that draws a part uses the look picked here. ★ is the " + (ruled ? "ruled" : "recommended") +
-          " look; a dot marks the one this variant draws by default.")),
+        h("div.bl-sub-row.bl-rule-row", h("span.bl-rule", tip({}, "Components" + (scr && !def.lookGroups ? " · " + scr.name : ""), "The parts the block is built from, each in a few looks. Every variant that draws a part uses the look picked here. ★ is the " + (ruled ? "ruled" : "recommended") +
+          " look; a dot marks the one this variant draws by default." + (def.lookGroups ? "\nThey are in the block's sections, every section listed whatever the screen on show: the one on show is marked, and Show puts another's on the stage. A part two sections draw has its looks in one, and the other names it." :
+            scr ? "\nThese are the parts of the screen on show (" + scr.name + "); the other screens' parts are listed on theirs, and your lines keep every screen's looks." : ""))),
           V.view === "parts" ? null : h("button.bl-link", tip({ type: "button", "data-bl-set": "view", "data-v": "parts", "aria-label": "Every look side by side" }, "Every look side by side", "Draws each part in all its looks on the stage."), LAB.svg("layout-grid", 14))),
-        parts.map(function (p) {
-          var used = onVariant(p), cur = _.styleOf(def, variant, V, p.id), base = _.baseStyle(variant, p), mk = ruled ? LAB.markedLook(def.id, p.id, V.mode) : null;
-          /* a part whose every look has its drawing is one line of glyphs; until then its looks keep their words */
-          var drawnAll = p.styles.every(function (s) { return !!(s.glyph || s.sketch); });
-          /* a part whose field this layout hides (the density, or a pin) changes nothing on the stage: its row says so and offers
-             to show the field. The "+ more" row is no field a part reads, so it is never offered */
-          var pf = used && p.field && p.field !== MORE ? find(def.fields, p.field) : null;
-          var hid = !!pf && (!pf.only || pf.only.indexOf(variant.id) >= 0) && _.fieldState(def, variant, V.density, V, pf.id) === "hide";
-          return h("div.bl-part", { "data-bl-row": p.field || null, "data-bl-prow": p.id, class: (used ? "" : "bl-unused") + (drawnAll ? " bl-part-i" : "") + (hid ? " bl-part-hid" : "") },
-            /* in Focus a part's name goes to it on the stage (drawn there first when this layout leaves it out; Go back undoes that) */
-            h("span.bl-part-l", tip(focus ? { "data-bl-jump": p.id, role: "button", tabindex: "0", class: "bl-part-go" } : {}, p.name, (p.what || "") + (used ? "" : "\n" + variant.name + " draws its own; these looks apply to " +
-              def.variants.filter(function (x) { return !p.only || p.only.indexOf(x.id) >= 0; }).map(function (x) { return x.name; }).join(", ") + ".") +
-              (focus ? "\n" + LAB.str("jumpTip") + (used && !R.fieldGone(def, V, variant, p.field) ? "" : " \u2014 " + LAB.str("jumpDrawFirst")) + "." : "")), p.name, focus ? LAB.svg("locate", 11) : null),
-            hid ? h("button.bl-hid", tip({ type: "button", "data-bl-act": "field-show", "data-f": pf.id, "aria-label": LAB.str(cfg.single ? "showField" : "showFieldIn").replace("{field}", function () { return shortLabel(pf.label); }) }, LAB.str("hiddenTitle"),
-              LAB.str("hiddenWhy").replace("{why}", V.fields[pf.id] === "hide" ? LAB.str("hiddenPinned") : LAB.str("hiddenPast")).replace("{in}", function () { return cfg.single ? "" : LAB.str("hiddenIn").replace("{mode}", function () { return (find(cfg.modes, V.mode) || cfg.modes[0]).name; }); })),
-              LAB.svg("eye-off", 12), h("span", LAB.str("hiddenShow"))) : null,
-            h(drawnAll ? "div.bl-seg.bl-iseg.bl-lseg" : "div.bl-seg.bl-seg-wrap", { role: "group", "aria-label": p.name }, p.styles.map(function (s) {
-              var star = ruled ? s.id === mk : !!s.rec, mark = star ? starred(true) : s.id === base ? h("span.bl-base", { "aria-hidden": "true" }, "•") : null;
-              return h("button", tip({ type: "button", class: s.id === cur ? "on" : "", "data-bl-part": p.id, "data-v": s.id,
-                "aria-label": s.name + (star ? ", " + (ruled ? "ruled" : "recommended") : s.id === base ? ", this variant's own look" : "") },
-                s.name + (star ? " ★" : ""), (s.summary || "") + (s.id === base && !star ? "\nThis variant's own look." : "")),
-                drawnAll ? LAB.glyph({ glyph: s.glyph, sketch: s.sketch, name: s.name }, 18) : s.name, mark);
-            })));
-        })
+        def.lookGroups ? R.lookGroups(def, V) : parts.filter(function (p) { return _.partListed(def, V, p); }).map(function (p) { return R.partRow(def, V, p, variant); })
       ] : null
     ]);
   };
@@ -352,7 +430,8 @@
   R.fieldsCard = function (def, V, variant) {
     var c = _.counts(def, variant, V.density, V), groups = [], dName = dn(V.density);
     def.fields.forEach(function (f) { if (groups.indexOf(f.group) < 0) groups.push(f.group); });
-    var drawn = function (f) { return !f.only || f.only.indexOf(variant.id) >= 0; };
+    /* the fields the variant drawn draws, but those the block leaves out of the rail on this screen (def.unlisted) */
+    var drawn = function (f) { return (!f.only || f.only.indexOf(variant.id) >= 0) && !_.unlisted(def, "field", f.id, V); };
     return R.pane("fields", "list-checks", h("span.bl-cnts",
       h("span.bl-cnt.bl-s-show", tip({ "aria-label": c.show + " show" }, c.show + " show", "Drawn in full at " + dName + "."), c.show),
       h("span.bl-cnt.bl-s-fold", tip({ "aria-label": c.fold + " fold" }, c.fold + " fold", V.fields[MORE] === "hide" ? "Folded at " + dName + ". The “+ " + LAB.str("more") + "” row is hidden, so the block draws them nowhere (only this pane lists them)." : "Behind the block's “+ " + LAB.str("more") + "” at " + dName + "."), c.fold),

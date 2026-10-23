@@ -100,6 +100,19 @@ The words of going to a thing in Focus, the Go back pill and Undo (added in 0.3.
 | `undoKept` | "Puts the page back as it was before your last change — {n} kept this visit. Ctrl+Z does it too." | its hover card while something is kept (`{n}` is the count) |
 | `undoNone` | "Nothing to undo yet: your changes on this visit are kept here, the last one first." | its hover card while nothing is |
 
+The words of a block's screens and the Look tab in sections (added in 0.4.0, re-wordable; `screen` above is the Screen page, a different word):
+
+| Key | Default | Where it shows |
+|---|---|---|
+| `screenPick` | Screen | the Screen row's label and group name |
+| `screenPickTip` | "Which screen of the block the stage draws. Like Preview, it changes nothing in your lines: they keep every screen's looks." | the label's hover card (a block's `screensWhat` wins) |
+| `screenNote` | "{screen} draws {name} whatever the layout. The layout picked here is the one the other screens draw." | the Shape tab on a screen with its own variant (`{screen}`, `{name}` the variant) |
+| `lookShow` `lookShowName` `lookShowTip` | show, Show {name}, "Puts {screen} on the stage, as the Screen row does. It changes nothing in your lines." | a section's Show button: its word, accessible name and hover card |
+| `lookOnShow` `lookOnShowTip` | on show, The stage draws this section now. | the mark on the section on show |
+| `lookAlso` `lookAlsoTip` | "Drawn here too, set under {at}:", "Drawn here too, in the look picked under {at}. Click to go to it." | a section naming a part set in another (`{at}` is that section's path) |
+| `drawnOn` | Drawn on {screen}. | a section title's hover card |
+| `opened` | {name} opened | what the Go back pill says a jump did when it put another screen on the stage |
+
 The head bar's Copy is an icon: it reads `copyLines` for its name and hover card, and shows a tick for a moment instead of `copied` (the word still goes to screen readers).
 
 A tab is labelled by `"tab"` plus the pane id with a capital, and its hover line by the same plus `Tip`.

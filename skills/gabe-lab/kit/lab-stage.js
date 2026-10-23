@@ -167,7 +167,9 @@
     var s = st(), V = s.V, cfg = LAB.config();
     if (k === "density") v = +v;
     if (k === "state" && find(s.def.states.map(function (x) { return { id: x.key }; }), v)) V.state = v;
-    else if (k === "variant" && find(s.def.variants, v)) V.variant = v;
+    /* a screen's own variant is no layout: naming it opens its screen */
+    else if (k === "variant" && find(s.def.variants, v)) { if (_.screenAt(s.def, v)) V.screen = _.screenAt(s.def, v).id; else V.variant = v; }
+    else if (k === "screen" && s.def.screens && find(s.def.screens, v)) V.screen = v;
     else if (k === "density" && v >= 1 && v <= cfg.N) V.density = v;
     else if (k === "icons" && find(LAB.iconSetsFor(s.def), v)) V.icons = v;
     else if (k === "view" && (v === "matrix" || v === "focus" || (v === "parts" && (s.def.parts || []).length))) V.view = v;
@@ -294,6 +296,11 @@
         var jp = t.closest("#bl-rail [data-bl-jump]");
         if (jp) return G.jump(jp.getAttribute("data-bl-jump"));
       }
+      /* a Look section's Show puts its screen on the stage; a part it names as set in another goes to that row */
+      var sh = t.closest("#bl-rail [data-bl-show]");
+      if (sh) return set("screen", sh.getAttribute("data-bl-show"));
+      var gt = t.closest("#bl-rail [data-bl-goto]");
+      if (gt) { R.tipHide(); R.railGo(gt.getAttribute("data-bl-goto")); return; }
       var b = t.closest("[data-bl-set],[data-bl-opt],[data-bl-field],[data-bl-cell],[data-bl-part],[data-bl-pcell],[data-bl-act]");
       if (!b) return;
       /* a pick in the rail flashes what it changes once the stage is drawn again */
@@ -312,7 +319,8 @@
         return;
       }
       if (b.hasAttribute("data-bl-field")) return pin(b.getAttribute("data-bl-field"), b.getAttribute("data-v"));
-      if (b.hasAttribute("data-bl-cell")) { V.variant = b.getAttribute("data-bl-cell"); V.density = +b.getAttribute("data-d"); V.view = "focus"; return render(); }
+      /* a cell of a screen's own variant keeps the layout picked */
+      if (b.hasAttribute("data-bl-cell")) { if (!_.screenAt(def, b.getAttribute("data-bl-cell"))) V.variant = b.getAttribute("data-bl-cell"); V.density = +b.getAttribute("data-d"); V.view = "focus"; return render(); }
       var a = b.getAttribute("data-bl-act");
       if (a === "copy") { LAB.copy(LAB.textOf(def, V), b); }
       else if (a === "undo") { if (G) G.undo(); }

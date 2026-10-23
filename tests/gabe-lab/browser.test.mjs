@@ -499,7 +499,7 @@ if (which === 'kit-light') {
     ok(M.flashOn.length === 0 && M.ghostFlash.length === 0, 'FIRES: without the flash after the redraw, L7 and L11 fail', JSON.stringify([M.flashOn, M.ghostFlash]));
     M = await facts(mutant('timer', 'lab-rail.js', '}, 1200);', '}, 99999);'));
     ok(M.flashOn.length >= 1 && M.flashOff.length >= 1, 'FIRES: a flash whose timer never clears it fails L7', JSON.stringify(M.flashOff));
-    M = await facts(mutant('head', 'lab-rail-cards.js', 'return !o.card && !o.on && R.optShown(o, V);', 'return !o.card && R.optShown(o, V);'));
+    M = await facts(mutant('head', 'lab-rail-cards.js', 'return !o.card && !o.on && !o.part && R.optShown(o, V, def);', 'return !o.card && !o.part && R.optShown(o, V, def);'));
     ok(M.dom.inHead, 'FIRES: an option with on left in the head fails L9', JSON.stringify(M.dom));
     M = await facts(mutant('rect', 'lab-rail.js', '$$(here ? ".bl-ghost[data-bl-f]" : "[data-bl-f]", box)', '$$(".bl-none", box)'));
     ok(!has(M.matrixTitle.opt, 'bl-dep') && none(M.ghostLit), 'FIRES: without the boxes under the pointer by their rectangles, L2 and L11 fail', JSON.stringify([M.matrixTitle, M.ghostLit]));
@@ -785,6 +785,10 @@ if (which === 'check-guards') {
   goFault('gonopush', 'lab-go.js', 'UNDO.push(LAST); if', 'if', /FAIL \[card\] Undo: disabled on a fresh load, enabled after a pick/, 'a kit whose Undo records nothing fails the Undo guard');
   goFault('goctrlz', 'lab-stage.js', 'if (_.go && (e.ctrlKey || e.metaKey)', 'if (false && (e.ctrlKey || e.metaKey)', /FAIL \[card\] Undo: Ctrl\+Z outside a text box/, 'a kit whose Ctrl+Z does nothing fails the Undo guard');
   goFault('gocopy', 'lab-stage.js', 'if (!btn.textContent.trim()) { btn.classList.add("bl-done");', 'if (false) { btn.classList.add("bl-done");', /FAIL \[card\] Copy is an icon in the head bar/, 'a kit whose Copy swaps its icon for a word fails the Copy guard');
+  /* screens and the Look tab in sections (0.4.0): Shape with a screen's own variant, a Show that stays put, a named row left unlit */
+  goFault('scrshape', 'lab-rail-cards.js', 'h("div.bl-vars.bl-vars-i", { "data-bl-rrow": "variant" }, _.layoutsOf(def).map(', 'h("div.bl-vars.bl-vars-i", { "data-bl-rrow": "variant" }, def.variants.map(', /FAIL \[card\] screens: each.*Shape lists \d+ \(want the \d+ layouts\)/, "a kit whose Shape lists a screen's own variant among the layouts fails the screens guard");
+  goFault('shownoop', 'lab-stage.js', 'if (sh) return set("screen", sh.getAttribute("data-bl-show"));', 'if (sh) return;', /FAIL \[card\] Look sections: .*Show \w+: the stage is on/, 'a kit whose Show leaves the stage where it was fails the Look sections guard');
+  goFault('gounlit', 'lab-rail.js', 'row.classList.remove("bl-rgo"); void row.offsetWidth; row.classList.add("bl-rgo");', '', /FAIL \[card\] Look sections: .*lit=false/, "a kit that does not light a named part's row fails the Look sections guard");
 
   const good = tool('check.mjs', [DEMO_LAB, '--quick', '--block', 'topbar', '--out', tmp('cg-ok')], { timeout: 300000 });
   ok(good.code === 0 && !/note:/.test(good.out), 'SILENT: the untouched demo passes with no note', good.out.slice(-300));
