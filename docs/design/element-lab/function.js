@@ -346,6 +346,7 @@
     var skin = skinOf(host), key = skin + (dark ? ":dark" : "");
     if (skin) app.setAttribute("data-skin", skin); else app.removeAttribute("data-skin");
     if (window.FNX_CHIPS) FNX_CHIPS.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the chip's face and letters, Today's as it ships */
+    if (window.FNX_DAY) FNX_DAY.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the light theme's portrait and name */
     if (!frame) return;
     if (!dark && skin !== "apple") return frame.style.removeProperty("--fnx-ground");
     var bg = [root.querySelector(".lab-app-body"), app].map(function (n) { return n && getComputedStyle(n).backgroundColor; })
@@ -514,7 +515,8 @@
     A = arranged(ctx); B = blockOf(its, lookOf(ctx, A.rows, A.off), false);   /* the portrait wears the card's look, as the column's does */
     var port = portraitFor(d, ctx, its, B.blk).map(function (x) { return island(x[1], d.pfChain, d.pfW, 0, null, "portrait of " + label + ", " + PF.v[x[0]].name); });
     /* the minimap (lib/fn-minimap.js): the world at the console's left, the camera on this endpoint; it never reads the pick */
-    var mm = ctx.f("minimap", window.ELAB_MINIMAP ? ELAB_MINIMAP({ rows: AE_DATA.rows, ep: d.ep, kind: ctx.o("mm-world"), size: MMW - 14 }) : null);
+    var mm = ctx.f("minimap", window.ELAB_MINIMAP ? ELAB_MINIMAP({ rows: AE_DATA.rows, ep: d.ep, kind: ctx.o("mm-world"), size: MMW - 14,
+      day: ctx.o("theme") !== "dark" && ctx.o("mm-light") === "light" }) : null);
     return h("div.fnx-console", [mm, mid, port.length > 1 ? h("div.fnx-col", port) : port[0]]);
   }
 
@@ -724,6 +726,12 @@
         { id: "theme", name: "light or dark", icon: "moon", def: "light", noLine: true,
           about: "The frozen page's own palette on every card and portrait the stage draws: light, as captured, or the dark one it draws when the reader's system asks for dark. Today follows too: the page's own theme, nothing picked on it. Kept out of the lines: how the page is read, not a decision.",
           values: vals([["light", "light", "The catalog light palette, as the capture drew it.", "@sun"], ["dark", "dark", "The catalog dark palette, the page's own (its dark theme).", "@moon"]]) },
+        { id: "pf-light", name: "the portrait in light", icon: "panel-right", def: "dark", about: "The portrait's palette in the light theme (lib/fn-day.js). The page draws it a dark panel in the light theme too; light gives it the page's own light set, the one its dark set mirrors, the flow colours a step darker so they hold on white. The dark theme and Today stay as they ship.",
+          values: vals([["dark", "dark", "As the page draws it: a dark panel in the light theme too.", "@moon"], ["light", "light", "The page's light set: white panel, its ink, lines and muted grey; in, out, a dependency and a binding a step darker.", "@sun"]]) },
+        { id: "mm-light", name: "the minimap in light", icon: "globe", def: "dark", only: ["console"], about: "The minimap's disc and frame in the light theme (lib/fn-minimap.js). Dark is the station's, in either theme; light is a pale disc on the page's white, its islands in their own colours. The dark theme stays as it ships.",
+          values: vals([["dark", "dark", "The station's dark disc, in either theme.", "@moon"], ["light", "light", "A pale disc in a white frame: the islands keep their colours, the camera the page's indigo.", "@sun"]]) },
+        { id: "name-ink", name: "the card's name in light", icon: "type", def: "page", about: "The ink of a card's name in the light theme (lib/fn-day.js). The page sets it in its darkest ink at 900; soft takes the page's soft ink, softer the soft ink at 700. The dark theme and Today stay as they ship.",
+          values: vals([["page", "the page's", "The page's ink at 900: near black.", "@circle"], ["soft", "soft", "The page's soft ink, still at 900.", "@type"], ["softer", "softer", "The page's soft ink at 700.", "@minus"]]) },
         { id: "hover-card", name: "the hover card", icon: "message-square", def: "page",
           about: "The face of the card a hover shows (lib/fn-hover.js). The page's: as the frozen page draws it, in Apple's material under the Apple skin. The dashboard's: the claude-lab panel's card, its brief line in italics under the name, its type a step larger, its rows on the card, up to 400px wide. Today's card stays as it ships.",
           values: vals([["page", "the page's", "The frozen page's card (D-088), its Apple look under the Apple skin.", "@message-square"],

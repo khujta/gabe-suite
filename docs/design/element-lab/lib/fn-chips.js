@@ -14,6 +14,9 @@
  * The page fills the count from --panel, the card's own white, so every fill was white on white; grey and ink fill it
  * from the page's --muted or --ink. Its letters take the card's colour or the ink, whichever has the higher contrast on the box
  * as drawn over the card: a fixed flip at half put white letters on a light grey (Apple's grey is translucent).
+ * Then "still nothing" in the words form ("lines: 50"): the page boxes only the badge, so the words form wears the badge's
+ * box once a box is picked (the bare box keeps the words as the page draws them); the bare form is the number alone, and
+ * the count's rows dim and say so.
  * Today's chips and Today's card stay as they ship. Browser file: ES5. */
 (function () {
   var FACE = {
@@ -78,6 +81,24 @@
     for (var e = n.parentElement; e; e = e.parentElement) { var c = rgb(getComputedStyle(e).backgroundColor); if (c && c[3] > 0) return over(c, [255, 255, 255, 1]); }
     return [255, 255, 255, 1];
   }
+  /* the words form ("lines: 10") takes the badge's box when a box is picked, so the box, colour and fill act on it */
+  function boxWords(root, today, V) {
+    var on = !today && ((V && V.parts) || {}).count === "words" && ((V && V.opts) || {})["count-box"] !== "bare";
+    [].forEach.call(root.querySelectorAll(".exw .bkhd .bkn"), function (n) {
+      if (on && !n.classList.contains("badge")) { n.classList.add("badge"); n.setAttribute("data-fnx-boxw", "1"); }
+      else if (!on && n.hasAttribute("data-fnx-boxw")) { n.classList.remove("badge"); n.removeAttribute("data-fnx-boxw"); }
+    });
+  }
+  /* the count's rows when the count is the bare number: nothing to box, dimmed, the reason under them */
+  function moot() {
+    var V = LAB.view(), band = document.querySelector('#bl-rail [data-bl-rrow="el:count"] .bl-band-b');
+    if (!band || !V || (V.parts || {}).count !== "bare" || band.querySelector(".fnx-why")) return;
+    band.classList.add("fnx-moot");
+    var p = document.createElement("p"); p.className = "fnx-why";
+    p.textContent = "The bare form is the number alone, with no box: the badge, number or words form takes one (rail > Look > Lines).";
+    band.appendChild(p);
+  }
+  if (typeof document !== "undefined" && window.LAB && LAB.after) LAB.after.push(moot);
   function inks(root) {
     var app = root.querySelector(".lab-app-root"), on = !!(app && app.hasAttribute("data-fnx-cnt"));
     [].forEach.call(root.querySelectorAll(".exw .bkhd .bkn.badge"), function (n) {
@@ -99,6 +120,7 @@
       set(app, "data-fnx-face", !today && FACE[o["chip-font"]] ? o["chip-font"] : "");
       set(app, "data-fnx-mid", !today && CAN ? EDGE[o["chip-mid"]] : "");
       set(app, "data-fnx-cnt", !today && /^(grey|ink)$/.test(o["count-tint"]) ? o["count-tint"] : "");
+      boxWords(root, today, V);
       if (!root.adoptedStyleSheets || typeof CSSStyleSheet === "undefined") return;
       if (!SHEET) { SHEET = new CSSStyleSheet(); SHEET.replaceSync(ISLAND); }
       if (root.adoptedStyleSheets.indexOf(SHEET) < 0) root.adoptedStyleSheets = root.adoptedStyleSheets.concat([SHEET]);

@@ -59,6 +59,7 @@ window.LAB_CONFIG = {
         "lib/fn-snapcss.js",
         "lib/fn-light.js",
         "lib/fn-chips.js",
+        "lib/fn-day.js",
         "lib/opt-slider.js",
         "lib/fn-hover.js",
         "lib/fn-register.js"] }

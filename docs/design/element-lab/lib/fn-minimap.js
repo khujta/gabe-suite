@@ -5,10 +5,13 @@
  * Nothing on it is typed. A dot is an endpoint of the capture (AE_DATA.rows, each with its entity). An island is an entity
  * seated where the station seats it, read off the frozen _minimap.js (MM_ENTS: EX/EZ from the station's own force seed,
  * the colours _C4.colors verbatim) and sized by RENT (gabe-universe.html:1919). The square is the camera: the endpoint
- * whose functions the middle shows. The disc, rim and camera colours are _minimap.js's own.
+ * whose functions the middle shows. The disc, rim and camera colours are _minimap.js's own; in the light theme the rail can
+ * pick a pale disc instead (rail > Options: "the minimap in light", o.day), its rim, labels and camera from the page's light set.
  * Browser file: ES5. Read at render only, so the kit's node loader runs this file with no DOM. */
 (function () {
-  var GA = Math.PI * (3 - Math.sqrt(5)), CAM = "#8b83f5", INK = "rgba(231,235,243,.72)";
+  var GA = Math.PI * (3 - Math.sqrt(5));
+  var NIGHT = { disc: "#070c16", rim: "#2b3650", cam: "#8b83f5", camFill: "rgba(139,131,245,.30)", ink: "rgba(231,235,243,.72)", dot: "rgba(8,13,24,.85)" },
+    DAY = { disc: "#eef1f6", rim: "#d5dbe8", cam: "#4f46e5", camFill: "rgba(79,70,229,.18)", ink: "rgba(24,32,49,.78)", dot: "rgba(255,255,255,.9)" };
   function rent(n) { return (30 + 9 * Math.sqrt(n)) * 1.4; }
   function r1(x) { return Math.round(x * 10) / 10; }
   function name(slug) { return slug.replace(/^__|__$/g, ""); }
@@ -33,10 +36,10 @@
     return { isl: isl, maxR: ext || 1, lost: lost };
   }
 
-  /* o: { rows, ep, kind, size } -> the region's markup, or null when the station's seed did not load */
+  /* o: { rows, ep, kind, size, day } -> the region's markup, or null when the station's seed did not load */
   window.ELAB_MINIMAP = function (o) {
     if (!window.MM_ENTS) return null;
-    var h = LAB.h, W = world(o.kind, o.rows), S = o.size, c = S / 2, mapR = c - 3, sc = (mapR - 6) / W.maxR;
+    var h = LAB.h, W = world(o.kind, o.rows), S = o.size, c = S / 2, mapR = c - 3, sc = (mapR - 6) / W.maxR, P = o.day ? DAY : NIGHT;
     var halos = [], dots = [], labels = [], cam = null, home = null;
     var big = W.isl.slice().sort(function (a, b) { return b.eps.length - a.eps.length || b.n - a.n; }).slice(0, 3);
     W.isl.forEach(function (e) {
@@ -46,20 +49,20 @@
         h("title", name(e.slug) + " · " + (m ? m + " endpoints" : "no endpoints") + (o.kind === "endpoints" ? "" : " · " + e.n + " pieces"))));
       e.eps.forEach(function (id, k) {   /* a sunflower inside the island: even, and the same every draw */
         var rr = hr * 0.78 * Math.sqrt((k + 0.5) / m), a = k * GA, x = px + rr * Math.cos(a), y = py + rr * Math.sin(a);
-        dots.push(h("circle", { cx: r1(x), cy: r1(y), r: "2.2", fill: e.col, stroke: "rgba(8,13,24,.85)", "stroke-width": ".8", "data-mm-ep": id }, h("title", id + " · " + name(e.slug))));
+        dots.push(h("circle", { cx: r1(x), cy: r1(y), r: "2.2", fill: e.col, stroke: P.dot, "stroke-width": ".8", "data-mm-ep": id }, h("title", id + " · " + name(e.slug))));
         if (id === o.ep) { cam = { x: x, y: y }; home = e; }
       });
     });
     big.concat(home && big.indexOf(home) < 0 ? [home] : []).forEach(function (e) {
-      labels.push(h("text", { x: r1(e.px), y: r1(Math.max(10, e.py - e.hr - 3)), "text-anchor": "middle", fill: e === home ? CAM : INK,
+      labels.push(h("text", { x: r1(e.px), y: r1(Math.max(10, e.py - e.hr - 3)), "text-anchor": "middle", fill: e === home ? P.cam : P.ink,
         "font-size": "9", "font-weight": "700", "font-family": "ui-monospace, monospace" }, name(e.slug)));
     });
     var svg = h("svg", { viewBox: "0 0 " + S + " " + S, width: S, height: S, role: "img",
         "aria-label": "minimap: " + o.rows.length + " endpoints in " + W.isl.length + " islands" + (home ? ", the camera on " + o.ep : "") },
-      h("circle", { cx: c, cy: c, r: mapR, fill: "#070c16" }), halos, dots, labels,
-      cam ? h("rect", { x: r1(cam.x - 4.5), y: r1(cam.y - 4.5), width: 9, height: 9, fill: "rgba(139,131,245,.30)", stroke: CAM, "stroke-width": "1.4", "data-mm-cam": o.ep }) : null,
-      h("circle", { cx: c, cy: c, r: mapR, fill: "none", stroke: "#2b3650" }));
-    return h("div.fnx-mm", { "data-mm-kind": o.kind },
+      h("circle", { cx: c, cy: c, r: mapR, fill: P.disc }), halos, dots, labels,
+      cam ? h("rect", { x: r1(cam.x - 4.5), y: r1(cam.y - 4.5), width: 9, height: 9, fill: P.camFill, stroke: P.cam, "stroke-width": "1.4", "data-mm-cam": o.ep }) : null,
+      h("circle", { cx: c, cy: c, r: mapR, fill: "none", stroke: P.rim }));
+    return h("div.fnx-mm", { "data-mm-kind": o.kind, "data-mm-day": o.day ? "1" : null },
       h("span.fnx-mmhd", "MINIMAP", home ? h("b", name(home.slug)) : null), svg,
       W.lost ? h("span.fnx-mmlost", W.lost + " endpoints have no seat on the map") : null);
   };
