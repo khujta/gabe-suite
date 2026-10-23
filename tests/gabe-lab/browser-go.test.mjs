@@ -556,6 +556,15 @@ if (!process.env.GO_GOOD_ONLY) {
   goFault('cgo-nothing', 'lab-go.js', 'if (!bs.length) continue;', 'if (true) continue;', /FAIL \[card\] go to it \(Focus\).*says it draws nothing, yet/, 'a jump that says "draws nothing" while its field has a box fails the go-to guard');
   goFault('cgo-keys', 'lab-go.js', 'function refocus(b) {', 'function refocus(b) { return;', /FAIL \[card\] go to it by keys.*did not return to the link/, 'a Go back that drops the keyboard on the page fails the keys guard');
   goFault('cgo-quick', 'lab-go.js', '    if (opened || back.did.length || !box) BACK = back;\n', '', /FAIL \[card\] go to it: several jumps in a row.*back to back/, 'a Go back kept only when the scroll lands loses a chain fired back to back');
+  goFault('cgo-nolight', 'lab-rail.js', '      try { dp = JSON.parse(cell.getAttribute("data-bl-deps") || "null"); } catch (e) { dp = null; }\n      if (!dp) return;', '      return;', /FAIL \[card\] Components: every look .*0 lit/, 'a Components cell that lights nothing on the rail fails the Components guard');
+  /* the guard brings the first look into view: a block that leaves the stage scrolled past it (a go-to before the guard did
+     that to two consumer labs) must not fail it */
+  {
+    const { lab: l } = demoCopy('cgo-scrolled'), f = path.join(l, 'card.js');
+    write(f, read(f) + '\nLAB.after.push(function () { var s = document.getElementById("bl-stage"), v = LAB.view(); if (!s || !v || v.view !== "parts") return; var x = document.createElement("div"); x.style.height = "3000px"; s.appendChild(x); s.scrollTop = s.scrollHeight; });\n');
+    const o = tool('check.mjs', [l, '--block', 'card', '--out', tmp('cgo-scrolled')], { timeout: 580000 });
+    ok(!/FAIL \[card\] Components: every look/.test(o.out), 'SILENT: a stage left scrolled past the first look still passes the Components guard (it brings the look into view)', o.out.split('\n').filter((x) => /^FAIL/.test(x)).map((x) => x.slice(0, 200)).join(' | '));
+  }
   goFault('cgo-mode', 'lab-go.js', 'var lay = function (m) { return m === V.mode ? V : V.modes && V.modes[m]; };', 'var lay = function (m) { return V; };', /FAIL \[card\] go to it: Go back after another layout/, 'a Go back that writes into the layout picked now, not the one the jump drew in, fails the layout guard');
 }
 finish();

@@ -151,6 +151,8 @@
     fitAll();
     if (cellBack) { var cb = $('#bl-stage [data-bl-pcell="' + cssq(cellBack[0]) + '"][data-v="' + cssq(cellBack[1]) + '"]'); if (cb) cb.focus({ preventScroll: true }); }
     S.runAfter();
+    /* the rail's scroll once more after the hooks: one that reshapes the rail moved what the scroll above put back */
+    R.railKeep(r, keep);
     /* after the hooks, so a box one lays (a ghost over a shadow root) is there to light again and to flash */
     R.depsAgain();
     R.flashNow();
@@ -341,7 +343,8 @@
       var tg = (e.composedPath && e.composedPath()[0]) || e.target;
       if (!s || !s.V || !e.target.matches || !tg.matches) return;
       var typing = tg.matches("input, textarea, select, [contenteditable]") || !!tg.isContentEditable;
-      if (e.key === "Escape" && s.V.view === "focus" && !typing) set("view", "matrix");
+      /* Escape leaves Focus, unless a block on the stage took it for its own way back (it called preventDefault) */
+      if (e.key === "Escape" && s.V.view === "focus" && !typing && !e.defaultPrevented) set("view", "matrix");
       if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-bl-cell],[data-bl-pcell],[data-bl-jump]")) { e.preventDefault(); e.target.click(); }
       /* Ctrl/Cmd+Z, but never while text is being typed (the Load box keeps its own undo) */
       if (_.go && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "z" || e.key === "Z") && !typing) {

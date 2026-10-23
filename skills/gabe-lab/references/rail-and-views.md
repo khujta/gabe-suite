@@ -104,9 +104,19 @@ The rail's head has an **Undo** button beside Copy. Every change to the view on 
 - **What it does not undo:** the open rail tab, a scroll, a fold or stage tab the owner opened by hand. Those are not part of the view. Undoing a jump's draw-first brings back the variant and pins; the Go back pill goes with it.
 - Block pages only: All lines and Screen have no head bar.
 
+### The rail stays put
+
+Every pick draws the rail again, then the block's `LAB.after` hooks run and may reshape it (a row of buttons drawn as a slider, rows gathered into one). The rail keeps its place across that:
+
+- **The control used stays where it was on the screen.** A press, a key or a change on a rail control (an option, a layout value, a field pin, a look, an Order item, a head button, a go-to link) holds where that control sits, and its row's place too. Once the hooks have run, the rail is scrolled so the control is back there, or its row if the control was not drawn again. A hook that reshapes the rail a microtask late is caught up with once.
+- **A redraw no rail control started** (a pick on the stage, a script's `LAB.set`, a reload) keeps the rail's scroll as it was, put back after the hooks too.
+- **The owner's scroll wins.** A scroll of the rail between the press and the pick, a drag, or a press anywhere else lets the hold go. A tab, a card's fold or the scroll bar holds nothing; they draw nothing.
+- The rail has `overflow-anchor: none`, so the browser's scroll anchoring never moves it by what a hook took away above the view.
+- Go back, which puts back its own rail scroll, wins over the hold.
+
 ## The three views
 
-Pick them in the top bar. `Escape` in Focus returns to the Matrix.
+Pick them in the top bar. `Escape` in Focus returns to the Matrix, unless a block on the stage took the key for its own way back (it called `preventDefault()`).
 
 ### Matrix
 

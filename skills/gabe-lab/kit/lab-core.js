@@ -22,7 +22,7 @@
   var ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); };
   _.has = has; _.find = find; _.clone = clone; _.esc = esc;
-  LAB.version = "0.3.1";
+  LAB.version = "0.3.2";
 
   /* a console.error that never throws, and one that speaks once per key (a failing extractor draws N times) */
   var logErr = function (msg) { try { console.error(msg); } catch (e) { /* no console */ } };

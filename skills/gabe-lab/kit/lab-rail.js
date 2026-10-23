@@ -11,7 +11,8 @@
  *   - the tab bar: a tab is a class flip (no redraw), moved with the arrow keys, Home and End; a hover lights a tab's count
  *     and never opens a tab;
  *   - the Order pane: a part dragged between regions, or moved with the arrow keys;
- *   - the card folds (no redraw) and the drawer toggle on narrow screens.
+ *   - the card folds (no redraw) and the drawer toggle on narrow screens;
+ *   - the rail stays put across a pick: the control used keeps its place on the screen (R.railKeep, after the hooks).
  * Clicks on the rail's pick controls are the stage's (lab-stage.js). Needs lab-rail-cards.js. ES5 on purpose. */
 (function () {
   "use strict";
@@ -476,19 +477,72 @@
     if (rail) rail.addEventListener("scroll", function () {
       if (TIPEL && TIPEL.contains(document.activeElement)) tipShow(TIPEL); else tipHide();
     }, { passive: true });
+    R.railHoldWire();
   };
   R.tipHide = tipHide;
 
-  /* the focused rail control, as a selector that finds it again after the redraw */
+  /* a rail control (or row) as a selector that finds it again after the redraw: its first attribute of attrs, and its value */
+  function keyOf(el, attrs) {
+    for (var i = 0; i < attrs.length; i++) {
+      var n = attrs[i], v = el.getAttribute(n);
+      if (v !== null) return "[" + n + '="' + cssq(v) + '"]' + (el.hasAttribute("data-v") ? '[data-v="' + cssq(el.getAttribute("data-v")) + '"]' : "");
+    }
+    return null;
+  }
+  /* the focused rail control */
   var FOCUS_ATTRS = ["data-bl-set", "data-bl-opt", "data-bl-field", "data-bl-part", "data-bl-act", "data-bl-railfold", "data-bl-item", "data-bl-rtab", "data-bl-jump"];
   R.focusKey = function (r) {
     var a = document.activeElement;
     if (!a || !r.contains(a)) return null;
     if (a.matches(".bl-paste")) return ".bl-paste";
-    for (var i = 0; i < FOCUS_ATTRS.length; i++) {
-      var n = FOCUS_ATTRS[i], v = a.getAttribute(n);
-      if (v !== null) return "[" + n + '="' + cssq(v) + '"]' + (a.hasAttribute("data-v") ? '[data-v="' + cssq(a.getAttribute("data-v")) + '"]' : "");
+    return keyOf(a, FOCUS_ATTRS);
+  };
+
+  /* ---------- the rail stays put across a pick ----------
+     Every pick draws the rail again and the block's hooks (LAB.after) may reshape it after (a row of buttons drawn as a
+     slider, rows gathered into one); the scroll put back before them drifted by what they took away above the view, some
+     hundreds of pixels a pick with the browser's scroll anchoring (lab.css turns that off). So a press, a key or a change on a
+     rail control holds where that control sits on the screen (and its row, should the control not come back), and once the
+     hooks have run render() calls R.railKeep, which scrolls the rail to put it back there. A redraw no rail control started
+     keeps the scroll as it was. A tab, a card's fold or the scroll bar holds nothing (they draw nothing); a scroll of the rail,
+     a drag or a press anywhere else lets the hold go. */
+  var HOLD = null, HOLD_MS = 1500;
+  var HOLD_ATTRS = ["data-bl-set", "data-bl-opt", "data-bl-field", "data-bl-part", "data-bl-act", "data-bl-item", "data-bl-jump"];
+  var ROW_ATTRS = ["data-bl-rrow", "data-bl-prow", "data-bl-row"];
+  var sel = function (attrs) { return attrs.map(function (n) { return "[" + n + "]"; }).join(", "); };
+  function hold(e) {
+    var r = $("#bl-rail"), t = e.target, at = [], c, row, k;
+    HOLD = null;
+    if (!r || !t || !t.closest || !r.contains(t) || t.closest("[data-bl-rtab], [data-bl-railfold]")) return;
+    if ((c = t.closest(sel(HOLD_ATTRS))) && r.contains(c) && (k = keyOf(c, HOLD_ATTRS))) at.push([k, c]);
+    if ((row = t.closest(sel(ROW_ATTRS))) && r.contains(row) && (k = keyOf(row, ROW_ATTRS))) at.push([k, row]);
+    if (!at.length) return;
+    var top = r.getBoundingClientRect().top;
+    HOLD = { at: at.map(function (p) { return [p[0], p[1].getBoundingClientRect().top - top]; }), t: Date.now() };
+  }
+  /* the first held thing drawn again, scrolled back to where it sat; false when none of them is on the page */
+  function place(r, hd) {
+    var top = r.getBoundingClientRect().top;
+    for (var i = 0; i < hd.at.length; i++) {
+      var el = $$(hd.at[i][0], r).filter(function (x) { return x.getClientRects().length; })[0];
+      if (el) { r.scrollTop += el.getBoundingClientRect().top - top - hd.at[i][1]; return true; }
     }
-    return null;
+    return false;
+  }
+  R.railHoldWire = function () {
+    ["pointerdown", "keydown", "change"].forEach(function (k) { document.addEventListener(k, hold, true); });
+    document.addEventListener("dragstart", function () { HOLD = null; }, true);
+    var r = $("#bl-rail");
+    if (r) r.addEventListener("scroll", function () { HOLD = null; }, { passive: true });
+  };
+  /* keep: the rail's scroll before the redraw. A hook that reshapes the rail a microtask later is caught up with once, unless
+     something set the scroll since (Go back puts back its own); a hook that waits a frame or a timer is too late (the block
+     contract says so) */
+  R.railKeep = function (r, keep) {
+    var hd = HOLD && Date.now() - HOLD.t <= HOLD_MS ? HOLD : null;
+    HOLD = null;
+    if (!hd || !place(r, hd)) r.scrollTop = keep;
+    var mine = r.scrollTop;
+    if (hd && typeof Promise !== "undefined") Promise.resolve().then(function () { if (r.scrollTop === mine) place(r, hd); });
   };
 })();

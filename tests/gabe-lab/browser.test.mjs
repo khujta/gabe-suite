@@ -505,7 +505,7 @@ if (which === 'kit-light') {
     ok(!has(M.matrixTitle.opt, 'bl-dep') && none(M.ghostLit), 'FIRES: without the boxes under the pointer by their rectangles, L2 and L11 fail', JSON.stringify([M.matrixTitle, M.ghostLit]));
     M = await facts(mutant('nest', 'lab-rail.js', 'here ? ".bl-ghost[data-bl-f]" : "[data-bl-f]"', 'here ? ".bl-none" : "[data-bl-f]"'));
     ok(none(M.knobLit) && has(M.ghostLit, 'bl-dep-here'), 'FIRES: with ghosts tested only when no real box holds the pointer, L14 fails (and L11 still passes)', JSON.stringify([M.knobLit, M.ghostLit]));
-    M = await facts(mutant('order', 'lab-stage.js', 'S.runAfter();\n    /* after the hooks, so a box one lays (a ghost over a shadow root) is there to light again and to flash */\n    R.depsAgain();', 'R.depsAgain();\n    S.runAfter();'));
+    M = await facts(mutant('order', 'lab-stage.js', 'S.runAfter();\n    /* the rail\'s scroll once more after the hooks: one that reshapes the rail moved what the scroll above put back */\n    R.railKeep(r, keep);\n    /* after the hooks, so a box one lays (a ghost over a shadow root) is there to light again and to flash */\n    R.depsAgain();', 'R.depsAgain();\n    S.runAfter();\n    R.railKeep(r, keep);'));
     ok(none(M.ghostLitAfter), 'FIRES: the light relit before the hooks lay the ghosts is dropped (L13)', M.ghostLitAfter);
     M = await facts(mutant('reads', 'lab-rail.js', 'Array.isArray(pp.reads) ? pp.reads.slice() : dp.f.slice()', 'dp.f.slice()'));
     ok(none(M.partsCase), 'FIRES: a Components light that ignores reads fails L15', M.partsCase);

@@ -316,7 +316,10 @@ export async function checkBlock(c, def) {
         const empty = await stageCount('#bl-stage .bl-pt-empty');
         const rows = await stageCount('#bl-stage .bl-pt-row');
         await shot('components');
-        await page.evaluate(() => { document.getElementById('bl-rail').scrollTop = 0; });
+        /* the first look in view: a go-to guard before this one can leave the stage scrolled past it, and a pointer moved to a
+           box off the screen hovers nothing */
+        await page.evaluate(() => { document.getElementById('bl-rail').scrollTop = 0; const c = document.querySelector('#bl-stage .bl-pcell'); if (c) c.scrollIntoView({ block: 'center' }); });
+        await wait(100);
         const box = await (await page.$('#bl-stage .bl-pcell')).boundingBox();
         await page.mouse.move(box.x + 12, box.y + 12); await page.mouse.move(box.x + 16, box.y + 14); await wait(300);
         const lit = await stageCount('#bl-rail .bl-dep, #bl-rail .bl-dep-look, #bl-rail .bl-dep-all, #bl-rail .bl-dep-here');

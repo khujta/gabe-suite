@@ -68,6 +68,7 @@ The owner's own words, each with what the kit does about it. They are the reason
   - The Undo stack lives for the visit only and holds the whole view per step; the open rail tab, scrolls and hand-opened folds are not part of a view and are not on it.
   - The kit's own redraws that must not be recorded (Undo itself) are flagged, so Undo never undoes itself.
   - Jump only in Focus, and never switch the view for the owner.
+- **"Whenever I change an option ... the left bar moves a lot" → the control used keeps its place on the screen.** The rail is drawn again on every pick and a block's hooks may reshape it after; its scroll, put back before the hooks, drifted by what they took away above the view (263 px a pick in one lab, with the browser's scroll anchoring). The kit turns anchoring off on the rail and, after the hooks, scrolls the rail so the control the pointer or the keys used sits where it was. Why: a rail that jumps under the pointer makes the owner hunt for the control after every pick.
 
 ## Lines and rulings
 
