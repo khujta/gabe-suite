@@ -44,7 +44,7 @@
       if (!def) return h("article.bl-ix", { "data-piece": id }, h("header", h("span", meta ? meta.title : id), h("span.bl-dim", "not loaded")),
         h("p.bl-dim", "No script registered this block: check that " + id + ".js is on this page and calls LAB.block."));
       try {
-        var own = LAB.isOwn(id), got = viewIn(id, mode, null), v = got.v, variant = find(def.variants, v.variant) || def.variants[0];
+        var own = LAB.isOwn(id), got = viewIn(id, mode, null), v = got.v, variant = _.shown(def, v);
         var text = LAB.textOf(def, v), suffix = own ? "" : "  " + (LAB.ruling(id) ? LAB.str("ruledUntouched") : LAB.str("untouched"));
         all.push(text.split("\n").map(function (l) { return l + suffix; }).join("\n"));
         var w = _.widthOf(def, variant, v.density, v.opts);
@@ -103,7 +103,7 @@
       var id = place[n], def = id ? LAB.def(id) : null, style = "grid-area:" + n;
       if (!def) return h("div.bl-screen-area", { style: style, "data-area": n }, h("p.bl-dim", id ? id + " is not loaded" : n + " holds no block"));
       try {
-        var got = viewIn(id, mode, SCR.state), variant = find(def.variants, got.v.variant) || def.variants[0];
+        var got = viewIn(id, mode, SCR.state), variant = _.shown(def, got.v);
         return h("div.bl-screen-area", { style: style, role: "link", tabindex: 0, "data-area": n, "data-bl-area": id, title: def.title + " — open its page", "aria-label": def.title + ", open its page" },
           _.drawPiece(def, variant, got.v.density, got.v, got.x));
       } catch (e) {

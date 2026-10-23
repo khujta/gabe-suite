@@ -15,7 +15,8 @@
   var h = LAB.h, find = _.find, S = (_.stage = _.stage || {});
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var dn = function (n) { return LAB.densityName(n); };
-  var variantOf = function (def, V) { return find(def.variants, V.variant) || def.variants[0]; };
+  /* the variant the stage draws: a screen's own, else the layout picked */
+  var variantOf = function (def, V) { return _.shown(def, V); };
 
   S.data = function (def, V, key, rec) { return LAB.extractWith(def.id, V, key, rec); };
   /* the block's own star: the ruled variant once the owner has ruled, else the one marked rec */
@@ -41,22 +42,24 @@
   S.matrix = function (def, V) {
     var cfg = LAB.config(), dens = LAB.densities(), d0 = S.data(def, V, V.state), cols = Math.min(def.mxCols, cfg.N);
     var rowWide = function (v) { return dens.some(function (n) { return _.widthOf(def, v, n, V.opts) > 640; }); };
-    var anyWide = def.variants.some(rowWide);
+    /* a block with screens: the screen on show's variants (every layout, or its own) */
+    var rows = def.screens ? _.screenSet(def, _.screenOf(def, V)).map(function (id) { return find(def.variants, id); }) : def.variants, vid = variantOf(def, V).id;
+    var anyWide = rows.some(rowWide);
     var cur = find(def.states.map(function (x) { return { id: x.key, label: x.label }; }), V.state) || { label: V.state };
     return h("div.bl-mx", { class: "bl-cols-" + cols },
-      h("p.bl-dim.bl-cap-line", def.variants.length + " variants × " + cfg.N + " densities, drawn from " + (cur.label || V.state) + " in the " + (find(cfg.iconSets, V.icons) || { name: V.icons }).name.toLowerCase() +
+      h("p.bl-dim.bl-cap-line", (def.screens ? _.screenOf(def, V).name + ": " : "") + rows.length + " variant" + (rows.length > 1 ? "s" : "") + " × " + cfg.N + " densities, drawn from " + (cur.label || V.state) + " in the " + (find(cfg.iconSets, V.icons) || { name: V.icons }).name.toLowerCase() +
         " icons. Click a cell to open it in " + LAB.str("focus") + "."),
       h("div.bl-mx-today", h("div.bl-mx-label", h("b", LAB.str("todayWord")), h("span.bl-dim", LAB.str("todayCaption"))),
         h("div.bl-cell.bl-cell-today", fit(S.today(def, V, V.state), todayWidth(def, V)))),
       !anyWide && cols >= cfg.N ? h("div.bl-mx-head", h("span"), dens.map(function (n) { return h("span", n + " · " + dn(n)); })) : null,
-      def.variants.map(function (v) {
-        var wide = rowWide(v), k = wide ? Math.min(cols, 2) : cols;
+      rows.map(function (v) {
+        var wide = rowWide(v), k = wide ? Math.min(cols, 2) : cols, own = !!_.screenAt(def, v.id);
         return h("div.bl-mx-row", { "data-variant": v.id, class: "bl-cols-" + k },
           h("div.bl-mx-label", h("b", v.name, star(def, V, v)), h("span.bl-dim", v.summary || "")),
           dens.map(function (n) {
-            var on = v.id === V.variant && n === V.density;
-            /* each mode's pick is tagged; the mode being set is the lit cell */
-            var tags = cfg.single ? [] : cfg.modes.filter(function (m) { return V.modes[m.id].variant === v.id && V.modes[m.id].density === n; });
+            var on = v.id === vid && n === V.density;
+            /* each mode's pick is tagged; the mode being set is the lit cell. A screen's own variant is every mode's there */
+            var tags = cfg.single ? [] : cfg.modes.filter(function (m) { return (own || V.modes[m.id].variant === v.id) && V.modes[m.id].density === n; });
             /* a div, not a button: the variants draw buttons, and a button inside a button breaks the markup */
             return h("div.bl-cell", { role: "button", tabindex: 0, class: (on ? "on" : "") + (tags.length && !on ? " bl-cell-other" : ""), "data-bl-cell": v.id, "data-d": n,
               title: v.name + " at " + dn(n) + " — open in " + LAB.str("focus") },
@@ -70,7 +73,7 @@
 
   /* ---------- Focus ---------- */
   S.focus = function (def, V) {
-    var v = variantOf(def, V), d0 = S.data(def, V, V.state), c = _.counts(def, v, V.density, V);
+    var v = variantOf(def, V), scr = _.screenOf(def, V), d0 = S.data(def, V, V.state), c = _.counts(def, v, V.density, V);
     var newOn = def.fields.filter(function (f) { return f.isNew && _.fieldState(def, v, V.density, V, f.id) !== "hide" && (!f.only || f.only.indexOf(v.id) >= 0); });
     var gallery = def.gallery && d0 && !d0.__error ? def.gallery(LAB.doc(V.state), V) : null;
     var piece = _.drawPiece(def, v, V.density, V, d0);
@@ -79,9 +82,10 @@
     var wideV = _.widthOf(def, v, V.density, V.opts) > 640 || todayWidth(def, V) > 640;
     return h("div.bl-focus", { class: wideV ? "bl-focus-wide" : "" },
       V.today ? h("figure.bl-fig", h("figcaption", h("b", LAB.str("todayWord")), " · " + LAB.str("todayCaption")), fit(S.today(def, V, V.state), todayWidth(def, V))) : null,
-      h("figure.bl-fig", h("figcaption", h("b", v.name, star(def, V, v)), " · " + V.density + " " + dn(V.density) + " · shows " + c.show + " · folds " + c.fold + " · hides " + c.hide),
+      h("figure.bl-fig", h("figcaption", scr ? h("span.bl-fig-screen", scr.name + " · ") : null, h("b", v.name, star(def, V, v)), " · " + V.density + " " + dn(V.density) + " · shows " + c.show + " · folds " + c.fold + " · hides " + c.hide),
         h("div.bl-live", fit(piece, _.widthOf(def, v, V.density, V.opts))),
         h("div.bl-why", h("p", v.about || v.summary || ""),
+          scr && scr.how ? h("p", h("b", "This screen: "), scr.how) : null,
           (def.parts || []).length ? h("p", h("b", "Components: "), def.parts.filter(function (p) { return !p.only || p.only.indexOf(v.id) >= 0; }).map(function (p) {
             return p.name + " · " + find(p.styles, _.styleOf(def, v, V, p.id)).name + (p.field ? away[_.fieldState(def, v, V.density, V, p.field)] || "" : "");
           }).join(" — ")) : null,
@@ -96,7 +100,7 @@
   /* A part the current state lacks is drawn from the first state that has it, and says so. A part def: { id, name, field,
      what, width?, only?, has?(d), minD?, styles: [{ id, name, summary, rec? }], draw(d, ctx) } */
   S.partsView = function (def, V) {
-    var cfg = LAB.config(), N = cfg.N, v = variantOf(def, V), cache = {}, read = {}, failed = {}, ruled = !!LAB.ruling(def.id);
+    var cfg = LAB.config(), N = cfg.N, v = variantOf(def, V), scr = _.screenOf(def, V), cache = {}, read = {}, failed = {}, ruled = !!LAB.ruling(def.id);
     var dataOf = function (key) {
       if (!(key in cache)) { read[key] = {}; var x = S.data(def, V, key, read[key]); cache[key] = x && !x.__error ? x : null; if (x && x.__error) failed[key] = x; }
       return cache[key];
@@ -104,9 +108,10 @@
     var keys = [V.state].concat(def.states.map(function (s) { return s.key; }).filter(function (k) { return k !== V.state && LAB.doc(k); }));
     var sets = LAB.iconSetsFor(def), dens = LAB.densities();
     return h("div.bl-parts",
-      h("p.bl-dim.bl-parts-head", "Each part of the " + def.title.toLowerCase() + " in every look, drawn inside ", h("b", v.name), " at " + V.density + " · " + dn(V.density) +
-        ". Click a look to use it — the matrix, focus and your line follow. ★ is the " + (ruled ? "ruled" : "recommended") + " look; a dot marks this variant's own default. Hover a look and the rail lights everything that changes it."),
-      def.parts.map(function (p) {
+      h("p.bl-dim.bl-parts-head", "Each part of the " + def.title.toLowerCase() + (scr ? " on " + scr.name : "") + " in every look, drawn inside ", h("b", v.name), " at " + V.density + " · " + dn(V.density) +
+        ". Click a look to use it — the matrix, focus and your line follow. ★ is the " + (ruled ? "ruled" : "recommended") + " look; a dot marks this variant's own default. Hover a look and the rail lights everything that changes it." +
+        (scr ? " The Screen row picks the other screens' parts." : "")),
+      def.parts.filter(function (p) { return _.partListed(def, V, p); }).map(function (p) {
         var used = !p.only || p.only.indexOf(v.id) >= 0, cur = _.styleOf(def, v, V, p.id), base = _.baseStyle(v, p), mk = ruled ? LAB.markedLook(def.id, p.id, V.mode) : null;
         /* a part whose fields fold at this density draws as a bare "+N more", and one with minD needs that much room to show
            what its looks differ by: either is drawn at the density it needs, and says so */

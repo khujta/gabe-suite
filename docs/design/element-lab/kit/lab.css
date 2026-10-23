@@ -94,6 +94,9 @@ button, input, textarea { font-family: inherit; }
 #bl-rail {
   position: fixed; top: var(--bl-top); left: 0; bottom: 0; width: var(--bl-rail); overflow: auto; box-sizing: border-box;
   padding: 10px 10px 40px; background: var(--bl-rail-bg); border-right: 1px solid var(--bl-line);
+  /* the rail is drawn again on every pick and the block's hooks reshape it; anchoring would shift its scroll by what they
+     took away above the view (lab-rail.js R.railKeep puts it back) */
+  overflow-anchor: none;
 }
 .bl-head { padding: 2px 2px 4px; }
 .bl-head-t { display: flex; align-items: center; gap: 8px; }

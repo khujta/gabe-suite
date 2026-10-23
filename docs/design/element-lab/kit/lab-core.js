@@ -22,7 +22,7 @@
   var ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); };
   _.has = has; _.find = find; _.clone = clone; _.esc = esc;
-  LAB.version = "0.3.1";
+  LAB.version = "0.4.0";
 
   /* a console.error that never throws, and one that speaks once per key (a failing extractor draws N times) */
   var logErr = function (msg) { try { console.error(msg); } catch (e) { /* no console */ } };
@@ -64,10 +64,15 @@
     hiddenShow: "hidden · show", showField: "Show {field}", showFieldIn: "Show {field} in this layout", hiddenTitle: "Hidden in this layout", hiddenPinned: "Pinned to hide", hiddenPast: "Past the density",
     hiddenWhy: "{why}{in}, so these looks change nothing on the stage. Click to show it; the Fields tab pins it to show.", hiddenIn: " in {mode}",
     elementsOne: "1 element", elementsN: "{n} elements",
+    /* a block's screens (the Screen row, the Shape note) and the Look tab's sections */
+    screenPick: "Screen", screenPickTip: "Which screen of the block the stage draws. Like Preview, it changes nothing in your lines: they keep every screen's looks.",
+    screenNote: "{screen} draws {name} whatever the layout. The layout picked here is the one the other screens draw.",
+    lookShow: "show", lookShowName: "Show {name}", lookShowTip: "Puts {screen} on the stage, as the Screen row does. It changes nothing in your lines.", lookOnShow: "on show", lookOnShowTip: "The stage draws this section now.",
+    lookAlso: "Drawn here too, set under {at}:", lookAlsoTip: "Drawn here too, in the look picked under {at}. Click to go to it.", drawnOn: "Drawn on {screen}.",
     /* going to a part on the stage (Focus), the Go back pill and Undo */
     jumpTip: "Click to go to it on the stage", jumpDrawFirst: "drawn there first, and Go back undoes that", jumpTo: "Go to {name} on the stage",
     goBack: "Go back", stay: "Stay here", backUndoesOne: "Go back undoes it", backUndoesMany: "Go back undoes them", backWhere: "back to where you were",
-    drawsNothing: "{name} draws nothing in this preview", picked: "{name} picked", shown: "{name} shown",
+    drawsNothing: "{name} draws nothing in this preview", picked: "{name} picked", shown: "{name} shown", opened: "{name} opened",
     undo: "Undo", undoTip: "Undo the last action", undoNone: "Nothing to undo yet: your changes on this visit are kept here, the last one first.",
     undoKept: "Puts the page back as it was before your last change — {n} kept this visit. Ctrl+Z does it too."
   };
@@ -533,12 +538,15 @@
         if (state(fid) === "fold") { if (hovers.indexOf(fid) < 0) hovers.push(fid); return null; }
         return ctx.f(fid, node);
       },
+      /* the folds parked since the last take or more, for a variant that places them itself: ctx.more(word, taken) draws
+         them where it likes (a head's folds in the head, the rest at the foot) */
+      take: function () { return folds.splice(0); },
       /* the "+ N more" disclosure. Idempotent: whatever it drew is spent, so a second call (the variant's, then the
          frame's) draws nothing - never an empty details */
-      more: function (word) {
-        var hover = hovers.length ? h("p.bv-more-hover", "On hover: " + hovers.splice(0).map(nameOf).join(", ")) : null;
-        if (!folds.length) return hover;
-        var items = folds.splice(0);
+      more: function (word, taken) {
+        var hover = !taken && hovers.length ? h("p.bv-more-hover", "On hover: " + hovers.splice(0).map(nameOf).join(", ")) : null;
+        var items = taken ? taken.slice() : folds.splice(0);
+        if (!items.length) return hover;
         deps.f[MORE] = 1;
         if (V.fields && V.fields[MORE] === "hide") return hover;
         /* a field drawn in two places folds as one */
@@ -606,6 +614,10 @@
     Object.defineProperty(ctx, "d", { enumerable: true, get: function () { deps.d = true; return d; } });
     Object.defineProperty(ctx, "icons", { enumerable: true, get: function () { deps.ic = true; return V.icons; } });
     Object.defineProperty(ctx, "variant", { enumerable: true, get: function () { deps.variant = true; return variant.id; } });
+    /* a block with screens: the layout a screen's own variant draws in (the one picked in Shape; a layout is its own), and
+       the screen on show */
+    Object.defineProperty(ctx, "layout", { enumerable: true, get: function () { deps.variant = true; return def.screens && _.screenAt && _.screenAt(def, variant.id) ? _.layoutOf(def, V).id : variant.id; } });
+    Object.defineProperty(ctx, "screen", { enumerable: true, get: function () { var s = def.screens && _.screenOf ? _.screenOf(def, V) : null; return s ? s.id : null; } });
     /* a copy of the view, so a drawing can read mode, skin or the previewed state without moving anything */
     Object.defineProperty(ctx, "v", { enumerable: true, get: function () { if (!vcopy) { try { vcopy = clone(V); } catch (e) { vcopy = {}; } } return vcopy; } });
     return ctx;
@@ -688,7 +700,7 @@
   }
   function counts(def, variant, d, V) {
     var c = { show: 0, fold: 0, hide: 0 };
-    def.fields.forEach(function (f) { if (!f.only || f.only.indexOf(variant.id) >= 0) c[fieldState(def, variant, d, V, f.id)]++; });
+    def.fields.forEach(function (f) { if ((!f.only || f.only.indexOf(variant.id) >= 0) && !(_.unlisted && _.unlisted(def, "field", f.id, V))) c[fieldState(def, variant, d, V, f.id)]++; });
     return c;
   }
   _.pickWidth = pickWidth; _.widthOf = widthOf; _.drawPiece = drawPiece; _.drawPart = drawPart; _.depsOf = depsOf; _.counts = counts; _.viewClass = viewClass;
