@@ -62,6 +62,7 @@ window.LAB_CONFIG = {
         "lib/fn-day.js",
         "lib/fn-face.js",
         "lib/opt-slider.js",
+        "lib/rail-keep.js",
         "lib/fn-hover.js",
         "lib/fn-register.js"] }
     /* { id: "toolbar", title: "Toolbar", icon: "panel-top" }, */
