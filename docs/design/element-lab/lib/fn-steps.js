@@ -18,6 +18,7 @@
     return '<text x="4.5" y="16.5" text-anchor="middle" font-size="12" font-weight="700" stroke="none" fill="currentColor">1</text><path d="M' + x + ' 12h' + (21 - x) + '"/>';
   }
   window.FNX_STEPS = {
+    sec: "calls.story",
     /* an island's root (function.js themed()): the pick, the sheet adopted once */
     island: function (root, app, today, V) {
       var t = !today && V && V.opts && V.opts["story-num"] === "tight";

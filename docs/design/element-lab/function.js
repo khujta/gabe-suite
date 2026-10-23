@@ -348,7 +348,7 @@
     if (window.FNX_CHIPS) FNX_CHIPS.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the chip's face and letters, Today's as it ships */
     if (window.FNX_DAY) FNX_DAY.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the portrait's light or dark, the card's name */
     if (window.FNX_FACE) FNX_FACE.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the skin's one face on every text */
-    if (window.FNX_STEPS) FNX_STEPS.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the run, told: the number's column */
+    [window.FNX_STEPS, window.FNX_TESTS].forEach(function (X) { if (X) X.island(root, app, !!host.closest(".bl-today-frame"), V); });   /* the rows' own controls: the run, told's number column, a test's file */
     if (!frame) return;
     if (!dark && skin !== "apple") return frame.style.removeProperty("--fnx-ground");
     var bg = [root.querySelector(".lab-app-body"), app].map(function (n) { return n && getComputedStyle(n).backgroundColor; })
@@ -633,7 +633,7 @@
           values: vals(LAYS.map(function (L) { return [L, PF.ctl.lays[L].name, PF.ctl.lays[L].plain, layGlyph(L)]; })) });
         secOpts.push.apply(secOpts, forms);
         if (id === "over.plain" && window.FNX_FACE) secOpts.push.apply(secOpts, FNX_FACE.options(vals, steps));   /* the one line's face, italic, size */
-        if (id === "calls.story" && window.FNX_STEPS) secOpts.push.apply(secOpts, FNX_STEPS.options(vals));   /* the number's column */
+        [window.FNX_STEPS, window.FNX_TESTS].forEach(function (X) { if (X && X.sec === id) secOpts.push.apply(secOpts, X.options(vals)); });   /* the run, told's number column · a test's file */
       });
     });
     LAB.icons(icons);
