@@ -3,12 +3,17 @@
    would pad them into less room than their width (a 440px portrait in 420). In dark the ground is the island's own (--fnx-ground) */
 .bv.bv-function { padding: 0; border: 0; border-radius: 0; background: var(--fnx-ground, var(--app-bg)); }
 .bv-function .fnx-col { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-/* the console: the middle and the portrait side by side, each in a frame of its own */
-.bv-function .fnx-console { display: flex; gap: 16px; align-items: flex-start; }
+/* the console: the bar of pieces side by side, each in a frame of its share (lib/fn-pieces.js), 8px between two and 4px at each end;
+   a shorter piece sits on the bar's bottom edge, or hangs from its top */
+.bv-function .fnx-console { display: flex; gap: 8px; padding: 0 4px; box-sizing: border-box; align-items: flex-end; }
+.bv-function .fnx-console.fnx-top { align-items: flex-start; }
+.bv-function .fnx-console > * { flex: none; }
+/* the portrait's frame: its view or views one under another, scrolling inside */
+.bv-function .fnx-pslot { display: flex; flex-direction: column; gap: 12px; overflow-x: hidden; overflow-y: auto; box-sizing: border-box; }
 /* the minimap (lib/fn-minimap.js): the world region, a frame of its own at the left. Dark by its own switch, as the station's
    disc is; the colours are _minimap.js's own (disc, rim, muted, camera). Its words in the skin's face, set on the frame
    (lib/fn-face.js), mono when none is */
-.bv-function .fnx-mm { position: relative; flex: none; padding: 6px; border: 1px solid #2b3650; border-radius: 10px; background: #0b1220; line-height: 0; font-family: ui-monospace, monospace; }
+.bv-function .fnx-mm { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; padding: 6px; border: 1px solid #2b3650; border-radius: 10px; background: #0b1220; line-height: 0; font-family: ui-monospace, monospace; }
 .bv-function .fnx-mmhd { position: absolute; left: 12px; top: 10px; font-weight: 800; font-size: 9px; line-height: 1; letter-spacing: .1em; color: #8794ab; pointer-events: none; }
 .bv-function .fnx-mmhd b { color: #8b83f5; margin-left: 5px; }
 /* the minimap in light (rail > Options, its switch): a white frame, its words in the page's light muted and indigo */
@@ -54,9 +59,23 @@ html[data-fnx-light] #bl-stage .fnx-once[data-bl-f] { outline: 3px solid var(--b
 #bl-rail .fnx-lights .bl-oseg > button.on { color: var(--bl-strong); background: var(--bl-card-bg); box-shadow: 0 0 0 1px var(--bl-pick-edge), 0 1px 2px rgba(0, 0, 0, .25); }
 #bl-rail .fnx-lights .bl-oseg svg { width: 14px; height: 14px; }
 #bl-rail .fnx-lights .bl-oseg .bl-base { top: -2px; right: -1px; }
-/* the console's pieces under the shapes (lib/fn-pieces.js): a toggle each, several pressed at once; a piece off takes its options,
-   and a band or group left empty, out of the rail */
-#bl-rail .fnx-pieces { margin-top: 8px; }
-#bl-rail .fnx-pieces .bl-seg > button { padding: 5px 0; }
-#bl-rail .fnx-pieces .bl-seg > button:disabled { cursor: not-allowed; }
+/* the console's pieces under the shapes (lib/fn-pieces.js): a row each, its toggle, its width, its height; then the bar's total and
+   the screen's three. A piece off dims its two sliders and takes its other options, and a band or group left empty, out of the rail */
+#bl-rail .fnx-pieces { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; }
+#bl-rail .fnx-phead, #bl-rail .fnx-prow { display: grid; grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: 8px; }
+#bl-rail .fnx-phead .bl-kv-i { justify-self: center; }
+#bl-rail .fnx-ph { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--bl-dim); }
+#bl-rail .fnx-ptog { display: flex; align-items: center; justify-content: center; width: 30px; height: 26px; padding: 0; color: var(--bl-dim); background: transparent; border: 1px solid var(--bl-line); border-radius: 7px; cursor: pointer; }
+#bl-rail .fnx-ptog.on { color: var(--bl-strong); background: var(--bl-card-bg); border-color: var(--bl-pick-edge); box-shadow: 0 0 0 1px var(--bl-pick-edge); }
+#bl-rail .fnx-ptog:disabled { cursor: not-allowed; }
+#bl-rail .fnx-pieces .bl-preview-opt { margin: 0; min-width: 0; }
+/* the kit's compact row is a grid with a 22px icon column: with the icon hidden (the head names the column), a flex row */
+#bl-rail .fnx-prow > .bl-preview-opt { display: flex; align-items: center; }
+#bl-rail .fnx-prow > .bl-preview-opt > .bl-kv-i { display: none; }
+#bl-rail .fnx-prow .lab-slide { gap: 4px; }
+#bl-rail .fnx-prow .lab-slide .lab-track { min-width: 36px; }
+#bl-rail .fnx-prow .lab-slide output { min-width: 4ch; }
+#bl-rail .fnx-poff > .bl-preview-opt { opacity: .45; }
+#bl-rail .fnx-ptotal { margin: 3px 0 5px 38px; font-size: 11px; line-height: 1.35; color: var(--bl-dim); }
+#bl-rail .fnx-ptotal.fnx-over { color: #e8a33d; }
 #bl-rail [data-fnx-off] { display: none !important; }

@@ -37,7 +37,8 @@
     return { isl: isl, maxR: ext || 1, lost: lost };
   }
 
-  /* o: { rows, ep, kind, size, day } -> the region's markup, or null when the station's seed did not load */
+  /* o: { rows, ep, kind, size, day, box } -> the region's markup (box: its frame's [width, height], the disc centred in it), or null
+     when the station's seed did not load */
   window.ELAB_MINIMAP = function (o) {
     if (!window.MM_ENTS) return null;
     var h = LAB.h, W = world(o.kind, o.rows), S = o.size, c = S / 2, mapR = c - 3, sc = (mapR - 6) / W.maxR, P = o.day ? DAY : NIGHT;
@@ -63,7 +64,8 @@
       h("circle", { cx: c, cy: c, r: mapR, fill: P.disc }), halos, dots, labels,
       cam ? h("rect", { x: r1(cam.x - 4.5), y: r1(cam.y - 4.5), width: 9, height: 9, fill: P.camFill, stroke: P.cam, "stroke-width": "1.4", "data-mm-cam": o.ep }) : null,
       h("circle", { cx: c, cy: c, r: mapR, fill: "none", stroke: P.rim }));
-    return h("div.fnx-mm", { "data-mm-kind": o.kind, "data-mm-day": o.day ? "1" : null, "data-fnx-sf": o.face ? o.face.k : null, style: o.face ? "font-family:" + o.face.f : null },
+    var css = (o.box ? "width:" + o.box[0] + "px;height:" + o.box[1] + "px;" : "") + (o.face ? "font-family:" + o.face.f : "");
+    return h("div.fnx-mm", { "data-mm-kind": o.kind, "data-mm-day": o.day ? "1" : null, "data-fnx-sf": o.face ? o.face.k : null, style: css || null },
       h("span.fnx-mmhd", "MINIMAP", home ? h("b", name(home.slug)) : null), svg,
       W.lost ? h("span.fnx-mmlost", W.lost + " endpoints have no seat on the map") : null);
   };

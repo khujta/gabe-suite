@@ -373,7 +373,7 @@
     if (t.closest(".blk") && !t.closest(".exfl")) { V = LAB.view(); return act(e, "list", V && V.opts.list === "open" ? "closed" : "open"); }
   }
   var HOOKED = false;
-  function hook() { if (!HOOKED && LAB.after) { HOOKED = true; LAB.after.push(swapAll); if (window.FNX_MID) LAB.after.push(FNX_MID.fit); } }   /* then the heights from the portrait's */
+  function hook() { if (!HOOKED && LAB.after) { HOOKED = true; LAB.after.push(swapAll); } }
 
   /* ---------- the card ---------- */
   /* the Order card's regions are the card's lines; a side marker in a line starts its right side (rows[i].l | rows[i].r) */
@@ -477,21 +477,28 @@
 
   /* ---------- the console (his: "the card and the portrait are completely different things"), the bar of four pieces: the minimap,
      the middle (lib/fn-middle.js: the endpoint's elements by kind, as the endpoint lab's middle), the portrait of the card clicked, and
-     the command (lib/fn-command.js). Each piece is a field: any of them shows or hides on its own ---------- */
-  var PICK = {}, MMW = 240;                              /* the card picked in the middle, per captured function: a click, not a decision · the minimap's frame */
-  function wConsole(d, o) { var m = window.FNX_MID ? FNX_MID.width(o) : null, p = wPort(); return m && p ? (window.FNX_CMD ? FNX_CMD.bar(d, o, [MMW, m, p]) : MMW + 16 + m + 16 + p) : null; }
+     the command (lib/fn-command.js). Each piece is a field: any of them shows or hides on its own, in the room lib/fn-pieces.js gives
+     it (its share of the screen's width and of the bar's height) ---------- */
+  var PICK = {};                                         /* the card picked in the middle, per captured function: a click, not a decision */
+  function wConsole(d, o) { return window.FNX_PIECES ? FNX_PIECES.width(d, o) : null; }
   function picked(d, it) { return itemOf({ ep: d.ep, id: PICK[d.ep + "|" + d.id] || d.id }) || it; }
   function cmdIsl(d) { return function (n, w, l) { return island(n, d.cardChain.slice(0, -1), w, 0, null, l); }; }
   function consoleOf(d, ctx, it) {
     var its = picked(d, it), A, B, label = its.id.replace(/^fn(name)?:/, ""), on = function (f) { return ctx.state(f) !== "hide"; };
-    var mid = on("middle") && window.FNX_MID ? ctx.f("middle", FNX_MID.draw(d, ctx, its.id)) : null, pfs = [], port;
+    var g = FNX_PIECES.geo(ctx.o, { minimap: on("minimap"), middle: on("middle"), portrait: on("portrait"), command: on("command") });
+    var mid = on("middle") && window.FNX_MID ? ctx.f("middle", FNX_MID.draw(d, ctx, its.id, g.w.middle, g.h.middle)) : null, pfs = [], port;
     A = arranged(ctx); B = blockOf(its, lookOf(ctx, A.rows, A.off), false);   /* the portrait wears the card's look, as the column's does */
-    if (on("portrait")) { pfs = portraitFor(d, ctx, its, B.blk); port = pfs.map(function (x) { return island(x[1], d.pfChain, d.pfW, 0, null, "portrait of " + label + ", " + PF.v[x[0]].name); }); }
+    /* the portrait in a frame of its share, as wide as the frame (the page's 440px gives way): one view as tall as the frame, its body
+       scrolling inside as the page's does; several one under another, the frame scrolling */
+    if (on("portrait")) { pfs = portraitFor(d, ctx, its, B.blk); port = pfs.map(function (x) {
+      x[1].style.width = "100%"; if (pfs.length === 1) x[1].style.height = g.h.portrait + "px";
+      return island(x[1], d.pfChain, null, 0, null, "portrait of " + label + ", " + PF.v[x[0]].name); }); }
     /* the minimap (lib/fn-minimap.js): the world at the console's left, the camera on this endpoint; it never reads the pick */
-    var mm = ctx.f("minimap", window.ELAB_MINIMAP ? ELAB_MINIMAP({ rows: AE_DATA.rows, ep: d.ep, kind: ctx.o("mm-world"), size: MMW - 14,
-      day: ctx.o("mm-light") === "light", face: window.FNX_FACE ? FNX_FACE.stack(LAB.view(), false) : null }) : null);
-    var cmd = on("command") && window.FNX_CMD ? ctx.f("command", FNX_CMD.draw(d, ctx, its, on("portrait") ? pfs : null, cmdIsl(d))) : null;
-    return h("div.fnx-console", [mm, mid, port ? ctx.f("portrait", port.length > 1 ? h("div.fnx-col", port) : port[0]) : null, cmd]);
+    var mm = ctx.f("minimap", window.ELAB_MINIMAP ? ELAB_MINIMAP({ rows: AE_DATA.rows, ep: d.ep, kind: ctx.o("mm-world"), size: Math.max(40, Math.min(g.w.minimap, g.h.minimap) - 14),
+      box: [g.w.minimap, g.h.minimap], day: ctx.o("mm-light") === "light", face: window.FNX_FACE ? FNX_FACE.stack(LAB.view(), false) : null }) : null);
+    var cmd = on("command") && window.FNX_CMD ? ctx.f("command", FNX_CMD.draw(d, ctx, its, on("portrait") ? pfs : null, cmdIsl(d), g.w.command, g.h.command)) : null;
+    return h("div.fnx-console", { class: g.top ? "fnx-top" : null, style: "height:" + g.H + "px" },
+      [mm, mid, port ? ctx.f("portrait", h("div.fnx-pslot", { style: "width:" + g.w.portrait + "px;height:" + g.h.portrait + "px" }, port)) : null, cmd]);
   }
 
   /* ---------- the variants ---------- */
@@ -683,8 +690,8 @@
       parts: parts,
       variants: [
         { id: "console", name: "Console", rec: true, width: function (d, o) { return wConsole(d, o); }, sketch: { dir: "col", rows: [[1, 1, 1], [1, 1, 1], [5]] },
-          summary: "The bar: the minimap, the endpoint's elements by kind in the middle, the clicked card's portrait, and the command. Any of the four side by side: the pieces under the shapes.",
-          about: "The console as the endpoint lab lays it. The middle: the endpoint's head, a tab per kind of the page's bench, the lit kind's roles, its cards in bands by the stage of the request that reaches them, a legend; a function's card pressed opens its portrait, the picked one ringed. The middle is as tall as the portrait or a share of it, the command always as tall. The density is the page's width switch on every card; the middle keeps its width, so narrower cards fit more to a row. The minimap at the left is the world, static, its camera on this endpoint; the command at the right is the half you act with: the six views and the eight parts, then a view's sections. Each of the four pieces shows or hides on its own, any of them side by side: the pieces under the shapes, or Fields, the Console band. A piece off takes its options out of the rail. Cost: the widest cell.",
+          summary: "The bar: the minimap, the endpoint's elements by kind in the middle, the clicked card's portrait, and the command. Any of the four side by side, each its share of the screen's width and of the bar's height: the pieces under the shapes.",
+          about: "The console as the endpoint lab lays it. The middle: the endpoint's head, a tab per kind of the page's bench, the lit kind's roles, its cards in bands by the stage of the request that reaches them, a legend; a function's card pressed opens its portrait, the picked one ringed. Each piece takes a share of the screen's width and of the bar's height, under the shapes; a shorter piece sits on the bar's bottom edge. The density is the page's width switch on every card; the middle keeps its width, so narrower cards fit more to a row. The minimap at the left is the world, static, its camera on this endpoint; the command at the right is the half you act with: the six views and the eight parts, then a view's sections. Each of the four pieces shows or hides on its own, any of them side by side: the pieces under the shapes, or Fields, the Console band. A piece off takes its options out of the rail. Cost: the widest cell.",
           render: function (d, ctx) { return draw(d, ctx, true, true, true); } },
         { id: "card", name: "Card", width: wCard, sketch: [[1, 3, 1], [3, 1], [2, 2]],
           summary: "The card alone, at the four widths: compare the lines and the forms without the portrait's height.",
@@ -753,7 +760,7 @@
           values: vals(PTV.fn.map(function (v) { return [v, VN[v], PF.v[v].plain, inner(AE_DATA.icons[PF.v[v].icon])]; }).concat([["all", "all six", "The six views, one under another.", "@rows-3"]])) },
         { id: "chips", name: PF.ctl.cp.label, about: CHIPS, icon: "tags", on: ["row-chips"], def: "end", when: { view: ["calls", "data", "decides", "all"] }, only: ["console", "portrait"],
           values: vals(PCP.map(function (g) { return [g, PF.ctl.cp.opts[g].name, cap(PF.ctl.cp.opts[g].copy) + ".", PCPICO[g]]; })) }
-      ].concat(secOpts, window.FNX_CMD ? FNX_CMD.options(vals, steps) : [], window.FNX_MID ? FNX_MID.options(vals, steps) : []),
+      ].concat(secOpts, window.FNX_CMD ? FNX_CMD.options(vals, steps) : [], window.FNX_MID ? FNX_MID.options(vals, steps) : [], window.FNX_PIECES ? FNX_PIECES.options(vals, steps) : []),
       order: ORDER.map(function (id) {
         if (SIDE.test(id)) return { id: id, label: "| right side", icon: "columns-3", what: "What follows it in this line sits on the line's right." };
         return { id: id, label: XW.parts[K][id].name, field: id, icon: PICONS[id] };

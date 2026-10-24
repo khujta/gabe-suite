@@ -3,7 +3,7 @@
  * of the same bottom bar that we will have in the future in the Gabe universe ... Initially, the positions would be: 1. the minimal
  * on the left 2. the middle section 3. the portrait 4. the command section ... we will start with functions" (the minimap).
  * The pieces. The minimap, the middle, the portrait and the command are fields of the console (rail > Fields, the Console band), so
- * each shows or hides on its own and the line keeps the set; the console's width follows the pieces that show.
+ * each shows or hides on its own and the line keeps the set; the room each takes is lib/fn-pieces.js's.
  * The command. The endpoint lab's command panel (_lab-ep-panels.js cmdGrid and cellNode, _lab-ep.css .cmdgrid and the SC2 face),
  * drawn for a function: five columns of square cells, a glyph and a word in each, the grid's letters, the corner bottom-right in
  * every level (Clear on the first, Back on the second: the command-card rulings, 2026-09-17). Concepts only (D-008): level 1 is
@@ -24,7 +24,7 @@
     M + " .fnxc-hd svg{flex:none;color:var(--accent)}",
     M + " .fnxc-hd b{font:800 12px/1 var(--font-mono);letter-spacing:.09em;text-transform:uppercase}",
     M + " .fnxc-hd b.fnxc-pill{flex:none;padding:3px 8px;border-radius:999px;letter-spacing:.06em;white-space:nowrap;color:var(--ink);background:color-mix(in srgb,var(--accent) 22%,transparent);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent)}",
-    /* the grid fills the height the portrait gives (FNX_MID.fit), the caption at the bottom; shorter, it scrolls */
+    /* the grid fills the command's height (lib/fn-pieces.js), the caption at the bottom; shorter, it scrolls */
     M + " .cmdgrid{flex:1 1 auto;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(5,var(--cz,64px));grid-auto-rows:var(--cz,64px);gap:" + GAP + "px;padding:8px 10px;align-content:start}",
     CELL + "{position:relative;box-sizing:border-box;width:var(--cz,64px);height:var(--cz,64px);margin:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden;color:var(--muted);font:700 12px/1 var(--font-ui);border:1px solid color-mix(in srgb,var(--tc) 34%,var(--line));border-radius:7px;--i:.10;--ir:.28;transition:border-color .12s,color .12s}",
     CELL + ":hover{color:var(--ink);border-color:color-mix(in srgb,var(--tc) 62%,var(--line))}",
@@ -58,7 +58,8 @@
     /* a section the card brought into view, in the portrait's island */
     ".fnx-go{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}"].join("\n");
 
-  function W(z) { return COLS * z + (COLS - 1) * GAP + 20 + 2; }                 /* the grid, its padding and border */
+  /* a cell's size for a command w pixels wide: five across with the grid's padding and border, 32 to 96 */
+  function Z(w) { return Math.max(32, Math.min(96, Math.floor((w - 22 - (COLS - 1) * GAP) / COLS))); }
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   /* a glyph as markup: the page's own for a view (xSvg over AE_DATA.icons), the rail's for a section (the kit's icon set) */
   function pageG(name, z) { var s = window.xSvg ? xSvg(name, z, "currentColor") : null; return s && s.outerHTML ? s.outerHTML : ""; }
@@ -137,16 +138,6 @@
   }
 
   window.FNX_CMD = {
-    width: W,
-    /* the console's width from the pieces that show at this density: [minimap, middle, portrait] and the command */
-    bar: function (d, o, ws) {
-      var V = LAB.view(), ids = ["minimap", "middle", "portrait", "command"], all = ws.concat([W(+((o || {})["cmd-size"]) || 64)]), sum = 0, n = 0;
-      ids.forEach(function (f, i) {
-        if (V && LAB.fieldState) { V.variant = "console"; V.density = d; if (LAB.fieldState("function", V, f) === "hide") return; }
-        sum += all[i]; n++;
-      });
-      return n ? sum + (n - 1) * 16 : ws[0];
-    },
     /* every island on the stage but Today's: the sheet (the command's cells, the ring a section takes when the card brings it) */
     island: function (root, app, today, V) {
       var cl = !today && V && V.opts && V.opts["cmd-light"];
@@ -156,10 +147,10 @@
       if (root.adoptedStyleSheets.indexOf(SHEET) < 0) root.adoptedStyleSheets = root.adoptedStyleSheets.concat([SHEET]);
     },
     /* the console's command for function d: pfs the portrait's frames ([view, frame]; null where the console draws no portrait), isl(node,
-       width, label) its island. Level 1: the portrait's six views and the middle's eight parts (cmd-rows), each in the colour of what it
+       width, label) its island, w by ht its frame (lib/fn-pieces.js), the cells as big as five fit across. Level 1: the portrait's six views and the middle's eight parts (cmd-rows), each in the colour of what it
        opens (cmd-colour, cmd-tint) with how many it opens (cmd-count); level 2: a view's sections */
-    draw: function (d, ctx, it, pfs, isl) {
-      var key = d.ep + "|" + d.id, view = ctx.o("view"), at = LV[key], z = +ctx.o("cmd-size") || 64, face = ctx.o("cmd-face") === "flat" ? "flat" : "valley";
+    draw: function (d, ctx, it, pfs, isl, w, ht) {
+      var key = d.ep + "|" + d.id, view = ctx.o("view"), at = LV[key], z = Z(w), face = ctx.o("cmd-face") === "flat" ? "flat" : "valley";
       var how = ctx.o("cmd-keys"), rows = ctx.o("cmd-rows"), mono = ctx.o("cmd-colour") === "accent", t = +ctx.o("cmd-tint"), nb = ctx.o("cmd-count") !== "off";
       var r = BYID[d.ep], part = ctx.o("mid-part"), list, corner, pill, box = el("div", "fnx-cmd"), hd = el("div", "fnxc-hd"), grid = el("div", "cmdgrid");
       var cap = ctx.o("cmd-tip") === "caption" ? el("div", "fnxc-cap") : null, lit, np = Object.keys((r && r.ex.paths) || {}).length, ne = ((r && r.ex.end) || []).length;
@@ -205,8 +196,9 @@
       box.appendChild(hd); box.appendChild(grid);
       if (cap) { lit = list.filter(function (x) { return x.on; })[0]; cap.setAttribute("data-rest", lit ? lit.say : REST); cap.textContent = cap.getAttribute("data-rest"); box.appendChild(cap); }
       box.setAttribute("data-fnx-cmdof", key);
+      if (ht) box.style.height = ht + "px";
       box.addEventListener("pointerenter", function () { HOT = box; });
-      return isl(box, W(z), "the command of " + it.id.replace(/^fn(name)?:/, "") + ": " + pill);
+      return isl(box, w, "the command of " + it.id.replace(/^fn(name)?:/, "") + ": " + pill);
     },
     fields: function () {
       return [{ id: "middle", label: "the middle", group: "Console", prio: 1, isNew: true, only: ["console"], icon: "fnxmband",
@@ -214,7 +206,7 @@
         { id: "portrait", label: "the portrait", group: "Console", prio: 1, only: ["console"], icon: "panel-right",
           about: "The picked function's portrait, in the view the command or its tabs pick: the page's own, as it opens under the card." },
         { id: "command", label: "the command", group: "Console", prio: 1, isNew: true, only: ["console"], icon: "cmdgrid",
-          about: "The half you act with, as the endpoint lab's command panel: the function's six points of view and the middle's eight parts, then a view's sections; the corner bottom-right. As tall as the portrait. The page draws none today." }];
+          about: "The half you act with, as the endpoint lab's command panel: the function's six points of view and the middle's eight parts, then a view's sections; the corner bottom-right. Its cells as big as five fit across its width. The page draws none today." }];
     },
     options: function (vals, steps) {
       LAB.icons({ cmdgrid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
@@ -233,8 +225,6 @@
         { id: "cmd-count", name: "the command's counts", icon: "hash", on: on, def: "shown", only: only,
           about: "How many a cell opens, at its top-right: a part's elements on this endpoint, a view's calls, tables or checks (the overview, the record and the tests carry none).",
           values: vals([["shown", "shown", "The count at the cell's top-right.", K + '<circle cx="16.5" cy="7.5" r="3" fill="currentColor"/>'], ["off", "none", "No counts.", K]]) },
-        { id: "cmd-size", name: "the command's cells", icon: "ruler", on: ["command"], def: "64", only: ["console"], slide: { unit: "px" }, values: steps(52, 80, 4, "px"),
-          about: "How big a cell of the command is, as the endpoint lab's size dial. Under 64px a cell drops its word and keeps its glyph and letter." },
         { id: "cmd-keys", name: "the command's letters", icon: "keyboard", on: ["command"], def: "grid", only: ["console"],
           about: "The letter at a cell's corner, which presses it in Focus. B is always the corner's.",
           values: vals([["grid", "by place", "QWERT, ASDFG, ZXCVB by the cell's place, as the endpoint lab draws them.", K + '<path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01"/>'],

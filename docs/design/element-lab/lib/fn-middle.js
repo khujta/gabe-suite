@@ -12,8 +12,8 @@
  * where it reads (gl); a test by the endings it pins; a schema by its side; a function by the walk, a dependency at GATE and the rest
  * at its caller's stage; a table by the functions that touch it, a write also at EFFECTS; an in-flight value by who reads it; a client
  * hook on the client's screen. What the data does not place goes to "no stage".
- * Its height. An island drops every height its chain gives (the kit's ISLAND_CSS), so after each render the middle's and the
- * command's heights are set in pixels from the portrait beside them: the middle a share of it (a slider), the command all of it.
+ * Its room. The console gives it (lib/fn-pieces.js): its share of the screen's width and of the bar's height, set in pixels as it is
+ * drawn (an island drops every height its chain gives, the kit's ISLAND_CSS); the cards wrap in the width, the bands scroll inside.
  * The page draws none of this for a function: "Needs code". Browser file: ES5. */
 (function () {
   var STG = ["EDGE", "GATE", "INPUT", "HANDLER", "EFFECTS", "ANSWER", "UNCAUGHT", "CLIENT", "NONE"], SPINE = 6;
@@ -31,7 +31,7 @@
   var GL = { app: "EDGE", login: "GATE", dep: "GATE", own: "HANDLER", call: "HANDLER" };
   var READ = { middleware: "EDGE", dependency: "GATE", handler: "HANDLER" };
   var WRITE = { add: 1, update: 1, "delete": 1, insert: 1 };
-  var PCT = [0.48, 0.64, 0.8, 1], GAP = 8, PAD = 56, REF = 560;   /* the card at each density (data-w) · the bands' padding, borders, scrollbar · no portrait */
+  var PCT = [0.48, 0.64, 0.8, 1], GAP = 8;   /* the card at each density (data-w) */
   var ROLE = {}, SHEET = null, M = ".fnx-mid", T = M + " .fnxm-tabs", B = T + " .fnxm-tab";
   var CSS = [
     M + "{display:flex;flex-direction:column;gap:0;min-width:0;padding:0;box-sizing:border-box;overflow:hidden;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px}",
@@ -107,8 +107,6 @@
   function glyph(k, z) { var s = xSvg(xColIco(k), z, "currentColor"); return s && s.nodeType === 1 ? s : null; }
   function set(id, v) { var V = LAB.view(); if (V && V.opts[id] === v) LAB.render(); else LAB.setOpt(id, v); }
   function tip(n, say) { n.setAttribute("data-tip", "fnxmid"); n.setAttribute("aria-label", say); return n; }   /* lib/fn-hover.js says the label */
-  function across(o) { return Math.max(1, Math.min(4, +(o || {})["mid-across"] || 2)); }
-  function width(o) { var w = IN() && IN().wCard(), n = across(o); return w ? n * w + (n - 1) * GAP + PAD : null; }
 
   /* ---------- where an element sits: the stages it is reached at, earliest first ---------- */
   function placer(r) {
@@ -207,7 +205,7 @@
     return hd;
   }
   function tabs(r, k0, o, key) {
-    var nav = el("div", "fnxm-tabs int-" + o.int + " pat-" + o.pat + " ic-" + o.ic + " sh-" + o.sh + " nsh-" + o.nsh), room = (width(o) || 690) - 22, cols = 8;
+    var nav = el("div", "fnxm-tabs int-" + o.int + " pat-" + o.pat + " ic-" + o.ic + " sh-" + o.sh + " nsh-" + o.nsh), room = (o.w || 690) - 22, cols = 8;
     nav.setAttribute("role", "tablist");
     while (cols > 1 && cols * (o.ic === "glyph" ? 58 : 140) + (cols - 1) * 5 > room) cols /= 2;   /* 8, 4, 2 or 1 a row: the eight tabs in even rows, a word whole at 140px */
     nav.style.gridTemplateColumns = "repeat(" + cols + ", minmax(0, 1fr))";
@@ -269,23 +267,24 @@
   }
   function opts(ctx) {
     var o = ctx.o;
-    return { lay: o("mid-lay"), axis: o("mid-axis"), place: o("mid-place"), h: +o("mid-h") || 100, head: o("mid-head") !== "hidden", chips: o("mid-chips") !== "hidden",
+    return { lay: o("mid-lay"), axis: o("mid-axis"), place: o("mid-place"), head: o("mid-head") !== "hidden", chips: o("mid-chips") !== "hidden",
       legend: o("mid-legend") !== "hidden", ic: o("mid-tabs"), nsh: o("mid-tabn"), sh: o("mid-tabsh"), pat: o("mid-tabf"), int: o("mid-tabint"), pal: o("mid-tabc"),
-      tint: +o("mid-tint"), d: ctx.d, "mid-across": o("mid-across") };
+      tint: +o("mid-tint"), d: ctx.d };
   }
 
   window.FNX_MID = {
-    width: width,
-    /* the console's middle for function d, sel the card picked */
-    draw: function (d, ctx, sel) {
+    /* the console's middle for function d, sel the card picked, in its frame (w by ht pixels: lib/fn-pieces.js) */
+    draw: function (d, ctx, sel, w, ht) {
       var r = BYID[d.ep], X = IN(), o = opts(ctx), key = d.ep + "|" + d.id, k = ctx.o("mid-part");
+      o.w = w;
       if (!r || !X) return null;
       if (!r.ex[k]) k = "fn";
       var all = r.ex[k] || [], cur = ROLE[key + "|" + k] || null, list = cur ? all.filter(function (e) { return e[1] === cur; }) : all;
       if (cur && !list.length) { cur = ROLE[key + "|" + k] = null; list = all; }
       var A = k === "fn" ? X.arranged(ctx) : null, L = A ? X.lookOf(ctx, A.rows, A.off) : lookK(k), cw = Math.round(X.wCard() * PCT[ctx.d - 1]);
       var draw1 = function (e) { return cardOf(d, ctx, k, e, L, cw, sel); }, box = el("div", "excol fnx-mid"), G, flat;
-      box.setAttribute("data-k", k); box.setAttribute("data-fnx-of", key); box.setAttribute("data-fnxm-h", o.h); box.setAttribute("data-fnxm-lay", o.lay);
+      box.setAttribute("data-k", k); box.setAttribute("data-fnx-of", key); box.setAttribute("data-fnxm-lay", o.lay);
+      if (ht) box.style.height = ht + "px";
       if (o.head) box.appendChild(head(r));
       box.appendChild(tabs(r, k, o, key));
       if (o.chips) { var ch = chips(k, all, key, cur, o.tint); if (ch) box.appendChild(ch); }
@@ -300,7 +299,7 @@
       if (o.legend && G && G.length) box.appendChild(legend(G, o.lay, k, o.tint));
       /* a card of another kind opens nothing: the page's click on a card (its list) is the function's, and the portrait draws functions only */
       box.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("[data-fnxm-card]")) ev.stopPropagation(); });
-      return X.island(box, d.cardChain.slice(0, -1), width(o), 0, null,
+      return X.island(box, d.cardChain.slice(0, -1), w, 0, null,
         "the middle: " + list.length + " " + kname(k) + (list.length === 1 ? "" : "s") + " of " + d.ep);
     },
     /* every island but Today's: the middle's sheet, and its light or dark on the page's own palette (the cards inside follow it) */
@@ -310,26 +309,6 @@
       if (!root.adoptedStyleSheets || typeof CSSStyleSheet === "undefined") return;
       if (!SHEET) { SHEET = new CSSStyleSheet(); SHEET.replaceSync(CSS); }
       if (root.adoptedStyleSheets.indexOf(SHEET) < 0) root.adoptedStyleSheets = root.adoptedStyleSheets.concat([SHEET]);
-    },
-    /* after each render (LAB.after): the middle a share of the portrait's height, the command all of it; no portrait, the endpoint
-       lab's (560px). Read before written, and again whenever the portrait changes size */
-    fit: function fit() {
-      var jobs = [];
-      [].forEach.call(document.querySelectorAll("#bl-stage .fnx-console"), function (con) {
-        var port = null, mids = [], cmds = [];
-        [].forEach.call(con.children, function (c) {
-          var host = c.querySelector ? c.querySelector(":scope > .bl-island") : null, root = host && host.shadowRoot, q;
-          if (root && (q = root.querySelector(M))) mids.push(q);
-          else if (root && (q = root.querySelector(".fnx-cmd"))) cmds.push(q);
-          else if (c.getAttribute && c.getAttribute("data-bl-f") === "portrait") port = c;
-        });
-        if (mids.length || cmds.length) jobs.push([port ? port.offsetHeight : REF, mids, cmds]);
-        if (port && !port.__fnxFit && typeof ResizeObserver !== "undefined") { port.__fnxFit = 1; new ResizeObserver(function () { requestAnimationFrame(fit); }).observe(port); }
-      });
-      jobs.forEach(function (j) {
-        j[1].forEach(function (m) { m.style.height = Math.round(j[0] * (+m.getAttribute("data-fnxm-h") || 100) / 100) + "px"; });
-        j[2].forEach(function (m) { m.style.height = j[0] + "px"; });
-      });
     },
     options: function (vals, steps) {
       var on = ["middle"], only = ["console"], grouped = { "mid-lay": ["stages", "levels", "roles"] };
@@ -353,10 +332,6 @@
           about: "A table read at GATE and written at HANDLER, a test that pins two endings: drawn once at its first stage with the others as initials (the endpoint lab's first touch), or in every stage it reaches.",
           values: vals([["first", "first stage", "Once, at the first stage that reaches it; the others as initials under it.", '<rect x="3" y="4" width="12" height="8" rx="2"/><path d="M5 17h3M10 17h3" stroke-width="2.5"/>'],
             ["every", "every stage", "In each stage that reaches it: the same card more than once.", '<rect x="3" y="3" width="12" height="7" rx="2"/><rect x="9" y="14" width="12" height="7" rx="2"/>']]) },
-        { id: "mid-across", name: "the middle's width", icon: "ruler", on: on, def: "2", only: only, slide: { unit: " across" }, values: steps(1, 4, 1, " across"),
-          about: "How many cards wide the middle is at the widest density (100%): narrower densities fit more to a row in the same width." },
-        { id: "mid-h", name: "the middle's height", icon: "arrow-up-down", on: on, def: "100", only: only, slide: { unit: "%" }, values: steps(50, 100, 5, "%"),
-          about: "The middle's height as a share of the portrait's beside it: 100 as tall, lower to sit a little short of it. Its bands scroll inside. With no portrait drawn, a share of the endpoint lab's 560px." },
         { id: "mid-head", name: "the middle's head", icon: "panel-top", on: on, def: "shown", only: only,
           about: "The line at the top: the method, the path, the entity, how many paths and endings the endpoint has.",
           values: vals([["shown", "shown", "The endpoint's line at the top.", "@eye"], ["hidden", "hidden", "No line: the tabs at the top.", "@eye-off"]]) },
