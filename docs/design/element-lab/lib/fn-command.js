@@ -155,7 +155,7 @@
       if (!SHEET) { SHEET = new CSSStyleSheet(); SHEET.replaceSync(CSS); }
       if (root.adoptedStyleSheets.indexOf(SHEET) < 0) root.adoptedStyleSheets = root.adoptedStyleSheets.concat([SHEET]);
     },
-    /* the console's command for function d: pfs the portrait's frames ([view, frame]; null where the shape draws no portrait), isl(node,
+    /* the console's command for function d: pfs the portrait's frames ([view, frame]; null where the console draws no portrait), isl(node,
        width, label) its island. Level 1: the portrait's six views and the middle's eight parts (cmd-rows), each in the colour of what it
        opens (cmd-colour, cmd-tint) with how many it opens (cmd-count); level 2: a view's sections */
     draw: function (d, ctx, it, pfs, isl) {
@@ -168,7 +168,7 @@
       if (at && PTV.fn.indexOf(at) < 0) at = LV[key] = null;
       if (at) {
         list = secsOf(at).map(function (f) {
-          var st = ctx.state(f.id), on = drawn(pfs, f.id), say = !pfs ? f.label + ": the portrait is not drawn in this shape." : st === "hide" ? f.label + ": hidden by the rail (Fields)." : st === "fold" ? f.label + ": folded behind + more."
+          var st = ctx.state(f.id), on = drawn(pfs, f.id), say = !pfs ? f.label + ": the portrait is off (rail > Shape, the pieces)." : st === "hide" ? f.label + ": hidden by the rail (Fields)." : st === "fold" ? f.label + ": folded behind + more."
             : !on ? f.label + ": this function has none; the page draws no such section." : "Brings " + f.label + " into view in the portrait.";
           return { cmd: f.id, label: f.short || f.label, g: function (s) { return kitG(f.icon, s); }, tc: col(VK[at]), state: !pfs ? "hatched" : on ? "lit" : "hollow", on: on && AT[key] === f.id, say: say,
             act: function (b) { AT[key] = f.id; [].forEach.call(b.parentNode.querySelectorAll(".cmdcell.on"), function (c) { c.classList.remove("on"); }); b.classList.add("on"); goTo(b, f.id); } };
@@ -209,7 +209,7 @@
       return isl(box, W(z), "the command of " + it.id.replace(/^fn(name)?:/, "") + ": " + pill);
     },
     fields: function () {
-      return [{ id: "middle", label: "the middle", group: "Console", prio: 1, isNew: true, only: ["console"], icon: "layout-grid",
+      return [{ id: "middle", label: "the middle", group: "Console", prio: 1, isNew: true, only: ["console"], icon: "fnxmband",
           about: "The endpoint's elements by kind, as the endpoint lab's middle (lib/fn-middle.js): its head, a tab per kind, the lit kind's roles, its cards in bands by stage, a legend. A function's card pressed opens its portrait. The page draws none today." },
         { id: "portrait", label: "the portrait", group: "Console", prio: 1, only: ["console"], icon: "panel-right",
           about: "The picked function's portrait, in the view the command or its tabs pick: the page's own, as it opens under the card." },
@@ -220,7 +220,7 @@
       LAB.icons({ cmdgrid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
         keyboard: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/>' });
       var K = '<rect x="3" y="3" width="18" height="18" rx="3"/>';
-      var on = ["command"], only = ["console", "command"], SW = function (f) { return '<rect x="2" y="8" width="6" height="8" rx="1.5" fill="' + f[0] + '" stroke="none"/><rect x="9" y="8" width="6" height="8" rx="1.5" fill="' + f[1] + '" stroke="none"/><rect x="16" y="8" width="6" height="8" rx="1.5" fill="' + f[2] + '" stroke="none"/>'; };
+      var on = ["command"], only = ["console"], SW = function (f) { return '<rect x="2" y="8" width="6" height="8" rx="1.5" fill="' + f[0] + '" stroke="none"/><rect x="9" y="8" width="6" height="8" rx="1.5" fill="' + f[1] + '" stroke="none"/><rect x="16" y="8" width="6" height="8" rx="1.5" fill="' + f[2] + '" stroke="none"/>'; };
       return [{ id: "cmd-rows", name: "what the command holds", icon: "cmdgrid", on: on, def: "both", only: only,
           about: "The command's first level: the portrait's six views and the middle's eight parts (fourteen cells, the corner the fifteenth), the views alone with all six, or the parts alone. A part pressed opens in the middle, as its tab does.",
           values: vals([["both", "views and parts", "The six views, then the eight parts: QWERTA the views, SDFG and ZXCV the parts.", K + '<path d="M3 12h18"/>'],
@@ -233,22 +233,22 @@
         { id: "cmd-count", name: "the command's counts", icon: "hash", on: on, def: "shown", only: only,
           about: "How many a cell opens, at its top-right: a part's elements on this endpoint, a view's calls, tables or checks (the overview, the record and the tests carry none).",
           values: vals([["shown", "shown", "The count at the cell's top-right.", K + '<circle cx="16.5" cy="7.5" r="3" fill="currentColor"/>'], ["off", "none", "No counts.", K]]) },
-        { id: "cmd-size", name: "the command's cells", icon: "ruler", on: ["command"], def: "64", only: ["console", "command"], slide: { unit: "px" }, values: steps(52, 80, 4, "px"),
+        { id: "cmd-size", name: "the command's cells", icon: "ruler", on: ["command"], def: "64", only: ["console"], slide: { unit: "px" }, values: steps(52, 80, 4, "px"),
           about: "How big a cell of the command is, as the endpoint lab's size dial. Under 64px a cell drops its word and keeps its glyph and letter." },
-        { id: "cmd-keys", name: "the command's letters", icon: "keyboard", on: ["command"], def: "grid", only: ["console", "command"],
+        { id: "cmd-keys", name: "the command's letters", icon: "keyboard", on: ["command"], def: "grid", only: ["console"],
           about: "The letter at a cell's corner, which presses it in Focus. B is always the corner's.",
           values: vals([["grid", "by place", "QWERT, ASDFG, ZXCVB by the cell's place, as the endpoint lab draws them.", K + '<path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01"/>'],
             ["mnemonic", "from the word", "The first letter of the cell's word not taken yet: O for Overview, C for Call chain.", '<path d="M4 19L9 5l5 14M5.8 14h6.4"/><path d="M17 9h4M17 14h4"/>'],
             ["off", "none", "No letters: the cells are pressed by the pointer only.", K + '<path d="M6 18L18 6"/>']]) },
-        { id: "cmd-face", name: "the command's face", icon: "square", on: ["command"], def: "valley", only: ["console", "command"],
+        { id: "cmd-face", name: "the command's face", icon: "square", on: ["command"], def: "valley", only: ["console"],
           about: "The cells' fill: the SC2 face the endpoint lab ruled, or a flat tint.",
           values: vals([["valley", "valley", "A glow from the edges in, the lit cell stronger: the endpoint lab's.", K + '<rect x="8" y="8" width="8" height="8" rx="2" opacity=".4"/>'],
             ["flat", "flat", "One flat tint of the accent, the lit cell twice as strong.", '<rect x="3" y="3" width="18" height="18" rx="3" fill="currentColor" fill-opacity=".35"/>']]) },
-        { id: "cmd-light", name: "the command: light or dark", icon: "cmdgrid", on: ["command"], def: "dark", only: ["console", "command"],
+        { id: "cmd-light", name: "the command: light or dark", icon: "cmdgrid", on: ["command"], def: "dark", only: ["console"],
           about: "The command's palette, in either theme: the portrait's two, so the bar reads as one piece. The endpoint lab's command is dark. Today draws no command.",
           values: vals([["dark", "dark", "The portrait's dark panel (Apple's dark under Apple), as the endpoint lab's command.", "@moon"],
             ["light", "light", "The portrait's light set: a white panel, the page's ink and hairlines (Apple's light under Apple).", "@sun"]]) },
-        { id: "cmd-tip", name: "the command's hover", icon: "message-square", on: ["command"], def: "hover", only: ["console", "command"],
+        { id: "cmd-tip", name: "the command's hover", icon: "message-square", on: ["command"], def: "hover", only: ["console"],
           about: "Where a cell says what it does, as the endpoint lab's: the hover card, or one line under the grid. A cell cuts a long word; both say it whole.",
           values: vals([["hover", "the card", "The hover card beside the pointer, as on every other piece.", "@message-square"],
             ["caption", "a line under", "One line under the grid: the hovered cell's, the lit one's when the pointer is away.", '<rect x="3" y="4" width="18" height="11" rx="2"/><path d="M6 19h12"/>']]) }];

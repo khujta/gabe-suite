@@ -490,7 +490,7 @@
     /* the minimap (lib/fn-minimap.js): the world at the console's left, the camera on this endpoint; it never reads the pick */
     var mm = ctx.f("minimap", window.ELAB_MINIMAP ? ELAB_MINIMAP({ rows: AE_DATA.rows, ep: d.ep, kind: ctx.o("mm-world"), size: MMW - 14,
       day: ctx.o("mm-light") === "light", face: window.FNX_FACE ? FNX_FACE.stack(LAB.view(), false) : null }) : null);
-    var cmd = on("command") && window.FNX_CMD ? ctx.f("command", FNX_CMD.draw(d, ctx, its, pfs, cmdIsl(d))) : null;
+    var cmd = on("command") && window.FNX_CMD ? ctx.f("command", FNX_CMD.draw(d, ctx, its, on("portrait") ? pfs : null, cmdIsl(d))) : null;
     return h("div.fnx-console", [mm, mid, port ? ctx.f("portrait", port.length > 1 ? h("div.fnx-col", port) : port[0]) : null, cmd]);
   }
 
@@ -500,7 +500,7 @@
     var it = itemOf(d); if (!it) return note("Not in the lifted data: " + d.id + " on " + d.ep);
     hook();
     S.open = d.open;
-    if (cons) return cons === true ? consoleOf(d, ctx, it) : cons(d, ctx, it);   /* the console, or one of its pieces alone (lib/fn-middle.js) */
+    if (cons) return consoleOf(d, ctx, it);
     var label = d.id.replace(/^fn(name)?:/, ""), out = [], B;
     if (card) { B = cardFor(d, ctx, it, ctx.o("list") === "open"); out.push(island(B.w, d.cardChain, d.cardW, ctx.d, null, "card of " + label)); }
     if (port) {
@@ -616,7 +616,7 @@
         id: p, name: cap(n), field: p, reads: [p], what: fill(KN.elForm, n),
         styles: Fm.opts.map(function (s) { return { id: s, name: XW.form[s].name, summary: XW.form[s].plain, glyph: XICON.form[s], rec: s === Fm.def, today: s === Fm.def }; }),
         has: function (d) { return d.parts.indexOf(p) >= 0; },
-        only: ["console", "middle", "card"],
+        only: ["console", "card"],
         draw: function (d, ctx) { return draw(d, ctx, true, false); }
       };
     });
@@ -667,11 +667,11 @@
         { id: "row-chips", label: "the chips", icon: "tags", group: "Portrait", what: CHIPS }
       ].concat(rowEls),
       fields: CARD.map(function (p) {
-        var f = { id: p, label: XW.parts[K][p].name, group: "Card", prio: 1, only: ["console", "middle", "card"], icon: PICONS[p] };
+        var f = { id: p, label: XW.parts[K][p].name, group: "Card", prio: 1, only: ["console", "card"], icon: PICONS[p] };
         if (p === "commit") f.about = commitAbout;
         if (p === "pat") f.about = XW.parts[K].pat.plain;
         return f;
-      }).concat([{ id: "marks", label: CT.marks, group: "Card", prio: 1, only: ["console", "middle", "card"], icon: "marks", about: KN.marks },
+      }).concat([{ id: "marks", label: CT.marks, group: "Card", prio: 1, only: ["console", "card"], icon: "marks", about: KN.marks },
         { id: "minimap", label: "the minimap", group: "Console", prio: 1, isNew: true, only: ["console"], icon: "globe",
           about: "The world at the console's left, as the station's minimap draws it (g-console-25): every endpoint of the app a dot in its entity's island, the camera square on the one the middle shows. Static: north-up, no pan. The page draws none today." }]).concat(window.FNX_CMD ? FNX_CMD.fields() : [])
         .concat([].concat.apply([], PTV.fn.map(function (v) {
@@ -683,8 +683,8 @@
       parts: parts,
       variants: [
         { id: "console", name: "Console", rec: true, width: function (d, o) { return wConsole(d, o); }, sketch: { dir: "col", rows: [[1, 1, 1], [1, 1, 1], [5]] },
-          summary: "The bar: the minimap, the endpoint's elements by kind in the middle, the clicked card's portrait, and the command. Each piece on or off in Fields.",
-          about: "The console as the endpoint lab lays it. The middle: the endpoint's head, a tab per kind of the page's bench, the lit kind's roles, its cards in bands by the stage of the request that reaches them, a legend; a function's card pressed opens its portrait, the picked one ringed. The middle is as tall as the portrait or a share of it, the command always as tall. The density is the page's width switch on every card; the middle keeps its width, so narrower cards fit more to a row. The minimap at the left is the world, static, its camera on this endpoint; the command at the right is the half you act with: the six views and the eight parts, then a view's sections. Each of the four pieces shows or hides on its own (Fields, the Console band). Cost: the widest cell.",
+          summary: "The bar: the minimap, the endpoint's elements by kind in the middle, the clicked card's portrait, and the command. Any of the four side by side: the pieces under the shapes.",
+          about: "The console as the endpoint lab lays it. The middle: the endpoint's head, a tab per kind of the page's bench, the lit kind's roles, its cards in bands by the stage of the request that reaches them, a legend; a function's card pressed opens its portrait, the picked one ringed. The middle is as tall as the portrait or a share of it, the command always as tall. The density is the page's width switch on every card; the middle keeps its width, so narrower cards fit more to a row. The minimap at the left is the world, static, its camera on this endpoint; the command at the right is the half you act with: the six views and the eight parts, then a view's sections. Each of the four pieces shows or hides on its own, any of them side by side: the pieces under the shapes, or Fields, the Console band. A piece off takes its options out of the rail. Cost: the widest cell.",
           render: function (d, ctx) { return draw(d, ctx, true, true, true); } },
         { id: "card", name: "Card", width: wCard, sketch: [[1, 3, 1], [3, 1], [2, 2]],
           summary: "The card alone, at the four widths: compare the lines and the forms without the portrait's height.",
@@ -715,38 +715,38 @@
         { id: "list", name: "the list under the card", icon: "list", on: ["card"], def: "closed", noLine: true, only: ["card"],
           about: "The card as it opens, or with its list open under it, as a click on the card does. Kept out of the lines: a click, not a decision.",
           values: vals([["closed", "closed", "The card as it opens: a click on it shows its list.", G.list.closed], ["open", "open", "The list under the card, open.", G.list.open]]) },
-        { id: "edge-side", name: CT.edgeSide, about: FM.edgeSide, icon: "panel-left", on: ["card"], def: "left", only: ["console", "middle", "card"],
+        { id: "edge-side", name: CT.edgeSide, about: FM.edgeSide, icon: "panel-left", on: ["card"], def: "left", only: ["console", "card"],
           values: vals(picks([["left", "left"], ["right", "right"], ["top", "top"], ["bottom", "bottom"], ["none", "none"]], G.side)) },
-        { id: "edge-pattern", name: CT.edgePat, about: FM.edgePat, icon: "grip-vertical", on: ["card"], def: "solid", only: ["console", "middle", "card"],
+        { id: "edge-pattern", name: CT.edgePat, about: FM.edgePat, icon: "grip-vertical", on: ["card"], def: "solid", only: ["console", "card"],
           values: vals(picks([["solid", "solid"], ["dashed", "dashed"], ["dotted", "dotted"]], G.pat)) },
-        { id: "edge-width", name: CT.edgeW, about: FM.edgeW, icon: "ruler", on: ["card"], def: "2", only: ["console", "middle", "card"],
+        { id: "edge-width", name: CT.edgeW, about: FM.edgeW, icon: "ruler", on: ["card"], def: "2", only: ["console", "card"],
           slide: { unit: "px", live: liveOn("--rail-w", "px") }, values: steps(1, 8, 1, "px") },
-        { id: "chip-box", name: CT.chipBox, about: FM.chipBox + pills, icon: "tag", on: ["role", "record.tests"], def: "pill", only: ["console", "middle", "card", "portrait"],
+        { id: "chip-box", name: CT.chipBox, about: FM.chipBox + pills, icon: "tag", on: ["role", "record.tests"], def: "pill", only: ["console", "card", "portrait"],
           values: vals(picks([["pill", "pill"], ["tag", "tag"], ["square", "square"], ["outline", "outline"], ["bare", "bare"]], G.chip)) },
-        { id: "chip-fill", name: CT.chipFill, about: FM.chipFill + pills, icon: "paintbrush", on: ["role", "record.tests"], def: "75", only: ["console", "middle", "card", "portrait"],
+        { id: "chip-fill", name: CT.chipFill, about: FM.chipFill + pills, icon: "paintbrush", on: ["role", "record.tests"], def: "75", only: ["console", "card", "portrait"],
           slide: { unit: "%", live: liveOn("--rw-a", "", "rw-thin") }, values: steps(0, 100, 5, "%") },
-        { id: "chip-font", name: "the chip's face", icon: "type", on: ["role", "record.tests"], def: "page", only: ["console", "middle", "card", "portrait"],
+        { id: "chip-font", name: "the chip's face", icon: "type", on: ["role", "record.tests"], def: "page", only: ["console", "card", "portrait"],
           about: "The face of the role's chip, on the card, in the portrait's pills and on the hover card (lib/fn-chips.js). The page's: its mono face, the system face under the Apple skin." + pills,
           values: vals([["page", "the page's", "As the page sets it: its mono face, the system face (Segoe UI on Windows) under the Apple skin.", "@type"], ["mono", "mono", "A fixed-width face: Cascadia Mono, SF Mono, Menlo or Consolas.", faceG("mono")],
             ["sans", "system", "The system face: Segoe UI on Windows, SF on a Mac.", faceG("sans")], ["narrow", "condensed", "A condensed face: Bahnschrift on Windows, DIN Alternate on a Mac.", faceG("narrow")]]) },
-        { id: "chip-mid", name: "the letters in a chip", icon: "chevrons-up-down", on: ["role", "record.tests"], def: "letters", only: ["console", "middle", "card", "portrait"],
+        { id: "chip-mid", name: "the letters in a chip", icon: "chevrons-up-down", on: ["role", "record.tests"], def: "letters", only: ["console", "card", "portrait"],
           about: "Where a chip's letters sit: the role's chip, the portrait's pills and the hover card's flags (lib/fn-chips.js). A face with a tall ascent (Segoe UI) puts a word low in a box centred on its line.",
           values: vals([["font", "on the font's line", "As the page draws it: the box centred on the font's line, a word a little low under a tall face.", G.mid.font],
             ["letters", "on the small letters", "The box trimmed to a word's small letters (its x-height) and padded back to the same height: the body of the word in the middle, a tall letter (l, d) rising above it. A number or R/W sits on its capitals.", G.mid.letters],
             ["caps", "on the capitals", "The box trimmed to a word's capitals and tall letters (its cap height) and padded back to the same height: l and d in the middle, the small letters a hair low. A number or R/W sits on its capitals.", G.mid.caps]]) },
-        { id: "count-box", name: CT.cntBox, about: FM.cntBox, icon: "box", on: ["count"], def: "pill", only: ["console", "middle", "card"],
+        { id: "count-box", name: CT.cntBox, about: FM.cntBox, icon: "box", on: ["count"], def: "pill", only: ["console", "card"],
           values: vals(picks([["pill", "pill"], ["tag", "tag"], ["square", "square"], ["outline", "outline"], ["bare", "bare"]], G.count)) },
-        { id: "count-tint", name: "the count's colour", icon: "palette", on: ["count"], def: "grey", only: ["console", "middle", "card"],
+        { id: "count-tint", name: "the count's colour", icon: "palette", on: ["count"], def: "grey", only: ["console", "card"],
           about: "What the count's box is filled from (lib/fn-chips.js), the fill slider setting how much. The page fills it from the card's own white, so on a white card no fill shows. The letters take the card's colour or the ink, whichever reads better on the box as drawn. Today's card stays as it ships.",
           values: vals([["page", "the page's", "The card's own white, as the page draws it: on a white card the fill and the box barely show.", tintG(0.12)],
             ["grey", "grey", "The page's muted grey: a light chip at a low fill, a solid one at a full fill.", tintG(0.45)], ["ink", "ink", "The page's ink: the strongest chip the count can wear.", tintG(1)]]) },
-        { id: "count-fill", name: CT.cntFill, about: FM.cntFill, icon: "paintbrush", on: ["count"], def: "15", only: ["console", "middle", "card"],
+        { id: "count-fill", name: CT.cntFill, about: FM.cntFill, icon: "paintbrush", on: ["count"], def: "15", only: ["console", "card"],
           slide: { unit: "%", live: liveOn("--cnt-a", "", "", function (r) { if (window.FNX_CHIPS) FNX_CHIPS.inks(r); }) }, values: steps(0, 100, 5, "%") },
-        { id: "mark-enc", name: CT.enc, about: FM.enc, icon: "shapes", on: ["marks"], def: "symbol", only: ["console", "middle", "card"],
+        { id: "mark-enc", name: CT.enc, about: FM.enc, icon: "shapes", on: ["marks"], def: "symbol", only: ["console", "card"],
           values: vals(picks([["symbol", "symbol"], ["colour", "colour"], ["char", "char"]], G.enc)) },
-        { id: "mark-shape", name: CT.shape, about: FM.shape, icon: "square", on: ["marks"], def: "round", only: ["console", "middle", "card"],
+        { id: "mark-shape", name: CT.shape, about: FM.shape, icon: "square", on: ["marks"], def: "round", only: ["console", "card"],
           values: vals(picks([["round", "round"], ["square", "square"]], G.shape)) },
-        { id: "mark-fact", name: XW.yn.title.replace(/:?\s*\{v\}/, ""), about: XW.yn.kinds[K].plain, icon: "save", on: ["marks"], def: EX.look[K].fact || "off", only: ["console", "middle", "card"],
+        { id: "mark-fact", name: XW.yn.title.replace(/:?\s*\{v\}/, ""), about: XW.yn.kinds[K].plain, icon: "save", on: ["marks"], def: EX.look[K].fact || "off", only: ["console", "card"],
           values: vals(Object.keys(XW.yn.opts).map(function (y) { return [y, XW.yn.opts[y].name, XW.yn.opts[y].plain, XICON.yn[y]]; })) },
         { id: "view", name: "the portrait's view", icon: "eye", on: ["views"], def: "over", noLine: true, only: ["console", "portrait"],
           about: "Which of the portrait's views the stage draws, or all six one under another, as the tabs at its top do. Kept out of the lines: a click, not a decision.",
@@ -760,14 +760,13 @@
       }),
       orderRec: "icon,name,side-1,commit/file,side-2,count,role/via,side-3,pat",
       orderRecWhy: "The card's three lines as the page draws them (EX.look.fn.rows): glyph and name | commit · file | lines and role · where | pattern.",
-      orderOnly: ["console", "middle", "card"],
+      orderOnly: ["console", "card"],
       heads: { 1: "Line 1", 2: "Line 2", 3: "Line 3" }
     };
     if (window.FNX_DAY) [].splice.apply(BLOCK.options, [1, 0].concat(FNX_DAY.options(vals, steps, liveOn)));   /* the portrait's, the minimap's and the hover card's light or dark, the name's options, after the cards' */
-    if (window.FNX_MID) [].splice.apply(BLOCK.variants, [1, 0].concat(FNX_MID.variants()));   /* the middle alone, the command alone, after the console */
     LAB.icons({ marks: KNICO.marks }); LAB.block(BLOCK);
   }
   window.ELAB_FUNCTION = register;
   /* what lib/fn-middle.js draws with: the console's own pieces */
-  window.FNX_IN = { island: island, cardFor: cardFor, blockOf: blockOf, lookOf: lookOf, arranged: arranged, unmark: unmark, wCard: wCard, draw: draw, picked: picked, cmdIsl: cmdIsl };
+  window.FNX_IN = { island: island, cardFor: cardFor, blockOf: blockOf, lookOf: lookOf, arranged: arranged, unmark: unmark, wCard: wCard };
 })();

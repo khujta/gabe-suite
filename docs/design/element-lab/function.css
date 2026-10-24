@@ -54,3 +54,9 @@ html[data-fnx-light] #bl-stage .fnx-once[data-bl-f] { outline: 3px solid var(--b
 #bl-rail .fnx-lights .bl-oseg > button.on { color: var(--bl-strong); background: var(--bl-card-bg); box-shadow: 0 0 0 1px var(--bl-pick-edge), 0 1px 2px rgba(0, 0, 0, .25); }
 #bl-rail .fnx-lights .bl-oseg svg { width: 14px; height: 14px; }
 #bl-rail .fnx-lights .bl-oseg .bl-base { top: -2px; right: -1px; }
+/* the console's pieces under the shapes (lib/fn-pieces.js): a toggle each, several pressed at once; a piece off takes its options,
+   and a band or group left empty, out of the rail */
+#bl-rail .fnx-pieces { margin-top: 8px; }
+#bl-rail .fnx-pieces .bl-seg > button { padding: 5px 0; }
+#bl-rail .fnx-pieces .bl-seg > button:disabled { cursor: not-allowed; }
+#bl-rail [data-fnx-off] { display: none !important; }

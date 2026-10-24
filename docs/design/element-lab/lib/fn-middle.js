@@ -331,20 +331,8 @@
         j[2].forEach(function (m) { m.style.height = j[0] + "px"; });
       });
     },
-    /* the shapes that draw one piece alone: the middle, the command (FNX_IN: function.js's own pieces) */
-    variants: function () {
-      var X = IN(), con = function (n) { return LAB.h("div.fnx-console", [n]); };
-      return [{ id: "middle", name: "Middle", width: function (d, o) { return width(o); }, sketch: { dir: "col", rows: [[1, 1, 1, 1], [2, 2], [2, 2], [2, 2]] },
-          summary: "The middle alone: the endpoint's head, a tab per kind, the lit kind's cards in bands by stage, its legend.",
-          about: "The console's middle without the other pieces, as tall as the endpoint lab's console (560px) times its height slider: tune its layout, its tabs and its colours on their own. A function's card pressed is picked, as in the console. The page draws none today.",
-          render: function (d, ctx) { return X.draw(d, ctx, false, false, function (d, ctx, it) { return con(FNX_MID.draw(d, ctx, X.picked(d, it).id)); }); } },
-        { id: "command", name: "Command", width: function (d, o) { return window.FNX_CMD ? FNX_CMD.width(+(o || {})["cmd-size"] || 64) : null; }, sketch: { dir: "col", rows: [[1, 1, 1, 1, 1], [1, 1, 1, 1, 1], [1, 1, 1, 1, 1]] },
-          summary: "The command alone: the six views and the eight parts, coloured by what they open, the corner bottom-right.",
-          about: "The console's command without the other pieces, as tall as the endpoint lab's console (560px). A view pressed is still picked; with no portrait drawn, a view's sections are hatched. The page draws none today.",
-          render: function (d, ctx) { return X.draw(d, ctx, false, false, function (d, ctx, it) { return window.FNX_CMD ? con(FNX_CMD.draw(d, ctx, X.picked(d, it), null, X.cmdIsl(d))) : null; }); } }];
-    },
     options: function (vals, steps) {
-      var on = ["middle"], only = ["console", "middle"], grouped = { "mid-lay": ["stages", "levels", "roles"] };
+      var on = ["middle"], only = ["console"], grouped = { "mid-lay": ["stages", "levels", "roles"] };
       var R = '<rect x="3" y="4" width="18" height="16" rx="2"/>', TB = function (inside) { return '<rect x="2.5" y="7" width="19" height="10" rx="2.5"/>' + inside; };
       var N = function (shape) { return '<rect x="2.5" y="7" width="13" height="10" rx="2.5" opacity=".45"/>' + shape; };
       LAB.icons({ fnxmband: '<rect x="3" y="3" width="18" height="5" rx="1.5"/><rect x="3" y="10" width="18" height="5" rx="1.5" stroke-dasharray="2 2"/><rect x="3" y="17" width="18" height="4" rx="1.5"/>' });
