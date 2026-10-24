@@ -11,6 +11,12 @@
  * a row per piece, in the console's order: its toggle, then its width and its height, the kit's own option rows (lib/opt-slider.js
  * makes them sliders); then the bar's total and the screen's three. A toggle is the piece's pin, the one the Fields tab sets: the
  * kit's click pins it, the line keeps it, the last piece shown stays. A piece that is off takes its other options out of the rail.
+ * The operator, 2026-10-24: "highlight a whole section, like the middle section, the portrait section, or the Command section ...
+ * Instead of highlighting specific sections inside". So each option the console shows names the pieces it tunes (own() below): the
+ * pointer anywhere in a piece lights every control of it, and a control lights its pieces whole. Then: "an option that allows me to
+ * see the elements as they are actually going to look in the output ... with the actual width", and "where the configured screen
+ * will end and cap it there": Actual size (con-view) draws the console in its screen at 1:1 in Focus, docked at the bottom of a
+ * screen con-w wide and con-sh high, what passes the screen's edge cut there, the stage scrolling the screen to its edges.
  * Browser file: ES5; the options and the room are read in node too (the kit's loader reads the block's options). */
 (function () {
   var PIECES = [
@@ -45,7 +51,8 @@
     return geo(function (k) { return (opts || {})[k]; }, shown).total || 200;
   }
   function options(vals, steps) {
-    LAB.icons({ "fnx-w": '<path d="m18 8 4 4-4 4"/><path d="M2 12h20"/><path d="m6 8-4 4 4 4"/>', "fnx-h": '<path d="M12 2v20"/><path d="m8 18 4 4 4-4"/><path d="m8 6 4-4 4 4"/>' });
+    LAB.icons({ "fnx-w": '<path d="m18 8 4 4-4 4"/><path d="M2 12h20"/><path d="m6 8-4 4 4 4"/>', "fnx-h": '<path d="M12 2v20"/><path d="m8 18 4 4 4-4"/><path d="m8 6 4-4 4 4"/>',
+      "fnx-sh": '<rect x="3" y="3" width="18" height="14" rx="2"/><path d="M12 6v8"/><path d="m10 8 2-2 2 2"/><path d="m10 12 2 2 2-2"/><path d="M8 21h8"/>' });
     var only = ["console"], card = "shape";
     var wide = IDS.map(function (p) {
       var s = SHARE[p];
@@ -65,22 +72,52 @@
       { id: "con-align", name: "where the pieces sit", icon: "panel-bottom", card: card, def: "bottom", only: only,
         about: "A piece shorter than the bar sits on its bottom edge, as a bar docked at the bottom of the screen, or hangs from its top.",
         values: vals([["bottom", "on the bottom", "Bottoms level: a shorter piece sits lower, its top under the others'.", BAR([4, 16, 10, 10, 7, 13]) + '<path d="M2 21.5h20"/>'],
-          ["top", "from the top", "Tops level: a shorter piece ends higher.", BAR([4, 16, 4, 10, 4, 13]) + '<path d="M2 2.5h20"/>']]) }
+          ["top", "from the top", "Tops level: a shorter piece ends higher.", BAR([4, 16, 4, 10, 4, 13]) + '<path d="M2 2.5h20"/>']]) },
+      { id: "con-view", name: "how Focus draws the console", icon: "scan", card: card, def: "fit", noLine: true, only: only,
+        about: "Fit: the console scaled to the stage, to see it whole. Actual size: in Focus, the console in its screen at 1:1, as wide as the screen and as tall, docked at its bottom; what passes the screen's edge is cut there, and the stage scrolls the screen to its edges. Kept out of the lines: how you look at it, not a decision.",
+        values: vals([["fit", "fit", "Scaled to the stage, whole.", "@scan"],
+          ["actual", "actual size", "In its screen at 1:1, cut at the screen's edge; scroll to see it all.", '<text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="700" stroke="none" fill="currentColor">1:1</text>']]) },
+      { id: "con-sh", name: "the screen's height", icon: "fnx-sh", card: card, def: "1080", only: only, slide: { unit: "px" }, values: steps(720, 1440, 60, "px"),
+        about: "The height of the screen the console sits at the bottom of: where Actual size ends the screen. The console's height is a share of it." }
     ].concat(wide, tall);
   }
-  window.FNX_PIECES = { ids: IDS, geo: geo, width: width, options: options };
+  /* the pieces an option tunes, from what it names: a piece itself, a field or an element of the cards (the middle's, in the console)
+     or of the portrait; the minimap's own by its name. Each option the console shows gets them after what it names (the Elements
+     band stays the first id's), so a piece under the pointer lights all of its controls and a control lights its pieces whole */
+  function ownersOf(o, B) {
+    var all = (B.fields || []).concat(B.elements || []), s = [];
+    var add = function (p) { if (s.indexOf(p) < 0) s.push(p); };
+    (o.on || []).forEach(function (id) {
+      if (IDS.indexOf(id) >= 0) return add(id);
+      var e = all.filter(function (x) { return x.id === id; })[0], g = e && e.group || "";
+      if (g === "Card") add("middle"); else if (/^Portrait/.test(g)) add("portrait");
+    });
+    if (/^mm-/.test(o.id)) add("minimap");
+    return s;
+  }
+  function own(B) {
+    (B.options || []).forEach(function (o) {
+      if (!o.on || (o.only && o.only.indexOf("console") < 0)) return;
+      ownersOf(o, B).forEach(function (p) { if (o.on.indexOf(p) < 0) o.on = o.on.concat([p]); });
+    });
+  }
+  window.FNX_PIECES = { ids: IDS, geo: geo, width: width, options: options, own: own };
   if (typeof document === "undefined" || !window.LAB || !LAB.after) return;
 
   var h = LAB.h;
-  /* the pieces an option tunes: the ones it names, the minimap's own, else by the shapes it shows in (in the console the cards are
-     the middle's); none, and it tunes the whole block */
-  function owners(o) {
-    var on = o.on || [], only = o.only || [], s = IDS.filter(function (p) { return on.indexOf(p) >= 0; });
-    if (/^mm-/.test(o.id)) s.push("minimap");
-    if (!s.length && only.indexOf("card") >= 0) s.push("middle");
-    if (!s.length && only.indexOf("portrait") >= 0) s.push("portrait");
-    return s;
+  /* the pieces an option tunes (own() named them); none, and it tunes the whole block */
+  function owners(o) { var on = o.on || []; return IDS.filter(function (p) { return on.indexOf(p) >= 0; }); }
+  /* Actual size, in Focus: the console in its screen at 1:1 (function.css .fnx-screen: the kit's zoom undone, the stage's box a
+     scroller that stops at the screen's edges), the screen's corner saying its size and what it cuts */
+  function frame(o, g, node) {
+    var V = LAB.view ? LAB.view() : null, SH;
+    if (!V || V.view !== "focus" || o("con-view") !== "actual") return node;
+    SH = num(o("con-sh"), 1080);
+    return h("div.fnx-screen", { style: "width:" + g.W + "px;height:" + SH + "px", "data-fnx-screen": g.W + "x" + SH },
+      h("p.fnx-scrcap", LAB.svg("monitor", 14), h("span", "The screen, " + g.W + " × " + SH + " at 1:1: the console " + g.H + " high at its bottom" +
+        (g.total > g.W ? ", " + (g.total - g.W) + "px of it past the screen's right edge, cut there" : ""))), h("div.fnx-clip", node));
   }
+  FNX_PIECES.frame = frame;
   function hide(n, off) { if (off) n.setAttribute("data-fnx-off", ""); else n.removeAttribute("data-fnx-off"); }
   function draw() {
     var st = LAB._st, def = st && st.def, V = LAB.view(), rail = document.getElementById("bl-rail"), R = LAB._ && LAB._.rail;
@@ -110,7 +147,7 @@
     var over = g.pct > 100, total = h("p.fnx-ptotal", { class: over ? "fnx-over" : null, "data-fnx-total": String(g.pct) },
       "The bar: " + g.pct + "% of the screen, " + g.total + " of " + g.W + "px" + (over ? ", wider than the screen" : ""));
     vars.insertAdjacentHTML("afterend", String(h("div.fnx-pieces", { "data-bl-rrow": "pieces", role: "group", "aria-label": "the console's pieces: " + n + " of 4 shown" },
-      head, rows, total, row("con-w"), row("con-h"), row("con-align"))));
+      head, rows, total, row("con-w"), row("con-h"), row("con-align"), row("con-view"), row("con-sh"))));
     /* the other options of a piece that is off, out of the rail; a band, then a group, left with none goes too */
     (def.options || []).forEach(function (o) {
       var r = o.card !== "shape" && rail.querySelector('[data-bl-rrow="opt:' + o.id + '"]'), s = owners(o);
@@ -119,5 +156,34 @@
     [].forEach.call(rail.querySelectorAll(".bl-band"), function (b) { hide(b, !b.querySelector('[data-bl-rrow^="opt:"]:not([data-fnx-off])')); });
     [].forEach.call(rail.querySelectorAll(".bl-egroup"), function (g2) { hide(g2, !g2.querySelector(".bl-band:not([data-fnx-off])")); });
   }
-  LAB.after.push(draw);
+  /* Actual size: the screen opens scrolled to its bottom, where the console sits; a scroll the reader made holds across a redraw */
+  var SCR = null;
+  function scroller() {
+    var s = document.querySelector("#bl-stage .bl-live .fnx-screen"), box = s && s.closest(".bl-live");
+    if (!box) { SCR = null; return; }
+    /* just switched on: the stage brings the screen's foot, where the console is docked, into view, once the hooks after this one
+       have laid the page out */
+    if (!SCR) requestAnimationFrame(function () {
+      var stage = document.getElementById("bl-stage"), sr = stage.getBoundingClientRect(), br = box.getBoundingClientRect();
+      if (box.isConnected && (br.bottom > sr.bottom || br.top < sr.top)) stage.scrollTop += br.bottom - sr.bottom;
+    });
+    box.scrollTop = SCR ? SCR[0] : box.scrollHeight; box.scrollLeft = SCR ? SCR[1] : 0;
+    box.addEventListener("scroll", function () { SCR = [box.scrollTop, box.scrollLeft]; }, { passive: true });
+  }
+  /* the piece under the pointer, outlined whole while the rail lights its controls; across a gap it stays, as the rail's light does,
+     until another box takes the pointer or Escape clears it, and a redraw draws it again */
+  var OVER = null;
+  function outline() {
+    [].forEach.call(document.querySelectorAll("#bl-stage .fnx-pon"), function (n) { if (n.getAttribute("data-bl-f") !== OVER) n.classList.remove("fnx-pon"); });
+    var n = OVER && document.querySelector('#bl-stage .bl-live .fnx-console > [data-bl-f="' + OVER + '"]');
+    if (n) n.classList.add("fnx-pon");
+  }
+  document.addEventListener("mouseover", function (e) {
+    var t = e.target, live = t && t.closest && t.closest("#bl-stage .bl-live");
+    if (!live) return;
+    var p = t.closest(".fnx-console > [data-bl-f]"), id = p ? p.getAttribute("data-bl-f") : t.closest("[data-bl-f]") ? null : OVER;
+    if (id !== OVER) { OVER = id; outline(); }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && OVER) { OVER = null; outline(); } });
+  LAB.after.push(draw, scroller, outline);
 })();

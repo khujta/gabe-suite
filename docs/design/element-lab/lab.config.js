@@ -59,6 +59,7 @@ window.LAB_CONFIG = {
         "lib/fn-snapcss.js",
         "lib/fn-light.js",
         "lib/fn-chips.js",
+        "lib/fn-looks.js",
         "lib/fn-day.js",
         "lib/fn-face.js",
         "lib/fn-steps.js",
@@ -68,6 +69,7 @@ window.LAB_CONFIG = {
         "lib/fn-pieces.js",
         "lib/opt-slider.js",
         "lib/fn-hover.js",
+        "lib/fn-side.js",
         "lib/fn-register.js"] }
     /* { id: "toolbar", title: "Toolbar", icon: "panel-top" }, */
   ],

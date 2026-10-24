@@ -1,17 +1,19 @@
-/* Each section's light or dark, and the card's name (rail > Options; function.js splices these options in after the cards' own).
+/* Each section's light or dark, and the card's name (the rail's Look tab, lib/fn-looks.js; function.js splices these options in after
+ * the cards' own).
  * The operator, 2026-10-22: in light "the name is too dark, and the mini map and the portrait are still on dark mode"; then, after a
  * reset, "the hover is in dark mode, the portrait is in dark mode, and the minimap is in dark mode", and the card's title "too
  * strong" in both themes beside the mono face's (the Apple skin sets it in the system face at the page's 900). Then: the four
  * light-or-dark picks "next to each other ... buttons that are toggleable for light or dark, one for each one of the four sections,
  * all in the same row".
  * So the cards, the portrait, the minimap and the hover card each take their own switch, in either theme, side by side in one row of
- * the rail (lights() below, function.css .fnx-lights). The frozen page draws its portrait and its hover card dark in both themes
- * (#sec-ex .expf, .tip.cd, D-088), its Apple look of them dark too (--ap-*), and the minimap's disc is the station's. So light is
- * built here, not switched on, and it is the default: the portrait and the hover card take the page's own light set (.ust: panel,
- * ink, line, muted, edge, red, chip), or under Apple the page's Apple light palette (.lab-app-root[data-skin="apple"]: ink, grouped
- * ground, card, hairline, fills, blue) through the page's own Apple mapping. The four flow colours (in, out, a dependency, a binding)
- * have no light value on the page and keep their hues a step darker, so they hold on white. lib/fn-minimap.js draws the light disc;
- * lib/fn-hover.js adds tipCss to its card. Dark is the page's dark panel, whatever the cards wear.
+ * the rail's Look tab (lib/fn-looks.js gathers them, function.css .fnx-lights). The frozen page draws its portrait and its hover card
+ * dark in both themes (#sec-ex .expf, .tip.cd, D-088), its Apple look of them dark too (--ap-*), and the minimap's disc is the
+ * station's. So light is built here, not switched on, and it is the default: the portrait and the hover card take the page's own
+ * light set (.ust: panel, ink, line, muted, edge, red, chip), or under Apple the page's Apple light palette
+ * (.lab-app-root[data-skin="apple"]: ink, grouped ground, card, hairline, fills, blue) through the page's own Apple mapping. The four
+ * flow colours (in, out, a dependency, a binding) have no light value on the page and keep their hues a step darker, so they hold on
+ * white. lib/fn-minimap.js draws the light disc; lib/fn-hover.js adds tipCss to its card. Dark is the page's dark panel, whatever the
+ * cards wear.
  * The card's name, in either theme: its weight on a slider, from the page's 900 down to 400 (600 by default: Apple's weight for a
  * title, and what the mono face, bold only, draws as its bold anyway); its ink the page's or its soft ink.
  * The view's title, the portrait's first line under its tabs (.ptvt: Overview, Calls, ...), as the page draws it, small or gone.
@@ -63,21 +65,23 @@
     /* the options, in rail order after the cards' light or dark: vals, steps and liveOn are function.js's own helpers */
     options: function (vals, steps, liveOn) {
       LAB.icons({ heading: '<path d="M6 12h12"/><path d="M6 20V4"/><path d="M18 20V4"/>' });
-      function light(id, name, icon, about, d, l, only) {
-        var o = { id: id, name: name, icon: icon, def: "light", about: about, values: vals([["light", "light", l, "@sun"], ["dark", "dark", d, "@moon"]]) };
+      /* the Look tab draws them (card "look", lib/fn-looks.js); one that names its piece (on) lights with it */
+      function light(id, name, icon, about, d, l, only, on) {
+        var o = { id: id, name: name, icon: icon, def: "light", card: "look", about: about, values: vals([["light", "light", l, "@sun"], ["dark", "dark", d, "@moon"]]) };
         if (only) o.only = only;
+        if (on) o.on = on;
         return o;
       }
       return [
         light("pf-light", "the portrait: light or dark", "panel-right", "The portrait's palette, in either theme (lib/fn-day.js). Light is the page's own light set, the Apple skin's light palette under Apple, the flow colours a step darker so they hold on white. Dark is the page's: its dark panel, whatever the cards wear. Today stays as it ships.",
-          "As the page draws it: a dark panel, in either theme.", "White panel, the page's ink, lines and muted grey (Apple's grouped ground and hairlines under Apple); in, out, a dependency and a binding a step darker."),
+          "As the page draws it: a dark panel, in either theme.", "White panel, the page's ink, lines and muted grey (Apple's grouped ground and hairlines under Apple); in, out, a dependency and a binding a step darker.", null, ["portrait"]),
         light("mm-light", "the minimap: light or dark", "globe", "The minimap's disc and frame, in either theme (lib/fn-minimap.js). Light is a pale disc on the page's white, its islands in their own colours; dark is the station's disc.",
-          "The station's dark disc.", "A pale disc in a white frame: the islands keep their colours, the camera the page's indigo.", ["console"]),
+          "The station's dark disc.", "A pale disc in a white frame: the islands keep their colours, the camera the page's indigo.", ["console"], ["minimap"]),
         light("tip-light", "the hover card: light or dark", "message-square", "The hover card's palette, in either theme, on every face (lib/fn-day.js, lib/fn-hover.js). Light is the page's own light set, Apple's light material under Apple, a light glass for the dashboard's card. Dark is the page's: its card dark in both themes (D-088). Today's card stays as it ships.",
           "As the page draws it: a dark card, in either theme.", "A white card in the page's ink and hairlines; Apple's light material under Apple; a light glass for the dashboard's card."),
-        { id: "name-weight", name: "the card's name: weight", icon: "type", def: "600", slide: { unit: "", live: liveOn("--fnx-nw", "") }, values: steps(400, 900, 100, ""),
+        { id: "name-weight", name: "the card's name: weight", icon: "type", def: "600", card: "look", on: ["name"], slide: { unit: "", live: liveOn("--fnx-nw", "") }, values: steps(400, 900, 100, ""),
           about: "How heavy a card's name is, in either theme (lib/fn-day.js). 900 is the page's; 700 bold, 600 semibold (Apple's weight for a title), 400 regular. The mono face has a bold only, so it draws 600 to 900 alike; the Apple skin's system face draws every step. Today stays as it ships." },
-        { id: "name-ink", name: "the card's name: ink", icon: "palette", def: "page",
+        { id: "name-ink", name: "the card's name: ink", icon: "palette", def: "page", card: "look", on: ["name"],
           about: "The ink of a card's name, in either theme (lib/fn-day.js): the page's darkest ink (its lightest in dark), or its soft ink, the one a card's second line wears. Today stays as it ships.",
           values: vals([["page", "the page's", "The page's ink: near black in light, near white in dark.", "@circle"], ["soft", "soft", "The page's soft ink, a step back from the page's.", "@minus"]]) },
         { id: "view-title", name: "the view's title", icon: "heading", on: ["views"], def: "show", only: ["console", "portrait"],
@@ -105,17 +109,4 @@
       set(wrap, "data-fnx-tip", !today && o["tip-light"] === "light" ? "light" : "");
     }
   };
-  /* the four light-or-dark switches in one row: the kit draws an option with an icon on a line of its own, and draws the rail again
-     on every pick, so the rows are gathered after each draw. Each keeps its buttons, its lights and its check clicks; the minimap's
-     shows in the console only, so the row holds three elsewhere */
-  var LIGHTS = ["theme", "pf-light", "mm-light", "tip-light"];
-  function lights() {
-    var rail = document.getElementById("bl-rail"), rows = LIGHTS.map(function (id) { return rail && rail.querySelector('.bl-opts > [data-bl-rrow="opt:' + id + '"]'); }).filter(Boolean);
-    if (rows.length < 2) return;
-    var g = document.createElement("div");
-    g.className = "fnx-lights"; g.setAttribute("role", "group"); g.setAttribute("aria-label", "light or dark, one switch per section");
-    rows[0].parentNode.insertBefore(g, rows[0]);
-    rows.forEach(function (r) { g.appendChild(r); });
-  }
-  if (typeof document !== "undefined" && window.LAB && LAB.after) LAB.after.push(lights);
 })();

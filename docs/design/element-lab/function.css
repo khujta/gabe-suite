@@ -53,9 +53,9 @@ html[data-fnx-light] #bl-stage .fnx-once[data-bl-f] { outline: 3px solid var(--b
    moon. The lit half is the section's pick; a click on the other half picks it */
 #bl-rail .fnx-lights { flex: 1 1 100%; display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-top: 9px; }
 #bl-rail .fnx-lights > .bl-preview.bl-optk { display: flex; flex: none; align-items: center; gap: 3px; margin-top: 0; }
-#bl-rail .fnx-lights .bl-kv-i { width: 16px; height: 24px; }
+#bl-rail .fnx-lights .bl-kv-i { width: 14px; height: 24px; }   /* four switches in the Look pane's 277px */
 #bl-rail .fnx-lights .bl-oseg { gap: 2px; padding: 2px; border-radius: 999px; background: var(--bl-wash2); }
-#bl-rail .fnx-lights .bl-oseg > button { min-width: 0; width: 22px; height: 20px; padding: 0; border: 0; border-radius: 999px; }
+#bl-rail .fnx-lights .bl-oseg > button { min-width: 0; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 999px; }
 #bl-rail .fnx-lights .bl-oseg > button.on { color: var(--bl-strong); background: var(--bl-card-bg); box-shadow: 0 0 0 1px var(--bl-pick-edge), 0 1px 2px rgba(0, 0, 0, .25); }
 #bl-rail .fnx-lights .bl-oseg svg { width: 14px; height: 14px; }
 #bl-rail .fnx-lights .bl-oseg .bl-base { top: -2px; right: -1px; }
@@ -79,3 +79,50 @@ html[data-fnx-light] #bl-stage .fnx-once[data-bl-f] { outline: 3px solid var(--b
 #bl-rail .fnx-ptotal { margin: 3px 0 5px 38px; font-size: 11px; line-height: 1.35; color: var(--bl-dim); }
 #bl-rail .fnx-ptotal.fnx-over { color: #e8a33d; }
 #bl-rail [data-fnx-off] { display: none !important; }
+/* the piece under the pointer, whole (lib/fn-pieces.js), while the rail lights every control of it */
+#bl-stage .bl-live .fnx-console > .fnx-pon { outline: 2px solid var(--bl-field); outline-offset: 2px; }
+/* the console's ghost boxes (function.js ghosts()), laid as the kit's: an option's light (the kit's and lib/fn-light.js's once) and
+   its flash show on the piece whole, a go-to rings the field */
+.fnx-ghost { position: absolute; pointer-events: none; box-sizing: border-box; }
+#bl-stage .fnx-console .fnx-ghost.bl-hl, #bl-stage .fnx-console .fnx-ghost.bl-flash,
+html[data-fnx-light] #bl-stage .fnx-console .fnx-ghost.fnx-once { outline: none !important; animation: none !important; }
+/* Actual size (lib/fn-pieces.js frame()): the console in its screen at 1:1, the kit's zoom undone; Focus's box a scroller as high as the
+   stage leaves, stopping at the screen's edges, the wheel going on to the stage past them; the screen on the universe's ground, what
+   passes its edge cut by a layer of its own (.fnx-clip), so the box scrolls no further than the screen and the caption, outside that
+   layer, stays in sight as it scrolls */
+#bl-stage .bl-live > .bl-fit:has(.fnx-screen) { zoom: 1 !important; }
+#bl-stage .bl-live .bv:has(> .fnx-screen) { width: max-content !important; }   /* the screen's width, not the bar's */
+#bl-stage .bl-live:has(.fnx-screen) { max-height: calc(100vh - var(--bl-top) - 96px); overflow: auto; }
+.bv-function .fnx-screen { position: relative; background: #070b14; outline: 1px solid #2b3650; outline-offset: -1px; }
+.bv-function .fnx-clip { position: absolute; inset: 0; overflow: hidden; }
+.bv-function .fnx-clip > .fnx-console { position: absolute; left: 0; bottom: 0; }
+.bv-function .fnx-scrcap { position: sticky; z-index: 2; left: 10px; top: 10px; display: flex; align-items: center; gap: 6px; width: max-content; margin: 10px; padding: 5px 9px;
+  font: 600 12px/1.3 ui-monospace, monospace; color: #8794ab; background: rgba(7, 11, 20, .88); border: 1px solid #2b3650; border-radius: 6px; }
+/* the head's options in the Look tab, under the skin (lib/fn-looks.js): the light-or-dark row, the card's name, the hover card */
+#bl-rail .fnx-looks { margin-top: 8px; padding-top: 2px; border-top: 1px solid var(--bl-line); }
+/* the use case at the stage's right (lib/fn-side.js), after Archie's block lab: 320px open, a 46px column folded, the stage giving it
+   the room. The rail's head under the name bar goes: its moments are here, its options in the Look tab */
+body.fnx-sided { --fnx-side: 320px; }
+body.fnx-sided.fnx-side-shut { --fnx-side: 46px; }
+body.fnx-sided #bl-stage { right: var(--fnx-side); }
+body.fnx-sided #bl-rail > header.bl-head { display: none; }
+#fnx-side { position: fixed; top: var(--bl-top); right: 0; bottom: 0; z-index: 4; width: var(--fnx-side, 0px); overflow: auto; box-sizing: border-box;
+  padding: 10px 10px 40px; color: var(--bl-ink); background: var(--bl-rail-bg); border-left: 1px solid var(--bl-line); }
+body.fnx-side-shut #fnx-side { padding: 8px 0 24px; overflow-x: hidden; scrollbar-width: none; }
+body.fnx-side-shut .fnx-side-open, body:not(.fnx-side-shut) .fnx-side-strip { display: none; }
+.fnx-side-bar { position: sticky; top: -10px; z-index: 2; display: flex; align-items: center; gap: 8px; margin: -10px -10px 2px; padding: 10px 10px 8px 14px; color: var(--bl-dim); background: var(--bl-rail-bg); box-shadow: 0 1px 0 var(--bl-line); }
+.fnx-side-t { flex: 1; font-size: 13px; font-weight: 600; color: var(--bl-strong); }
+.fnx-side-fold, .fnx-side-g button { position: relative; display: inline-grid; place-items: center; width: 30px; height: 28px; padding: 0; font: inherit; color: var(--bl-dim);
+  background: none; border: 1px solid transparent; border-radius: 7px; cursor: pointer; }
+.fnx-side-fold:hover, .fnx-side-g button:hover, .fnx-side-fold:focus-visible, .fnx-side-g button:focus-visible { color: var(--bl-strong); border-color: var(--bl-line); }
+.fnx-side-g button.on { color: var(--bl-strong); background: var(--bl-pick-wash); border-color: var(--bl-pick-edge); }
+.fnx-side-strip { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.fnx-side-g { display: flex; flex-direction: column; align-items: center; gap: 3px; padding-top: 10px; border-top: 1px solid var(--bl-line); }
+.fnx-side-cap { margin: 8px 0 0; color: var(--bl-dim); font-size: 11px; }
+/* under 900px the panel is a band between the rail's drawer and the stage, open, with no fold */
+@media (max-width: 900px) {
+  #fnx-side { position: relative; top: auto; right: auto; bottom: auto; z-index: auto; width: auto; overflow: visible; padding: 8px 12px 10px; border-left: 0; border-bottom: 1px solid var(--bl-line); }
+  body.fnx-side-shut .fnx-side-open { display: block; }
+  body.fnx-side-shut .fnx-side-strip, .fnx-side-fold { display: none; }
+  .fnx-side-bar { position: static; margin: 0; padding: 0 0 4px; box-shadow: none; }
+}

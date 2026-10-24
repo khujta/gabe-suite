@@ -280,7 +280,9 @@
       themed(root, host);
       if (!swapped && !root.querySelector("[data-fnx-live]")) return;
       if (!root.__fnx) { root.__fnx = 1; root.addEventListener("click", onClick); }
-      if (host.parentNode && host.parentNode.classList.contains("fnx-wrap")) ghosts(host.parentNode, root);
+      /* in the console the piece is the box under the pointer (lib/fn-pieces.js): its islands' ghost boxes are the block's own,
+         which the kit's hover passes over, so a go-to and an option still find the fields inside it */
+      if (host.parentNode && host.parentNode.classList.contains("fnx-wrap")) ghosts(host.parentNode, root, host.closest(".fnx-console") ? "fnx-ghost" : "bl-ghost");
     });
     LIVE = {};
   }
@@ -288,12 +290,12 @@
      laid the whole stage out again (40 of a click's 87 ms on the console). The same boxes, classes and kept lights; and the
      observer's first call, which only repeats the lay, is skipped while the drawing's size holds */
   var GKEEP = ["bl-hl", "bl-flash", "bl-jump", "fnx-once"];
-  function ghosts(wrap, root) {
+  function ghosts(wrap, root, cls) {
     var app = root.querySelector(".lab-app-root"), size = "";
     function lay() {
       var kept = {}, frag = document.createDocumentFragment();
       [].slice.call(wrap.children).forEach(function (g) {
-        if (!g.classList.contains("bl-ghost")) return;
+        if (!g.classList.contains(cls)) return;
         GKEEP.forEach(function (c) { if (g.classList.contains(c)) kept[g.getAttribute("data-bl-f") + " " + c] = 1; });
         wrap.removeChild(g);
       });
@@ -303,7 +305,7 @@
       boxes.forEach(function (b) {
         var f = b[0], r = b[1], g = document.createElement("span");
         if (r.width < 1 || r.height < 1) return;
-        g.className = "bl-ghost" + GKEEP.filter(function (c) { return kept[f + " " + c]; }).map(function (c) { return " " + c; }).join("");
+        g.className = cls + GKEEP.filter(function (c) { return kept[f + " " + c]; }).map(function (c) { return " " + c; }).join("");
         g.setAttribute("data-bl-f", f); g.setAttribute("aria-hidden", "true");
         g.style.left = (r.left - W.left) / s + "px"; g.style.top = (r.top - W.top) / s + "px";
         g.style.width = r.width / s + "px"; g.style.height = r.height / s + "px";
@@ -497,8 +499,9 @@
     var mm = ctx.f("minimap", window.ELAB_MINIMAP ? ELAB_MINIMAP({ rows: AE_DATA.rows, ep: d.ep, kind: ctx.o("mm-world"), size: Math.max(40, Math.min(g.w.minimap, g.h.minimap) - 14),
       box: [g.w.minimap, g.h.minimap], day: ctx.o("mm-light") === "light", face: window.FNX_FACE ? FNX_FACE.stack(LAB.view(), false) : null }) : null);
     var cmd = on("command") && window.FNX_CMD ? ctx.f("command", FNX_CMD.draw(d, ctx, its, on("portrait") ? pfs : null, cmdIsl(d), g.w.command, g.h.command)) : null;
-    return h("div.fnx-console", { class: g.top ? "fnx-top" : null, style: "height:" + g.H + "px" },
+    var bar = h("div.fnx-console", { class: g.top ? "fnx-top" : null, style: "height:" + g.H + "px" },
       [mm, mid, port ? ctx.f("portrait", h("div.fnx-pslot", { style: "width:" + g.w.portrait + "px;height:" + g.h.portrait + "px" }, port)) : null, cmd]);
+    return FNX_PIECES.frame ? FNX_PIECES.frame(ctx.o, g, bar) : bar;   /* Actual size: in its screen at 1:1, in Focus */
   }
 
   /* ---------- the variants ---------- */
@@ -706,14 +709,14 @@
          so a line on the Call chain does not rule that the portrait opens there. Each option names what it changes (on), so
          it sits in the Elements card in that element's band; a portrait option shows while its view does (when) */
       options: [
-        { id: "theme", name: "the cards: light or dark", icon: "credit-card", def: "light", noLine: true,
+        { id: "theme", name: "the cards: light or dark", icon: "credit-card", def: "light", noLine: true, card: "look",
           about: "The frozen page's own palette on every card the stage draws: light, as captured, or the dark one it draws when the reader's system asks for dark. Today follows too: the page's own theme, nothing picked on it. The portrait, the minimap and the hover card have their own switch beside it (lib/fn-day.js). Kept out of the lines: how the page is read, not a decision.",
           values: vals([["light", "light", "The catalog light palette, as the capture drew it.", "@sun"], ["dark", "dark", "The catalog dark palette, the page's own (its dark theme).", "@moon"]]) },
-        { id: "hover-card", name: "the hover card", icon: "message-square", def: "page",
+        { id: "hover-card", name: "the hover card", icon: "message-square", def: "page", card: "look",
           about: "The face of the card a hover shows (lib/fn-hover.js). The page's: as the frozen page draws it, in Apple's material under the Apple skin. The dashboard's: the claude-lab panel's card, its brief line in italics under the name, its type a step larger, its rows on the card, up to 400px wide. Today's card stays as it ships.",
           values: vals([["page", "the page's", "The frozen page's card (D-088), its Apple look under the Apple skin.", "@message-square"],
             ["board", "the dashboard's", "The claude-lab panel's card: the brief line in italics under the name (a function's one line, its docstring after it), 13px type, rows on the card with hairlines, 240 to 400px wide.", "@layout-template"]]) },
-        { id: "hover-chips", name: "the hover card's chips", icon: "paintbrush", def: "30", slide: { unit: "%" }, values: steps(0, 100, 5, "%"),
+        { id: "hover-chips", name: "the hover card's chips", icon: "paintbrush", def: "30", card: "look", slide: { unit: "%" }, values: steps(0, 100, 5, "%"),
           about: "How strongly the hover card fills its chips: R and W on a table, a status code, the role's pill (lib/fn-chips.js). 100 is the page's solid colour; under 50 the letters take the colour and the box a tint, as the role's chip does. The status code is the portrait's pill. Today's card stays as it ships." },
         { id: "mm-world", name: "the minimap's world", icon: "globe", on: ["minimap"], def: "endpoints", only: ["console"],
           about: "What the minimap seats. Both read the station's seats and colours; the dots are the app's endpoints either way.",
@@ -771,6 +774,7 @@
       heads: { 1: "Line 1", 2: "Line 2", 3: "Line 3" }
     };
     if (window.FNX_DAY) [].splice.apply(BLOCK.options, [1, 0].concat(FNX_DAY.options(vals, steps, liveOn)));   /* the portrait's, the minimap's and the hover card's light or dark, the name's options, after the cards' */
+    if (window.FNX_PIECES) FNX_PIECES.own(BLOCK);   /* each option names the console's pieces it tunes, so a piece lights whole */
     LAB.icons({ marks: KNICO.marks }); LAB.block(BLOCK);
   }
   window.ELAB_FUNCTION = register;
