@@ -84,6 +84,9 @@ html[data-fnx-light] #bl-stage .fnx-once[data-bl-f] { outline: 3px solid var(--b
 /* the console's ghost boxes (function.js ghosts()), laid as the kit's: an option's light (the kit's and lib/fn-light.js's once) and
    its flash show on the piece whole, a go-to rings the field */
 .fnx-ghost { position: absolute; pointer-events: none; box-sizing: border-box; }
+/* a piece's frame clips at its edge (clip, not hidden: a go-to cannot scroll it): the ghost boxes of the fields further down a
+   piece's own scroller hang below the frame, and made the portrait's frame scroll a second time beside its body's own bar */
+.bv-function .fnx-console .fnx-wrap { overflow: clip; }
 #bl-stage .fnx-console .fnx-ghost.bl-hl, #bl-stage .fnx-console .fnx-ghost.bl-flash,
 html[data-fnx-light] #bl-stage .fnx-console .fnx-ghost.fnx-once { outline: none !important; animation: none !important; }
 /* Actual size (lib/fn-pieces.js frame()): the console in its screen at 1:1, the kit's zoom undone; Focus's box a scroller as high as the
