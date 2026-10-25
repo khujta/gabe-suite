@@ -7,7 +7,7 @@
  * do (_ae-bench.js xRange), and the arrow keys keep their focus across the redraw. Browser file: ES5. */
 (function () {
   if (typeof document === "undefined" || !window.LAB || !LAB.after) return;
-  var FOCUS = null;
+  var FOCUS = null, MANY = 21;
   function draw() {
     var st = LAB._st, def = st && st.def, V = st && st.V, rail = document.getElementById("bl-rail");
     if (!def || !V || !rail) return;
@@ -28,8 +28,14 @@
       i.addEventListener("change", function () { FOCUS = document.activeElement === i ? o.id : null; LAB.setOpt(o.id, vs[+i.value]); });
       seg.parentNode.insertBefore(wrap, seg);
       seg.classList.add("lab-ticks"); seg.style.setProperty("--n", String(vs.length));   /* the ticks sit under the thumb's stops */
-      [].forEach.call(seg.querySelectorAll("button"), function (b) {
+      /* a fine scale's buttons in K staggered rows, each K stops wide on its own stop, so a click lands on the stop it aims at
+         (51 in a row are 1.3px each, and a click on one lands on its neighbour) */
+      var K = vs.length > 40 ? 3 : vs.length > MANY ? 2 : 1;
+      if (K > 1) { seg.classList.add("lab-rows"); seg.style.setProperty("--k", String(K)); }
+      [].forEach.call(seg.querySelectorAll("button"), function (b, n) {
         b.tabIndex = -1;   /* the keys belong to the slider */
+        if (vs.length > MANY && n % 5) b.classList.add("lab-minor");   /* a fine scale marks every fifth stop (function.css) */
+        if (K > 1) { b.style.setProperty("--i", String(n)); b.style.setProperty("--row", String(n % K)); }
         [].slice.call(b.childNodes).forEach(function (t) { if (t.nodeType === 3 && t.textContent.trim()) { var s = document.createElement("span"); b.replaceChild(s, t); s.appendChild(t); } });
         if (!b.getAttribute("aria-label")) b.setAttribute("aria-label", b.textContent.trim());   /* its words, hidden with its glyph */
       });

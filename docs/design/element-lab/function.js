@@ -499,8 +499,10 @@
     var mm = ctx.f("minimap", window.ELAB_MINIMAP ? ELAB_MINIMAP({ rows: AE_DATA.rows, ep: d.ep, kind: ctx.o("mm-world"), size: Math.max(40, Math.min(g.w.minimap, g.h.minimap) - 14),
       box: [g.w.minimap, g.h.minimap], day: ctx.o("mm-light") === "light", face: window.FNX_FACE ? FNX_FACE.stack(LAB.view(), false) : null }) : null);
     var cmd = on("command") && window.FNX_CMD ? ctx.f("command", FNX_CMD.draw(d, ctx, its, on("portrait") ? pfs : null, cmdIsl(d), g.w.command, g.h.command)) : null;
+    /* a piece turned off that keeps its place (lib/fn-pieces.js con-off) leaves its frame's width empty, the others where they were */
+    var held = function (p, n) { return n || !g.hold || on(p) ? n : h("div.fnx-held", { "aria-hidden": "true", "data-fnx-held": p, style: "width:" + g.w[p] + "px" }); };
     var bar = h("div.fnx-console", { class: g.top ? "fnx-top" : null, style: "height:" + g.H + "px" },
-      [mm, mid, port ? ctx.f("portrait", h("div.fnx-pslot", { style: "width:" + g.w.portrait + "px;height:" + g.h.portrait + "px" }, port)) : null, cmd]);
+      [held("minimap", mm), held("middle", mid), held("portrait", port ? ctx.f("portrait", h("div.fnx-pslot", { style: "width:" + g.w.portrait + "px;height:" + g.h.portrait + "px" }, port)) : null), held("command", cmd)]);
     return FNX_PIECES.frame ? FNX_PIECES.frame(ctx.o, g, bar) : bar;   /* Actual size: in its screen at 1:1, in Focus */
   }
 

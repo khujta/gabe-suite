@@ -6,7 +6,10 @@
  * The console is the bar at the bottom of a screen. The screen's width (con-w) and the bar's height (con-h) give the room; each piece
  * takes a share of the screen's width (w-<piece>: its slot, its frame 4px in from each side) and a share of the bar's height
  * (h-<piece>), sitting on the bar's bottom edge or hanging from its top (con-align). A piece keeps its share whatever else shows, so
- * the bar is as wide as the slots of the pieces that show: at 100% the screen.
+ * the bar is as wide as the slots of the pieces that show: at 100% the screen. The operator, 2026-10-25: "an option that hides the
+ * minimap, or whatever other piece that I choose, but leaves the other pieces in the current layout ... so that it doesn't shift
+ * them": con-off keeps a piece turned off as its empty slot, the bar as wide as the four. The widths go by 1% ("I would like to
+ * fine-tune this"), the slider's ticks every 5% (lib/opt-slider.js).
  * The kit's Shape tab picks one variant and draws no option (card: "shape" is drawn nowhere by the kit). Under the shapes this draws
  * a row per piece, in the console's order: its toggle, then its width and its height, the kit's own option rows (lib/opt-slider.js
  * makes them sliders); then the bar's total and the screen's three. A toggle is the piece's pin, the one the Fields tab sets: the
@@ -33,11 +36,11 @@
   /* the room, for o (an option's id -> its value) and the pieces that show: the screen W, the bar's height H, each piece's frame (w, h)
      and the bar's width (total, pct of the screen) */
   function geo(o, shown) {
-    var W = num(o("con-w"), 1920), H = num(o("con-h"), 560), g = { W: W, H: H, top: o("con-align") === "top", w: {}, h: {}, pct: 0, total: 0 };
+    var W = num(o("con-w"), 1920), H = num(o("con-h"), 560), g = { W: W, H: H, top: o("con-align") === "top", hold: o("con-off") === "hold", w: {}, h: {}, pct: 0, total: 0 };
     IDS.forEach(function (p) {
       var s = num(o("w-" + p), SHARE[p][2]), slot = Math.round(W * s / 100);
       g.w[p] = slot - GAP; g.h[p] = Math.round(H * num(o("h-" + p), 100) / 100);
-      if (shown[p]) { g.pct += s; g.total += slot; }
+      if (shown[p] || g.hold) { g.pct += s; g.total += slot; }   /* a piece off that keeps its place keeps its slot in the bar */
     });
     return g;
   }
@@ -56,7 +59,7 @@
     var only = ["console"], card = "shape";
     var wide = IDS.map(function (p) {
       var s = SHARE[p];
-      return { id: "w-" + p, name: NAME[p] + "'s width", icon: "fnx-w", on: [p], card: card, def: String(s[2]), only: only, slide: { unit: "%" }, values: steps(s[0], s[1], 5, "%"),
+      return { id: "w-" + p, name: NAME[p] + "'s width", icon: "fnx-w", on: [p], card: card, def: String(s[2]), only: only, slide: { unit: "%" }, values: steps(s[0], s[1], 1, "%"),
         about: "How much of the screen's width " + NAME[p] + " takes, its frame 4px in from each side. It keeps it whatever else shows; the bar is as wide as the pieces that show." };
     });
     var tall = IDS.map(function (p) {
@@ -73,6 +76,10 @@
         about: "A piece shorter than the bar sits on its bottom edge, as a bar docked at the bottom of the screen, or hangs from its top.",
         values: vals([["bottom", "on the bottom", "Bottoms level: a shorter piece sits lower, its top under the others'.", BAR([4, 16, 10, 10, 7, 13]) + '<path d="M2 21.5h20"/>'],
           ["top", "from the top", "Tops level: a shorter piece ends higher.", BAR([4, 16, 4, 10, 4, 13]) + '<path d="M2 2.5h20"/>']]) },
+      { id: "con-off", name: "a piece turned off", icon: "eye-off", card: card, def: "close", only: only,
+        about: "What a piece you turn off leaves. Close up: the pieces after it move left into its room, and the bar is as wide as the pieces that show. Keep its place: its slot stays empty, every other piece where it was, the bar as wide as the four.",
+        values: vals([["close", "close up", "The pieces after it move left into its room.", '<rect x="3" y="6" width="5" height="12" rx="1"/><rect x="10" y="6" width="5" height="12" rx="1"/><path d="M22 12h-4"/><path d="m20 10-2 2 2 2"/>'],
+          ["hold", "keep its place", "Its slot stays empty; the others stay where they were.", '<rect x="3" y="6" width="5" height="12" rx="1"/><rect x="10" y="6" width="5" height="12" rx="1" stroke-dasharray="2 2"/><rect x="17" y="6" width="4" height="12" rx="1"/>']]) },
       { id: "con-view", name: "how Focus draws the console", icon: "scan", card: card, def: "fit", noLine: true, only: only,
         about: "Fit: the console scaled to the stage, to see it whole. Actual size: in Focus, the console in its screen at 1:1, as wide as the screen and as tall, docked at its bottom; what passes the screen's edge is cut there, and the stage scrolls the screen to its edges. Kept out of the lines: how you look at it, not a decision.",
         values: vals([["fit", "fit", "Scaled to the stage, whole.", "@scan"],
@@ -147,7 +154,7 @@
     var over = g.pct > 100, total = h("p.fnx-ptotal", { class: over ? "fnx-over" : null, "data-fnx-total": String(g.pct) },
       "The bar: " + g.pct + "% of the screen, " + g.total + " of " + g.W + "px" + (over ? ", wider than the screen" : ""));
     vars.insertAdjacentHTML("afterend", String(h("div.fnx-pieces", { "data-bl-rrow": "pieces", role: "group", "aria-label": "the console's pieces: " + n + " of 4 shown" },
-      head, rows, total, row("con-w"), row("con-h"), row("con-align"), row("con-view"), row("con-sh"))));
+      head, rows, total, row("con-off"), row("con-w"), row("con-h"), row("con-align"), row("con-view"), row("con-sh"))));
     /* the other options of a piece that is off, out of the rail; a band, then a group, left with none goes too */
     (def.options || []).forEach(function (o) {
       var r = o.card !== "shape" && rail.querySelector('[data-bl-rrow="opt:' + o.id + '"]'), s = owners(o);
