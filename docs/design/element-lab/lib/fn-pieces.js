@@ -11,7 +11,11 @@
  * them": con-off keeps a piece turned off as its empty slot, the bar as wide as the four. The widths go by 1% ("I would like to
  * fine-tune this"), the slider's ticks every 5% (lib/opt-slider.js). The operator, 2026-10-26: "a mode ... to see this in place on the
  * full width of the screen ... hide the sidebars ... at least in the bottom section": con-dock docks the console in Focus across the
- * window's bottom edge, the rail, the use case and the stage ending above it.
+ * window's bottom edge, the rail, the use case and the stage ending above it. Then: "swap the portrait panel with the command
+ * panel ... the portrait panel grows in height ... between a minimum and a maximum, and we should be able to take it from the edge
+ * and drag it up or down": con-end puts either at the bar's right end, and pf-tall gives the portrait a height of its own (pf-h),
+ * held between its least and its most (pf-min, pf-max), past the bar's top when it is taller (the bar grows to hold it, the
+ * other pieces where they were); in Focus a grip on its free edge drags it (grip() below).
  * The kit's Shape tab picks one variant and draws no option (card: "shape" is drawn nowhere by the kit). Under the shapes this draws
  * a row per piece, in the console's order: its toggle, then its width and its height, the kit's own option rows (lib/opt-slider.js
  * makes them sliders); then the bar's total and the screen's three. A toggle is the piece's pin, the one the Fields tab sets: the
@@ -38,12 +42,16 @@
   /* the room, for o (an option's id -> its value) and the pieces that show: the screen W, the bar's height H, each piece's frame (w, h)
      and the bar's width (total, pct of the screen) */
   function geo(o, shown) {
-    var W = num(o("con-w"), 1920), H = num(o("con-h"), 560), g = { W: W, H: H, top: o("con-align") === "top", hold: o("con-off") === "hold", w: {}, h: {}, pct: 0, total: 0 };
+    var W = num(o("con-w"), 1920), H = num(o("con-h"), 560), lo = num(o("pf-min"), 320), hi = num(o("pf-max"), 1080);
+    var g = { W: W, H: H, top: o("con-align") === "top", hold: o("con-off") === "hold", own: o("pf-tall") === "own", w: {}, h: {}, pct: 0, total: 0,
+      order: o("con-end") === "portrait" ? ["minimap", "middle", "command", "portrait"] : IDS, lo: Math.min(lo, hi), hi: Math.max(lo, hi), raw: num(o("pf-h"), 560) };
     IDS.forEach(function (p) {
       var s = num(o("w-" + p), SHARE[p][2]), slot = Math.round(W * s / 100);
       g.w[p] = slot - GAP; g.h[p] = Math.round(H * num(o("h-" + p), 100) / 100);
       if (shown[p] || g.hold) { g.pct += s; g.total += slot; }   /* a piece off that keeps its place keeps its slot in the bar */
     });
+    if (g.own) g.h.portrait = Math.max(g.lo, Math.min(g.hi, g.raw));   /* its own height, held between its least and its most */
+    g.bh = Math.max(H, shown.portrait ? g.h.portrait : 0);              /* the bar, as tall as a portrait taller than it */
     return g;
   }
   /* the variant's width at density d, as the kit's matrix and Focus read it: the bar's, with the pieces the view shows */
@@ -57,7 +65,8 @@
   }
   function options(vals, steps) {
     LAB.icons({ "fnx-w": '<path d="m18 8 4 4-4 4"/><path d="M2 12h20"/><path d="m6 8-4 4 4 4"/>', "fnx-h": '<path d="M12 2v20"/><path d="m8 18 4 4 4-4"/><path d="m8 6 4-4 4 4"/>',
-      "fnx-sh": '<rect x="3" y="3" width="18" height="14" rx="2"/><path d="M12 6v8"/><path d="m10 8 2-2 2 2"/><path d="m10 12 2 2 2-2"/><path d="M8 21h8"/>' });
+      "fnx-sh": '<rect x="3" y="3" width="18" height="14" rx="2"/><path d="M12 6v8"/><path d="m10 8 2-2 2 2"/><path d="m10 12 2 2 2-2"/><path d="M8 21h8"/>',
+      "fnx-swap": '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>' });
     var only = ["console"], card = "shape";
     var wide = IDS.map(function (p) {
       var s = SHARE[p];
@@ -68,6 +77,9 @@
       return { id: "h-" + p, name: NAME[p] + "'s height", icon: "fnx-h", on: [p], card: card, def: "100", only: only, slide: { unit: "%" }, values: steps(40, 100, 5, "%"),
         about: "How much of the bar's height " + NAME[p] + " takes: 100 the whole bar, lower to sit shorter than the others. What does not fit scrolls inside." };
     });
+    var END = function (pf) { return '<path d="M2 20.5h20"/><rect x="2" y="12" width="7" height="6" rx="1"/>' + (pf ? '<rect x="11" y="12" width="4" height="6" rx="1"/><rect x="17" y="3" width="5" height="15" rx="1"/>' : '<rect x="11" y="5" width="5" height="13" rx="1"/><rect x="18" y="12" width="4" height="6" rx="1"/>'); };
+    var OWN = { when: { "pf-tall": ["own"] }, on: ["portrait"], card: card, only: only, slide: { unit: "px" } };
+    var px = function (o) { Object.keys(OWN).forEach(function (k) { o[k] = OWN[k]; }); return o; };
     var BAR = function (y) { return '<rect x="3" y="' + y[0] + '" width="5" height="' + y[1] + '" rx="1"/><rect x="10" y="' + y[2] + '" width="5" height="' + y[3] + '" rx="1"/><rect x="17" y="' + y[4] + '" width="4" height="' + y[5] + '" rx="1"/>'; };
     return [
       { id: "con-w", name: "the screen's width", icon: "monitor", card: card, def: "1920", only: only, slide: { unit: "px" }, values: steps(1280, 2560, 160, "px"),
@@ -78,6 +90,20 @@
         about: "A piece shorter than the bar sits on its bottom edge, as a bar docked at the bottom of the screen, or hangs from its top.",
         values: vals([["bottom", "on the bottom", "Bottoms level: a shorter piece sits lower, its top under the others'.", BAR([4, 16, 10, 10, 7, 13]) + '<path d="M2 21.5h20"/>'],
           ["top", "from the top", "Tops level: a shorter piece ends higher.", BAR([4, 16, 4, 10, 4, 13]) + '<path d="M2 2.5h20"/>']]) },
+      { id: "con-end", name: "the bar's right end", icon: "fnx-swap", on: ["portrait", "command"], card: card, def: "command", only: only,
+        about: "Which of the two sits at the bar's right end, the other before it. The command: as the endpoint lab lays them. The portrait: the portrait at the screen's right edge, the command between the middle and it.",
+        values: vals([["command", "the command", "The portrait, then the command at the right end.", END(false)],
+          ["portrait", "the portrait", "The command, then the portrait at the right end.", END(true)]]) },
+      { id: "pf-tall", name: "the portrait's height", icon: "fnx-h", on: ["portrait"], card: card, def: "bar", only: only,
+        about: "A share of the bar: the portrait's height in its row above, as every piece's. Its own: a height in px, held between a least and a most, past the bar's top when it is taller (the bar grows to hold it, the other pieces where they were). In Focus, drag the portrait's free edge to set it.",
+        values: vals([["bar", "a share of the bar", "Its height in its row above, a share of the bar's.", '<path d="M2 20.5h20"/><path d="M2 7h20" stroke-dasharray="2 2"/><rect x="8" y="10" width="8" height="8" rx="1"/>'],
+          ["own", "its own", "A height of its own between a least and a most; drag its edge in Focus.", '<path d="M2 20.5h20"/><path d="M2 11h20" stroke-dasharray="2 2"/><rect x="8" y="5" width="8" height="13" rx="1"/><path d="M10 2.5h4"/>']]) },
+      px({ id: "pf-min", name: "the portrait's least height", icon: "chevrons-down-up", def: "320", values: steps(160, 1440, 40, "px"),
+        about: "The least the portrait's own height goes to, dragged or slid." }),
+      px({ id: "pf-max", name: "the portrait's most height", icon: "chevrons-up-down", def: "1080", values: steps(160, 1440, 40, "px"),
+        about: "The most the portrait's own height goes to, dragged or slid. At the screen's height (below) it reaches the screen's top." }),
+      px({ id: "pf-h", name: "the portrait's own height", icon: "grip-horizontal", def: "560", values: steps(160, 1440, 10, "px"),
+        about: "The portrait's height, by 10px, held between its least and its most. Dragging its free edge in Focus sets it too." }),
       { id: "con-off", name: "a piece turned off", icon: "eye-off", card: card, def: "close", only: only,
         about: "What a piece you turn off leaves. Close up: the pieces after it move left into its room, and the bar is as wide as the pieces that show. Keep its place: its slot stays empty, every other piece where it was, the bar as wide as the four.",
         values: vals([["close", "close up", "The pieces after it move left into its room.", '<rect x="3" y="6" width="5" height="12" rx="1"/><rect x="10" y="6" width="5" height="12" rx="1"/><path d="M22 12h-4"/><path d="m20 10-2 2 2 2"/>'],
@@ -127,7 +153,7 @@
     if (!V || V.view !== "focus" || o("con-view") !== "actual" || o("con-dock") === "bottom") return node;   /* docked: the window is the screen */
     SH = num(o("con-sh"), 1080);
     return h("div.fnx-screen", { style: "width:" + g.W + "px;height:" + SH + "px", "data-fnx-screen": g.W + "x" + SH },
-      h("p.fnx-scrcap", LAB.svg("monitor", 14), h("span", "The screen, " + g.W + " × " + SH + " at 1:1: the console " + g.H + " high at its bottom" +
+      h("p.fnx-scrcap", LAB.svg("monitor", 14), h("span", "The screen, " + g.W + " × " + SH + " at 1:1: the console " + g.bh + " high at its bottom" +
         (g.total > g.W ? ", " + (g.total - g.W) + "px of it past the screen's right edge, cut there" : ""))), h("div.fnx-clip", node));
   }
   FNX_PIECES.frame = frame;
@@ -139,7 +165,7 @@
     if (!vars || rail.querySelector('[data-bl-rrow="pieces"]')) return;
     var on = {}, n = 0, g, row = function (id) {
       var o = (def.options || []).filter(function (x) { return x.id === id; })[0];
-      return o && R && R.optRow ? R.optRow(def, V, o) : null;
+      return o && R && R.optRow && (!R.optShown || R.optShown(o, V, def)) ? R.optRow(def, V, o) : null;   /* the portrait's own three under its own */
     };
     IDS.forEach(function (p) { on[p] = LAB.fieldState("function", V, p) !== "hide"; if (on[p]) n++; });
     g = geo(function (k) { return V.opts[k]; }, on);
@@ -148,19 +174,22 @@
         "data-tip-b": "Any of the four side by side, left to right as the console lays them: press one to show it, again to hide it. The last one shown stays. The same switch as the piece's row in Fields." }, LAB.svg("columns-3", 15)),
       h("span.fnx-ph", { "data-tip": "width", "data-tip-b": "Each piece's share of the screen's width (the screen below). A piece keeps it whatever else shows." }, LAB.svg("fnx-w", 13), h("span", "width")),
       h("span.fnx-ph", { "data-tip": "height", "data-tip-b": "Each piece's share of the console's height (below). A shorter piece sits on the bar's bottom edge, or hangs from its top." }, LAB.svg("fnx-h", 13), h("span", "height")));
-    var rows = PIECES.map(function (p) {
-      var f = (def.fields || []).filter(function (x) { return x.id === p[0]; })[0] || { label: p[0] }, up = on[p[0]], last = up && n === 1;
+    var rows = g.order.map(function (id) {
+      var p = PIECES[IDS.indexOf(id)], f = (def.fields || []).filter(function (x) { return x.id === p[0]; })[0] || { label: p[0] }, up = on[p[0]], last = up && n === 1;
       return h("div.fnx-prow", { class: up ? null : "fnx-poff" },
         h("button.fnx-ptog", { type: "button", class: up ? "on" : "", "aria-pressed": up ? "true" : "false", disabled: last,
           "data-bl-field": p[0], "data-v": up ? "hide" : "auto", "data-bl-row": p[0], "aria-label": f.label + (up ? ", shown" : ", hidden"),
           "data-tip": f.label + (up ? " · shown" : " · hidden"), "data-tip-b": p[2] + "\n" + (last ? "The last piece shown: turn another on first." : up ? "Press to hide it." : "Press to show it, in its place.") },
           LAB.svg(p[1], 16)),
-        row("w-" + p[0]), row("h-" + p[0]));
+        row("w-" + p[0]), p[0] === "portrait" && g.own ? h("span.fnx-pnote", { "data-tip": "the portrait's own height", "data-tip-b": "Set below, between its least and its most, or by dragging its edge in Focus." },
+          LAB.svg("grip-horizontal", 13), h("span", g.h.portrait + "px")) : row("h-" + p[0]));
     });
     var over = g.pct > 100, total = h("p.fnx-ptotal", { class: over ? "fnx-over" : null, "data-fnx-total": String(g.pct) },
       "The bar: " + g.pct + "% of the screen, " + g.total + " of " + g.W + "px" + (over ? ", wider than the screen" : ""));
+    var read = g.own ? h("p.fnx-ptotal", { "data-fnx-pread": String(g.h.portrait) }, "The portrait: " + g.h.portrait + "px high, between " + g.lo + " and " + g.hi +
+      (g.raw !== g.h.portrait ? " (its own height " + g.raw + " held at its " + (g.raw > g.hi ? "most" : "least") + ")" : "") + "; the bar " + g.bh + "px. In Focus, drag its " + (g.top ? "bottom" : "top") + " edge.") : null;
     vars.insertAdjacentHTML("afterend", String(h("div.fnx-pieces", { "data-bl-rrow": "pieces", role: "group", "aria-label": "the console's pieces: " + n + " of 4 shown" },
-      head, rows, total, row("con-off"), row("con-dock"), row("con-w"), row("con-h"), row("con-align"), row("con-view"), row("con-sh"))));
+      head, rows, total, row("con-end"), row("pf-tall"), row("pf-min"), row("pf-max"), row("pf-h"), read, row("con-off"), row("con-dock"), row("con-w"), row("con-h"), row("con-align"), row("con-view"), row("con-sh"))));
     /* the other options of a piece that is off, out of the rail; a band, then a group, left with none goes too */
     (def.options || []).forEach(function (o) {
       var r = o.card !== "shape" && rail.querySelector('[data-bl-rrow="opt:' + o.id + '"]'), s = owners(o);
@@ -200,11 +229,15 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && OVER) { OVER = null; outline(); } });
   /* across the window (con-dock), in Focus: the console's box fixed along the window's foot (function.css), refitted to the
      window's width, then measured, the rail, the use case and the stage ending at its top edge (--fnx-dock) */
+  /* the console Focus draws live, in Focus (not Today's, not a matrix cell's), or null */
+  function live() {
+    var st = LAB._st, V = LAB.view();
+    if (!st || !st.def || st.def.id !== "function" || !V || V.view !== "focus" || V.variant !== "console") return null;
+    return [].filter.call(document.querySelectorAll("#bl-stage .bl-live .fnx-console"), function (x) { return !x.closest(".bl-today-frame") && !x.closest(".bl-cell"); })[0] || null;
+  }
   function dock() {
-    var st = LAB._st, V = LAB.view(), body = document.body;
-    var on = !!(st && st.def && st.def.id === "function" && V && V.view === "focus" && V.variant === "console" && V.opts["con-dock"] === "bottom");
-    var c = on ? [].filter.call(document.querySelectorAll("#bl-stage .bl-live .fnx-console"), function (x) { return !x.closest(".bl-today-frame") && !x.closest(".bl-cell"); })[0] : null;
-    var box = c && c.closest(".bl-live");
+    var V = LAB.view(), body = document.body;
+    var c = V && V.opts["con-dock"] === "bottom" ? live() : null, box = c && c.closest(".bl-live");
     body.classList.toggle("fnx-dock", !!box);
     body.classList.toggle("fnx-dock-1to1", !!box && V.opts["con-view"] === "actual");
     if (!box) { body.style.removeProperty("--fnx-dock"); return; }
@@ -212,6 +245,65 @@
     if (LAB.fitAll) LAB.fitAll();
     body.style.setProperty("--fnx-dock", box.offsetHeight + "px");
   }
-  window.addEventListener("resize", function () { requestAnimationFrame(dock); });   /* after the kit's own refit */
-  LAB.after.push(draw, scroller, outline, dock);
+  /* the portrait's own height (pf-tall), in Focus: a grip on its free edge (its top when the pieces sit on the bar's bottom, its
+     bottom when they hang from its top), dragged between its least and its most. The height follows the pointer's travel by 10px,
+     the frame, its one view and the bar moving with it, the portrait's other edge held still on the screen (the stage scrolls
+     when the bar grows down); the line takes it on release, Escape puts it back. Arrow keys on the grip step it by 10 (Shift: 50),
+     Home and End go to its least and its most */
+  var KEYF = false, GRIP = null;
+  function grip() {
+    var V = LAB.view(), c = V && V.opts["pf-tall"] === "own" ? live() : null, p = c && c.querySelector(':scope > [data-bl-f="portrait"]');
+    GRIP = null;
+    if (!p) return;
+    var g = geo(function (k) { return V.opts[k]; }, { portrait: true }), up = !g.top, now = g.h.portrait, drag = null;
+    var isl = p.querySelectorAll(":scope > .fnx-wrap > .bl-island"), one = isl.length === 1 && isl[0].shadowRoot ? isl[0].shadowRoot.querySelector("[data-fnx-live]") : null;
+    var gr = document.createElement("div"), val, zoom = function () { return c.getBoundingClientRect().width / c.offsetWidth || 1; };
+    if (getComputedStyle(c).position === "static") c.style.position = "relative";
+    gr.className = "fnx-pgrip"; gr.tabIndex = 0;
+    [["role", "separator"], ["aria-orientation", "horizontal"], ["aria-label", "the portrait's height"], ["aria-valuemin", g.lo], ["aria-valuemax", g.hi], ["aria-valuenow", now],
+      ["data-tip", "the portrait's height · " + now + "px"], ["data-tip-b", "Drag " + (up ? "up to grow it, down" : "down to grow it, up") + " to shrink it: between " + g.lo + " and " + g.hi + "px, by 10. On the grip, arrow keys step it, Home and End go to its least and its most."]]
+      .forEach(function (a) { gr.setAttribute(a[0], String(a[1])); });
+    gr.innerHTML = String(LAB.svg("grip-horizontal", 14)) + '<b class="fnx-pval">' + now + "px</b>";
+    val = gr.querySelector(".fnx-pval");
+    c.appendChild(gr);
+    var place = function () {
+      var z = zoom(), t = up ? p.offsetTop : p.offsetTop + p.offsetHeight;
+      gr.style.setProperty("--zi", String(1 / z));
+      gr.style.left = p.offsetLeft + "px"; gr.style.width = p.offsetWidth + "px"; gr.style.top = Math.max(0, Math.min(c.offsetHeight - 12 / z, t - 6 / z)) + "px";
+    };
+    var held = function () { var r = p.getBoundingClientRect(); return up ? r.bottom : r.top; };
+    var set = function (n) {   /* the frame, its one view and the bar at n, live; the other edge back where it was */
+      var a = held(), d, box = c.closest(".bl-live");
+      n = Math.max(g.lo, Math.min(g.hi, Math.round(n / 10) * 10));
+      p.style.height = n + "px"; if (one) one.style.height = n + "px"; c.style.height = Math.max(g.H, n) + "px";
+      d = held() - a; if (d) document.getElementById("bl-stage").scrollTop += d;
+      if (document.body.classList.contains("fnx-dock") && box) document.body.style.setProperty("--fnx-dock", box.offsetHeight + "px");
+      place(); val.textContent = n + "px"; gr.setAttribute("aria-valuenow", String(n));
+      return n;
+    };
+    var end = function (keep) {
+      var d = drag; if (!d) return;
+      drag = null; gr.classList.remove("fnx-drag"); document.removeEventListener("keydown", esc, true);
+      if (keep && d.n !== now) LAB.setOpt("pf-h", String(d.n)); else if (d.n !== now) LAB.render();
+    };
+    var esc = function (e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); end(false); } };
+    gr.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      e.preventDefault(); gr.setPointerCapture(e.pointerId);
+      drag = { y: e.clientY, z: zoom(), n: now }; gr.classList.add("fnx-drag"); document.addEventListener("keydown", esc, true);
+    });
+    gr.addEventListener("pointermove", function (e) { if (drag) drag.n = set(now + (up ? drag.y - e.clientY : e.clientY - drag.y) / drag.z); });
+    gr.addEventListener("pointerup", function () { end(true); });
+    gr.addEventListener("pointercancel", function () { end(false); });
+    gr.addEventListener("keydown", function (e) {
+      var k = { ArrowUp: up ? 1 : -1, ArrowDown: up ? -1 : 1 }[e.key], n = k ? now + k * (e.shiftKey ? 50 : 10) : e.key === "Home" ? g.lo : e.key === "End" ? g.hi : null;
+      if (n == null || drag) return;
+      e.preventDefault(); n = Math.max(g.lo, Math.min(g.hi, n));
+      if (n !== now) { KEYF = true; LAB.setOpt("pf-h", String(n)); }
+    });
+    place(); GRIP = place;
+    if (KEYF) { KEYF = false; gr.focus({ preventScroll: true }); }
+  }
+  window.addEventListener("resize", function () { requestAnimationFrame(function () { dock(); if (GRIP) GRIP(); }); });   /* after the kit's own refit */
+  LAB.after.push(draw, scroller, outline, dock, grip);
 })();

@@ -111,6 +111,21 @@ body.fnx-dock #bl-stage .bl-live.fnx-docked { position: fixed; left: 0; right: 0
   overflow: auto; box-sizing: border-box; padding: 6px 0 0; background: var(--bl-bg); border-top: 1px solid var(--bl-line); }
 body.fnx-dock #bl-rail, body.fnx-dock #fnx-side, body.fnx-dock #bl-stage { bottom: var(--fnx-dock, 0px); }
 body.fnx-dock-1to1 #bl-stage .bl-live.fnx-docked > .bl-fit { zoom: 1 !important; }
+/* the portrait's own height (lib/fn-pieces.js pf-tall): the grip on its free edge, over the frame's edge, as large on the screen
+   at any zoom (--zi undoes Focus's fit); its line and its value show on hover, on focus and while dragging */
+#bl-stage .fnx-console > .fnx-pgrip { position: absolute; z-index: 3; height: calc(12px * var(--zi, 1)); display: flex; align-items: center; justify-content: center;
+  cursor: ns-resize; touch-action: none; outline: none; color: var(--bl-field); }
+#bl-stage .fnx-pgrip::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: calc(2px * var(--zi, 1)); margin-top: calc(-1px * var(--zi, 1));
+  background: var(--bl-field); opacity: .35; transition: opacity .15s; }
+#bl-stage .fnx-pgrip > svg { position: relative; width: calc(14px * var(--zi, 1)); height: calc(14px * var(--zi, 1)); padding: 0 calc(6px * var(--zi, 1));
+  border: calc(1px * var(--zi, 1)) solid var(--bl-field); border-radius: calc(6px * var(--zi, 1)); background: var(--bl-bg); }
+#bl-stage .fnx-pgrip > .fnx-pval { position: absolute; left: calc(50% + 22px * var(--zi, 1)); padding: calc(1px * var(--zi, 1)) calc(6px * var(--zi, 1)); border-radius: calc(5px * var(--zi, 1));
+  font: 600 calc(11px * var(--zi, 1))/1.3 ui-monospace, monospace; color: var(--bl-bg); background: var(--bl-field); opacity: 0; pointer-events: none; white-space: nowrap; }
+#bl-stage .fnx-pgrip:hover::before, #bl-stage .fnx-pgrip:focus-visible::before, #bl-stage .fnx-pgrip.fnx-drag::before,
+#bl-stage .fnx-pgrip:hover > .fnx-pval, #bl-stage .fnx-pgrip:focus-visible > .fnx-pval, #bl-stage .fnx-pgrip.fnx-drag > .fnx-pval { opacity: 1; }
+#bl-stage .fnx-pgrip:focus-visible > svg { box-shadow: 0 0 0 calc(2px * var(--zi, 1)) var(--bl-field); }
+/* the portrait's row under its own height: the value set below in place of the height slider */
+#bl-rail .fnx-pnote { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--bl-dim); }
 .bv-function .fnx-screen { position: relative; background: #070b14; outline: 1px solid #2b3650; outline-offset: -1px; }
 .bv-function .fnx-clip { position: absolute; inset: 0; overflow: hidden; }
 .bv-function .fnx-clip > .fnx-console { position: absolute; left: 0; bottom: 0; }
