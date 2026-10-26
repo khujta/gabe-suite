@@ -418,7 +418,8 @@
     ],
 
     options: [
-      { id: "actions-at", name: "Actions placement", def: "bottom", values: [
+      /* tab "shape": where the actions sit is the Shape tab's "The block" band, not Look's */
+      { id: "actions-at", name: "Actions placement", def: "bottom", tab: "shape", values: [
         ["bottom", "Below", "Under the details, as the app draws it."],
         ["top", "Above", "Right under the title, so Complete is within reach."]
       ] },

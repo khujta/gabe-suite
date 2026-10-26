@@ -50,9 +50,9 @@ need=(
   references/capture.md references/config.md references/lessons.md
   kit/VERSION kit/lab.css kit/lab-rail.css kit/skins/apple.css
   kit/lab-icons.js kit/lab-glyphs.js kit/lab-core.js kit/lab-core-lines.js kit/lab-capture.js
-  kit/lab-rail-cards.js kit/lab-rail.js kit/lab-stage-views.js kit/lab-stage.js kit/lab-go.js kit/lab-index.js
+  kit/lab-rail-cards.js kit/lab-rail.js kit/lab-side.js kit/lab-side.css kit/lab-stage-views.js kit/lab-stage.js kit/lab-go.js kit/lab-index.js
   tools/_playwright.mjs tools/build-icons.mjs tools/capture.mjs tools/capture-assets.mjs tools/capture-css.mjs
-  tools/capture-css.selftest.mjs tools/capture-inpage.mjs tools/check.mjs tools/check-block.mjs tools/check-go.mjs tools/check-lib.mjs
+  tools/capture-css.selftest.mjs tools/capture-inpage.mjs tools/check.mjs tools/check-block.mjs tools/check-go.mjs tools/check-side.mjs tools/check-lib.mjs
   tools/check-pages.mjs tools/check-roundtrip.mjs tools/kit-order.mjs tools/lines.mjs tools/rule.mjs tools/rule-diff.mjs
   tools/scaffold.mjs tools/scaffold-pages.mjs tools/icons.mjs
   templates/block.example.js templates/capture.config.example.json templates/capture.hooks.example.mjs templates/lab.config.example.js
@@ -66,7 +66,7 @@ need=(
 for f in "${need[@]}"; do
   [ -f "$SK/$f" ] || { echo "⛔ missing: ${SK#$REPO/}/$f"; exit 2; }
 done
-for f in "$HERE"/{lib,static.test,core.test,rail.test,screens.test,go.test,guards.test,tools.test,scaffold.test,lines.test,rule.test,browser.test,browser-rail.test,browser-go.test}.mjs; do
+for f in "$HERE"/{lib,static.test,core.test,rail.test,screens.test,side.test,go.test,guards.test,tools.test,scaffold.test,lines.test,rule.test,browser.test,browser-rail.test,browser-go.test,browser-side.test}.mjs; do
   [ -f "$f" ] || { echo "⛔ missing: tests/gabe-lab/$(basename "$f")"; exit 2; }
 done
 command -v node >/dev/null || { echo "⛔ node is required"; exit 2; }
@@ -91,6 +91,8 @@ echo "the latest round: since / valuesSince marks in the rail, the head chip, th
 relay latest node "$HERE/latest.test.mjs"
 echo "screens, the Look tab in sections, unlisted, a part's options, ctx.take (node only)"
 relay screens node "$HERE/screens.test.mjs"
+echo "the Use case panel: what the stage shows on the right, the rail's tab bands, Go to (node only)"
+relay side node "$HERE/side.test.mjs"
 echo "go to it, Go back, Undo: part.spot, the script on every page, the strings (node only)"
 relay go node "$HERE/go.test.mjs"
 echo "guards: the mistakes the kit and tools name"
@@ -119,6 +121,8 @@ if [ "${GABE_LAB_BROWSER:-}" = "1" ]; then
     relay "browser latest" "${wrap[@]}" node "$HERE/browser-latest.test.mjs"
     echo "browser: go-to, Go back, Undo, Copy"
     relay "browser go" "${wrap[@]}" node "$HERE/browser-go.test.mjs"
+    echo "browser: the three areas - the Use case panel, the top bar, the tab bands, Go to, folded and open"
+    relay "browser side" "${wrap[@]}" node "$HERE/browser-side.test.mjs"
   else
     echo "browser"
     bad "playwright does not resolve (PLAYWRIGHT_DIR, npm i playwright, or the suite's gabe-docsite): browser cases cannot run"

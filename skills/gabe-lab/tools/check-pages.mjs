@@ -43,7 +43,7 @@ export function checkGenerated(c, ids, lab) {
     pages.push({ name: 'index.html', kind: 'index', used: Array.isArray(raw.blocks) ? raw.blocks : [] });
     if (raw.screen && typeof raw.screen === 'object') pages.push({ name: 'screen.html', kind: 'screen', used: Array.isArray(raw.blocks) ? raw.blocks : [] });
   }
-  const stale = [], unlinked = [], noRail = [], noGo = [];
+  const stale = [], unlinked = [], noRail = [], noGo = [], noSide = [];
   for (const p of pages) {
     const file = path.join(labDir, p.name);
     if (!fs.existsSync(file)) { stale.push(p.name + ' (missing)'); continue; }
@@ -56,6 +56,9 @@ export function checkGenerated(c, ids, lab) {
     /* go to it, Go back and Undo live in kit/lab-go.js, loaded after lab-stage.js: a page without it has no Undo and no jump, and says nothing */
     const iStage = have.search(/src="kit\/lab-stage\.js"/), iGo = have.search(/src="kit\/lab-go\.js"/);
     if (iStage >= 0 && (iGo < 0 || iGo < iStage)) noGo.push(p.name);
+    /* the Use case panel (kit 0.6.0): lab-side.js before lab-stage.js (which needs it), lab-side.css after lab-rail.css */
+    const iSide = have.search(/src="kit\/lab-side\.js"/), iSideCss = have.search(/href="kit\/lab-side\.css"/);
+    if ((iStage >= 0 && (iSide < 0 || iSide > iStage)) || (iRail >= 0 && (iSideCss < 0 || iSideCss < iRail))) noSide.push(p.name);
     for (const b of p.used) {
       for (const f of [b.id + '.css'].concat(b.files || [])) {
         if (!fs.existsSync(path.join(labDir, f))) continue;
@@ -68,6 +71,7 @@ export function checkGenerated(c, ids, lab) {
   rec(B, 'every <block>.css and listed file that exists is linked from its page', unlinked.length === 0, unlinked.length ? unlinked.join(' | ') + ' — run scaffold --update' : '');
   rec(B, 'every page that links kit/lab.css also links kit/lab-rail.css (after it)', noRail.length === 0, noRail.length ? `${noRail.join(', ')} link kit/lab.css without kit/lab-rail.css after it: add <link rel="stylesheet" href="kit/lab-rail.css"> right after it, before the skin (scaffold --update does)` : '');
   rec(B, 'every page that loads kit/lab-stage.js also loads kit/lab-go.js (after it)', noGo.length === 0, noGo.length ? `${noGo.join(', ')} load kit/lab-stage.js without kit/lab-go.js after it: add <script src="kit/lab-go.js"></script> right after it (scaffold --update does): without it the page has no Undo and no go-to links` : '');
+  rec(B, 'every page that loads kit/lab-stage.js loads kit/lab-side.js before it, and links kit/lab-side.css after the rail styles', noSide.length === 0, noSide.length ? `${noSide.join(', ')} miss the Use case panel's files: <script src="kit/lab-side.js"></script> right before kit/lab-stage.js and <link rel="stylesheet" href="kit/lab-side.css"> right after kit/lab-rail.css (scaffold --update does): without the script the page throws` : '');
   const note = attrMismatchNote(labDir, raw);
   rec(B, 'capture.attr agrees with the attribute the capture used', !note, note || '');
 }

@@ -20,7 +20,7 @@ var DEFAULT_NAMES = [
   "chevron-down", "chevron-up", "chevron-left", "chevron-right", "chevrons-up-down", "chevrons-down-up", "copy", "eye", "eye-off",
   "grip-vertical", "grip-horizontal", "info", "layout-grid", "plus", "minus", "x", "check", "square-dashed", "rows-3", "columns-3",
   "image", "paintbrush", "palette", "shapes", "layers", "list-checks", "app-window", "history", "type", "link", "unlink",
-  "panel-top", "panel-bottom", "panel-left", "panel-right", "panel-left-open", "panel-left-close", "scan", "scan-search", "puzzle",
+  "panel-top", "panel-bottom", "panel-left", "panel-right", "panel-left-open", "panel-left-close", "panel-right-open", "panel-right-close", "scan", "scan-search", "scan-eye", "puzzle",
   "sun", "moon", "monitor", "laptop", "smartphone", "tablet", "move", "expand", "shrink", "maximize-2", "minimize-2",
   "arrow-up", "arrow-down", "arrow-left", "arrow-right", "arrow-up-down", "rotate-ccw", "undo-2", "redo-2", "refresh-cw",
   "layout-template", "layout-list", "list", "list-todo", "list-filter", "sliders-horizontal", "sliders-vertical",

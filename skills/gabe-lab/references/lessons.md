@@ -77,6 +77,17 @@ The owner's own words, each with what the kit does about it. They are the reason
 - **A long Look tab reads in sections, each on its own screen, every one listed.** A details panel's Look tab ran to fourteen parts in one column. Sections name what they hold, the one on show is marked, and Show moves the stage to another's screen. A part two sections show is set once and named, a click away, in the other. Why: the owner tunes by where a thing sits on the screen; a part listed twice with two sets of looks would have two answers for one line token.
 - **A part's own options sit under its looks.** "Send says" belongs to the Send button, not to the block. Why: an option far from what it changes is hunted for.
 
+### From a lab's round on what lives where (2026-10)
+
+The owner settled what the top bar holds, what the left rail holds, and asked for a panel on the right for the use case the stage shows.
+
+- **Each area of a block page has one job.** The top bar: which page, which view, Today beside, the layout being set in its corner. The rail: everything that reaches the lines, in tabs. The panel on the right: what the stage shows (the captured moment, the screen, a block's own preview row, the options that only pick what is drawn), none of it in a line. Why: side by side above the tabs, a pick that changes a line and one that only changes the view look the same; the area they sit in says which.
+- **The block's own options go in the tab of their kind, under a band named for the block.** Where it sits, how big, what opens: Shape. How it is drawn: Look. Why: a row above the tabs had no kind, so every new option landed there and pushed the tabs down.
+- **An option another screen draws stays listed, dimmed, with a Go to.** Go to, or a pick on that row, puts its screen on the stage and lights the row. Why: left out (`unlisted`), the owner on the wrong screen could not find it; drawn as usual, a pick changed nothing they could see.
+- **A panel that folds keeps its commonest pick one click away.** Folded to a column, each screen is still a button (on a block with no screens, each captured state); every other row is an icon that opens the panel at that row. Why: a folded panel that must be opened for the pick made most is opened every time.
+- **A block that needs the stage's width opens with the panel folded.** On a window narrower than it needs (`useCaseFoldUnder`), the panel starts as a column; opened there, it stays open. Why: in a second lab with a wide block, the open panel's 320 px pushed pieces past their matrix cells, and that lab had folded its own panel under 1600 px by hand.
+- **Mark fields sits with the fields.** Why: it helps read the Fields tab's rows; in the top bar it was a page switch far from what it explains.
+
 ## Lines and rulings
 
 - **Lines are complete**: every option, every look the variant draws, pins, then the auto states. Never a diff against defaults. Why: a diff cannot tell a choice from a default once the lab's recommendation changes.

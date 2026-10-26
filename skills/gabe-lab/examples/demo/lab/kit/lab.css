@@ -9,7 +9,7 @@
    .bl-rail-open; .bl-rail-toggle flips it), the top bar scrolls inside itself, grids stack. Matrix and Components
    grids take their column count from --bl-cols (classes .bl-cols-1 ... .bl-cols-6 on the grid root).
    lab-rail.css, linked right after this file, holds the rail's tab bar, the top bar's Layout picker and nav fade, the
-   options row and the hidden-part pill. */
+   options row and the hidden-part pill; lab-side.css, linked after it, the Use case panel on the right (--bl-side). */
 
 /* ============================== chrome tokens ============================== */
 :root, :root[data-theme="dark"] {
@@ -229,11 +229,11 @@ button, input, textarea { font-family: inherit; }
 .bl-part .bl-lseg > button { position: relative; min-width: 34px; padding: 4px 0; }
 .bl-lseg .bl-rec, .bl-lseg .bl-base { position: absolute; top: 1px; right: 2px; margin: 0; font-size: 10px; line-height: 1; }
 /* a wrapping choice list reads as chips, not a joined bar that breaks mid-row */
-#bl-rail .bl-seg-wrap { display: flex; flex-wrap: wrap; gap: 3px; border: 0; border-radius: 0; overflow: visible; }
-#bl-rail .bl-seg-wrap button { border: 1px solid var(--bl-line); border-radius: 5px; }
-#bl-rail .bl-card .bl-seg-wrap button { border-color: color-mix(in srgb, var(--acc) 18%, var(--bl-line)); }
-#bl-rail .bl-seg-wrap button + button { border-left-width: 1px; }
-#bl-rail .bl-seg-wrap button.on { border-color: color-mix(in srgb, var(--acc, var(--bl-pick)) 60%, transparent); }
+:is(#bl-rail, #bl-side) .bl-seg-wrap { display: flex; flex-wrap: wrap; gap: 3px; border: 0; border-radius: 0; overflow: visible; }
+:is(#bl-rail, #bl-side) .bl-seg-wrap button { border: 1px solid var(--bl-line); border-radius: 5px; }
+:is(#bl-rail, #bl-side) .bl-card .bl-seg-wrap button { border-color: color-mix(in srgb, var(--acc) 18%, var(--bl-line)); }
+:is(#bl-rail, #bl-side) .bl-seg-wrap button + button { border-left-width: 1px; }
+:is(#bl-rail, #bl-side) .bl-seg-wrap button.on { border-color: color-mix(in srgb, var(--acc, var(--bl-pick)) 60%, transparent); }
 .bl-unused { opacity: 0.55; }
 
 /* fields: a band per group, a row per field - its label, the state it takes, and A . S . F . H to pin it */
@@ -296,7 +296,7 @@ button, input, textarea { font-family: inherit; }
 .bl-paste.bl-bad { border-color: var(--bl-bad); border-style: dashed; }
 
 /* ---------- stage ---------- */
-#bl-stage { position: fixed; top: var(--bl-top); left: var(--bl-rail); right: 0; bottom: 0; overflow: auto; box-sizing: border-box; padding: 16px 18px 60px; }
+#bl-stage { position: fixed; top: var(--bl-top); left: var(--bl-rail); right: var(--bl-side, 0px); bottom: 0; overflow: auto; box-sizing: border-box; padding: 16px 18px 60px; }
 .bl-mx { display: flex; flex-direction: column; gap: 14px; }
 /* the Matrix and Components grids: one label column and --bl-cols look columns (classes bl-cols-1 ... bl-cols-6 set it
    on the grid root or on a single row; the older bl-mx-wide / bl-mx-one / bl-pt-wide / bl-mx-row-wide mean 2 / 1 / 2 / 2).
@@ -391,13 +391,13 @@ body.bl-marks #bl-stage [data-bl-f] { outline: 1px dashed var(--bl-field-edge); 
 #bl-stage .bl-hl:not(.bl-flash) { outline: 2px solid var(--bl-field) !important; outline-offset: 1px; }
 /* the rail controls that change the component under the pointer (Components view): lit in the field colour, the look
    drawn ringed, the field under the pointer strongest; the skin and the previewed state, which change every part, faint */
-#bl-rail .bl-dep { border-radius: 6px; background: var(--bl-field-wash) !important; box-shadow: 0 0 0 1.5px var(--bl-field); }
+:is(#bl-rail, #bl-side) .bl-dep { border-radius: 6px; background: var(--bl-field-wash) !important; box-shadow: 0 0 0 1.5px var(--bl-field); }
 /* the hidden copy cssProbe() swaps a part's classes on: laid out like the part, never seen, nothing moving */
 .bl-probe { position: absolute !important; left: 0; top: 0; visibility: hidden !important; pointer-events: none !important; }
 .bl-probe, .bl-probe * { transition: none !important; animation: none !important; }
-#bl-rail .bl-dep-here { border-radius: 6px; background: var(--bl-field-wash2) !important; box-shadow: 0 0 0 2px var(--bl-field); }
-#bl-rail .bl-dep-all { border-radius: 6px; box-shadow: 0 0 0 1px var(--bl-field-edge); }
-#bl-rail .bl-dep-look { box-shadow: inset 0 0 0 2px var(--bl-field) !important; }
+:is(#bl-rail, #bl-side) .bl-dep-here { border-radius: 6px; background: var(--bl-field-wash2) !important; box-shadow: 0 0 0 2px var(--bl-field); }
+:is(#bl-rail, #bl-side) .bl-dep-all { border-radius: 6px; box-shadow: 0 0 0 1px var(--bl-field-edge); }
+:is(#bl-rail, #bl-side) .bl-dep-look { box-shadow: inset 0 0 0 2px var(--bl-field) !important; }
 /* the stage follows the rail: the boxes a pick changed flash once the stage is drawn again (a steady ring under reduced
    motion, gone after the same 1.2 s); the ghost boxes LAB.ghosts lays over a shadow root's marked boxes take no pointer */
 #bl-stage .bl-flash.bl-flash[data-bl-f] { outline: 3px solid var(--bl-field); outline-offset: 2px; }

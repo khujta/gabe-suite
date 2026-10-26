@@ -13,6 +13,8 @@
  *   - the Order pane: a part dragged between regions, or moved with the arrow keys;
  *   - the card folds (no redraw) and the drawer toggle on narrow screens;
  *   - the rail stays put across a pick: the control used keeps its place on the screen (R.railKeep, after the hooks).
+ * The Use case panel on the right (lab-side.js) shares the hover cards, the lights and the latest marks: its preview, screens
+ * and noLine options light as the rail's do, and a hover card beside it opens to its left.
  * Clicks on the rail's pick controls are the stage's (lab-stage.js). Needs lab-rail-cards.js. ES5 on purpose. */
 (function () {
   "use strict";
@@ -27,9 +29,10 @@
 
   /* ---------- the rail ---------- */
   LAB.rail = function () {
-    /* variant: what the stage draws (a screen's own, or the layout picked in Shape) */
+    /* variant: what the stage draws (a screen's own, or the layout picked in Shape); what the stage previews is the Use case
+       panel's (lab-side.js) */
     var s = st(), def = s.def, V = s.V, variant = _.shown(def, V);
-    return [R.headBar(def), R.previewHead(def, V), R.layoutCard(def, V),
+    return [R.headBar(def), R.layoutCard(def, V),
       R.tabs([R.shapeCard(def, V, variant), R.elementsCard(def, V), R.orderCard(def, V, variant), R.lookCard(def, V, variant), R.fieldsCard(def, V, variant)]),
       R.linesCard(def, V)];
   };
@@ -48,13 +51,17 @@
     var t = el.getAttribute("data-tip"), b = el.getAttribute("data-tip-b");
     TIP.innerHTML = (t ? "<b>" + esc(t) + "</b>" : "") + (b ? "<p>" + esc(b) + "</p>" : "");
     TIP.classList.add("on");
+    /* beside the rail on its right, beside the Use case panel on its left - while the panel is a column of its own (a narrow
+       screen stacks it, and the card goes under the control) */
     var r = el.getBoundingClientRect(), rail = el.closest("#bl-rail"), bw = TIP.offsetWidth, bh = TIP.offsetHeight;
-    var x = rail ? rail.getBoundingClientRect().right + 10 : Math.max(8, Math.min(r.left, innerWidth - bw - 8));
-    var y = rail ? r.top + r.height / 2 - bh / 2 : r.bottom + 8;
+    var sd = el.closest("#bl-side"), sdx = sd && getComputedStyle(sd).position === "fixed" ? sd : null;
+    var x = rail ? rail.getBoundingClientRect().right + 10 : sdx ? sdx.getBoundingClientRect().left - bw - 10 : Math.max(8, Math.min(r.left, innerWidth - bw - 8));
+    var y = rail || sdx ? r.top + r.height / 2 - bh / 2 : r.bottom + 8;
     y = Math.max(8, Math.min(y, innerHeight - bh - 8));
     TIP.style.left = x + "px"; TIP.style.top = y + "px";
     TIP.style.setProperty("--ay", Math.max(10, Math.min(bh - 10, r.top + r.height / 2 - y)) + "px");
     TIP.classList.toggle("bl-tip-side", !!rail);
+    TIP.classList.toggle("bl-tip-sider", !!sdx);
     if (TIPEL && TIPEL !== el) TIPEL.removeAttribute("aria-describedby");
     el.setAttribute("aria-describedby", "bl-tip");
     TIPEL = el;
@@ -118,7 +125,7 @@
     }, 450);
   }
   function depsClear() {
-    DEPCLS.forEach(function (c) { $$("#bl-rail ." + c).forEach(function (x) { x.classList.remove(c); }); });
+    DEPCLS.forEach(function (c) { $$("#bl-rail ." + c + ", #bl-side ." + c).forEach(function (x) { x.classList.remove(c); }); });
     $$("#bl-rail [data-deps]").forEach(function (x) { x.removeAttribute("data-deps"); });
     $$("#bl-rail [data-away]").forEach(function (x) { x.removeAttribute("data-away"); });
   }
@@ -132,7 +139,8 @@
     DEPKEY = key; DEPHERE = fid; DEPAROUND = around;
     var r = $("#bl-rail");
     if (!r) return;
-    var lit = function (sel, cls) { $$(sel, r).forEach(function (x) { x.classList.add(cls || "bl-dep"); }); };
+    /* the Use case panel's rows light as the rail's do (the preview, a noLine option) */
+    var sd = $("#bl-side"), lit = function (sel, cls) { $$(sel, r).concat(sd ? $$(sel, sd) : []).forEach(function (x) { x.classList.add(cls || "bl-dep"); }); };
     var away = 0;
     if (cell) {
       cssProbe(cell);
@@ -237,7 +245,7 @@
   R.targetsOf = function (c) {
     var s = st(), def = s && s.def;
     if (!c || !c.closest || !def) return [];
-    var rr = c.closest('#bl-rail [data-bl-rrow^="opt:"]'), o = rr ? find(def.options || [], rr.getAttribute("data-bl-rrow").slice(4)) : null;
+    var rr = c.closest('#bl-rail [data-bl-rrow^="opt:"], #bl-side [data-bl-rrow^="opt:"]'), o = rr ? find(def.options || [], rr.getAttribute("data-bl-rrow").slice(4)) : null;
     if (o && o.on) return o.on.slice();
     var row = c.closest("[data-bl-row]");
     return row ? [row.getAttribute("data-bl-row")] : [];
@@ -373,16 +381,19 @@
     }
   }
   R.railTab = railTab;
-  /* a part a Look section names as set in another (data-bl-goto): its row brought into view and lit a moment, its look focused */
+  /* a part a Look section names as set in another (data-bl-goto), or an option's row once its Go to put the screen that draws
+     it on the stage (oid): the row brought into view (its tab opened) and lit a moment, its look or its value picked focused */
   var GOTO = 0;
-  R.railGo = function (pid) {
-    var row = $('#bl-rail .bl-part[data-bl-prow="' + cssq(pid) + '"]');
+  R.railGo = function (pid, oid) {
+    var row = oid ? $('#bl-rail [data-bl-rrow="opt:' + cssq(oid) + '"]') : $('#bl-rail .bl-part[data-bl-prow="' + cssq(pid) + '"]');
     if (!row) return false;
+    var pane = row.closest("[data-bl-rpane]");
+    if (pane && pane.hidden) railTab(pane.getAttribute("data-bl-rpane"));
     var still = W.matchMedia && W.matchMedia("(prefers-reduced-motion: reduce)").matches;
     row.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
     row.classList.remove("bl-rgo"); void row.offsetWidth; row.classList.add("bl-rgo");
     clearTimeout(GOTO); GOTO = setTimeout(function () { row.classList.remove("bl-rgo"); }, 1600);
-    var f = $("[data-bl-part].on", row) || $("[data-bl-part]", row);
+    var f = oid ? $("[data-bl-opt].on", row) || $("[data-bl-opt]", row) : $("[data-bl-part].on", row) || $("[data-bl-part]", row);
     if (f) f.focus({ preventScroll: true });
     return true;
   };
@@ -397,7 +408,13 @@
       if (tb && $(mark, p)) tb.classList.add("bl-has-latest");
     });
     $$(".bl-lg, .bl-card:not(.bl-rpane)", r).forEach(function (g) { if ($(mark, g)) g.classList.add("bl-has-latest"); });
-    var here = all.filter(function (x) { return $(x.sel, r); }), gone = all.filter(function (x) { return !$(x.sel, r); });
+    /* a mark in the Use case panel counts as the rail's; folded, the panel's button and the icon of the row holding it carry the dot */
+    var sd = $("#bl-side"), at = function (x) { return $(x.sel, r) || (sd && $(x.sel, sd)); }, open = sd && $(".bl-side-open", sd);
+    var here = all.filter(at), gone = all.filter(function (x) { return !at(x); });
+    if (open && $(mark, open)) $$(".bl-side-strip [data-bl-side]", sd).forEach(function (b) {
+      var to = b.getAttribute("data-bl-side-to"), row = to && $('[data-bl-rrow="' + cssq(to) + '"]', open);
+      if (!to || (row && $(mark, row))) b.classList.add("bl-has-latest");
+    });
     var names = function (xs) { return xs.map(function (x) { return x.name; }).join(", "); };
     $(".bl-latest-n", go).textContent = String(here.length);
     go.setAttribute("aria-label", say("latestGo").replace("{n}", here.length + (gone.length ? ", " + say("latestMore").replace("{n}", String(gone.length)) : "")));
@@ -407,14 +424,16 @@
   };
   var LATEST_AT = -1, LATEST_T = 0;
   R.latestNext = function () {
-    var r = $("#bl-rail"), here = R.latestOf(st().def).filter(function (x) { return $(x.sel, r); });
+    var r = $("#bl-rail"), sd = $("#bl-side"), at = function (x) { return $(x.sel, r) || (sd && $(x.sel, sd)); };
+    var here = R.latestOf(st().def).filter(at);
     if (!here.length) return;
     LATEST_AT = (LATEST_AT + 1) % here.length;
-    var el = $(here[LATEST_AT].sel, r), p = el.closest("[data-bl-rpane]");
+    var el = at(here[LATEST_AT]), p = el.closest("[data-bl-rpane]");
     if (p && p.hidden) railTab(p.getAttribute("data-bl-rpane"));
+    if (R.sideShut && R.sideShut() && el.closest("#bl-side")) R.sideFold(false);
     var still = W.matchMedia && W.matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
-    $$(".bl-latest-flash", r).forEach(function (x) { x.classList.remove("bl-latest-flash"); });
+    $$(".bl-latest-flash").forEach(function (x) { x.classList.remove("bl-latest-flash"); });
     void el.offsetWidth; el.classList.add("bl-latest-flash");
     clearTimeout(LATEST_T); LATEST_T = setTimeout(function () { el.classList.remove("bl-latest-flash"); }, 1600);
   };
@@ -515,16 +534,18 @@
       var el = e.target.closest && e.target.closest("[data-tip]");
       if (el && e.target.matches(":focus-visible")) tipShow(el);
       if (e.target.matches && e.target.matches("[data-bl-deps]")) depsShow(e.target, null);
-      if (e.target.closest && e.target.closest("#bl-rail")) hlApply(R.targetsOf(e.target));
+      if (e.target.closest && e.target.closest("#bl-rail, #bl-side")) hlApply(R.targetsOf(e.target));
     });
     document.addEventListener("focusout", function (e) {
       tipHide();
-      if (e.target.closest && e.target.closest("#bl-rail") && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("#bl-rail"))) hlApply([]);
+      if (e.target.closest && e.target.closest("#bl-rail, #bl-side") && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("#bl-rail, #bl-side"))) hlApply([]);
     });
-    var rail = $("#bl-rail");
-    if (rail) rail.addEventListener("scroll", function () {
-      if (TIPEL && TIPEL.contains(document.activeElement)) tipShow(TIPEL); else tipHide();
-    }, { passive: true });
+    ["#bl-rail", "#bl-side"].forEach(function (id) {
+      var el = $(id);
+      if (el) el.addEventListener("scroll", function () {
+        if (TIPEL && TIPEL.contains(document.activeElement)) tipShow(TIPEL); else tipHide();
+      }, { passive: true });
+    });
     R.railHoldWire();
   };
   R.tipHide = tipHide;
@@ -537,8 +558,9 @@
     }
     return null;
   }
-  /* the focused rail control */
-  var FOCUS_ATTRS = ["data-bl-set", "data-bl-opt", "data-bl-field", "data-bl-part", "data-bl-act", "data-bl-railfold", "data-bl-item", "data-bl-rtab", "data-bl-jump", "data-bl-latest"];
+  /* the focused rail (or Use case panel) control */
+  var FOCUS_ATTRS = ["data-bl-set", "data-bl-opt", "data-bl-field", "data-bl-part", "data-bl-act", "data-bl-railfold", "data-bl-item", "data-bl-rtab", "data-bl-jump", "data-bl-latest",
+    "data-bl-go", "data-bl-toggle", "data-bl-side-set", "data-bl-side-to", "data-bl-side"];
   R.focusKey = function (r) {
     var a = document.activeElement;
     if (!a || !r.contains(a)) return null;

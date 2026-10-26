@@ -16,6 +16,11 @@ import { ok, finish, tmp, read, write, copyDir, demoCopy, TOOLS } from './lib.mj
 console.log('the rail in a real page: hover roll, head fit, focus, pressed buttons, the picker at 901px');
 const { chromium } = await import(pathToFileURL(path.join(TOOLS, '_playwright.mjs')).href);
 const { root: base, lab } = demoCopy('rail-fixes');
+/* a lab with a longer name: since 0.6.0 the stamp is the Use case panel's, so the demo's bar has room to spare at 901px and
+   only a fuller one needs the narrow rule */
+const conf = path.join(lab, 'lab.config.js');
+if (!read(conf).includes('brand: "Tidy block lab",')) throw new Error('the demo\'s brand is gone from lab.config.js - update the case');
+write(conf, read(conf).replace('brand: "Tidy block lab",', 'brand: "Tidy block lab · spring round",'));
 const browser = await chromium.launch();
 
 const facts = async (dir) => {
@@ -42,10 +47,11 @@ const facts = async (dir) => {
     /* a short screen: the roll, the gap, the wrapped head */
     await pg.setViewportSize({ width: 1440, height: 460 });
     await go('topbar.html', '#view=focus'); await tab('fields');
-    const filt = await pt('filter');
-    if (filt) {
-      await pg.mouse.move(filt.x - 4, filt.y - 4); await pg.mouse.move(filt.x, filt.y, { steps: 3 }); await pg.waitForTimeout(1000);
-      F.roll = await pg.evaluate(() => { const r = document.getElementById('bl-rail'), rb = r.getBoundingClientRect(), bar = r.querySelector('.bl-rtabs').getBoundingClientRect(), l = document.querySelector('#bl-rail .bl-dep-here'), b = l && l.getBoundingClientRect(); return { st: r.scrollTop, seen: !!b && b.top >= bar.bottom - 1 && b.bottom <= rb.bottom + 1 }; });
+    /* the avatar: its Fields row is below the fold at 460px (the lit row read is the one on screen, not the Look tab's) */
+    const deep = await pt('avatar');
+    if (deep) {
+      await pg.mouse.move(deep.x - 4, deep.y - 4); await pg.mouse.move(deep.x, deep.y, { steps: 3 }); await pg.waitForTimeout(1000);
+      F.roll = await pg.evaluate(() => { const r = document.getElementById('bl-rail'), rb = r.getBoundingClientRect(), bar = r.querySelector('.bl-rtabs').getBoundingClientRect(), l = Array.prototype.slice.call(document.querySelectorAll('#bl-rail .bl-dep-here')).filter((x) => x.getClientRects().length)[0], b = l && l.getBoundingClientRect(); return { st: r.scrollTop, seen: !!b && b.top >= bar.bottom - 1 && b.bottom <= rb.bottom + 1 }; });
       const brand = await pt('brand-mark');
       await pg.mouse.move(brand.x, brand.y, { steps: 3 }); await pg.waitForTimeout(250);
       const before = await lit();

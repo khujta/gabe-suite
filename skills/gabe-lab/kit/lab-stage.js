@@ -1,16 +1,17 @@
 /* gabe-lab kit - lab-stage.js: the page. The top bar, the redraw, the events, Copy, and LAB.boot(id).
  *
- * A block page is #bl-top + #bl-rail + #bl-stage. LAB.boot(id) reads the block's saved lines (a hash in the URL then sets what
- * it names), wires the document once, and draws. Every pick re-draws the whole page from the view V (LAB._st.V) - the rail,
- * the stage, the top bar - then puts back the rail's scroll, the focused control and a half-pasted Load box, and saves
+ * A block page is #bl-top + #bl-rail + #bl-side (the Use case panel, lab-side.js) + #bl-stage. LAB.boot(id) reads the block's
+ * saved lines (a hash in the URL then sets what it names), wires the document once, and draws. Every pick re-draws the whole
+ * page from the view V (LAB._st.V) - the top bar, the panel, the rail, the stage - then puts back the rail's scroll, the
+ * focused control and a half-pasted Load box, and saves
  * the block's lines in this browser. Pieces and Today are drawn into the DOM through LAB.island, so LAB.hydrate runs after
  * every write. The picks are the stage's, the hover cards, deps and the Order drag are lab-rail.js's.
- * Needs lab-rail.js and lab-stage-views.js. ES5 on purpose: pages open from disk. */
+ * Needs lab-side.js and lab-stage-views.js. ES5 on purpose: pages open from disk. */
 (function () {
   "use strict";
   var W = typeof window !== "undefined" ? window : globalThis;
   var LAB = W.LAB, _ = LAB && LAB._, R = _ && _.rail, S = _ && _.stage;
-  if (!R || !R.wire || !S || !S.matrix || !LAB.rail) throw new Error("lab-stage.js needs lab-rail.js and lab-stage-views.js loaded before it");
+  if (!R || !R.wire || !R.drawSide || !S || !S.matrix || !LAB.rail) throw new Error("lab-stage.js needs lab-side.js and lab-stage-views.js loaded before it");
   var h = LAB.h, find = _.find, has = _.has;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -36,19 +37,16 @@
   };
   var say = function (msg) { var el = $("#bl-live"); if (el) { el.textContent = ""; el.textContent = msg; } };
 
-  /* the capture's stamp: "captured <date> - <sha>", the one item the bar lets shrink */
-  var stamp = function () {
-    var c = LAB.captured();
-    if (!c) return "no capture";
-    return "captured " + (c.captured_at ? String(c.captured_at).slice(0, 10) : "?") + (c.sha ? " · " + c.sha + (c.dirty ? "*" : "") : "");
-  };
+  /* the capture's stamp (lab-side.js), the one item the bar lets shrink; a block page has it in the Use case panel */
+  var stamp = _.stamp;
   /* every block the bar links: the config's, then any registered one the config forgot */
   var navBlocks = function () {
     var cfg = LAB.config(), out = cfg.blocks.map(function (b) { return { id: b.id, title: b.title }; });
     Object.keys(LAB.defs()).forEach(function (k) { if (!find(out, k)) out.push({ id: k, title: LAB.def(k).title }); });
     return out;
   };
-  /* active: a block id, "index", "screen", or a config page's href */
+  /* active: a block id, "index", "screen", or a config page's href. On a block page the bar holds the pages, the view, Today
+     beside and the layout being set; Mark fields is the Fields tab's, the capture's stamp the Use case panel's */
   LAB.topBar = function (active, asHtml) {
     var cfg = LAB.config(), s = st(), def = s && s.def, V = s && s.V, onBlock = !!(def && V && def.id === active);
     var link = function (href, title, on, key) { return h("a", { href: href, class: on ? "on" : "", "data-piece": key, "aria-current": on ? "page" : null }, title); };
@@ -63,8 +61,7 @@
         h("button", { type: "button", class: V.view === "focus" ? "on" : "", "aria-pressed": V.view === "focus" ? "true" : "false", "data-bl-set": "view", "data-v": "focus" }, LAB.str("focus")),
         (def.parts || []).length ? h("button", { type: "button", class: V.view === "parts" ? "on" : "", "aria-pressed": V.view === "parts" ? "true" : "false", "data-bl-set": "view", "data-v": "parts" }, LAB.str("components")) : null) : null,
       onBlock && V.view === "focus" ? h("label.bl-tog", h("input", { type: "checkbox", "data-bl-toggle": "today", checked: V.today }), LAB.str("todayBeside")) : null,
-      onBlock ? h("label.bl-tog", h("input", { type: "checkbox", "data-bl-toggle": "marks", checked: V.marks }), LAB.str("markFields")) : null,
-      h("span.bl-cap", { title: stamp() }, stamp()),
+      onBlock ? null : h("span.bl-cap", { title: stamp() }, stamp()),
       /* the layout being set, the bar's last item (a block page with two layouts or more; narrow screens take the rail's Layout card) */
       onBlock ? R.modePick(def, V) : null);
     return asHtml === false ? bar : bar.__html;
@@ -136,6 +133,8 @@
     if (topBack) { var tb = $("#bl-top " + topBack); if (tb) tb.focus({ preventScroll: true }); }
     /* a look picked from the keyboard keeps its cell focused across the redraw */
     var cellBack = act && act.matches && act.matches("#bl-stage [data-bl-pcell]") ? [act.getAttribute("data-bl-pcell"), act.getAttribute("data-v")] : null;
+    /* the Use case panel first, so the rail's latest marks count what it holds */
+    R.drawSide(def, V);
     var r = $("#bl-rail"), keep = r.scrollTop, back = R.focusKey(r), paste = $(".bl-paste", r), pasted = paste ? paste.value : "", bad = paste ? paste.classList.contains("bl-bad") : false;
     r.innerHTML = _.kids(LAB.rail(), []).join("");
     R.latestMarks(r, def);
@@ -302,12 +301,26 @@
       if (sh) return set("screen", sh.getAttribute("data-bl-show"));
       var gt = t.closest("#bl-rail [data-bl-goto]");
       if (gt) { R.tipHide(); R.railGo(gt.getAttribute("data-bl-goto")); return; }
+      /* the Use case panel folded or opened (at a row), and a folded screen icon */
+      var sf = t.closest("#bl-side [data-bl-side]");
+      if (sf) return R.sideFold(sf.getAttribute("data-bl-side") === "shut", sf.getAttribute("data-bl-side-to"));
+      var ss = t.closest("#bl-side [data-bl-side-set]");
+      if (ss) return set(ss.getAttribute("data-bl-side-set"), ss.getAttribute("data-v"));
+      /* an option another screen draws: its Go to puts that screen on the stage, the row lit there (Undo comes back) */
+      var go = t.closest("#bl-rail [data-bl-go]");
+      if (go) { R.tipHide(); set("screen", go.getAttribute("data-bl-go")); R.railGo(null, go.getAttribute("data-bl-go-opt")); return; }
       var b = t.closest("[data-bl-set],[data-bl-opt],[data-bl-field],[data-bl-cell],[data-bl-part],[data-bl-pcell],[data-bl-act]");
       if (!b) return;
-      /* a pick in the rail flashes what it changes once the stage is drawn again */
-      if (b.closest("#bl-rail")) R.flashSet(b);
+      /* a pick in the rail or the panel flashes what it changes once the stage is drawn again */
+      if (b.closest("#bl-rail, #bl-side")) R.flashSet(b);
       if (b.hasAttribute("data-bl-set")) return set(b.getAttribute("data-bl-set"), b.getAttribute("data-v"));
-      if (b.hasAttribute("data-bl-opt")) { V.opts[b.getAttribute("data-bl-opt")] = b.getAttribute("data-v"); return render(); }
+      /* a value picked on a row another screen draws shows that screen too, so the pick is seen */
+      if (b.hasAttribute("data-bl-opt")) {
+        V.opts[b.getAttribute("data-bl-opt")] = b.getAttribute("data-v");
+        var aw = b.closest("[data-bl-away]");
+        if (!aw) return render();
+        set("screen", aw.getAttribute("data-bl-away")); R.railGo(null, b.getAttribute("data-bl-opt")); return;
+      }
       var pid = b.getAttribute("data-bl-part") || b.getAttribute("data-bl-pcell");
       if (pid) {
         /* a look clicked is a pick even when this variant draws it anyway: the looks are shared by every mode, so the
@@ -386,6 +399,7 @@
       if (first) V.state = first.key;
     }
     LAB._st = { def: def, V: V, render: render };
+    R.sideBoot();
     wire();
     render();
   };

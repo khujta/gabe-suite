@@ -58,6 +58,10 @@ window.LAB_CONFIG = {
      changes a choice sets its own id here, and the marks move to what it added. Leave it out for no marks.
   latest: "2026-10-23", */
 
+  /* a window narrower than this (px, over 900) opens the Use case panel folded, for a block that needs the stage's width;
+     opened there by hand, it stays open. Leave it out and the panel opens open.
+  useCaseFoldUnder: 1600, */
+
   /* overrides for the app tokens the capture records: font, bg, fg, muted, surface, border, accent, accentFg, radius, mono */
   tokens: {},
 

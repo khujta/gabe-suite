@@ -26,7 +26,7 @@ A block is one region of the app, written as one browser file `<lab-dir>/<id>.js
 | `width` | number, `{density: px}`, or `function(d, opts)` | 360 | px the variants are drawn at; a map uses the nearest density at or below |
 | `todayWidth` | same shapes | `width` | px Today is drawn at (the app's own width) |
 | `mxCols` | integer ≥ 1 | the density count | matrix columns per row; capped at the density count |
-| `states` | list, at least 1 | required | the captured moments the Preview row offers; the first is the default |
+| `states` | list, at least 1 | required | the captured moments the Use case panel's Preview row offers; the first is the default |
 | `today` | `function(doc, v)` → Element, or `{el, chain: false}` | the first element of the state | the captured element Today shows. Today wraps it in clones of its ancestors so descendant selectors match (the clones carry no padding, margin, border or size of their own); return `{el: element, chain: false}` to draw it without them |
 | `extract` | `function(doc, v, key)` → data or null | required | DOM to plain data |
 | `fields` | list | `[]` | what the block can show |
@@ -42,6 +42,7 @@ A block is one region of the app, written as one browser file `<lab-dir>/<id>.js
 | `screens`, `screensWhat` | list of `{id, name, variant?, icon?, what?, how?, step?}`, string | none | the places the app shows the block (a card and the reply box it opens, a wizard's steps). See "Screens" |
 | `lookGroups` | list of `{id, name, icon?, what?, screen?, on?, parts, kids?}` | none | the Look tab in sections. See "Screens" |
 | `unlisted` | `function(kind, id, layoutId, screenId)` → boolean | none | what the rail leaves out for the layout picked on the screen on show: `kind` is `"field"`, `"option"` or `"part"`. The line keeps it |
+| `caseRow`, `caseWhat` | `function(V)` → markup, string | none | a row of the block's own in the Use case panel, under the screens: what a run of the app the stage draws (a picker of recorded runs, say). Nothing in it reaches the lines. `caseWhat` is the story on its folded icon. See "The block's own row" |
 
 `today` here is a function that returns the captured element. It is a different thing from the `today: true` flag on a variant or look and the `today: "hide"` state on a field. Those two are flags the port checklist reads (see "What `rule.mjs` reads").
 
@@ -202,11 +203,12 @@ screens: [
 ],
 ```
 
-- **The Screen row.** It sits right under Preview and, like Preview, changes nothing in the lines: the screen on show is the view's (`V.screen`, `sc=` in the hash), never a line token. `how` is the line under the row (how the app gets there), `what` goes to the button's hover card, and consecutive `step: true` screens are joined by a chevron. `screensWhat` re-words the row's own hover text.
+- **The Screen row.** It sits in the Use case panel right under Preview and the stamp and, like Preview, changes nothing in the lines: the screen on show is the view's (`V.screen`, `sc=` in the hash), never a line token. `how` is the line under the row (how the app gets there), `what` goes to the button's hover card, and consecutive `step: true` screens are joined by a chevron. `screensWhat` re-words the row's own hover text.
 - **Layouts.** A variant a screen draws is no layout: Shape and the matrix list the others, and the Shape tab notes that the screen draws its own. A line keeps the layout picked on every screen and carries the looks, options and field priorities of every screen's parts, each read in the variant that draws it (the layout when it does, else the first screen's own variant that does). A line or hash from before the screens that named a screen's own variant opens that screen on the recommended layout.
 - **Parts.** A part whose `only` names a screen's own variant is listed in the Look tab and the Components view on that screen; going to it from another screen puts its screen on the stage (Go back puts it back). `part.screen` names the screen when two would draw it.
 - **What the rail leaves out.** `unlisted(kind, id, layoutId, screenId)` returns true for a field, option or part the rail should not list there (a field the reply box never draws, an option that places something the reply box lacks). The line still carries it, and the counts in Fields leave it out.
-- **An option on a part.** `part: "<part id>"` on an option draws its row under that part's looks in the Look tab (not in the options row), while a variant that draws the part is drawn.
+- **An option another screen draws.** An option the screen on show does not draw (its `only`, or `unlisted` here) but another screen does stays in its band, dimmed, with **Go to <screen>** beside its name; Go to, or a value picked there, puts that screen on the stage and lights the row. The demo's `actions-at` is one on the Reply screen. An option no screen draws, a `noLine` one, or one waiting on `when` is not listed.
+- **An option on a part.** `part: "<part id>"` on an option draws its row under that part's looks in the Look tab (not in a "The block" band), while a variant that draws the part is drawn.
 - **The Look tab in sections.** `lookGroups` lists the sections, each with the parts it shows; `kids` nests sections one level or more. Every section is listed whatever the screen on show, each read on its own `screen` (a sub-section with none is read on its parent's): what that screen draws for the layout picked, greyed what it does not. The section on show is marked "on show" (`on` lists more screens it counts as on); the others carry a **Show** button that puts their screen on the stage. A part two sections show has its looks in the first that draws it, and the others name it as a button that brings its row into view. Every part must be in some section; `LAB.block` names one that is not.
 - **A variant that places its folds.** `ctx.take()` hands over the fields folded so far, and `ctx.more(word, taken)` draws them where the variant likes (a head's folds in the head), while the rest fold at the foot as usual:
 
@@ -218,6 +220,10 @@ render: function (d, ctx) {
 ```
 
 `ctx.screen` is the screen on show and `ctx.layout` the layout picked (on a screen's own variant, the layout the other screens draw). The demo's `card.js` has two screens, four sections, an `unlisted`, a part only the reply box draws (`send`) and an option on it (`send-word`).
+
+### The block's own row
+
+`caseRow(V)` returns markup the Use case panel draws under the screens, wrapped by the kit in `div.bl-case[data-bl-rrow=case]`: a control the kit has no word for that picks what the stage draws (one recorded run of the app among many, a case found in a journey). It is called on every draw with the view; return `null` to draw nothing. Its controls are the block's own: wire them with a listener of the block's (on `document`, delegated by a `data-` attribute of the block's prefix), keep what they pick in the block's own state, and redraw with `LAB.set` or `LAB.render`. Nothing it picks reaches a line. `caseWhat` is the hover story on its folded icon; the icon's name is the `caseName` string ("Case"). `LAB.block` names a `caseRow` that is not a function.
 
 ## Markup helpers
 
@@ -275,9 +281,9 @@ options: [
 ]
 ```
 
-`values` are `[id, label, about?, glyph?]`. An option whose every value has a glyph is drawn as a title over icons; otherwise as words. `only: [variantIds]` shows the option, and writes it in the line, only while one of those variants is picked (with screens: drawn on the screen on show). `part: "<part id>"` draws it under that part's looks in the Look tab. `noLine: true` keeps a lab-only preview choice (a menu open, say) out of the lines. `card: "order"` draws the option inside the Order tab (a region look). The line carries `id=value` only when the value differs from `def`.
+`values` are `[id, label, about?, glyph?]`. An option whose every value has a glyph is drawn as a title over icons; otherwise as words. `only: [variantIds]` shows the option, and writes it in the line, only while one of those variants is picked (with screens: drawn on the screen on show). `part: "<part id>"` draws it under that part's looks in the Look tab. `noLine: true` keeps a lab-only preview choice (a menu open, say) out of the lines, and puts it in the Use case panel. `tab: "shape"` puts it in the Shape tab's "The block" band instead of Look's. `card: "order"` draws the option inside the Order tab (a region look). The line carries `id=value` only when the value differs from `def`.
 
-**Where an option lands in the rail.** An option with no `on` and no `card` sits in the **options row** above the tabs (always visible, so a choice that changes the whole block, like a row divider or a menu open, stays one click away); it is shown only while its `only` and `when` allow. An option with `on` sits in the **Elements** tab, in the band of its first element; an option with `card: "order"` sits in the **Order** tab. In the options row a glyph option is as wide as its glyphs and short ones share a line; one in words takes a whole line. Give every value a glyph (the fourth item of the value) wherever you can: **icons instead of so much wording.** A glyph is svg inner markup, `"@lucide-name"` (a name `icons.mjs` lists; add a missing one with `build-icons --add`), or one of the kit's: `LAB_GLYPHS.place.top`, `.bottom`, `.left`, `.right`, `.centre`, `.off` draw where something sits on a screen, so a placement option needs no hand-drawn svg:
+**Where an option lands.** Ask whether it reaches the lines. One that only picks what the stage shows (`noLine`: a menu drawn open, the node a preview centres on) sits in the **Use case panel** on the right, always in view. One in the lines sits in the rail: with `on` in the **Elements** tab, in the band of its first element; with `card: "order"` in the **Order** tab; with `part` under that part's looks; the rest in **The block**, a band at the top of the Look tab, or of the Shape tab with `tab: "shape"` (a placement, say, that changes the block's shape). `tab` takes `"shape"` or `"look"` and only on such an option; `LAB.block` names one on an option with `on`, `card`, `part` or `noLine`. Each is shown only while its `only` and `when` allow, or dimmed with a Go to when another screen draws it (Screens). In a band a glyph option is as wide as its glyphs and short ones share a line; one in words takes a whole line. Give every value a glyph (the fourth item of the value) wherever you can: **icons instead of so much wording.** A glyph is svg inner markup, `"@lucide-name"` (a name `icons.mjs` lists; add a missing one with `build-icons --add`), or one of the kit's: `LAB_GLYPHS.place.top`, `.bottom`, `.left`, `.right`, `.centre`, `.off` draw where something sits on a screen, so a placement option needs no hand-drawn svg:
 
 ```js
 { id: "bar", name: "Bar position", def: "top", values: [
@@ -290,7 +296,7 @@ Four keys make an option an icon row that lights both ways:
 
 | Key | Meaning |
 |---|---|
-| `on` | the field or element ids the option changes (a string is one id; `"more"` is the "+ more" row). The option moves from the rail's options row into the Elements tab, in the band of `on[0]`; hovering one of those boxes lights it, and hovering or picking it outlines and flashes them |
+| `on` | the field or element ids the option changes (a string is one id; `"more"` is the "+ more" row). The option moves from its "The block" band into the Elements tab, in the band of `on[0]`; hovering one of those boxes lights it, and hovering or picking it outlines and flashes them |
 | `icon` | a kit icon name drawn in place of the option's title, which moves to the hover card with `about` |
 | `about` | the option's story in the hover card |
 | `when` | `{ optionId: [value ids] }`: the rail shows the option only while each named option holds one of those values (a section's layout only while its view is picked, say). The line carries it either way. A named option may not carry a `when` of its own (a chain, and so a cycle, could hide both for good), and the list may not be empty; `LAB.block` names either. `check` picks the first listed value before it tests the option |
@@ -381,12 +387,17 @@ For a block's own CSS, a probe or a screenshot script. The `data-bl-*` hooks are
 | `.bl-rtab`, `data-bl-rtab=<id>` | in the bar | a tab (`shape`, `elements`, `order`, `look`, `fields`); `.on` and `aria-selected=true` mark the open one; `data-deps=<N>` is the lit count while something is lit |
 | `.bl-rpane`, `data-bl-rpane=<id>` | rail | a pane, always in the page, `hidden` while closed; `data-card=<id>` too |
 | `.bl-rpane-h` | in a pane | the pane's one-line head; `data-away` carries the "in other shapes" note on Fields while lit |
-| `.bl-opts` | rail header | the options row (absent when the block has no such option) |
-| `.bl-screens[data-bl-rrow=screen]`, `[data-bl-set=screen][data-v=<screen id>]` | rail header, under Preview | the Screen row (blocks with `screens`); `aria-pressed=true` on the screen on show; `.bl-screen-how` is its how line |
+| `[data-bl-rrow^=block-]` then `.bl-opts` | Shape and Look tabs, at the top | "The block": a band head (`block-shape`, `block-look`), then the options in the lines that land there (absent when none) |
+| `.bl-opt-away[data-bl-away=<screen id>]`, `button.bl-go[data-bl-go=<screen id>][data-bl-go-opt=<option id>]` | in a band | an option another screen draws, dimmed, and its Go to |
+| `#bl-side`, `body.bl-sided`, `body.bl-side-shut` | page, right of the stage | the Use case panel (block pages only); `bl-side-shut` while folded |
+| `.bl-side-open > header.bl-head` | in the panel | Preview (`[data-bl-rrow=state]`), the stamp (`.bl-side-cap`), the Screen row, `.bl-case[data-bl-rrow=case]` (caseRow), `.bl-opts[data-bl-rrow=shown]` (the `noLine` options) |
+| `.bl-screens[data-bl-rrow=screen]`, `[data-bl-set=screen][data-v=<screen id>]` | in the panel, under Preview | the Screen row (blocks with `screens`); `aria-pressed=true` on the screen on show; `.bl-screen-how` is its how line |
+| `.bl-side-strip`, `[data-bl-side=open\|shut]`, `[data-bl-side-set=screen]`, `.bl-side-to[data-bl-side-to=state\|case\|shown]` | the folded column | open and fold, a screen in one click, an icon that opens the panel at its row (lit `.bl-rgo` for 1.6 s) |
+| `label.bl-marks-tog`, `[data-bl-toggle=marks]` | Fields tab, first | Mark fields |
 | `.bl-lg[data-bl-lgroup=<id>]`, `.bl-lg-top`, `.bl-lg-sub`, `.bl-lg-on` | Look tab | a section (`lookGroups`), top level or nested; `.bl-lg-on` while its screen is on show |
 | `[data-bl-show=<screen id>]`, `[data-bl-goto=<part id>]` | in a section | Show (puts the section's screen on the stage), and a part set in another section (brings its row into view; the row carries `.bl-rgo` for 1.6 s) |
 | `.bl-popts[data-bl-popts=<part id>]` | a Look row | the part's own options (`option.part`) |
-| `.bl-modepick`, `[data-bl-set=mode][data-v=<mode id>]` | top bar, last item | the Layout picker (two or more layouts, block pages only); the drawer's twin is the card `#bl-rail .bl-c-layout`, shown at 900px and under |
+| `.bl-modepick`, `[data-bl-set=mode][data-v=<mode id>]` | top bar, last item, in its corner | the Layout picker (two or more layouts, block pages only); the drawer's twin is the card `#bl-rail .bl-c-layout`, shown at 900px and under |
 | `.bl-hid[data-bl-act=field-show][data-f=<field id>]`, `.bl-part-hid` | a Look row | the "hidden · show" pill, and the row it dims |
 | `data-bl-set`, `data-bl-opt`, `data-bl-field`, `data-bl-part`, `data-bl-act`, `data-bl-railfold`, `data-bl-item`, `data-bl-jump`, `data-bl-latest` | rail | the pick controls, as before; a keyboard focus on any of them (and on a tab or a go-to link) survives a redraw |
 | `.bl-part-go[data-bl-jump=<part id>]`, `[data-bl-jump="el:<element id>"]` | rail, Focus only | a go-to link (`role=button`, `tabindex=0`): a Look part's name, or an Elements band's icon (`.bl-band-go`) |
@@ -395,7 +406,7 @@ For a block's own CSS, a probe or a screenshot script. The `data-bl-*` hooks are
 | `button.bl-head-copy[data-bl-act=copy]` | head bar | the icon-only Copy; `.bl-done` while its tick shows |
 | `button.bl-head-undo[data-bl-act=undo]` | head bar | Undo; `disabled` while nothing is kept; the count is in the `data-tip-b` hover text |
 | `button.bl-latest-go[data-bl-latest]`, `.bl-latest-n` | head bar | the latest round's chip and its count (the marks this layout and screen draw); absent with no `latest` or nothing tagged, `disabled` with none drawn here. A click steps through them |
-| `.bl-latest`, `.bl-latest-v`, `.bl-has-latest`, `.bl-latest-flash` | rail | a row the latest round added (option row, `.bl-part`, `.bl-field`), a value, look or layout it added, a tab, `.bl-lg` section or card holding one, and the mark the chip just stepped to (1.6 s) |
+| `.bl-latest`, `.bl-latest-v`, `.bl-has-latest`, `.bl-latest-flash` | rail and panel | a row the latest round added (option row, `.bl-part`, `.bl-field`), a value, look or layout it added, a tab, `.bl-lg` section or card holding one, and the mark the chip just stepped to (1.6 s) |
 
 ## Icons
 

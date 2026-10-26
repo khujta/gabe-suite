@@ -138,6 +138,9 @@
       (op.only || []).forEach(function (vid) { if (!vseen[vid]) bad('option "' + op.id + '" only names unknown variant "' + vid + '"'); });
       c.on = op.on == null ? null : (isArr(op.on) ? op.on.slice() : [op.on]);
       if (c.on && !c.on.length) { bad('option "' + op.id + '" has an empty on'); c.on = null; }
+      /* the rail tab a block option sits in: "shape" (where the block sits, how big, how arranged, what opens) or "look" */
+      if (op.tab != null && op.tab !== "shape" && op.tab !== "look") bad('option "' + op.id + '" tab "' + op.tab + '" must be "shape" or "look"');
+      else if (op.tab != null && (c.on || op.card || op.part != null || op.noLine)) bad('option "' + op.id + '" has a tab, but ' + (c.on ? "on puts it in the Elements tab" : op.card ? "card puts it in its card" : op.part != null ? "part puts it under its part's looks" : "noLine puts it in the Use case panel"));
       return c;
     });
     /* elements: the boxes a block marks that are not fields (a card's edge, a row of tabs), so an option can say it changes them */
@@ -202,6 +205,8 @@
       });
       return c;
     });
+    /* caseRow: a row of the block's own in the Use case panel, under the screens (V -> LAB.h markup or null) */
+    if (def.caseRow != null && typeof def.caseRow !== "function") bad("caseRow must be a function (V) returning the row's markup");
     /* screens: the places the app shows the block (the first is where the stage opens); one may draw a variant of its own */
     o.screens = null;
     if (def.screens != null) {

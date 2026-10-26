@@ -37,6 +37,7 @@ window.LAB_CONFIG = {
 | `capture` | `{ base: "capture/" }` | `attr` is the attribute the app marks its parts with (what `LAB.q` reads). **Leave it out**: the kit follows the attribute the capture recorded (`capture.config.json` `attr`, written to `capture/snapshot.js`), else `data-testid`. Name it only to force one; a name that differs from the snapshot's is reported once (`lab.config.js` against `capture/snapshot.js`), `scaffold --update` warns, and `check` fails, because every cell would read empty. It must be an attribute name, not `class` or `style`. `base` is where `capture/` lives relative to the pages (a trailing slash is added); the capture tool always writes `<lab-dir>/capture/`, so leave `base` alone (`scaffold` warns when it is anything else) |
 | `theme` | `"dark"` | the lab's own chrome: `"dark"`, `"light"` or `"auto"` (follows the system) |
 | `latest` | none | the id of the latest round of changes to the choices, any non-empty string (`"2026-10-23"`, `"2026-10-23b"`). The rail marks every option, value, part, look, field and layout a block tags with `since: "<this id>"` (`valuesSince` for a value; `block-contract.md`, "The latest round"), and the head bar counts them. Set it in the round that adds or changes a choice; the next such round sets its own and the marks move. Leave it out for no marks. A blank or a non-string is reported |
+| `useCaseFoldUnder` | none | a window width in pixels (`1600`): a block page opened on a window narrower than this, and wider than 900 px, opens the Use case panel folded, so the stage keeps the room a wide block needs. Opened or folded there by hand, the panel stays as the owner left it on every block page (this browser only). Leave it out and the panel opens open. Anything but a positive number is reported |
 | `tokens` | `{}` | overrides for the app tokens the capture recorded: `font heading bg fg muted surface border accent accentFg radius mono`. A value here beats the captured one. `heading` becomes `--app-heading` (the font a block's titles use; it falls back to `font`). Set these when the capture's table (see `capture.md`, Tokens) warned that a guess fell back |
 | `screen` | none | the whole-screen composer. Leave it out for no Screen page. See below |
 | `strings` | the defaults below | the words the lab says, overridden |
@@ -117,11 +118,27 @@ The words of a block's screens and the Look tab in sections (added in 0.4.0, re-
 | `latestTip` `latestMore` `latestAway` | "What the latest round added to the choices, marked in the rail: {names}.\nClick to step through them: …", "{n} more in other layouts or screens", "Not in the rail for this layout or screen: {names}." | the head chip's card, and what it says of the marks another layout or screen draws |
 | `latestSay` | "Added in the latest round ({round}): marked in the rail until the next." | the last line of a marked choice's hover card |
 
+The words of the Use case panel and the rail's "The block" bands (added in 0.6.0, re-wordable):
+
+| Key | Default | Where it shows |
+|---|---|---|
+| `useCase` | Use case | the panel's title, and its name for screen readers |
+| `useCaseOpen` `useCaseOpenTip` | Open the use case, "What the stage shows, in full: {what}." | the folded column's open button: its name and hover card (`{what}` lists the rows) |
+| `useCaseFold` `useCaseFoldShort` `useCaseFoldTip` | Fold the use case to a column, Fold to a column, "Folds this panel to a column of icons at the page's right edge, and the stage takes the room. …" | the fold button: its accessible name, hover title and hover card |
+| `useCaseTo` | Opens the panel at it. | the last line of a folded icon's hover card |
+| `preview` `previewTip` | Preview, "Which captured moment of the app the stage draws. It changes nothing in your lines." | the Preview row's label and its hover card |
+| `caseName` | Case | the name of the block's own row (`caseRow`) on its folded icon (a block's `caseWhat` is the story) |
+| `shownTip` | "Which {names} the stage shows. It changes nothing in your lines." | the folded icon of the options that only pick what is shown |
+| `theBlock` `theBlockShape` `theBlockLook` | The block, "Where the whole {name} sits, how big it is, … each in your lines. …", "How the whole {name} is drawn, each in your lines. …" | the band head in the Shape and Look tabs, and its hover card in each (`{name}` is the block's title) |
+| `goTo` `goToTip` | Go to {screen}, "Drawn on {screen}, not on the screen on show. Goes there, this row lit, …" | the Go to beside an option another screen draws, and its hover card |
+| `drawnThere` | "Drawn on {screen}, not on this screen: picking it shows {screen}. It is in your lines either way." | the hover card of such an option's name |
+| `markFieldsTip` `markFieldsRow` | "Outlines each field on the stage, so you can see which one a row tunes.", Mark fields on the stage | Mark fields at the top of the Fields tab: its hover card and its words (`markFields` is the hover title) |
+
 The head bar's Copy is an icon: it reads `copyLines` for its name and hover card, and shows a tick for a moment instead of `copied` (the word still goes to screen readers).
 
 A tab is labelled by `"tab"` plus the pane id with a capital, and its hover line by the same plus `Tip`.
 
-There is no config flag for tabs, and no key to place the Layout picker: the rail is always in tabs and the picker is always in the top bar (the rail's drawer card under 900px).
+There is no config flag for tabs, and no key to place the Layout picker: the rail is always in tabs and the picker is always in the top bar (the rail's drawer card under 900px). Nor is there one for the Use case panel: a block page always has it, open or folded.
 
 ## Density names
 

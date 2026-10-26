@@ -113,7 +113,7 @@
 @media (max-width: 900px) { #bl-stage .bl-live, #bl-stage .bl-live [data-bl-f], #bl-stage .bl-live [data-bl-pane], #bl-stage .bl-live [data-bl-tabs], #bl-stage .bl-live [role="tablist"] { scroll-margin-top: calc(var(--bl-top) + 12px); } }
 
 /* ---------- the Go back pill: over the stage, beside the fixed rail; it never takes the keyboard's focus ---------- */
-#bl-back { position: fixed; z-index: 40; bottom: 18px; left: calc(var(--bl-rail) + (100vw - var(--bl-rail)) / 2); transform: translateX(-50%); max-width: min(620px, calc(100vw - var(--bl-rail) - 32px)); }
+#bl-back { position: fixed; z-index: 40; bottom: 18px; left: calc(var(--bl-rail) + (100vw - var(--bl-rail) - var(--bl-side, 0px)) / 2); transform: translateX(-50%); max-width: min(620px, calc(100vw - var(--bl-rail) - var(--bl-side, 0px) - 32px)); }
 .bl-back-in {
   display: flex; align-items: center; gap: 10px; padding: 6px; color: var(--bl-tip-ink); background: var(--bl-tip-bg);
   border: 1px solid var(--bl-pick-edge); border-radius: 999px; box-shadow: var(--bl-tip-shadow); font-size: 12px;

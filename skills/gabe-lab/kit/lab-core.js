@@ -22,7 +22,7 @@
   var ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); };
   _.has = has; _.find = find; _.clone = clone; _.esc = esc;
-  LAB.version = "0.5.0";
+  LAB.version = "0.6.0";
 
   /* a console.error that never throws, and one that speaks once per key (a failing extractor draws N times) */
   var logErr = function (msg) { try { console.error(msg); } catch (e) { /* no console */ } };
@@ -79,7 +79,18 @@
     latestTitle: "Latest round · {round}", latestGo: "Latest round: {n} marked. Step through them",
     latestTip: "What the latest round added to the choices, marked in the rail: {names}.\nClick to step through them: each opens its tab and comes into view.",
     latestSay: "Added in the latest round ({round}): marked in the rail until the next.",
-    latestMore: "{n} more in other layouts or screens", latestAway: "Not in the rail for this layout or screen: {names}."
+    latestMore: "{n} more in other layouts or screens", latestAway: "Not in the rail for this layout or screen: {names}.",
+    /* the Use case panel (what the stage shows, none of it in the lines), and the rail's "The block" bands with their Go to */
+    useCase: "Use case", useCaseOpen: "Open the use case", useCaseFold: "Fold the use case to a column", useCaseFoldShort: "Fold to a column",
+    useCaseOpenTip: "What the stage shows, in full: {what}.", useCaseTo: "Opens the panel at it.",
+    useCaseFoldTip: "Folds this panel to a column of icons at the page's right edge, and the stage takes the room. The screens stay one click away. Every block page keeps it folded or open (this browser only).",
+    preview: "Preview", previewTip: "Which captured moment of the app the stage draws. It changes nothing in your lines.", caseName: "Case",
+    shownTip: "Which {names} the stage shows. It changes nothing in your lines.",
+    theBlock: "The block", theBlockShape: "Where the whole {name} sits, how big it is, how it is arranged and what opens or folds, each in your lines. How it is drawn is in Look.",
+    theBlockLook: "How the whole {name} is drawn, each in your lines. Where it sits and how big it is are in Shape; a part's own options are under its looks below.",
+    goTo: "Go to {screen}", goToTip: "Drawn on {screen}, not on the screen on show. Goes there, this row lit, so a pick shows on the stage; picking a value here goes there too. Undo comes back. It is in your lines either way.",
+    drawnThere: "Drawn on {screen}, not on this screen: picking it shows {screen}. It is in your lines either way.",
+    markFieldsTip: "Outlines each field on the stage, so you can see which one a row tunes.", markFieldsRow: "Mark fields on the stage"
   };
   var CFG = null, CFG_RAW, CFG_SRC;
   /* why an attribute name cannot be the capture's selector attribute ("" when it can): class and style hold several words, so
@@ -103,6 +114,10 @@
        valuesSince for a value added to it). A round that adds or changes a choice names its own id here */
     c.latest = typeof raw.latest === "string" && raw.latest.trim() ? raw.latest.trim() : null;
     if (raw.latest != null && !c.latest) bad("latest must be the round's id, a non-empty string (\"2026-10-23\", \"2026-10-23b\")");
+    /* a window narrower than this (px) opens the Use case panel folded, so the stage keeps the room a wide block needs, until
+       the panel is opened there (lab-side.js) */
+    c.useCaseFoldUnder = raw.useCaseFoldUnder == null ? 0 : Math.round(+raw.useCaseFoldUnder);
+    if (raw.useCaseFoldUnder != null && !(c.useCaseFoldUnder > 0)) { bad("useCaseFoldUnder must be a window width in pixels (1600)"); c.useCaseFoldUnder = 0; }
     /* the density dial: N names, 2..6 */
     var dn = isArr(raw.densities) ? raw.densities.filter(function (s) { return typeof s === "string" && s; }) : null;
     if (raw.densities != null && (!dn || dn.length !== raw.densities.length)) bad("densities must be a list of names");

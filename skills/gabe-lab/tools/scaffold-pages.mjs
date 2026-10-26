@@ -33,6 +33,7 @@ export function pageHtml(labDir, cfg, kind, block, opts) {
   if (has('capture/fonts.css')) head.push(linkTag('capture/fonts.css'));
   head.push(linkTag('kit/lab.css'));
   head.push(linkTag('kit/lab-rail.css'));
+  head.push(linkTag('kit/lab-side.css'));
   for (const s of skins) if (s && typeof s.css === 'string' && s.css) head.push(linkTag(s.css));
   for (const b of used) {
     if (has(`${b.id}.css`)) head.push(linkTag(`${b.id}.css`));
@@ -58,7 +59,7 @@ ${head.join('\n')}
 <body>
 <header id="bl-top"></header>
 <aside id="bl-rail" aria-label="Settings"></aside>
-<main id="bl-stage" aria-label="${kind === 'block' ? 'Block' : kind === 'index' ? 'All lines' : 'Screen'}"></main>
+${kind === 'block' ? '<aside id="bl-side" aria-label="' + esc(cfg.strings && cfg.strings.useCase || 'Use case') + '"></aside>\n' : ''}<main id="bl-stage" aria-label="${kind === 'block' ? 'Block' : kind === 'index' ? 'All lines' : 'Screen'}"></main>
 ${body.join('\n')}
 </body>
 </html>

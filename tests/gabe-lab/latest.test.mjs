@@ -56,7 +56,7 @@ const at = (latest) => {
   V.variant = 'card'; LAB.stash(V);
   const variant = _.shown(def, V);
   return {
-    head: html(R.headBar(def)), opts: html(R.optsRow(def, V)), shape: html(R.shapeCard(def, V, variant).body),
+    head: html(R.headBar(def)), opts: html(R.blockOpts(def, V, false).map((o) => R.optRow(def, V, o))), shape: html(R.shapeCard(def, V, variant).body),
     look: html(R.lookCard(def, V, variant).body), fields: html(R.fieldsCard(def, V, variant).body),
     of: R.latestOf(def).map((x) => x.name + '|' + x.sel)
   };

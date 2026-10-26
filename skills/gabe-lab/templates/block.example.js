@@ -104,8 +104,9 @@ LAB.block({
   ],
 
   /* A choice that is not a field or a look. values: [id, label, about?, glyph?]; def is the default id. noLine keeps it out of
-     the lines, only: [variant ids] shows it for those variants, card: "order" draws it in the Order tab. An option with `on`
-     (the field or element ids it changes) sits in the Elements tab; any other sits in the options row above the tabs.
+     the lines and puts it in the Use case panel (it only picks what the stage shows), only: [variant ids] shows it for those
+     variants, card: "order" draws it in the Order tab. An option with `on` (the field or element ids it changes) sits in the
+     Elements tab; any other sits in "The block" band of the Look tab, or of the Shape tab with tab: "shape".
      Give every value a glyph (svg inner markup, "@lucide-name", or LAB_GLYPHS.place.top / bottom / left / right / centre /
      off for where something sits): with a glyph on every value the rail draws icons and keeps the words for the hover card. */
   options: [

@@ -99,7 +99,9 @@ async function run(dir, names, o = {}) {
     async setv(kind, v) { if (narrow) await T.drawer(true); await T.tab('shape'); await pg.click(`[data-bl-set="${kind}"][data-v="${v}"]`); await sleep(250); await T.tab('look'); },
     async jump(id, raw) {
       if (narrow) await T.drawer(true);
-      await T.tab('look');
+      /* Look clicked only when another tab is open: a click on the open tab brings its top under the tab bar, which would move
+         the rail scroll a chain starts from (since 0.6.0 the rail's head is short: the preview is the Use case panel's) */
+      if (!(await pg.$('#bl-rail [data-bl-rtab="look"].on'))) await T.tab('look');
       if (raw) await pg.evaluate((i) => document.querySelector('#bl-rail [data-bl-jump="' + i + '"]').click(), id); else await pg.click(`#bl-rail [data-bl-jump="${id}"]`);
       await sleep(1000);
     },
@@ -561,7 +563,7 @@ if (!process.env.GO_GOOD_ONLY) {
      that to two consumer labs) must not fail it */
   {
     const { lab: l } = demoCopy('cgo-scrolled'), f = path.join(l, 'card.js');
-    write(f, read(f) + '\nLAB.after.push(function () { var s = document.getElementById("bl-stage"), v = LAB.view(); if (!s || !v || v.view !== "parts") return; var x = document.createElement("div"); x.style.height = "3000px"; s.appendChild(x); s.scrollTop = s.scrollHeight; });\n');
+    write(f, read(f) + '\n/* the node loader has no LAB.after (it loads the core only) */\nif (LAB.after) LAB.after.push(function () { var s = document.getElementById("bl-stage"), v = LAB.view(); if (!s || !v || v.view !== "parts") return; var x = document.createElement("div"); x.style.height = "3000px"; s.appendChild(x); s.scrollTop = s.scrollHeight; });\n');
     const o = tool('check.mjs', [l, '--block', 'card', '--out', tmp('cgo-scrolled')], { timeout: 580000 });
     ok(!/FAIL \[card\] Components: every look/.test(o.out), 'SILENT: a stage left scrolled past the first look still passes the Components guard (it brings the look into view)', o.out.split('\n').filter((x) => /^FAIL/.test(x)).map((x) => x.slice(0, 200)).join(' | '));
   }

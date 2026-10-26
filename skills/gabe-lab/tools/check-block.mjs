@@ -4,7 +4,8 @@
  * def, never a hand table): the page opens clean, the rail and the matrix hold one control / cell per variant x density,
  * Today draws, the lines round-trip, Focus / Components / pins / Recommended-Ruled / Load (also run together) / modes /
  * options / states / skins / both chrome themes / the Order card (drag and keys) / hover deps / the 390px drawer all work;
- * check-go.mjs adds go to it in Focus, Go back, Undo and the icon-only Copy.
+ * check-go.mjs adds go to it in Focus, Go back, Undo and the icon-only Copy; check-side.mjs the three areas (the top bar, the
+ * rail's tab bands, the Use case panel: what it holds, Go to, folded and open, 390px).
  * c = { browser, labDir, outDir, LAB (node-side), config, rec, guard, quick, shots }. Selectors are the kit's own hooks.
  * The rail is tabbed (0.3.0): every pane is in the page, the closed ones hidden, so a control in a pane is clicked after its
  * tab (click() does that for any #bl-rail selector), a lit count is read off the tabs, and the mode picker is the VISIBLE one
@@ -13,6 +14,7 @@ import path from 'node:path';
 import { fileUrl, openPage, clip, CONTRAST_FN } from './check-lib.mjs';
 import { ROUNDTRIP_SRC } from './check-roundtrip.mjs';
 import { checkGo } from './check-go.mjs';
+import { checkSide, sideOpen } from './check-side.mjs';
 
 const MATRIX_CELL = '#bl-stage .bl-mx-row .bl-cell';
 
@@ -31,13 +33,15 @@ export async function checkBlock(c, def) {
     const { page, take } = P;
     const wait = (ms) => page.waitForTimeout(ms);
     const toScreen = (sid) => page.evaluate((x) => LAB.set('screen', x), sid);
+    /* an option is the rail's, or the Use case panel's when it only picks what is shown (noLine) */
+    const OPTS = ':is(#bl-rail, #bl-side)';
     /* a control in a closed pane is clicked after its tab: returns the tab it opened, or null when it was already showing */
     const openFor = async (sel) => {
       const tab = await page.evaluate((x) => { const e = document.querySelector(x), p = e && e.closest('[data-bl-rpane]'); return p && p.hasAttribute('hidden') ? p.getAttribute('data-bl-rpane') : null; }, sel);
       if (tab) { await page.click(`#bl-rail [data-bl-rtab="${tab}"]`, { timeout: 4000 }); await wait(40); }
       return tab;
     };
-    const click = async (sel) => { if (sel.indexOf('#bl-rail') === 0) await openFor(sel); await page.click(sel, { timeout: 4000 }); await wait(40); };
+    const click = async (sel) => { if (sel.indexOf('#bl-rail') === 0 || sel.indexOf(OPTS) === 0) await openFor(sel); await page.click(sel, { timeout: 4000 }); await wait(40); };
     const openTabId = () => page.evaluate(() => { const t = document.querySelector('#bl-rail .bl-rtab.on'); return t ? t.getAttribute('data-bl-rtab') : null; });
     /* the layout picker: one is visible per breakpoint (top bar at >= 901px, the Layout card in the drawer below) */
     const modeBtn = (m) => `[data-bl-set=mode][data-v="${m}"]:visible`;
@@ -62,12 +66,14 @@ export async function checkBlock(c, def) {
     rec(B, 'page opens with 0 page/console errors', errs0.length === 0, errs0.join(' | '));
     const drew = await stageCount('#bl-stage .bl-mx');
     if (!drew) { rec(B, 'the matrix draws', false, clip(await page.$eval('#bl-stage', (e) => e.textContent).catch(() => 'no #bl-stage'))); return; }
+    /* the Use case panel open for the guards that use it (check-side reads how the page opened it) */
+    const side0 = await sideOpen(page);
     await guard(B, 'registry: block registered in the page, no registry problems', async () => {
       const r = await page.evaluate((i) => ({ def: !!LAB.def(i), problems: LAB.problems.slice() }), id);
       return { ok: r.def && r.problems.length === 0, detail: r.problems.join(' | ') };
     });
-    await guard(B, 'capture stamp shows', async () => {
-      const s = await page.$eval('#bl-top .bl-cap', (e) => e.textContent);
+    await guard(B, 'capture stamp shows (in the Use case panel)', async () => {
+      const s = await page.$eval('#bl-side .bl-side-cap', (e) => e.textContent);
       return { ok: /^captured \d{4}-\d{2}-\d{2}/.test(s), detail: s };
     });
 
@@ -301,6 +307,7 @@ export async function checkBlock(c, def) {
       return { ok: bad.length === 0, detail: (bad.length ? bad.join(' | ') : tried + ' boxes light their options') + (away.length ? ' · not drawn at density ' + N + ': ' + away.join(',') : '') };
     });
     await guard(B, '"Mark fields" toggles the field marks', async () => {
+      await openFor('[data-bl-toggle=marks]');
       await page.check('[data-bl-toggle=marks]'); await wait(60);
       const on = await page.evaluate(() => document.body.classList.contains('bl-marks'));
       await page.uncheck('[data-bl-toggle=marks]'); await wait(60);
@@ -310,6 +317,8 @@ export async function checkBlock(c, def) {
 
     /* ---------- go to it, Go back, Undo, Copy (check-go.mjs) ---------- */
     await checkGo({ ctx, page, guard, skip, B, id, N, labDir, wait, setView, reset, click, MATRIX_CELL });
+    /* ---------- the three areas: the top bar, the rail's tab bands, the Use case panel (check-side.mjs) ---------- */
+    await checkSide({ browser, ctx, page, guard, skip, B, id, def, labDir, side0 });
 
     /* ---------- Components ---------- */
     if ((def.parts || []).length) {
@@ -418,7 +427,7 @@ export async function checkBlock(c, def) {
         const bad = [];
         /* an option the rail shows only under another option's value (when) or another variant (only) is shown first */
         for (const [k, vs] of Object.entries(o.when || {})) {
-          const s = `#bl-rail [data-bl-opt="${k}"][data-v="${vs[0]}"]`;
+          const s = `${OPTS} [data-bl-opt="${k}"][data-v="${vs[0]}"]`;
           if (await page.$(s)) await click(s); else { await page.evaluate((a) => LAB.setOpt(a[0], a[1]), [k, vs[0]]); await wait(30); }
         }
         /* an option only a screen's own variant draws is shown on that screen; one the screen on show leaves out (a part's on
@@ -426,11 +435,11 @@ export async function checkBlock(c, def) {
         const own = o.only && _.screenAt(def, o.only[0]);
         if (own) await toScreen(own.id);
         else if (o.only && o.only.indexOf((await view()).variant) < 0) await click(`#bl-rail [data-bl-set=variant][data-v="${o.only[0]}"]`);
-        if (def.screens && !(await page.$(`#bl-rail [data-bl-opt="${o.id}"]`))) {
-          for (const s of def.screens) { await toScreen(s.id); await wait(30); if (await page.$(`#bl-rail [data-bl-opt="${o.id}"]`)) break; }
+        if (def.screens && !(await page.$(`${OPTS} [data-bl-opt="${o.id}"]`))) {
+          for (const s of def.screens) { await toScreen(s.id); await wait(30); if (await page.$(`${OPTS} [data-bl-opt="${o.id}"]`)) break; }
         }
         for (const val of o.values) {
-          const sel = `#bl-rail [data-bl-opt="${o.id}"][data-v="${val[0]}"]`;
+          const sel = `${OPTS} [data-bl-opt="${o.id}"][data-v="${val[0]}"]`;
           if (!(await page.$(sel))) { bad.push(`${val[0]}: no rail control`); continue; }
           await click(sel);
           const none = await stageCount('#bl-stage .bv-none');
@@ -462,10 +471,10 @@ export async function checkBlock(c, def) {
       await guard(B, `screens: each of the ${def.screens.length} draws every cell, the Screen row presses it, Shape keeps the ${nLay} layouts, the lines do not move`, async () => {
         const bad = [], l0 = await lines();
         for (const s of def.screens) {
-          await click(`#bl-rail [data-bl-set=screen][data-v="${s.id}"]`);
+          await click(`#bl-side [data-bl-set=screen][data-v="${s.id}"]`);
           const v = await view(), want = _.screenSet(def, s).length * N;
           const r = await page.$$eval(MATRIX_CELL, (cs) => ({ n: cs.length, none: cs.filter((x) => x.querySelector('.bv-none')).length }));
-          const pressed = await page.$$eval('#bl-rail [data-bl-set=screen][aria-pressed=true]', (xs) => xs.map((x) => x.getAttribute('data-v')));
+          const pressed = await page.$$eval('#bl-side [data-bl-set=screen][aria-pressed=true]', (xs) => xs.map((x) => x.getAttribute('data-v')));
           const vars = await stageCount('#bl-rail .bl-var');
           if (v.screen !== s.id) bad.push(`${s.id}: the stage is on ${v.screen}`);
           if (r.n !== want || r.none) bad.push(`${s.id}: ${r.n}/${want} cells, ${r.none} drew nothing`);
@@ -627,8 +636,12 @@ export async function checkBlock(c, def) {
         });
         return out;
       });
+      /* measured as the page opens: the panel folded where the lab folds it at this width (useCaseFoldUnder) */
+      const fold = side0.want && await page.evaluate(() => { const R = LAB._.rail; if (R.sideShut()) return false; R.sideFold(true); return true; });
+      if (fold) await wait(150);
       const a = await wide(); let b = [];
       if ((def.parts || []).length) { await setView('parts'); b = await wide(); await setView('matrix'); }
+      if (fold) { await page.evaluate(() => LAB._.rail.sideFold(false)); await wait(80); }
       return { ok: a.length + b.length === 0, detail: a.concat(b).slice(0, 6).join(', ') };
     });
     await guard(B, 'Copy says "Copied" in the live region', async () => {

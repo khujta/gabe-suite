@@ -181,9 +181,10 @@
       }
     ],
 
-    /* one choice that is not a field or a look */
+    /* one choice that is not a field or a look: whether the stage shows the popover open is no design call, so it is noLine
+       (the Use case panel's, never in the lines) */
     options: [
-      { id: "popover", name: "Filter popover", def: "closed", values: [["closed", "Closed", "The filter button alone."], ["open", "Open", "Show the popover under the button."]] }
+      { id: "popover", name: "Filter popover", def: "closed", noLine: true, values: [["closed", "Closed", "The filter button alone."], ["open", "Open", "Show the popover under the button."]] }
     ],
 
     /* the parts the Order card moves between regions, and the recommended regions: brand and search grow on the left */

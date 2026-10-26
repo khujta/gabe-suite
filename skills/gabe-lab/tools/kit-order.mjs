@@ -8,6 +8,7 @@ export const KIT_SCRIPTS = [
   'lab-capture.js',
   'lab-rail-cards.js',
   'lab-rail.js',
+  'lab-side.js',
   'lab-stage-views.js',
   'lab-stage.js',
   'lab-go.js',

@@ -1,11 +1,13 @@
 /* gabe-lab kit - lab-rail-cards.js: the panes of the settings rail (part 1 of 2; lab-rail.js assembles them).
  *
- * The rail is the block's name and a Copy pinned at the top, a Preview row (the captured moments the stage can draw), the
- * block's options (they wrap, two short ones to a line), a TAB BAR, then one pane at a time: Shape (variants, density) -
- * Elements (the options that name what they change, by element) - Order (parts in regions) - Look (icon set, skin, the looks
- * of each part) - Fields (show / fold / hide pins) - and, below the panes, the Your lines card (the lines to paste back).
- * A builder that returns null is no tab. The Layout (modes) picker lives in the top bar's right corner (R.modePick); the
- * Layout card is its twin for the narrow drawer. A control drawn as a glyph or one word carries its story in a hover card
+ * The rail is what reaches the lines: the block's name and a Copy pinned at the top, a TAB BAR, then one pane at a time:
+ * Shape (variants, density, and "The block": the options that say where the block sits, how big it is, how it is arranged and
+ * what opens - option.tab "shape") - Elements (the options that name what they change, by element) - Order (parts in regions) -
+ * Look (icon set, skin, "The block": the block's other options, the looks of each part) - Fields (Mark fields, then show /
+ * fold / hide pins) - and, below the panes, the Your lines card (the lines to paste back). What only changes what the stage
+ * shows (the captured state, the screen, a block's own case row, the noLine options) is the Use case panel's (lab-side.js).
+ * An option another screen draws stays listed, dimmed, with a Go to that screen. A builder that returns null is no tab. The
+ * Layout (modes) picker lives in the top bar's right corner (R.modePick); the Layout card is its twin for the narrow drawer. A control drawn as a glyph or one word carries its story in a hover card
  * (data-tip, data-tip-b), so the rail stays short. Every name, icon, glyph and story comes from the block definition or
  * LAB_CONFIG (or LAB.str); nothing is named here.
  * Panes are pure functions of (def, V) that return a descriptor R.pane(); R.tabs() draws them as markup (LAB.h);
@@ -24,6 +26,9 @@
   /* "Why each pick (reason, saving)" reads as "Why each pick" in the rail; the hover card keeps the whole label */
   var shortLabel = function (s) { return String(s).replace(/\s*\([^)]*\)\s*$/, ""); };
   R.tip = tip; R.shortLabel = shortLabel;
+  /* a LAB.str with each {k} filled (every place it appears) */
+  var say = function (key, k, v) { return LAB.str(key).split("{" + k + "}").join(v); };
+  R.say = say;
 
   /* ---------- the latest round (LAB_CONFIG.latest): the rail, and only the rail, marks the choices whose since: names it — an
      option, part, look, field or layout added (or changed) that round, and a value added to an older option (valuesSince:
@@ -112,8 +117,6 @@
     });
     return out;
   };
-  /* the monogram of a state with no icon: its key's words ("user-menu" -> "Us"), not its long label */
-  var stateName = function (s) { return String(s.key).replace(/[.-]+/g, " "); };
 
   /* ---------- the head: the name, its story, Copy, and (narrow screens) the drawer toggle ---------- */
   R.headBar = function (def) {
@@ -147,59 +150,51 @@
     return st === "hide" || (st === "fold" && V.fields[MORE] === "hide");
   };
   /* ---------- an option: a title over a line of glyphs once every value has its drawing, else its values in words;
-     an option with an icon is one row, the icon in place of its title (the title and its story in the hover card) ---------- */
-  R.optRow = function (def, V, o) {
+     an option with an icon is one row, the icon in place of its title (the title and its story in the hover card).
+     away: the screen that draws it when the one on show does not (R.awayOf) - its values dimmed, a Go to beside its name ---------- */
+  R.optRow = function (def, V, o, away) {
     var drawnAll = o.values.every(function (x) { return !!x[3]; }), compact = !!o.icon, fresh = R.isLatest(o);
-    return h("div.bl-preview.bl-preview-opt", { "data-bl-rrow": "opt:" + o.id, class: (compact ? "bl-optk" : drawnAll ? "bl-opt-i" : "") + (fresh ? " bl-latest" : "") || null },
-      compact ? rowIcon(o.icon, o.name, o.about) : h("span.bl-preview-k", o.name),
+    var there = away ? "\n" + say("drawnThere", "screen", away.name) : "", go = away ? R.goTo(o, away) : null;
+    return h("div.bl-preview.bl-preview-opt", { "data-bl-rrow": "opt:" + o.id, "data-bl-away": away ? away.id : null, class: (compact ? "bl-optk" : drawnAll ? "bl-opt-i" : "") + (fresh ? " bl-latest" : "") + (away ? " bl-opt-away" : "") || null },
+      compact ? [rowIcon(o.icon, o.name, o.about), go] : h("span.bl-preview-k", o.name, go),
       h(drawnAll ? "div.bl-seg.bl-iseg.bl-oseg" : "div.bl-seg.bl-seg-wrap", { role: "group", "aria-label": o.name }, o.values.map(function (x) {
         var on = String(x[0]) === String(V.opts[o.id]), mark = drawnAll && String(x[0]) === String(o.def) ? h("span.bl-base", { "aria-hidden": "true" }, "•") : null, nv = !fresh && R.latestV(o, x[0]);
-        return h("button", tip({ type: "button", class: (on ? "on" : "") + (nv ? " bl-latest-v" : ""), "data-bl-opt": o.id, "data-v": x[0], "aria-label": x[1] }, x[1], (x[2] || o.name + " the stage draws") + (fresh || nv ? latestSay() : "")),
+        return h("button", tip({ type: "button", class: (on ? "on" : "") + (nv ? " bl-latest-v" : ""), "data-bl-opt": o.id, "data-v": x[0], "aria-label": x[1] }, x[1], (x[2] || o.name + " the stage draws") + there + (fresh || nv ? latestSay() : "")),
           drawnAll ? LAB.glyph({ glyph: x[3], name: x[1] }, 18) : x[1], mark);
       })));
   };
-
-  /* ---------- the head's second half: Preview states, then the options that sit outside a card ---------- */
-  R.previewHead = function (def, V) {
-    var states = def.states.filter(function (s) { return LAB.doc(s.key); }), cur = find(states.map(function (s) { return { id: s.key, label: s.label }; }), V.state);
-    var groups = R.stateGroups(states);
-    var baseLabel = function (key) { var b = find(states.map(function (s) { return { id: s.key, label: s.label }; }), key); return (b ? b.label : key).replace(/^[^·]*·\s*/, "").toLowerCase(); };
-    return h("header.bl-head",
-      h("div.bl-preview", { "data-bl-rrow": "state", class: groups.length > 1 ? "bl-preview-g" : null },
-        h("span.bl-preview-k", tip({}, "Preview", "Which captured moment of the app the stage draws. It changes nothing in your lines."), LAB.svg("eye", 13)),
-        groups.map(function (g) {
-          var seg = h("div.bl-seg.bl-iseg", { role: "group", "aria-label": g.name || "State" }, g.states.map(function (s) {
-            var gl = LAB.glyph({ glyph: s.glyph || (s.icon ? "@" + s.icon : null), name: stateName(s) }, 14);
-            return h("button", tip({ type: "button", class: s.key === V.state ? "on" : "", "data-bl-set": "state", "data-v": s.key, "aria-label": s.label }, s.label,
-              s.base ? "Built from the " + baseLabel(s.base) + " capture, as the app would draw it here." : "Preview the block as the app drew it here."), gl);
-          }));
-          return g.name ? h("div.bl-pgroup", h("span.bl-pgroup-k", g.name), seg) : seg;
-        }),
-        h("span.bl-preview-l", cur ? cur.label : "")),
-      def.screens ? R.screenRow(def, V) : null,
-      /* the options, but those drawn in a pane of their own (the Order pane's region look, the Elements pane's bands, a part's
-         own under its looks) and those one variant draws alone (only: [variant ids]), which show while it is drawn and reach
-         the line only from it */
-      R.optsRow(def, V));
+  /* the Go to on a row another screen draws: that screen on the stage, the row lit there (Undo comes back) */
+  R.goTo = function (o, away) {
+    var t = say("goTo", "screen", away.name);
+    return h("button.bl-go", tip({ type: "button", "data-bl-go": away.id, "data-bl-go-opt": o.id, "aria-label": t }, t, say("goToTip", "screen", away.name)), LAB.svg("arrow-right", 12), h("span", t));
   };
-  /* the Screen row, right after Preview: which screen of the block the stage draws, and under it how the app gets there.
-     Steps (screen.step) in a row are joined by a chevron */
-  R.screenRow = function (def, V) {
-    var scr = _.screenOf(def, V);
-    return h("div.bl-preview.bl-preview-opt.bl-screens", { "data-bl-rrow": "screen" },
-      h("span.bl-preview-k", tip({}, LAB.str("screenPick"), def.screensWhat || LAB.str("screenPickTip")), LAB.str("screenPick")),
-      h("div.bl-seg.bl-seg-wrap", { role: "group", "aria-label": LAB.str("screenPick") }, def.screens.map(function (s, i) {
-        return [s.step && i && def.screens[i - 1].step ? h("span.bl-screen-sep", { "aria-hidden": "true" }, "›") : null,
-          h("button", tip({ type: "button", class: s.id === scr.id ? "on" : "", "aria-pressed": s.id === scr.id ? "true" : "false", "data-bl-set": "screen", "data-v": s.id, "aria-label": s.name },
-            s.name, (s.what || "") + (s.how ? "\n" + s.how : "")), s.icon ? LAB.svg(s.icon, 13) : null, h("span", s.name))];
-      })),
-      scr.how || scr.what ? h("p.bl-screen-how", { "data-bl-how": scr.id }, scr.how || scr.what) : null);
+  /* where an option the stage does not draw now is drawn: null while it is drawn here; else, for a block with screens, the
+     first other screen whose variant draws it and that lists it (the row stays, dimmed, with its Go to); undefined when none
+     does, or it waits on another option's value (when), or it only picks what is shown (noLine) - it is not listed */
+  R.awayOf = function (def, V, o) {
+    if (o.when && !Object.keys(o.when).every(function (k) { return o.when[k].indexOf(String(V.opts[k])) >= 0; })) return undefined;
+    if (R.optShown(o, V, def)) return null;
+    if (!def.screens || o.noLine) return undefined;
+    var here = _.screenOf(def, V), layout = _.layoutOf(def, V);
+    return def.screens.filter(function (s) {
+      return s !== here && (!o.only || o.only.indexOf(s.variant || layout.id) >= 0) && !(def.unlisted && def.unlisted("option", o.id, layout.id, s.id));
+    })[0];
   };
-  /* the header's options flow in a wrapping row: a glyph option is as wide as its glyphs, so two short ones share a line;
-     one in words takes its own line */
-  R.optsRow = function (def, V) {
-    var rows = (def.options || []).filter(function (o) { return !o.card && !o.on && !o.part && R.optShown(o, V, def); }).map(function (o) { return R.optRow(def, V, o); });
-    return rows.length ? h("div.bl-opts", rows) : null;
+  /* the block's own options - not the Elements tab's (on), a card's (card) nor a part's (part): shown, those that only pick what
+     the stage shows (noLine, the Use case panel's); else those in the lines, in the tab they name (tab "shape", else "look") */
+  R.blockOpts = function (def, V, shown, tab) {
+    return (def.options || []).filter(function (o) {
+      return !o.card && !o.on && !o.part && !o.noLine === !shown && (!tab || (o.tab || "look") === tab) && R.awayOf(def, V, o) !== undefined;
+    });
+  };
+  /* "The block" in a rail tab: a band head, then the options in a wrapping row (a glyph option is as wide as its glyphs, so two
+     short ones share a line; one in words takes its own line) */
+  R.optBand = function (def, V, rrow, opts, story) {
+    return opts.length ? [
+      h("div.bl-fg-h.bl-band-h", { "data-bl-rrow": "block-" + rrow }, LAB.svg(def.icon || "square-dashed", 12),
+        h("span", tip({}, LAB.str("theBlock"), story), LAB.str("theBlock")), h("span.bl-fg-n", String(opts.length))),
+      h("div.bl-opts", { "data-bl-rrow": rrow }, opts.map(function (o) { return R.optRow(def, V, o, R.awayOf(def, V, o)); }))
+    ] : null;
   };
 
   /* ---------- Elements (a tab): the options that say what they change (on: [field or element ids]), one band per element ----------
@@ -291,7 +286,8 @@
         h("div.bl-seg.bl-fill.bl-ticks", { role: "group", "aria-label": "Density" }, LAB.densities().map(function (n) {
           return h("button", tip({ type: "button", class: n === V.density ? "on" : "", "data-bl-set": "density", "data-v": n, "aria-label": n + " · " + dn(n) }, n + " · " + dn(n), densityStory(def, V, variant, n)),
             LAB.glyphDensity(n), h("span", String(n)));
-        })))
+        }))),
+      R.optBand(def, V, "opts-shape", R.blockOpts(def, V, false, "shape"), say("theBlockShape", "name", def.title.toLowerCase()))
     ]);
   };
 
@@ -422,8 +418,8 @@
     var cfg = LAB.config(), sets = LAB.iconSetsFor(def), skin = find(cfg.skins, V.skin) || cfg.skins[0], set = find(sets, V.icons) || sets[0];
     var ruled = !!LAB.ruling(def.id), parts = def.parts || [], scr = _.screenOf(def, V);
     /* a control with one choice does nothing, so it is not drawn: the Look card shows an icon set or a skin only where there is a pick */
-    var pickSet = sets.length > 1, pickSkin = cfg.skins.length > 1;
-    if (!pickSet && !pickSkin && !parts.length) return null;
+    var pickSet = sets.length > 1, pickSkin = cfg.skins.length > 1, opts = R.blockOpts(def, V, false, "look");
+    if (!pickSet && !pickSkin && !parts.length && !opts.length) return null;
     return R.pane("look", "palette", [pickSet ? set.name : null, pickSkin ? skin.name : null].filter(Boolean).join(" · "), [
       !pickSet ? null : h("div.bl-kv-row", { "data-bl-rrow": "icons" }, rowIcon("image", "Icons", "The icon set every block draws."),
         h("div.bl-seg.bl-fill", { role: "group", "aria-label": "Icons" }, sets.map(function (s) {
@@ -433,6 +429,7 @@
         h("div.bl-seg.bl-fill", { role: "group", "aria-label": "Skin" }, cfg.skins.map(function (s) {
           return h("button", tip({ type: "button", class: s.id === V.skin ? "on" : "", "data-bl-set": "skin", "data-v": s.id, "aria-label": s.name + " skin" }, s.name, (s.about ? s.about + ". " : "") + "Every block page takes it."), LAB.glyphSkin(s, 18));
         }))),
+      R.optBand(def, V, "opts", opts, say("theBlockLook", "name", def.title.toLowerCase())),
       parts.length ? [
         h("div.bl-sub-row.bl-rule-row", h("span.bl-rule", tip({}, "Components" + (scr && !def.lookGroups ? " · " + scr.name : ""), "The parts the block is built from, each in a few looks. Every variant that draws a part uses the look picked here. ★ is the " + (ruled ? "ruled" : "recommended") +
           " look; a dot marks the one this variant draws by default." + (def.lookGroups ? "\nThey are in the block's sections, every section listed whatever the screen on show: the one on show is marked, and Show puts another's on the stage. A part two sections draw has its looks in one, and the other names it." :
@@ -467,7 +464,11 @@
     return R.pane("fields", "list-checks", h("span.bl-cnts",
       h("span.bl-cnt.bl-s-show", tip({ "aria-label": c.show + " show" }, c.show + " show", "Drawn in full at " + dName + "."), c.show),
       h("span.bl-cnt.bl-s-fold", tip({ "aria-label": c.fold + " fold" }, c.fold + " fold", V.fields[MORE] === "hide" ? "Folded at " + dName + ". The “+ " + LAB.str("more") + "” row is hidden, so the block draws them nowhere (only this pane lists them)." : "Behind the block's “+ " + LAB.str("more") + "” at " + dName + "."), c.fold),
-      h("span.bl-cnt.bl-s-hide", tip({ "aria-label": c.hide + " hide" }, c.hide + " hide", "Not drawn at " + dName + "."), c.hide)), [groups.map(function (g) {
+      h("span.bl-cnt.bl-s-hide", tip({ "aria-label": c.hide + " hide" }, c.hide + " hide", "Not drawn at " + dName + "."), c.hide)), [
+      /* Mark fields outlines each field on the stage: it belongs with the rows it helps read */
+      h("label.bl-tog.bl-marks-tog", tip({ "data-bl-rrow": "marks" }, LAB.str("markFields"), LAB.str("markFieldsTip")),
+        h("input", { type: "checkbox", "data-bl-toggle": "marks", checked: V.marks }), LAB.str("markFieldsRow")),
+      groups.map(function (g) {
       var rows = def.fields.filter(function (f) { return f.group === g && drawn(f); });
       if (!rows.length) return null;
       return h("div.bl-fgroup", h("div.bl-fg-h", h("span", g), h("span.bl-fg-n", String(rows.length))), rows.map(function (f) {

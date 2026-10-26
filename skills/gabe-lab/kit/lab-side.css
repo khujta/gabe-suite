@@ -1,0 +1,98 @@
+/* gabe-lab kit stylesheet, part 3: the Use case panel (#bl-side, lab-side.js) - the block page's right-hand column with what
+   the stage shows - and the rail's rows another screen draws (dimmed, a Go to beside the name). Linked right after
+   lab-rail.css on every page (scaffold writes the link) and read with it: the --bl-* tokens are lab.css's, so the dark, light
+   and high-contrast sets all apply here. A page with no block has no panel (--bl-side stays 0). */
+
+:root { --bl-side-w: 320px; --bl-side-col: 46px; --bl-side: 0px; }
+body.bl-sided { --bl-side: var(--bl-side-w); }
+body.bl-sided.bl-side-shut { --bl-side: var(--bl-side-col); }
+@media (min-width: 901px) and (max-width: 1200px) { :root { --bl-side-w: 280px; } }
+
+/* ---------- the panel: open, a title bar pinned over what the stage previews; folded, a column of icons ---------- */
+#bl-side {
+  position: fixed; top: var(--bl-top); right: 0; bottom: 0; width: var(--bl-side); overflow: auto; box-sizing: border-box;
+  padding: 10px 10px 40px; background: var(--bl-rail-bg); border-left: 1px solid var(--bl-line);
+}
+#bl-side:empty { display: none; }
+body.bl-side-shut #bl-side { padding: 8px 0 24px; overflow-x: hidden; scrollbar-width: none; }
+body.bl-side-shut .bl-side-open, body:not(.bl-side-shut) .bl-side-strip { display: none; }
+.bl-side-bar {
+  position: sticky; top: -10px; z-index: 6; display: flex; align-items: center; gap: 8px; margin: -10px -10px 10px; padding: 10px 10px 8px 14px;
+  color: var(--bl-dim); background: var(--bl-rail-bg); box-shadow: 0 1px 0 var(--bl-line);
+}
+.bl-side-t { flex: 1; font-size: 13px; font-weight: 600; color: var(--bl-strong); }
+.bl-side-fold, .bl-side-to, .bl-side-g button {
+  position: relative; display: inline-grid; place-items: center; width: 30px; height: 28px; padding: 0; font: inherit; color: var(--bl-dim);
+  background: none; border: 1px solid transparent; border-radius: 7px; cursor: pointer;
+}
+.bl-side-fold:hover, .bl-side-to:hover, .bl-side-g button:hover { color: var(--bl-strong); border-color: var(--bl-line); }
+.bl-side-fold:focus-visible, .bl-side-to:focus-visible, .bl-side-g button:focus-visible { color: var(--bl-strong); outline: 2px solid var(--bl-pick); outline-offset: 1px; }
+.bl-side-g button.on { color: var(--bl-strong); background: var(--bl-pick-wash); border-color: var(--bl-pick-edge); }
+.bl-side-g button.on .bv-svg { color: var(--bl-pick); }
+.bl-side-strip { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.bl-side-g { display: flex; flex-direction: column; align-items: center; gap: 3px; padding-top: 10px; border-top: 1px solid var(--bl-line); }
+/* the latest round's mark in the folded column: on the panel's button, and on the icon of the row holding it */
+.bl-side-strip .bl-has-latest::before {
+  content: ""; position: absolute; top: -2px; left: -2px; width: 7px; height: 7px; border-radius: 50%; background: var(--bl-latest); box-shadow: 0 0 0 2px var(--bl-rail-bg);
+}
+/* the latest round's marks on the panel's rows (a noLine option, a value), drawn as lab-rail.css draws them in the rail */
+#bl-side .bl-latest { border-radius: 6px; background: var(--bl-latest-wash); box-shadow: 0 0 0 4px var(--bl-latest-wash); }
+#bl-side .bl-latest > .bl-preview-k::after {
+  content: "latest"; flex: none; margin-left: 5px; padding: 0 5px; font-size: 9px; font-weight: 700; letter-spacing: 0.05em; line-height: 14px; text-transform: uppercase;
+  color: var(--bl-latest); background: var(--bl-latest-wash2); border-radius: 999px;
+}
+#bl-side .bl-latest-v { position: relative; }
+#bl-side .bl-latest-v::before {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--bl-latest);
+  box-shadow: 0 0 0 1.5px var(--bl-rail-bg); pointer-events: none;
+}
+#bl-side .bl-latest-flash { animation: bl-latest-flash 1.6s ease-out; }
+@media (prefers-reduced-motion: reduce) { #bl-side .bl-latest-flash { animation: none; box-shadow: 0 0 0 2px var(--bl-latest); } }
+@media (prefers-contrast: more) { #bl-side .bl-latest { box-shadow: 0 0 0 1px var(--bl-latest); } }
+/* the capture the previews come from, under them */
+.bl-side-cap { margin: 4px 0 8px; overflow: hidden; color: var(--bl-dim); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+/* the preview's states keep their width; its name wraps under them when the row is full */
+#bl-side .bl-preview:not(.bl-preview-g) { flex-wrap: wrap; row-gap: 3px; }
+#bl-side .bl-preview > .bl-iseg { flex: none; }
+#bl-side .bl-opts { margin-top: 6px; }
+/* a row a folded icon opened, lit a moment (the rail's Go to light, R.railGo) */
+#bl-side .bl-rgo { border-radius: 6px; box-shadow: 0 0 0 2px var(--bl-pick); }
+@media (prefers-reduced-motion: no-preference) { #bl-side .bl-rgo { animation: bl-rgo 1.6s ease-out forwards; } }
+
+/* a hover card beside the panel opens to its left, its arrow on its right */
+#bl-tip.bl-tip-sider::before {
+  content: ""; position: absolute; right: -6px; top: calc(var(--ay, 14px) - 5px); width: 9px; height: 9px; transform: rotate(45deg);
+  background: var(--bl-tip-bg); border-right: 1px solid var(--bl-tip-line); border-top: 1px solid var(--bl-tip-line);
+}
+
+/* ---------- the top bar on a block page: the stamp is the panel's, so the layout being set takes the corner ---------- */
+.bl-topin > .bl-modepick { margin-left: auto; }
+/* Mark fields, at the top of the Fields tab */
+.bl-marks-tog { margin: 2px 2px 8px; font-size: 12px; }
+
+/* ---------- a rail option another screen draws: its own line, its values dimmed, a Go to beside its name ---------- */
+.bl-opts > .bl-opt-away { flex-basis: 100%; }
+.bl-opt-away > .bl-seg { opacity: 0.5; }
+@media (prefers-reduced-motion: no-preference) { .bl-opt-away > .bl-seg { transition: opacity 0.12s; } }
+.bl-opt-away:hover > .bl-seg, .bl-opt-away:focus-within > .bl-seg { opacity: 1; }
+.bl-opt-away > .bl-preview-k { flex-wrap: wrap; gap: 6px; }
+.bl-go {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; font: inherit; font-size: 11px; font-weight: 600; border-radius: 999px; cursor: pointer;
+  color: var(--acc, var(--bl-pick)); background: color-mix(in srgb, var(--acc, var(--bl-pick)) 12%, transparent); border: 1px solid color-mix(in srgb, var(--acc, var(--bl-pick)) 45%, transparent);
+}
+.bl-go:hover { color: var(--bl-ink); background: color-mix(in srgb, var(--acc, var(--bl-pick)) 24%, transparent); border-color: var(--acc, var(--bl-pick)); }
+.bl-go:focus-visible { color: var(--bl-ink); outline: 2px solid var(--acc, var(--bl-pick)); outline-offset: 1px; }
+@media (prefers-contrast: more) { .bl-opt-away > .bl-seg { opacity: 0.75; } .bl-go { border-width: 2px; } }
+/* the row its Go to went to (R.railGo with an option), lit a moment as a part's row is (lab-rail.css) */
+#bl-rail .bl-preview-opt.bl-rgo { border-radius: 6px; box-shadow: 0 0 0 2px var(--bl-pick); }
+@media (prefers-reduced-motion: no-preference) { #bl-rail .bl-preview-opt.bl-rgo { animation: bl-rgo 1.6s ease-out forwards; } }
+
+/* ---------- narrow screens (900px and under): the panel sits under the rail's drawer, above the stage; folded, a row ---------- */
+@media (max-width: 900px) {
+  #bl-side { position: static; width: auto; overflow: visible; padding: 8px 10px 10px; border-left: 0; border-bottom: 1px solid var(--bl-line); }
+  body.bl-side-shut #bl-side { padding: 6px 10px; }
+  .bl-side-bar { position: static; margin: 0 0 6px; padding: 0; box-shadow: none; }
+  .bl-side-strip { flex-direction: row; flex-wrap: wrap; }
+  .bl-side-g { flex-direction: row; flex-wrap: wrap; padding: 0 0 0 10px; border-top: 0; border-left: 1px solid var(--bl-line); }
+}
+@media (pointer: coarse) { .bl-side-fold, .bl-side-to, .bl-side-g button { width: 36px; height: 36px; } .bl-go { min-height: 30px; } }

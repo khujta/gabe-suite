@@ -413,7 +413,7 @@ if (which === 'kit-light') {
       F.dom = await pg.evaluate(() => {
         const band = document.querySelector('#bl-rail .bl-card[data-card=elements] .bl-band[data-bl-rrow="el:rows"]');
         const btns = band ? [...band.querySelectorAll('[data-bl-opt=separators]')] : [];
-        return { band: !!band, inHead: !!document.querySelector('header.bl-head [data-bl-rrow="opt:separators"]'), n: btns.length, svg: btns.every((b) => b.querySelector('svg')),
+        return { band: !!band, outside: [...document.querySelectorAll('[data-bl-rrow="opt:separators"]')].some((x) => !x.closest('.bl-card[data-card=elements]')), n: btns.length, svg: btns.every((b) => b.querySelector('svg')),
           text: btns.map((b) => b.textContent.replace(/[•\s]/g, '')).join(''), labels: btns.map((b) => b.getAttribute('aria-label')).join(',') };
       });
       await hover(await at('#bl-stage .bl-live [data-bl-f="title"]')); F.focusTitle = await lit();
@@ -462,7 +462,7 @@ if (which === 'kit-light') {
   try {
     const G = await facts(lab);
     ok(G.errs.length === 0, 'SILENT: no page error on the list and ghost pages', G.errs.join(' | '));
-    ok(G.dom.band && !G.dom.inHead && G.dom.n === 3 && G.dom.svg && G.dom.text === '' && G.dom.labels === 'Lines,Zebra,None', 'L9: the Elements card holds a band for rows; the option left the head; its values are glyphs with their word only in aria-label and the hover card', JSON.stringify(G.dom));
+    ok(G.dom.band && !G.dom.outside && G.dom.n === 3 && G.dom.svg && G.dom.text === '' && G.dom.labels === 'Lines,Zebra,None', 'L9: the Elements card holds a band for rows; the option is there and nowhere else; its values are glyphs with their word only in aria-label and the hover card', JSON.stringify(G.dom));
     ok(has(G.focusTitle.opt, 'bl-dep') && !has(G.focusTitle.opt, 'bl-dep-here') && has(G.focusTitle.band, 'bl-dep-all'), 'L1: in Focus a field inside the rows box lights the option that declares the box (fainter) and its band', JSON.stringify(G.focusTitle));
     ok(has(G.matrixTitle.opt, 'bl-dep') && has(G.matrixTitle.band, 'bl-dep-all'), 'L2: the same in the Matrix, where the cells are inert', JSON.stringify(G.matrixTitle));
     ok(G.gapFound && has(G.focusGap.opt, 'bl-dep-here'), 'L3: the rows box itself under the pointer lights its option strongest', JSON.stringify(G.focusGap));
@@ -493,14 +493,14 @@ if (which === 'kit-light') {
     ok(!has(M.focusTitle.opt, 'bl-dep') && !has(M.focusGap.opt, 'bl-dep-here') && !has(M.matrixTitle.opt, 'bl-dep'), 'FIRES: without the declared option light, L1 L2 L3 fail', JSON.stringify([M.focusTitle, M.focusGap, M.matrixTitle]));
     M = await facts(mutant('hover', 'lab-rail.js', 'hlApply(R.targetsOf(e.target));', 'hlApply([]);'));
     ok(M.railHover.length === 0, 'FIRES: without the rail hover, L5 fails', JSON.stringify(M.railHover));
-    M = await facts(mutant('focus', 'lab-rail.js', 'if (e.target.closest && e.target.closest("#bl-rail")) hlApply(', 'if (false) hlApply('));
+    M = await facts(mutant('focus', 'lab-rail.js', 'if (e.target.closest && e.target.closest("#bl-rail, #bl-side")) hlApply(', 'if (false) hlApply('));
     ok(M.kbFocus.length === 0, 'FIRES: without the focus hook, L6 fails', JSON.stringify(M.kbFocus));
     M = await facts(mutant('flash', 'lab-stage.js', 'R.flashNow();', ''));
     ok(M.flashOn.length === 0 && M.ghostFlash.length === 0, 'FIRES: without the flash after the redraw, L7 and L11 fail', JSON.stringify([M.flashOn, M.ghostFlash]));
     M = await facts(mutant('timer', 'lab-rail.js', '}, 1200);', '}, 99999);'));
     ok(M.flashOn.length >= 1 && M.flashOff.length >= 1, 'FIRES: a flash whose timer never clears it fails L7', JSON.stringify(M.flashOff));
-    M = await facts(mutant('head', 'lab-rail-cards.js', 'return !o.card && !o.on && !o.part && R.optShown(o, V, def);', 'return !o.card && !o.part && R.optShown(o, V, def);'));
-    ok(M.dom.inHead, 'FIRES: an option with on left in the head fails L9', JSON.stringify(M.dom));
+    M = await facts(mutant('head', 'lab-rail-cards.js', 'return !o.card && !o.on && !o.part && !o.noLine === !shown', 'return !o.card && !o.part && !o.noLine === !shown'));
+    ok(M.dom.outside, 'FIRES: an option with on also drawn in the block band fails L9', JSON.stringify(M.dom));
     M = await facts(mutant('rect', 'lab-rail.js', '$$(here ? ".bl-ghost[data-bl-f]" : "[data-bl-f]", box)', '$$(".bl-none", box)'));
     ok(!has(M.matrixTitle.opt, 'bl-dep') && none(M.ghostLit), 'FIRES: without the boxes under the pointer by their rectangles, L2 and L11 fail', JSON.stringify([M.matrixTitle, M.ghostLit]));
     M = await facts(mutant('nest', 'lab-rail.js', 'here ? ".bl-ghost[data-bl-f]" : "[data-bl-f]"', 'here ? ".bl-none" : "[data-bl-f]"'));

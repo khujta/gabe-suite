@@ -3,8 +3,8 @@ name: gabe-lab
 description: "A block lab for tuning an existing app's UI with its owner. Claude maps the app's blocks (regions of a screen the owner names), captures the running app, and builds one static page per block: a matrix of variants by densities, a Focus view beside the app as it ships, a Components view of every look, and a settings rail for the app state, layout, shape, look and fields. The owner copies one complete line per layout and pastes it back; a tool turns the lines into rulings, a dated log and a port checklist. Pages open from disk with no server, so it fits any web app."
 when_to_use: "Redesign or declutter an existing web UI by looking at real variants before touching code; compare layouts and densities for the regions of a screen; let the owner decide field by field what shows, folds or hides; record those decisions as lines a port can follow. Not for a single mockup (gabe-mockup), a flow audit (gabe-ux) or a design from a blank page."
 metadata:
-  version: 0.5.0
-  status: "v0.5: block lab, matrix, focus, components, screen composer, capture, rulings; the settings rail in tabs, the Layout picker in the top bar, go-to-it in Focus with a Go back pill, and Undo; a block on several screens, the Look tab in sections; the latest round's choices marked in the rail. The layout composer with presets and narrated walkthroughs are not built."
+  version: 0.6.0
+  status: "v0.6: block lab, matrix, focus, components, screen composer, capture, rulings; three areas on a block page (the top bar with the Layout picker, the settings rail in tabs, the Use case panel on the right), go-to-it in Focus with a Go back pill, and Undo; a block on several screens with Go to for an option another screen draws, the Look tab in sections; the latest round's choices marked in the rail. The layout composer with presets and narrated walkthroughs are not built."
   method: "Capture the running app, draw every variant from the capture only, let the owner tune and paste complete lines, rule them, port from a checklist, recapture"
 ---
 
@@ -16,7 +16,7 @@ This skill runs under the suite execution contract — E1 EVIDENCE · E2 RUN-BEF
 
 ## What it does
 
-It lets the owner go to all the different blocks in an application, see them as a matrix, focus on components, and modify them. A block is a region of a screen the owner names (a top bar, a list, a side card). Claude captures the running app, then draws each block in a few variants at every density from that capture, next to the app exactly as it ships ("Today"). A rail on the left holds the settings, one tab at a time (shape, elements, order, look, fields), above a "Your lines" section that carries the decisions back; the layout being set is picked in the top bar. The settings that name an app state, a layout, a shape, a look or a field are all here. The owner pastes the lines into chat; `rule.mjs` records them. Nothing in a lab is typed by hand: every value comes from the capture, and a field the app does not draw today is marked "Needs code".
+It lets the owner go to all the different blocks in an application, see them as a matrix, focus on components, and modify them. A block is a region of a screen the owner names (a top bar, a list, a side card). Claude captures the running app, then draws each block in a few variants at every density from that capture, next to the app exactly as it ships ("Today"). A rail on the left holds the settings, one tab at a time (shape, elements, order, look, fields), above a "Your lines" section that carries the decisions back; the layout being set is picked in the top bar; a **Use case** panel on the right holds what the stage shows (the captured state, the screen, choices that only pick what is drawn), none of it a decision. The settings that name an app state, a layout, a shape, a look or a field are all here. The owner pastes the lines into chat; `rule.mjs` records them. Nothing in a lab is typed by hand: every value comes from the capture, and a field the app does not draw today is marked "Needs code".
 
 ## Usage
 
@@ -49,20 +49,20 @@ Never run steps 3 or 4 on blocks the owner did not name, and never fan out agent
 
 ## What the owner sees
 
-The settings rail, top to bottom: a head, a header (Preview, the Screen row for a block on several screens, then the options row), a bar of tabs, the open tab's pane, and Your lines. The Layout picker is in the top bar, at its right end. A control drawn as a glyph or one word carries its story in a hover card, and every value that can has a glyph (words are the fallback). The light runs both ways: hovering a box on the stage puts a count on the tabs that hold the controls that change it (it never opens a tab), and hovering or picking a control outlines and flashes the box. Details: `references/rail-and-views.md`.
+A block page has three areas, each with one job. The top bar: which page, which view, Today beside, and in its right corner the Layout picker. The settings rail on the left, everything that reaches the lines: a head, a bar of tabs, the open tab's pane, and Your lines. The Use case panel on the right, what the stage shows and nothing that reaches a line: Preview, the capture's stamp, the Screen row, a block's own row and the options that only pick what is shown; it folds to a column of icons. An option in the lines that another screen draws stays in its tab, dimmed, with a Go to. A control drawn as a glyph or one word carries its story in a hover card, and every value that can has a glyph (words are the fallback). The light runs both ways: hovering a box on the stage puts a count on the tabs that hold the controls that change it (it never opens a tab), and hovering or picking a control outlines and flashes the box. Details: `references/rail-and-views.md`.
 
 | Where | Section | The owner tunes | Changes the line |
 |---|---|---|---|
 | Rail head | Head | block name, info card, the **latest round** chip (how many choices the last round added; a click steps through them), **Copy** (an icon, always reachable), **Undo** (steps back through this visit's changes; Ctrl/Cmd+Z too) | no |
-| Rail header | Preview | which captured state of the app the stage draws (typical, empty, failed, derived) | no |
-| Rail header | Screen | for a block the app shows in more than one place (a card and the reply box it opens): which screen the stage draws, and how the app gets there | no |
-| Rail header | Options row | choices that are not fields or looks and name no element (no `on`) | yes |
+| Use case panel | Preview | which captured state of the app the stage draws (typical, empty, failed, derived), and the capture's stamp under it | no |
+| Use case panel | Screen | for a block the app shows in more than one place (a card and the reply box it opens): which screen the stage draws, and how the app gets there | no |
+| Use case panel | The block's row, Shown | a block's own preview row (`caseRow`: which recorded run, say), and the options that only pick what is shown (`noLine`: a menu drawn open) | no |
 | Top bar, right | Layout | which layout (mode) is being set; each keeps its own variant, density and pins. Under 900px it is a card in the rail's drawer | yes |
-| Tab 1 | Shape | the variant (★ marks the recommendation) and the density dial | yes |
+| Tab 1 | Shape | the variant (★ marks the recommendation), the density dial, and **The block**: the block's options of where it sits and how big (`tab: "shape"`) | yes |
 | Tab 2 | Elements | the options that name what they change (`on`), one band per element: its icon, then a row of glyphs per option. A tab only for a block that has such options | yes |
 | Tab 3 | Order | the block's parts as chips in regions: drag or arrow keys. A tab only for a block with `order` | yes |
-| Tab 4 | Look | icon set, skin, and the look of each component, with the component's own options under its looks; a part whose field is hidden here carries a "hidden · show" pill. A block may list its components in sections, each with Show for its screen | yes |
-| Tab 5 | Fields | per field: Auto, Show, Fold, Hide; the "+ more" row | yes |
+| Tab 4 | Look | **The block** (the block's other options), icon set, skin, and the look of each component, with the component's own options under its looks; a part whose field is hidden here carries a "hidden · show" pill. A block may list its components in sections, each with Show for its screen | yes |
+| Tab 5 | Fields | **Mark fields** (outlines every field on the stage), then per field: Auto, Show, Fold, Hide; the "+ more" row | yes |
 | Below the tabs | Your lines | the complete line per layout, Copy, Recommended or Ruled, Clear pins, paste and Load | is the line |
 
 The open tab is the owner's own (kept in this browser for every block page), never part of a line. A block without a pane for a tab simply has no such tab; with one pane there is no tab bar.
@@ -101,7 +101,7 @@ All under `<skill>/tools/`, Node 18+, no dependencies except Playwright (resolve
 | icons | `node icons.mjs [filter] [<lab-dir>]` lists the icon names a block can draw | no |
 | build-icons | `node build-icons.mjs <lucide-react-dir> [--add a,b] [--out file]` | no |
 
-The other files in `tools/` are library modules the commands import; they have no command line and print nothing: `check-block`, `check-pages`, `check-lib`, `check-roundtrip`, `capture-inpage`, `capture-css`, `capture-assets`, `rule-diff`, `scaffold-pages`, `lines`, `kit-order`, `_playwright`. (`capture-css.selftest.mjs` is a no-browser self-test: `node tools/capture-css.selftest.mjs`.)
+The other files in `tools/` are library modules the commands import; they have no command line and print nothing: `check-block`, `check-go`, `check-side`, `check-pages`, `check-lib`, `check-roundtrip`, `capture-inpage`, `capture-css`, `capture-assets`, `rule-diff`, `scaffold-pages`, `lines`, `kit-order`, `_playwright`. (`capture-css.selftest.mjs` is a no-browser self-test: `node tools/capture-css.selftest.mjs`.)
 
 `check` reads the lab as well as the pages. It prints one line per failure and `check: PASS n/n`, and writes `record.json` and, with `--shots`, screenshots to the folder it names. Typical failures it names: a console error (a block that reads a field, option or part it did not declare; a block id equal to a kit class), a generated page that is stale or does not link an existing `<id>.css` (`run scaffold --update`), a `capture.attr` that differs from the snapshot's, a state key the capture lacks, a cell that drew nothing (`[missing]`, `[empty]` or `[error]`), a missing icon. A row ending `skipped: <why>` passed because the block has nothing to test there (no fields, no `ctx.arrange`); a `note:` line (the capture is older than `capture.config.json`, or the app renders in quirks mode, which the lab draws in standards mode) does not fail.
 
@@ -117,6 +117,16 @@ kit/                                                      vendored by scaffold f
 <block>.html  index.html  screen.html                     generated by scaffold
 rulings.js  RULINGS.md                                    written by rule.mjs; never edited by hand
 ```
+
+## What changed in 0.6.0
+
+Three areas on a block page, each with one job, ported from a lab whose owner settled what lives in the top bar, what in the left rail, and added a right-hand panel for the use case the stage shows. Re-vendor (`scaffold --update`): it writes the panel's script, stylesheet and `<aside id="bl-side">`, and `check` names a page without them. A block needs no change; an option whose kind is shape takes `tab: "shape"`.
+
+- **The top bar**: the pages, the view, Today beside, and the Layout picker in its right corner. Mark fields moved to the top of the Fields tab; on a block page the capture's stamp moved to the panel (All lines and Screen keep it in the bar).
+- **The rail**: only what reaches the lines. The header above the tabs is gone: the block's own options in the lines sit in a **The block** band at the top of the Look tab, or of the Shape tab with `option.tab: "shape"`; `on`, `card` and `part` options stay where they were. An option the screen on show does not draw but another screen does is listed dimmed with **Go to <screen>**; Go to, or a value picked there, puts that screen on the stage and lights the row.
+- **The Use case panel** (`#bl-side`, `kit/lab-side.js` and `kit/lab-side.css`): Preview, the stamp, the Screen row, `caseRow(V)` (a block's own row; `caseWhat` its story), and the `noLine` options. It folds to a 46 px column (the screens stay one click each, or with no screens the captured states, every other row an icon that opens the panel at it), remembered at `<storage>::side` (`useCaseFoldUnder: 1600` in `lab.config.js` opens it folded on a narrower window, for a block that needs the stage's width); 280 px between 901 and 1200 px; under 900 px it sits under the rail's drawer, above the stage. Latest marks, the dependency light and hover cards reach it.
+- `LAB.block` names a `tab` other than `"shape"` or `"look"`, a `tab` on an option with `on`, `card`, `part` or `noLine`, and a `caseRow` that is not a function. New strings: `useCase…`, `preview`, `previewTip`, `caseName`, `shownTip`, `theBlock…`, `goTo`, `goToTip`, `drawnThere`, `markFieldsTip`, `markFieldsRow` (`config.md`). New icons: `panel-right-open`, `panel-right-close`, `scan-eye`.
+- check (`check-side.mjs`): what the panel holds and the rail does not, the top bar, each option in its tab's band, Go to, folded and open (the stage takes the room, a new page keeps it, a folded icon opens at its row, a page opens it folded where `useCaseFoldUnder` says and the fit guard measures it so), and 390 px; the stamp, Mark fields, option and screen guards read the new places.
 
 ## What changed in 0.5.0
 

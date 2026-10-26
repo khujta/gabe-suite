@@ -4,8 +4,9 @@
  *     reads a part in, the screen a part is drawn on, the parts the screen on show lists
  *   - the lines: a screen is no line token; a line keeps its layout on every screen and names the looks of every screen's
  *     parts; the hash carries sc=; an old hash or line that named a screen's variant opens that screen
- *   - the rail: the Screen row, Shape lists layouts only, the Look tab in sections (Show, a part named under another), a
- *     part's options under its looks, what def.unlisted leaves out of the options, Look and Fields
+ *   - the rail and the Use case panel (kit 0.6.0): the Screen row in the panel, Shape lists layouts only, the Look tab in
+ *     sections (Show, a part named under another), a part's options under its looks, an option another screen draws listed
+ *     dimmed with its Go to (what def.unlisted or only leave out of this screen), Look and Fields
  *   - ctx.take / ctx.more(word, taken): a variant places a head's folds itself; ctx.screen and ctx.layout
  *   - LAB.block names a bad screens / lookGroups / option.part / part.screen / unlisted
  *   - kit/lab-rail.css styles the Screen row, the sections, a part's options and the go-to flash
@@ -20,8 +21,10 @@ write(DRIVER, `import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 globalThis.window = globalThis;
 const K = process.argv[2];
-for (const f of ['lab-icons.js', 'lab-glyphs.js', 'lab-core.js', 'lab-core-lines.js', 'lab-capture.js', 'lab-rail-cards.js']) await import(pathToFileURL(join(K, f)).href);
+for (const f of ['lab-icons.js', 'lab-glyphs.js', 'lab-core.js', 'lab-core-lines.js', 'lab-capture.js', 'lab-rail-cards.js', 'lab-rail.js', 'lab-side.js']) await import(pathToFileURL(join(K, f)).href);
 const _ = LAB._, R = _.rail, h = LAB.h;
+/* the block's own options as the rail lists them (every tab's band): each row, an away one with its Go to */
+const optsOf = (def, v) => R.blockOpts(def, v, false).map((o) => R.optRow(def, v, o, R.awayOf(def, v, o)));
 const html = (n) => n == null || n === false ? '' : Array.isArray(n) ? n.map(html).join('') : n.__html != null ? n.__html : String(n);
 LAB.env({ storage: null, hash: null });
 LAB.config({ storage: 'sc', densities: ['Lean', 'Standard', 'Rich'] });
@@ -140,10 +143,10 @@ out.ctx = { box2: drawn('reply', 'wide', 2), box1: drawn('reply', 'wide', 1), ca
 out.rail = {
   screenRowMain: html(R.screenRow(def, at('main', 'card'))),
   screenRowReply: html(R.screenRow(def, at('reply', 'card'))),
-  headWith: html(R.previewHead(def, at('main', 'card'))),
-  optsMainCard: html(R.optsRow(def, at('main', 'card'))),
-  optsMainWide: html(R.optsRow(def, at('main', 'wide'))),
-  optsReply: html(R.optsRow(def, at('reply', 'wide'))),
+  headWith: html(R.sidePanel(def, at('main', 'card'))),
+  optsMainCard: html(optsOf(def, at('main', 'card'))),
+  optsMainWide: html(optsOf(def, at('main', 'wide'))),
+  optsReply: html(optsOf(def, at('reply', 'wide'))),
   partOpts: html(R.partOpts(def, at('reply', 'card'), part('send'), vr('box'))),
   groupsMain: html(R.lookGroups(def, at('main', 'card'))),
   groupsReply: html(R.lookGroups(def, at('reply', 'card'))),
@@ -159,7 +162,7 @@ out.rail.lookMain = lookAt('main'); out.rail.lookReply = lookAt('reply');
 LAB.unregister('sb');
 const plain = LAB.block(mk({ screens: undefined, lookGroups: undefined, unlisted: undefined }));
 const vp = LAB.baseDefaults(plain); vp.variant = 'box'; LAB.stash(vp);
-out.plain = { head: html(R.previewHead(plain, vp)), shown: _.shown(plain, vp).id, layouts: _.layoutsOf(plain).map((x) => x.id).join(), screen: vp.screen === undefined ? 'none' : String(vp.screen), hash: LAB.hashOf(vp) };
+out.plain = { head: html(R.sidePanel(plain, vp)), shown: _.shown(plain, vp).id, layouts: _.layoutsOf(plain).map((x) => x.id).join(), screen: vp.screen === undefined ? 'none' : String(vp.screen), hash: LAB.hashOf(vp) };
 process.stdout.write(JSON.stringify(out));
 `);
 
@@ -246,13 +249,13 @@ rule('a head\'s folds are taken and drawn in the head; the rest fold at the foot
 ]);
 
 console.log('the rail: the Screen row, Shape, options');
-rule('the Screen row under Preview presses the screen on show and says how to get there; Shape lists layouts and notes a screen\'s own; options follow the screen', (F) => {
+rule('the Screen row in the Use case panel presses the screen on show and says how to get there; Shape lists layouts and notes a screen\'s own; an option another screen draws stays listed, away, with its Go to', (F) => {
   const r = F.rail, bad = [];
   const btns = [...r.screenRowMain.matchAll(/<button[^>]*data-bl-set="screen"[^>]*>/g)].map((m) => m[0]);
   if (btns.length !== 2 || !/data-v="main"[^>]*|aria-pressed="true"[^>]*data-v="main"/.test(btns[0]) || !/aria-pressed="true"/.test(btns[0]) || !/aria-pressed="false"/.test(btns[1])) bad.push('screen buttons: ' + btns.join(' '));
   if (!/data-bl-rrow="screen"/.test(r.screenRowMain) || !/bl-screen-sep[^>]*>›</.test(r.screenRowMain)) bad.push('no screen row / step chevron');
   if (!/bl-screen-how[^>]*>Open the app\.</.test(r.screenRowMain) || !/bl-screen-how[^>]*>Click Reply on a row\.</.test(r.screenRowReply)) bad.push('the how line does not follow the screen on show');
-  if (!/data-bl-rrow="screen"/.test(r.headWith)) bad.push('Preview has no Screen row');
+  if (!/data-bl-rrow="screen"/.test(r.headWith)) bad.push('the Use case panel has no Screen row');
   if (/data-bl-rrow="screen"/.test(F.plain.head)) bad.push('a block without screens draws a Screen row');
   const vars = (s) => [...s.matchAll(/data-bl-set="variant" data-v="([a-z]+)"/g)].map((m) => m[1]).join();
   if (vars(r.shapeReply) !== 'card,wide') bad.push('Shape on the reply screen lists ' + vars(r.shapeReply));
@@ -260,15 +263,21 @@ rule('the Screen row under Preview presses the screen on show and says how to ge
   const opts = (s) => [...s.matchAll(/data-bl-rrow="opt:([a-z]+)"/g)].map((m) => m[1]).join();
   if (opts(r.optsMainCard) !== 'tone,hush') bad.push('options on main/card: ' + opts(r.optsMainCard));
   if (opts(r.optsMainWide) !== 'tone,wideonly,hush') bad.push('options on main/wide: ' + opts(r.optsMainWide));
-  if (opts(r.optsReply) !== 'tone') bad.push('options on reply: ' + opts(r.optsReply) + ' (hush is unlisted there, wideonly is not drawn)');
+  if (opts(r.optsReply) !== 'tone,wideonly,hush') bad.push('options on reply: ' + opts(r.optsReply) + ' (hush, unlisted there, and wideonly, not drawn there, are listed away)');
+  const away = (s) => [...s.matchAll(/data-bl-rrow="opt:([a-z]+)" data-bl-away="([a-z]+)"/g)].map((m) => m[1] + ':' + m[2]).join();
+  if (away(r.optsReply) !== 'wideonly:main,hush:main') bad.push('away on reply: ' + (away(r.optsReply) || 'none') + ' (want wideonly:main,hush:main)');
+  if (away(r.optsMainCard) || away(r.optsMainWide)) bad.push('an option the stage draws marked away on main');
+  if ((r.optsReply.match(/data-bl-go="main" data-bl-go-opt="(wideonly|hush)"/g) || []).length !== 2) bad.push('an away row without its Go to main');
   if (!/data-bl-popts="send"[^]*data-bl-opt="word"/.test(r.partOpts)) bad.push('the send part has no row of its own option');
   return bad;
 }, [
-  ['a Screen row that presses nothing', 'lab-rail-cards.js', '"aria-pressed": s.id === scr.id ? "true" : "false"', '"aria-pressed": "false"'],
-  ['no Screen row under Preview', 'lab-rail-cards.js', 'def.screens ? R.screenRow(def, V) : null,', 'null,'],
+  ['a Screen row that presses nothing', 'lab-side.js', '"aria-pressed": s.id === scr.id ? "true" : "false"', '"aria-pressed": "false"'],
+  ['no Screen row in the Use case panel', 'lab-side.js', 'def.screens ? R.screenRow(def, V) : null,', 'null,'],
   ['Shape listing every variant', 'lab-rail-cards.js', 'h("div.bl-vars.bl-vars-i", { "data-bl-rrow": "variant" }, _.layoutsOf(def).map(', 'h("div.bl-vars.bl-vars-i", { "data-bl-rrow": "variant" }, def.variants.map('],
   ['options that ignore def.unlisted', 'lab-rail-cards.js', 'if (def && _.unlisted(def, "option", o.id, V)) return false;', ''],
-  ['a part\'s option drawn in the header too', 'lab-rail-cards.js', 'return !o.card && !o.on && !o.part && R.optShown(o, V, def);', 'return !o.card && !o.on && R.optShown(o, V, def);']
+  ['a part\'s option drawn in the block\'s band too', 'lab-rail-cards.js', 'return !o.card && !o.on && !o.part && !o.noLine === !shown', 'return !o.card && !o.on && !o.noLine === !shown'],
+  ['an option another screen draws dropped from the rail', 'lab-rail-cards.js', 'return def.screens.filter(function (s) {', 'return [].filter(function (s) {'],
+  ['an away row with no Go to', 'lab-rail-cards.js', 'go = away ? R.goTo(o, away) : null;', 'go = null;']
 ]);
 
 console.log('the rail: the Look tab in sections, Fields');
