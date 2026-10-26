@@ -22,7 +22,7 @@
   var ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); };
   _.has = has; _.find = find; _.clone = clone; _.esc = esc;
-  LAB.version = "0.4.0";
+  LAB.version = "0.5.0";
 
   /* a console.error that never throws, and one that speaks once per key (a failing extractor draws N times) */
   var logErr = function (msg) { try { console.error(msg); } catch (e) { /* no console */ } };
@@ -74,7 +74,12 @@
     goBack: "Go back", stay: "Stay here", backUndoesOne: "Go back undoes it", backUndoesMany: "Go back undoes them", backWhere: "back to where you were",
     drawsNothing: "{name} draws nothing in this preview", picked: "{name} picked", shown: "{name} shown", opened: "{name} opened",
     undo: "Undo", undoTip: "Undo the last action", undoNone: "Nothing to undo yet: your changes on this visit are kept here, the last one first.",
-    undoKept: "Puts the page back as it was before your last change — {n} kept this visit. Ctrl+Z does it too."
+    undoKept: "Puts the page back as it was before your last change — {n} kept this visit. Ctrl+Z does it too.",
+    /* the latest round's marks (LAB_CONFIG.latest): the head chip, its card, and the line a marked choice's hover card ends on */
+    latestTitle: "Latest round · {round}", latestGo: "Latest round: {n} marked. Step through them",
+    latestTip: "What the latest round added to the choices, marked in the rail: {names}.\nClick to step through them: each opens its tab and comes into view.",
+    latestSay: "Added in the latest round ({round}): marked in the rail until the next.",
+    latestMore: "{n} more in other layouts or screens", latestAway: "Not in the rail for this layout or screen: {names}."
   };
   var CFG = null, CFG_RAW, CFG_SRC;
   /* why an attribute name cannot be the capture's selector attribute ("" when it can): class and style hold several words, so
@@ -94,6 +99,10 @@
     if (/[:\s]/.test(c.storage)) bad("storage \"" + c.storage + "\" must not contain ':' or whitespace (it is the localStorage namespace)");
     c.theme = raw.theme === "light" || raw.theme === "auto" || raw.theme === "dark" ? raw.theme : "dark";
     if (raw.theme != null && c.theme !== raw.theme) bad("theme \"" + raw.theme + "\" is not dark, light or auto");
+    /* the latest round: the rail marks the choices whose since: names it (an option, part, look, field or layout; an option's
+       valuesSince for a value added to it). A round that adds or changes a choice names its own id here */
+    c.latest = typeof raw.latest === "string" && raw.latest.trim() ? raw.latest.trim() : null;
+    if (raw.latest != null && !c.latest) bad("latest must be the round's id, a non-empty string (\"2026-10-23\", \"2026-10-23b\")");
     /* the density dial: N names, 2..6 */
     var dn = isArr(raw.densities) ? raw.densities.filter(function (s) { return typeof s === "string" && s; }) : null;
     if (raw.densities != null && (!dn || dn.length !== raw.densities.length)) bad("densities must be a list of names");

@@ -193,7 +193,7 @@
       { id: "priority", label: "Priority", group: "Row", prio: 2, about: "High, medium or low." },
       { id: "due", label: "Due date", group: "Row", prio: 2, about: "\"no due date\" when a task has none." },
       { id: "tags", label: "Tags", group: "Row", prio: 3 },
-      { id: "assignee", label: "Assignee", group: "Row", prio: 3, about: "\"unassigned\" when nobody owns it." },
+      { id: "assignee", label: "Assignee", group: "Row", prio: 3, since: "2026-10-23", about: "\"unassigned\" when nobody owns it." },
       { id: "overflow", label: "\"N more\" button", group: "Footer", prio: 1, about: "Opens the tasks past the ones drawn; counts the rows this density leaves out too." },
       { id: "overdue", label: "Overdue count", group: "Summary", prio: 2, isNew: true, about: "Not in the app yet: how many drawn tasks are past their date, counted from the capture." },
       { id: "progress", label: "Done so far", group: "Summary", prio: 3, isNew: true, about: "Not in the app yet: a meter and \"1 of 8 done\", counted from the done boxes." }
@@ -205,7 +205,7 @@
         styles: [
           { id: "flag", name: "Flag", today: true, summary: "A flag and the word, tinted: as the app draws it.", sketch: [[1, 2]] },
           { id: "chip", name: "Chip", rec: true, summary: "A chip with a shape mark and the word.", sketch: [[3]] },
-          { id: "dot", name: "Dot", summary: "A shape and the first letter: H, M or L.", sketch: [[1, 1]] }
+          { id: "dot", name: "Dot", since: "2026-10-23", summary: "A shape and the first letter: H, M or L.", sketch: [[1, 1]] }
         ],
         draw: sampled(cPrio)
       },
@@ -284,7 +284,7 @@
       { id: "rows", label: "Rows", icon: "list", what: "The box of task rows, and what divides one row from the next." }
     ],
     options: [
-      { id: "separators", name: "Row dividers", icon: "rows-3", about: "What divides one row from the next.", on: ["rows"], def: "lines", values: [
+      { id: "separators", name: "Row dividers", icon: "rows-3", about: "What divides one row from the next.", on: ["rows"], def: "lines", valuesSince: { none: "2026-10-23" }, values: [
         ["lines", "Lines", "A hairline between rows, as the app draws it.", '<path d="M4 7H20M4 12H20M4 17H20"/>'],
         ["zebra", "Zebra", "Every other row tinted, no lines.", '<rect x="3" y="4.5" width="18" height="5" fill="currentColor" fill-opacity=".3" stroke="none"/><rect x="3" y="14.5" width="18" height="5" fill="currentColor" fill-opacity=".3" stroke="none"/>'],
         ["none", "None", "No dividers; the spacing does the work.", '<path d="M4 6H13M4 12H13M4 18H13" stroke-opacity=".35"/>']

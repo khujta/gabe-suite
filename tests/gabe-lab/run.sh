@@ -87,6 +87,8 @@ echo "kit core (node only)"
 relay core node "$HERE/core.test.mjs"
 echo "rail: tabs, the open tab, strings, lab-rail.css (node only)"
 relay rail node "$HERE/rail.test.mjs"
+echo "the latest round: since / valuesSince marks in the rail, the head chip, the guards (node only)"
+relay latest node "$HERE/latest.test.mjs"
 echo "screens, the Look tab in sections, unlisted, a part's options, ctx.take (node only)"
 relay screens node "$HERE/screens.test.mjs"
 echo "go to it, Go back, Undo: part.spot, the script on every page, the strings (node only)"
@@ -113,6 +115,8 @@ if [ "${GABE_LAB_BROWSER:-}" = "1" ]; then
     done
     echo "browser: rail-fixes"
     relay "browser rail-fixes" "${wrap[@]}" node "$HERE/browser-rail.test.mjs"
+    echo "browser: the latest round's marks"
+    relay "browser latest" "${wrap[@]}" node "$HERE/browser-latest.test.mjs"
     echo "browser: go-to, Go back, Undo, Copy"
     relay "browser go" "${wrap[@]}" node "$HERE/browser-go.test.mjs"
   else

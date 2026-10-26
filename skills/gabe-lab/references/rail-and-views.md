@@ -107,6 +107,18 @@ The rail's head has an **Undo** button beside Copy. Every change to the view on 
 - **What it does not undo:** the open rail tab, a scroll, a fold or stage tab the owner opened by hand. Those are not part of the view. Undoing a jump's draw-first brings back the variant and pins; the Go back pill goes with it.
 - Block pages only: All lines and Screen have no head bar.
 
+### The latest round
+
+What the last round of changes added to the choices is marked in the rail, so the owner finds it without reading the whole rail again. The lab's config names the round (`latest` in `lab.config.js`); a choice the block tags with that round (`since:` on an option, a part, a look, a field or a layout; `valuesSince:` for a value added to an older option, `block-contract.md`) is marked. A choice from an earlier round is not, so the marks move each round to what that round added.
+
+- **A row the round added** (an option, a part in the Look tab, a field) has a soft wash in the latest colour and a small **LATEST** pill after its name (an option drawn as an icon row, its name in the hover card, has the wash alone).
+- **A value, a look or a layout added to an older row** has a dot in its top-left corner.
+- **The tab, the Look section and the card holding a mark** carry a dot too (a tab's sits top-left; the top-right holds the lit count), so a closed tab still says it has one.
+- **The head bar** has a round chip with a sparkle and a count: the marks this layout and screen draw. Its hover card names them, and names the ones another layout or screen draws. A click steps through them: each one opens its tab, comes into view and flashes. With nothing marked here it is disabled; with no `latest` or nothing tagged it is not drawn.
+- A marked choice's hover card ends with the line "Added in the latest round (…)".
+- **Only the rail.** The stage, Components, All lines and Screen never show a mark: the marks are about the choices, not about the block being tuned. Nothing about them is stored or goes into a line.
+- The colour is lime in the dark chrome (`--bl-latest`, `#bef264`) and a deep olive in the light one, apart from every tab and field accent. The pink `new` pill on a field is a different thing: it says the app does not draw that field yet.
+
 ### The rail stays put
 
 Every pick draws the rail again, then the block's `LAB.after` hooks run and may reshape it (a row of buttons drawn as a slider, rows gathered into one). The rail keeps its place across that:

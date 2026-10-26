@@ -118,6 +118,7 @@ function rowOf(el) {
 | `group` | the band in the Fields tab; default "Fields" |
 | `prio` | integer from 1 (default: the density count). The field shows at density ≥ `prio`, folds at `prio` = density + 1, hides past that |
 | `isNew` | the app does not draw it today: a `new` tag in the rail, "Needs code" in Focus, `needs code` in the port checklist |
+| `since` | the round that added the field to the rail; marked while `latest` names it. Not `isNew`: see "The latest round" |
 | `only` | variant ids; the field exists only for them (not counted, not in the line for the others) |
 | `today` | `"show"`, `"fold"` or `"hide"`: what the app does with it now. Default `hide` when `isNew`, else `show` |
 | `about` | the hover text |
@@ -300,6 +301,25 @@ options: [{ id: "separators", name: "Row dividers", icon: "rows-3", about: "What
   values: [["lines", "Lines", "A hairline between rows.", '<path d="M4 7H20M4 12H20M4 17H20"/>'], …] }]
 ```
 
+## The latest round: `since` and `valuesSince`
+
+Each round that adds a choice to the rail, or changes one, tags it with the round's id and sets that id as `latest` in `lab.config.js` (`config.md`). The rail marks what carries the id `latest` names, and nothing else: an earlier round's tags stay in the file and simply stop being marked.
+
+| Key | On | Meaning |
+|---|---|---|
+| `since: "<round>"` | an option, a part, a look (`styles[]`), a field, a variant | the round that added or changed it. A row (option, part, field) gets a wash and a LATEST pill; a look or a layout gets a dot |
+| `valuesSince: { <value id>: "<round>" }` | an option | the round a value joined an option that is older than it; the value gets a dot. `LAB.block` names a key that is not one of the option's values |
+
+```js
+options: [
+  { id: "separators", name: "Row dividers", def: "lines", valuesSince: { dots: "2026-10-23" }, values: [
+    ["lines", "Lines"], ["zebra", "Zebra"], ["dots", "Dotted"] ] },
+  { id: "pace", name: "Pace", def: "calm", since: "2026-10-23", values: [["calm", "Calm"], ["brisk", "Brisk"]] }
+]
+```
+
+Tag the choice, not what it draws: a mark is about what the owner can now pick, never the block on the stage. A round that only changes the stage (a fix, a new capture) adds no tag and leaves `latest` alone. A value of a row the round added carries no tag of its own; the row's mark covers it.
+
 ## Order, regions and `ctx.arrange`
 
 ```js
@@ -368,12 +388,14 @@ For a block's own CSS, a probe or a screenshot script. The `data-bl-*` hooks are
 | `.bl-popts[data-bl-popts=<part id>]` | a Look row | the part's own options (`option.part`) |
 | `.bl-modepick`, `[data-bl-set=mode][data-v=<mode id>]` | top bar, last item | the Layout picker (two or more layouts, block pages only); the drawer's twin is the card `#bl-rail .bl-c-layout`, shown at 900px and under |
 | `.bl-hid[data-bl-act=field-show][data-f=<field id>]`, `.bl-part-hid` | a Look row | the "hidden · show" pill, and the row it dims |
-| `data-bl-set`, `data-bl-opt`, `data-bl-field`, `data-bl-part`, `data-bl-act`, `data-bl-railfold`, `data-bl-item`, `data-bl-jump` | rail | the pick controls, as before; a keyboard focus on any of them (and on a tab or a go-to link) survives a redraw |
+| `data-bl-set`, `data-bl-opt`, `data-bl-field`, `data-bl-part`, `data-bl-act`, `data-bl-railfold`, `data-bl-item`, `data-bl-jump`, `data-bl-latest` | rail | the pick controls, as before; a keyboard focus on any of them (and on a tab or a go-to link) survives a redraw |
 | `.bl-part-go[data-bl-jump=<part id>]`, `[data-bl-jump="el:<element id>"]` | rail, Focus only | a go-to link (`role=button`, `tabindex=0`): a Look part's name, or an Elements band's icon (`.bl-band-go`) |
 | `.bl-jump` | on the stage | the ring on the box just gone to, for 1.9 s |
 | `#bl-back` | child of `body` | the Go back pill (`role=status`); it exists only while there is something to go back to. Inside: `button.bl-back-go[data-bl-back]`, `span.bl-back-what`, `button.bl-back-x[data-bl-back-x]` |
 | `button.bl-head-copy[data-bl-act=copy]` | head bar | the icon-only Copy; `.bl-done` while its tick shows |
 | `button.bl-head-undo[data-bl-act=undo]` | head bar | Undo; `disabled` while nothing is kept; the count is in the `data-tip-b` hover text |
+| `button.bl-latest-go[data-bl-latest]`, `.bl-latest-n` | head bar | the latest round's chip and its count (the marks this layout and screen draw); absent with no `latest` or nothing tagged, `disabled` with none drawn here. A click steps through them |
+| `.bl-latest`, `.bl-latest-v`, `.bl-has-latest`, `.bl-latest-flash` | rail | a row the latest round added (option row, `.bl-part`, `.bl-field`), a value, look or layout it added, a tab, `.bl-lg` section or card holding one, and the mark the chip just stepped to (1.6 s) |
 
 ## Icons
 

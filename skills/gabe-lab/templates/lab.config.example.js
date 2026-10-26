@@ -53,6 +53,11 @@ window.LAB_CONFIG = {
   /* the lab's own chrome: "dark", "light", or "auto" (follow the system) */
   theme: "dark",
 
+  /* the latest round of changes to the choices: the rail marks every option, value, part, look, field and layout a block
+     tags with since: "<this id>" (valuesSince: { value: "<id>" } for a value added to an older option). A round that adds or
+     changes a choice sets its own id here, and the marks move to what it added. Leave it out for no marks.
+  latest: "2026-10-23", */
+
   /* overrides for the app tokens the capture records: font, bg, fg, muted, surface, border, accent, accentFg, radius, mono */
   tokens: {},
 

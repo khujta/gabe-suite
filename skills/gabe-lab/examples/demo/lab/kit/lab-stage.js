@@ -138,6 +138,7 @@
     var cellBack = act && act.matches && act.matches("#bl-stage [data-bl-pcell]") ? [act.getAttribute("data-bl-pcell"), act.getAttribute("data-v")] : null;
     var r = $("#bl-rail"), keep = r.scrollTop, back = R.focusKey(r), paste = $(".bl-paste", r), pasted = paste ? paste.value : "", bad = paste ? paste.classList.contains("bl-bad") : false;
     r.innerHTML = _.kids(LAB.rail(), []).join("");
+    R.latestMarks(r, def);
     R.fit();
     r.scrollTop = keep;
     var np = $(".bl-paste", r);

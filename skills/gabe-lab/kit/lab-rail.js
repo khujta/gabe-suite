@@ -386,6 +386,38 @@
     if (f) f.focus({ preventScroll: true });
     return true;
   };
+  /* ---------- the latest round's marks, once the rail is drawn: a dot on each tab, look section and card holding one; the
+     head chip counts what this layout and screen draw, its card names the rest, and a click steps through them ---------- */
+  R.latestMarks = function (r, def) {
+    var all = R.latestOf(def), go = $("[data-bl-latest]", r);
+    if (!all.length || !go) return;
+    var mark = ".bl-latest, .bl-latest-v", say = LAB.str;
+    $$("[data-bl-rpane]", r).forEach(function (p) {
+      var tb = $('[data-bl-rtab="' + cssq(p.getAttribute("data-bl-rpane")) + '"]', r);
+      if (tb && $(mark, p)) tb.classList.add("bl-has-latest");
+    });
+    $$(".bl-lg, .bl-card:not(.bl-rpane)", r).forEach(function (g) { if ($(mark, g)) g.classList.add("bl-has-latest"); });
+    var here = all.filter(function (x) { return $(x.sel, r); }), gone = all.filter(function (x) { return !$(x.sel, r); });
+    var names = function (xs) { return xs.map(function (x) { return x.name; }).join(", "); };
+    $(".bl-latest-n", go).textContent = String(here.length);
+    go.setAttribute("aria-label", say("latestGo").replace("{n}", here.length + (gone.length ? ", " + say("latestMore").replace("{n}", String(gone.length)) : "")));
+    go.setAttribute("data-tip-b", say("latestTip").replace("{names}", function () { return here.length ? names(here) : "—"; }) +
+      (gone.length ? "\n" + say("latestAway").replace("{names}", function () { return names(gone); }) : ""));
+    if (!here.length) go.disabled = true;
+  };
+  var LATEST_AT = -1, LATEST_T = 0;
+  R.latestNext = function () {
+    var r = $("#bl-rail"), here = R.latestOf(st().def).filter(function (x) { return $(x.sel, r); });
+    if (!here.length) return;
+    LATEST_AT = (LATEST_AT + 1) % here.length;
+    var el = $(here[LATEST_AT].sel, r), p = el.closest("[data-bl-rpane]");
+    if (p && p.hidden) railTab(p.getAttribute("data-bl-rpane"));
+    var still = W.matchMedia && W.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+    $$(".bl-latest-flash", r).forEach(function (x) { x.classList.remove("bl-latest-flash"); });
+    void el.offsetWidth; el.classList.add("bl-latest-flash");
+    clearTimeout(LATEST_T); LATEST_T = setTimeout(function () { el.classList.remove("bl-latest-flash"); }, 1600);
+  };
   /* the roving tabindex makes the bar one Tab stop; the arrows move and focus, no wrap; Home and End go to the ends */
   function tabKey(e, rt) {
     var ts = $$("#bl-rail [data-bl-rtab]"), at = ts.indexOf(rt), to = -1;
@@ -415,6 +447,7 @@
       }
       var rt = t.closest && t.closest("#bl-rail [data-bl-rtab]");
       if (rt) return railTab(rt.getAttribute("data-bl-rtab"));
+      if (t.closest && t.closest("#bl-rail [data-bl-latest]")) { tipHide(); return R.latestNext(); }
       var tg = t.closest && t.closest('[data-bl-act="rail-toggle"]');
       if (tg) {
         var rail = $("#bl-rail"), open = rail.classList.toggle("bl-rail-open");
@@ -505,7 +538,7 @@
     return null;
   }
   /* the focused rail control */
-  var FOCUS_ATTRS = ["data-bl-set", "data-bl-opt", "data-bl-field", "data-bl-part", "data-bl-act", "data-bl-railfold", "data-bl-item", "data-bl-rtab", "data-bl-jump"];
+  var FOCUS_ATTRS = ["data-bl-set", "data-bl-opt", "data-bl-field", "data-bl-part", "data-bl-act", "data-bl-railfold", "data-bl-item", "data-bl-rtab", "data-bl-jump", "data-bl-latest"];
   R.focusKey = function (r) {
     var a = document.activeElement;
     if (!a || !r.contains(a)) return null;

@@ -181,3 +181,40 @@
 /* a part's own options (option.part), under its looks behind a rule down their left */
 .bl-popts { flex-basis: 100%; margin: 2px 0 2px 1px; padding: 3px 0 1px 9px; border-left: 2px solid var(--bl-line); row-gap: 5px; }
 .bl-popts .bl-preview-k { font-size: 11px; color: var(--bl-dim); }
+
+/* ---------- the latest round's choices (LAB_CONFIG.latest; a block's since: and valuesSince: name the round): in the rail
+   alone — a soft wash and a "latest" pill on a row the round added (an option, a part, a field), a dot on a value, look or
+   layout it added to an older one, a dot on the tab, look section and card holding one, and in the head bar a chip that
+   counts them and steps through them. The stage is never marked. The next round names its own id and the marks move ---------- */
+#bl-rail .bl-latest { border-radius: 6px; background: var(--bl-latest-wash); box-shadow: 0 0 0 4px var(--bl-latest-wash); }
+#bl-rail .bl-latest > .bl-preview-k::after, #bl-rail .bl-part.bl-latest > .bl-part-l::after, #bl-rail .bl-field.bl-latest > .bl-fl::after {
+  content: "latest"; flex: none; margin-left: 5px; padding: 0 5px; font-size: 9px; font-weight: 700; letter-spacing: 0.05em; line-height: 14px; text-transform: uppercase;
+  color: var(--bl-latest); background: var(--bl-latest-wash2); border-radius: 999px;
+}
+#bl-rail .bl-latest-v { position: relative; }
+#bl-rail .bl-latest-v::before {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--bl-latest);
+  box-shadow: 0 0 0 1.5px var(--bl-rail-bg); pointer-events: none;
+}
+/* a tab's dot sits top-left: the top-right holds the count a pointer on the stage lights */
+#bl-rail .bl-rtab.bl-has-latest::before {
+  content: ""; position: absolute; top: -3px; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--bl-latest); box-shadow: 0 0 0 2px var(--bl-rail-bg);
+}
+#bl-rail .bl-has-latest > .bl-lg-h > .bl-lg-t::before, #bl-rail .bl-card.bl-has-latest > .bl-card-h > .bl-card-t::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: 1px; border-radius: 50%; background: var(--bl-latest);
+}
+.bl-latest-go {
+  position: relative; flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; color: var(--bl-latest);
+  background: var(--bl-latest-wash2); border: 0; border-radius: 50%; cursor: pointer;
+}
+.bl-latest-go:hover, .bl-latest-go:focus-visible { background: color-mix(in srgb, var(--bl-latest) 26%, transparent); }
+.bl-latest-go:focus-visible { outline: 2px solid var(--bl-latest); outline-offset: 1px; }
+.bl-latest-go:disabled { cursor: default; opacity: 0.7; }
+.bl-latest-n {
+  position: absolute; top: -5px; right: -6px; min-width: 15px; padding: 0 4px; box-sizing: border-box; font-size: 10px; font-weight: 700; line-height: 15px;
+  text-align: center; white-space: nowrap; color: var(--bl-on-latest); background: var(--bl-latest); border-radius: 999px; box-shadow: 0 0 0 2px var(--bl-rail-bg);
+}
+#bl-rail .bl-latest-flash { animation: bl-latest-flash 1.6s ease-out; }
+@keyframes bl-latest-flash { 0%, 35% { box-shadow: 0 0 0 2px var(--bl-latest); } 100% { box-shadow: 0 0 0 4px var(--bl-latest-wash); } }
+@media (prefers-reduced-motion: reduce) { #bl-rail .bl-latest-flash { animation: none; box-shadow: 0 0 0 2px var(--bl-latest); } }
+@media (prefers-contrast: more) { #bl-rail .bl-latest { box-shadow: 0 0 0 1px var(--bl-latest); } }

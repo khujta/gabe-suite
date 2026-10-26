@@ -36,6 +36,7 @@ window.LAB_CONFIG = {
 | `skins` | `today`, `apple` | formats every block page can draw in: `{ id, name, about, css?, glyph?, sketch? }`. A skin with `css` has that file linked on every page, after `kit/lab.css` and `kit/lab-rail.css` and before the blocks' styles. The first skin is the default |
 | `capture` | `{ base: "capture/" }` | `attr` is the attribute the app marks its parts with (what `LAB.q` reads). **Leave it out**: the kit follows the attribute the capture recorded (`capture.config.json` `attr`, written to `capture/snapshot.js`), else `data-testid`. Name it only to force one; a name that differs from the snapshot's is reported once (`lab.config.js` against `capture/snapshot.js`), `scaffold --update` warns, and `check` fails, because every cell would read empty. It must be an attribute name, not `class` or `style`. `base` is where `capture/` lives relative to the pages (a trailing slash is added); the capture tool always writes `<lab-dir>/capture/`, so leave `base` alone (`scaffold` warns when it is anything else) |
 | `theme` | `"dark"` | the lab's own chrome: `"dark"`, `"light"` or `"auto"` (follows the system) |
+| `latest` | none | the id of the latest round of changes to the choices, any non-empty string (`"2026-10-23"`, `"2026-10-23b"`). The rail marks every option, value, part, look, field and layout a block tags with `since: "<this id>"` (`valuesSince` for a value; `block-contract.md`, "The latest round"), and the head bar counts them. Set it in the round that adds or changes a choice; the next such round sets its own and the marks move. Leave it out for no marks. A blank or a non-string is reported |
 | `tokens` | `{}` | overrides for the app tokens the capture recorded: `font heading bg fg muted surface border accent accentFg radius mono`. A value here beats the captured one. `heading` becomes `--app-heading` (the font a block's titles use; it falls back to `font`). Set these when the capture's table (see `capture.md`, Tokens) warned that a guess fell back |
 | `screen` | none | the whole-screen composer. Leave it out for no Screen page. See below |
 | `strings` | the defaults below | the words the lab says, overridden |
@@ -112,6 +113,9 @@ The words of a block's screens and the Look tab in sections (added in 0.4.0, re-
 | `lookAlso` `lookAlsoTip` | "Drawn here too, set under {at}:", "Drawn here too, in the look picked under {at}. Click to go to it." | a section naming a part set in another (`{at}` is that section's path) |
 | `drawnOn` | Drawn on {screen}. | a section title's hover card |
 | `opened` | {name} opened | what the Go back pill says a jump did when it put another screen on the stage |
+| `latestTitle` `latestGo` | "Latest round · {round}", "Latest round: {n} marked. Step through them" | the head chip's hover card title and its accessible name |
+| `latestTip` `latestMore` `latestAway` | "What the latest round added to the choices, marked in the rail: {names}.\nClick to step through them: …", "{n} more in other layouts or screens", "Not in the rail for this layout or screen: {names}." | the head chip's card, and what it says of the marks another layout or screen draws |
+| `latestSay` | "Added in the latest round ({round}): marked in the rail until the next." | the last line of a marked choice's hover card |
 
 The head bar's Copy is an icon: it reads `copyLines` for its name and hover card, and shows a tick for a moment instead of `copied` (the word still goes to screen readers).
 
@@ -164,7 +168,7 @@ node <skill>/tools/scaffold.mjs <lab-dir> --update
 
 ## Themes
 
-The chrome has a dark and a light set of tokens (`--bl-*`, in `kit/lab.css`; the tabs, the Layout picker and the nav fade are in `kit/lab-rail.css`) picked by `theme`. `auto` follows `prefers-color-scheme`. The block pieces do not follow the chrome: they take the app's own tokens from the capture, so a dark app looks dark inside a light chrome. Card accents are tuned to keep contrast in both chrome themes.
+The chrome has a dark and a light set of tokens (`--bl-*`, in `kit/lab.css`; the tabs, the Layout picker and the nav fade are in `kit/lab-rail.css`) picked by `theme`. `auto` follows `prefers-color-scheme`. The block pieces do not follow the chrome: they take the app's own tokens from the capture, so a dark app looks dark inside a light chrome. Card accents are tuned to keep contrast in both chrome themes. The latest round's marks take `--bl-latest`, `--bl-on-latest` and two washes, set in each theme.
 
 ## Files the config points at
 

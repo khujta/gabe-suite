@@ -133,6 +133,8 @@
       });
       c.def = op.def != null ? String(op.def) : (c.values[0] ? c.values[0][0] : "");
       if (c.values.length && !vv[c.def]) bad('option "' + op.id + '" def "' + c.def + '" is not one of its values');
+      /* the round a value joined an older option in (the rail marks it while LAB_CONFIG.latest names that round) */
+      Object.keys(op.valuesSince && typeof op.valuesSince === "object" ? op.valuesSince : {}).forEach(function (v) { if (!vv[v]) bad('option "' + op.id + '" valuesSince names unknown value "' + v + '"'); });
       (op.only || []).forEach(function (vid) { if (!vseen[vid]) bad('option "' + op.id + '" only names unknown variant "' + vid + '"'); });
       c.on = op.on == null ? null : (isArr(op.on) ? op.on.slice() : [op.on]);
       if (c.on && !c.on.length) { bad('option "' + op.id + '" has an empty on'); c.on = null; }

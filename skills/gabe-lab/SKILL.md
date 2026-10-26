@@ -3,8 +3,8 @@ name: gabe-lab
 description: "A block lab for tuning an existing app's UI with its owner. Claude maps the app's blocks (regions of a screen the owner names), captures the running app, and builds one static page per block: a matrix of variants by densities, a Focus view beside the app as it ships, a Components view of every look, and a settings rail for the app state, layout, shape, look and fields. The owner copies one complete line per layout and pastes it back; a tool turns the lines into rulings, a dated log and a port checklist. Pages open from disk with no server, so it fits any web app."
 when_to_use: "Redesign or declutter an existing web UI by looking at real variants before touching code; compare layouts and densities for the regions of a screen; let the owner decide field by field what shows, folds or hides; record those decisions as lines a port can follow. Not for a single mockup (gabe-mockup), a flow audit (gabe-ux) or a design from a blank page."
 metadata:
-  version: 0.4.0
-  status: "v0.4: block lab, matrix, focus, components, screen composer, capture, rulings; the settings rail in tabs, the Layout picker in the top bar, go-to-it in Focus with a Go back pill, and Undo; a block on several screens, the Look tab in sections. The layout composer with presets and narrated walkthroughs are not built."
+  version: 0.5.0
+  status: "v0.5: block lab, matrix, focus, components, screen composer, capture, rulings; the settings rail in tabs, the Layout picker in the top bar, go-to-it in Focus with a Go back pill, and Undo; a block on several screens, the Look tab in sections; the latest round's choices marked in the rail. The layout composer with presets and narrated walkthroughs are not built."
   method: "Capture the running app, draw every variant from the capture only, let the owner tune and paste complete lines, rule them, port from a checklist, recapture"
 ---
 
@@ -39,7 +39,7 @@ Steps 1, 3, 5 and 7 end at an OWNER GATE: stop, show, and wait for the owner's w
 2. **Capture.** `init`, then write `capture.config.json` (one entry per state, one per openable fragment such as a menu). Start the app at `app.url` and make sure Playwright resolves (`capture.md`, "Before the first capture"), then `~/.local/bin/heavy node <skill>/tools/capture.mjs <lab-dir>` and `node <skill>/tools/scaffold.mjs <lab-dir> --update`. Read the printed counts and the token table; a skipped state or a fallback token is a finding, not a warning to ignore. Details: `references/capture.md`.
 3. **Spike ONE block.** Write that block only (`references/block-contract.md`): 3 to 5 variants with one ★ and reasons that include the cost, a few parts with looks, fields with priorities. Run `~/.local/bin/heavy node <skill>/tools/check.mjs <lab-dir> --block <id> --shots`, read the screenshots, then show the owner the page. **OWNER GATE 2:** the owner says whether the shape of the thing is right. Do not build the other blocks first.
 4. **The rest.** Build the remaining blocks one at a time with what the spike taught, then `check` the whole lab (`/gabe-lab check`).
-5. **Tuning rounds.** The owner opens the pages, tunes, clicks Copy in the rail and pastes the lines back (also from the All lines page). Answer in the owner's terms; change blocks only when a variant or look is missing. **OWNER GATE 3, every round:** the owner says "this round is done" or tunes again.
+5. **Tuning rounds.** The owner opens the pages, tunes, clicks Copy in the rail and pastes the lines back (also from the All lines page). Answer in the owner's terms; change blocks only when a variant or look is missing. **A round that adds or changes a choice marks it:** tag each new or changed option, value, part, look, field or layout with `since: "<round id>"` (`valuesSince` for a value added to an older option) and set `latest` in `lab.config.js` to that id, so the rail shows the owner what is new and the last round's marks move off (`references/block-contract.md`, "The latest round"). A round that changes no choice leaves `latest` alone. **OWNER GATE 3, every round:** the owner says "this round is done" or tunes again.
 6. **Rule.** Write the pasted text to a file, run `node <skill>/tools/rule.mjs <lab-dir> <file> --dry-run --note "<why>"`, read the lint report, then run it without `--dry-run`. It writes `rulings.js` and appends `RULINGS.md` with a PORT CHECKLIST. Copy the suggested decision entry into the project's decision log when it keeps one.
 7. **Port checklist into the project's plan.** Put the checklist items in the project's own plan or backlog as tasks, one block at a time, with the ruled lines attached. **OWNER GATE 4:** the owner approves the items and which block is ported first.
 8. **Port in the app.** Change the app, not the lab, following the checklist: `show → hide` stops drawing a field, `needs code` builds a field and its data, `restructure` changes the layout, `build look` adds a look.
@@ -53,7 +53,7 @@ The settings rail, top to bottom: a head, a header (Preview, the Screen row for 
 
 | Where | Section | The owner tunes | Changes the line |
 |---|---|---|---|
-| Rail head | Head | block name, info card, **Copy** (an icon, always reachable), **Undo** (steps back through this visit's changes; Ctrl/Cmd+Z too) | no |
+| Rail head | Head | block name, info card, the **latest round** chip (how many choices the last round added; a click steps through them), **Copy** (an icon, always reachable), **Undo** (steps back through this visit's changes; Ctrl/Cmd+Z too) | no |
 | Rail header | Preview | which captured state of the app the stage draws (typical, empty, failed, derived) | no |
 | Rail header | Screen | for a block the app shows in more than one place (a card and the reply box it opens): which screen the stage draws, and how the app gets there | no |
 | Rail header | Options row | choices that are not fields or looks and name no element (no `on`) | yes |
@@ -118,6 +118,15 @@ kit/                                                      vendored by scaffold f
 rulings.js  RULINGS.md                                    written by rule.mjs; never edited by hand
 ```
 
+## What changed in 0.5.0
+
+The latest round's choices are marked in the rail, ported from a lab whose owner asked for it ("we're always going to have the latest changes highlighted", "only on the options"). Nothing changes for a lab without `latest`. A kit vendored earlier should be re-vendored (`scaffold --update`).
+
+- `latest` in `lab.config.js` names the round; `since:` on an option, part, look, field or variant, and `valuesSince: { value: round }` on an option, tag what a round added or changed. A row it added (option, part, field) gets a lime wash and a LATEST pill; a value, look or layout added to an older row gets a dot; the tab, Look section and card holding a mark get a dot.
+- The head bar's chip counts the marks this layout and screen draw, names the rest in its card, and steps through them on a click (opening each one's tab, bringing it into view, flashing it).
+- Only the rail: the stage, Components, All lines and Screen are never marked, and nothing goes into a line.
+- `LAB_CONFIG.latest` must be a non-empty string; `LAB.block` names a `valuesSince` key that is not one of the option's values. New strings: `latestTitle`, `latestGo`, `latestTip`, `latestMore`, `latestAway`, `latestSay`. New tokens in every theme: `--bl-latest`, `--bl-on-latest`, `--bl-latest-wash`, `--bl-latest-wash2`.
+
 ## What changed in 0.4.0
 
 A block on several screens, and the Look tab in sections, ported from a lab that needed them (a card and the reply box it opens; a details panel with nested panes). Nothing changes for a block that does not declare them. A kit vendored earlier should be re-vendored (`scaffold --update`).
@@ -163,6 +172,7 @@ The rail went from a stack of folding cards to **tabs**, and the **Layout picker
 
 - **Honest by construction.** A variant draws only what the capture holds. A field the app does not draw today is `isNew` and shows under "Needs code". Absent data says "no due date", never a bare 0.
 - **Today is untouched.** It is the captured markup in the app's own CSS, captioned "the app as it ships, not your picks".
+- **The latest round is marked, in the rail only.** Every round that adds or changes a choice tags it `since:` and moves `latest` to its id; the marks never touch the stage.
 - **Complete lines.** A line carries every option, look and pin, then what the density gives the other fields, so it reads the same whatever the lab recommends later.
 - **The kit is never edited in a lab.** A kit defect is fixed in the skill's source repository and the skill reinstalled, then `scaffold --update` refreshes the lab's copy; a workaround for one project belongs in the block file. Never patch an installed copy or a lab's `kit/`. No secrets in any lab file; a login comes from the environment.
 - **Rerun `scaffold --update` after creating or removing a block's `<id>.css`** (or editing `files`, skins or the config's blocks); `check` fails on a page that is stale or does not link a file that exists.
