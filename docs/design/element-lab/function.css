@@ -105,6 +105,12 @@ html[data-fnx-light] #bl-stage .fnx-console .fnx-ghost.fnx-once { outline: none 
 #bl-stage .bl-live > .bl-fit:has(.fnx-screen) { zoom: 1 !important; }
 #bl-stage .bl-live .bv:has(> .fnx-screen) { width: max-content !important; }   /* the screen's width, not the bar's */
 #bl-stage .bl-live:has(.fnx-screen) { max-height: calc(100vh - var(--bl-top) - 96px); overflow: auto; }
+/* across the window (lib/fn-pieces.js dock()): Focus's box fixed along the window's foot, its full width, the kit's fit zooming the
+   console to it; the rail, the use case and the stage end at its top edge. Actual size: 1:1, a wider bar scrolling sideways */
+body.fnx-dock #bl-stage .bl-live.fnx-docked { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; max-height: calc(100vh - var(--bl-top) - 160px);
+  overflow: auto; box-sizing: border-box; padding: 6px 0 0; background: var(--bl-bg); border-top: 1px solid var(--bl-line); }
+body.fnx-dock #bl-rail, body.fnx-dock #fnx-side, body.fnx-dock #bl-stage { bottom: var(--fnx-dock, 0px); }
+body.fnx-dock-1to1 #bl-stage .bl-live.fnx-docked > .bl-fit { zoom: 1 !important; }
 .bv-function .fnx-screen { position: relative; background: #070b14; outline: 1px solid #2b3650; outline-offset: -1px; }
 .bv-function .fnx-clip { position: absolute; inset: 0; overflow: hidden; }
 .bv-function .fnx-clip > .fnx-console { position: absolute; left: 0; bottom: 0; }

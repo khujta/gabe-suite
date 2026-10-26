@@ -9,7 +9,9 @@
  * the bar is as wide as the slots of the pieces that show: at 100% the screen. The operator, 2026-10-25: "an option that hides the
  * minimap, or whatever other piece that I choose, but leaves the other pieces in the current layout ... so that it doesn't shift
  * them": con-off keeps a piece turned off as its empty slot, the bar as wide as the four. The widths go by 1% ("I would like to
- * fine-tune this"), the slider's ticks every 5% (lib/opt-slider.js).
+ * fine-tune this"), the slider's ticks every 5% (lib/opt-slider.js). The operator, 2026-10-26: "a mode ... to see this in place on the
+ * full width of the screen ... hide the sidebars ... at least in the bottom section": con-dock docks the console in Focus across the
+ * window's bottom edge, the rail, the use case and the stage ending above it.
  * The kit's Shape tab picks one variant and draws no option (card: "shape" is drawn nowhere by the kit). Under the shapes this draws
  * a row per piece, in the console's order: its toggle, then its width and its height, the kit's own option rows (lib/opt-slider.js
  * makes them sliders); then the bar's total and the screen's three. A toggle is the piece's pin, the one the Fields tab sets: the
@@ -80,6 +82,10 @@
         about: "What a piece you turn off leaves. Close up: the pieces after it move left into its room, and the bar is as wide as the pieces that show. Keep its place: its slot stays empty, every other piece where it was, the bar as wide as the four.",
         values: vals([["close", "close up", "The pieces after it move left into its room.", '<rect x="3" y="6" width="5" height="12" rx="1"/><rect x="10" y="6" width="5" height="12" rx="1"/><path d="M22 12h-4"/><path d="m20 10-2 2 2 2"/>'],
           ["hold", "keep its place", "Its slot stays empty; the others stay where they were.", '<rect x="3" y="6" width="5" height="12" rx="1"/><rect x="10" y="6" width="5" height="12" rx="1" stroke-dasharray="2 2"/><rect x="17" y="6" width="4" height="12" rx="1"/>']]) },
+      { id: "con-dock", name: "where Focus draws the console", icon: "app-window", card: card, def: "stage", noLine: true, only: only,
+        about: "In the stage: between the rail and the use case, as every block. Across the window: in Focus, the console docked at the window's bottom edge, the window's full width, the rail, the use case and the stage ending above it, so you tune while you see it in place. Fit scales it to the window's width; Actual size draws it at 1:1, a bar wider than the window scrolling sideways. Kept out of the lines: how you look at it, not a decision.",
+        values: vals([["stage", "in the stage", "Between the rail and the use case.", '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 4v16"/><path d="M16 4v16"/><rect x="10" y="14" width="4" height="3" rx=".5"/>'],
+          ["bottom", "across the window", "Docked at the window's bottom edge, the window's full width; the rail and the use case end above it.", '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 4v9"/><path d="M16 4v9"/><path d="M2 13h20"/>']]) },
       { id: "con-view", name: "how Focus draws the console", icon: "scan", card: card, def: "fit", noLine: true, only: only,
         about: "Fit: the console scaled to the stage, to see it whole. Actual size: in Focus, the console in its screen at 1:1, as wide as the screen and as tall, docked at its bottom; what passes the screen's edge is cut there, and the stage scrolls the screen to its edges. Kept out of the lines: how you look at it, not a decision.",
         values: vals([["fit", "fit", "Scaled to the stage, whole.", "@scan"],
@@ -118,7 +124,7 @@
      scroller that stops at the screen's edges), the screen's corner saying its size and what it cuts */
   function frame(o, g, node) {
     var V = LAB.view ? LAB.view() : null, SH;
-    if (!V || V.view !== "focus" || o("con-view") !== "actual") return node;
+    if (!V || V.view !== "focus" || o("con-view") !== "actual" || o("con-dock") === "bottom") return node;   /* docked: the window is the screen */
     SH = num(o("con-sh"), 1080);
     return h("div.fnx-screen", { style: "width:" + g.W + "px;height:" + SH + "px", "data-fnx-screen": g.W + "x" + SH },
       h("p.fnx-scrcap", LAB.svg("monitor", 14), h("span", "The screen, " + g.W + " × " + SH + " at 1:1: the console " + g.H + " high at its bottom" +
@@ -154,7 +160,7 @@
     var over = g.pct > 100, total = h("p.fnx-ptotal", { class: over ? "fnx-over" : null, "data-fnx-total": String(g.pct) },
       "The bar: " + g.pct + "% of the screen, " + g.total + " of " + g.W + "px" + (over ? ", wider than the screen" : ""));
     vars.insertAdjacentHTML("afterend", String(h("div.fnx-pieces", { "data-bl-rrow": "pieces", role: "group", "aria-label": "the console's pieces: " + n + " of 4 shown" },
-      head, rows, total, row("con-off"), row("con-w"), row("con-h"), row("con-align"), row("con-view"), row("con-sh"))));
+      head, rows, total, row("con-off"), row("con-dock"), row("con-w"), row("con-h"), row("con-align"), row("con-view"), row("con-sh"))));
     /* the other options of a piece that is off, out of the rail; a band, then a group, left with none goes too */
     (def.options || []).forEach(function (o) {
       var r = o.card !== "shape" && rail.querySelector('[data-bl-rrow="opt:' + o.id + '"]'), s = owners(o);
@@ -192,5 +198,20 @@
     if (id !== OVER) { OVER = id; outline(); }
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && OVER) { OVER = null; outline(); } });
-  LAB.after.push(draw, scroller, outline);
+  /* across the window (con-dock), in Focus: the console's box fixed along the window's foot (function.css), refitted to the
+     window's width, then measured, the rail, the use case and the stage ending at its top edge (--fnx-dock) */
+  function dock() {
+    var st = LAB._st, V = LAB.view(), body = document.body;
+    var on = !!(st && st.def && st.def.id === "function" && V && V.view === "focus" && V.variant === "console" && V.opts["con-dock"] === "bottom");
+    var c = on ? [].filter.call(document.querySelectorAll("#bl-stage .bl-live .fnx-console"), function (x) { return !x.closest(".bl-today-frame") && !x.closest(".bl-cell"); })[0] : null;
+    var box = c && c.closest(".bl-live");
+    body.classList.toggle("fnx-dock", !!box);
+    body.classList.toggle("fnx-dock-1to1", !!box && V.opts["con-view"] === "actual");
+    if (!box) { body.style.removeProperty("--fnx-dock"); return; }
+    box.classList.add("fnx-docked");
+    if (LAB.fitAll) LAB.fitAll();
+    body.style.setProperty("--fnx-dock", box.offsetHeight + "px");
+  }
+  window.addEventListener("resize", function () { requestAnimationFrame(dock); });   /* after the kit's own refit */
+  LAB.after.push(draw, scroller, outline, dock);
 })();
