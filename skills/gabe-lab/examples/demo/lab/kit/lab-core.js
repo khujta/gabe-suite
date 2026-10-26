@@ -22,7 +22,7 @@
   var ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); };
   _.has = has; _.find = find; _.clone = clone; _.esc = esc;
-  LAB.version = "0.6.0";
+  LAB.version = "0.7.0";
 
   /* a console.error that never throws, and one that speaks once per key (a failing extractor draws N times) */
   var logErr = function (msg) { try { console.error(msg); } catch (e) { /* no console */ } };
@@ -75,10 +75,11 @@
     drawsNothing: "{name} draws nothing in this preview", picked: "{name} picked", shown: "{name} shown", opened: "{name} opened",
     undo: "Undo", undoTip: "Undo the last action", undoNone: "Nothing to undo yet: your changes on this visit are kept here, the last one first.",
     undoKept: "Puts the page back as it was before your last change — {n} kept this visit. Ctrl+Z does it too.",
-    /* the latest round's marks (LAB_CONFIG.latest): the head chip, its card, and the line a marked choice's hover card ends on */
+    /* the latest round's marks (each block's own, the newest since: among its choices): the head chip, its card, and the line a
+       marked choice's hover card ends on */
     latestTitle: "Latest round · {round}", latestGo: "Latest round: {n} marked. Step through them",
-    latestTip: "What the latest round added to the choices, marked in the rail: {names}.\nClick to step through them: each opens its tab and comes into view.",
-    latestSay: "Added in the latest round ({round}): marked in the rail until the next.",
+    latestTip: "What this block's latest round added to its choices, marked in the rail: {names}.\nClick to step through them: each opens its tab and comes into view.",
+    latestSay: "Added in this block's latest round ({round}): marked in the rail until a round adds to this block again.",
     latestMore: "{n} more in other layouts or screens", latestAway: "Not in the rail for this layout or screen: {names}.",
     /* the Use case panel (what the stage shows, none of it in the lines), and the rail's "The block" bands with their Go to */
     useCase: "Use case", useCaseOpen: "Open the use case", useCaseFold: "Fold the use case to a column", useCaseFoldShort: "Fold to a column",
@@ -110,10 +111,9 @@
     if (/[:\s]/.test(c.storage)) bad("storage \"" + c.storage + "\" must not contain ':' or whitespace (it is the localStorage namespace)");
     c.theme = raw.theme === "light" || raw.theme === "auto" || raw.theme === "dark" ? raw.theme : "dark";
     if (raw.theme != null && c.theme !== raw.theme) bad("theme \"" + raw.theme + "\" is not dark, light or auto");
-    /* the latest round: the rail marks the choices whose since: names it (an option, part, look, field or layout; an option's
-       valuesSince for a value added to it). A round that adds or changes a choice names its own id here */
-    c.latest = typeof raw.latest === "string" && raw.latest.trim() ? raw.latest.trim() : null;
-    if (raw.latest != null && !c.latest) bad("latest must be the round's id, a non-empty string (\"2026-10-23\", \"2026-10-23b\")");
+    /* the latest round is each block's own (0.7.0): the newest since: among its choices (lab-rail-cards.js R.roundOf), so a
+       round that adds to one block leaves the others' marks. A lab-wide round would move them all */
+    if (raw.latest != null) bad("latest is retired: each block marks its own latest round, the newest since: among its choices - remove latest from lab.config.js");
     /* a window narrower than this (px) opens the Use case panel folded, so the stage keeps the room a wide block needs, until
        the panel is opened there (lab-side.js) */
     c.useCaseFoldUnder = raw.useCaseFoldUnder == null ? 0 : Math.round(+raw.useCaseFoldUnder);

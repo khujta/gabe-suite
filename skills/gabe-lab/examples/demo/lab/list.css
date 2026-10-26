@@ -15,7 +15,7 @@
 .bv-list .ls-row > * { flex: none; }
 .bv-list .ls-row > .ls-title, .bv-list .ls-row > .ls-main { flex: 1 1 0; min-width: 0; }
 .bv-list .ls-sep-lines .ls-row + .ls-row, .bv-list .ls-sep-lines .ls-group + .ls-group > .bv-sec-h { border-top: 1px solid var(--bv-border); }
-.bv-list .ls-sep-zebra .ls-row:nth-of-type(even) { background: var(--bv-well); }
+.bv-list .ls-sep-zebra .ls-row:nth-of-type(even) { background: color-mix(in srgb, var(--bv-well) var(--ls-zebra, 100%), transparent); }
 .bv-list .ls-row.ls-sel { background: color-mix(in srgb, var(--bv-accent) 11%, var(--bv-panel)); }
 .bv-list .ls-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bv-list .ls-done .ls-title { font-weight: 400; color: var(--bv-dim); text-decoration: line-through; }

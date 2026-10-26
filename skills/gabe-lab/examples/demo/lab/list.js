@@ -111,7 +111,7 @@
     return h("div.bv-banner.bv-bad.ls-err", ctx.ic("alert-triangle", { size: 15, always: true, bare: true }), h("span.bv-grow", d.error), h("button.bv-btn", { type: "button" }, ctx.ic("refresh-cw", { size: 12 }), h("span", d.retry)));
   }
   /* the rows' box is an element (not a field): the row dividers option says it changes it, so the rail can light them */
-  function rowsWrap(ctx, kids) { return h("div.ls-rows", { class: "ls-sep-" + ctx.o("separators"), "data-bl-f": "rows" }, kids); }
+  function rowsWrap(ctx, kids) { return h("div.ls-rows", { class: "ls-sep-" + ctx.o("separators"), style: "--ls-zebra:" + ctx.o("zebra-tint") + "%", "data-bl-f": "rows" }, kids); }
 
   /* the one frame all three variants share; rowsFn(visibleRows, ctx) draws the rows themselves */
   function frame(d, ctx, rowsFn) {
@@ -288,7 +288,14 @@
         ["lines", "Lines", "A hairline between rows, as the app draws it.", '<path d="M4 7H20M4 12H20M4 17H20"/>'],
         ["zebra", "Zebra", "Every other row tinted, no lines.", '<rect x="3" y="4.5" width="18" height="5" fill="currentColor" fill-opacity=".3" stroke="none"/><rect x="3" y="14.5" width="18" height="5" fill="currentColor" fill-opacity=".3" stroke="none"/>'],
         ["none", "None", "No dividers; the spacing does the work.", '<path d="M4 6H13M4 12H13M4 18H13" stroke-opacity=".35"/>']
-      ] }
+      ] },
+      /* steps along one scale, drawn as a slider (slide): 51 stops, its ticks every fifth; live shows a step on the stage while the
+         thumb moves, the pick on release draws it */
+      { id: "zebra-tint", name: "Zebra tint", about: "How strong the tint on every other row is.", on: ["rows"], when: { separators: ["zebra"] }, def: "100",
+        values: Array.apply(null, Array(51)).map(function (x, i) { return [String(i * 2), String(i * 2), i ? (i * 2) + "% of the app's well colour." : "No tint: the rows sit bare."]; }),
+        slide: { unit: "%", live: function (v) {
+          [].forEach.call(document.querySelectorAll("#bl-stage .ls-rows"), function (el) { el.style.setProperty("--ls-zebra", v + "%"); });
+        } } }
     ],
 
     order: [

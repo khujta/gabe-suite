@@ -30,33 +30,53 @@
   var say = function (key, k, v) { return LAB.str(key).split("{" + k + "}").join(v); };
   R.say = say;
 
-  /* ---------- the latest round (LAB_CONFIG.latest): the rail, and only the rail, marks the choices whose since: names it — an
-     option, part, look, field or layout added (or changed) that round, and a value added to an older option (valuesSince:
-     { value: round }). The next round names its own id, and the marks move to what it added ---------- */
-  R.isLatest = function (x) { var l = LAB.config().latest; return !!(l && x && x.since === l); };
-  R.latestV = function (o, v) { var l = LAB.config().latest; return !!(l && o.valuesSince && o.valuesSince[v] === l); };
-  var latestSay = function () { return "\n" + LAB.str("latestSay").replace("{round}", function () { return LAB.config().latest; }); };
+  /* ---------- the latest round: each block keeps its own, the newest round among its own choices' tags (since: on an option,
+     part, look, field or layout; valuesSince: { value: round } for a value added to an older option), so a round that adds to
+     one block moves that block's marks and leaves the others' (the owner of the lab the kit came from, 2026-10-25: "We are
+     always going to leave the latest lime dot per section active. Even if in another section we create new options, that will
+     only affect the latest for the new section, but not for the others"). The rail, and only the rail, marks what carries it ---------- */
+  /* a round id is its date, then letters after a space: "2026-10-25 AA" follows "2026-10-25 Z", which follows "2026-10-25" */
+  R.laterRound = function (a, b) {
+    var x = String(a).split(" "), y = String(b).split(" "), p = x[1] || "", q = y[1] || "";
+    return x[0] !== y[0] ? x[0] > y[0] : p.length !== q.length ? p.length > q.length : p > q;
+  };
+  /* read once per block: a def does not change once LAB.block has it */
+  var ROUND = { def: null, id: "" };
+  R.roundOf = function (def) {
+    if (!def) return "";
+    if (ROUND.def === def) return ROUND.id;
+    var m = "", tag = function (r) { if (typeof r === "string" && r && (!m || R.laterRound(r, m))) m = r; }, since = function (x) { if (x) tag(x.since); };
+    (def.options || []).forEach(function (o) { since(o); Object.keys(o.valuesSince || {}).forEach(function (v) { tag(o.valuesSince[v]); }); });
+    (def.parts || []).forEach(function (p) { since(p); (p.styles || []).forEach(since); });
+    (def.fields || []).forEach(since);
+    (def.variants || []).forEach(since);
+    ROUND.def = def; ROUND.id = m;
+    return m;
+  };
+  R.isLatest = function (def, x) { var l = R.roundOf(def); return !!(l && x && x.since === l); };
+  R.latestV = function (def, o, v) { var l = R.roundOf(def); return !!(l && o.valuesSince && o.valuesSince[v] === l); };
+  var latestSay = function (def) { return "\n" + LAB.str("latestSay").replace("{round}", function () { return R.roundOf(def); }); };
   /* what the latest round added to a block's choices, each with where the rail draws it */
   R.latestOf = function (def) {
     var out = [], q = function (s) { return String(s).replace(/["\\]/g, "\\$&"); };
-    if (!LAB.config().latest) return out;
+    if (!R.roundOf(def)) return out;
     (def.options || []).forEach(function (o) {
-      if (R.isLatest(o)) out.push({ name: o.name, sel: '[data-bl-rrow="opt:' + q(o.id) + '"]' });
-      else o.values.forEach(function (x) { if (R.latestV(o, x[0])) out.push({ name: o.name + " › " + x[1], sel: '[data-bl-opt="' + q(o.id) + '"][data-v="' + q(x[0]) + '"]' }); });
+      if (R.isLatest(def, o)) out.push({ name: o.name, sel: '[data-bl-rrow="opt:' + q(o.id) + '"]' });
+      else o.values.forEach(function (x) { if (R.latestV(def, o, x[0])) out.push({ name: o.name + " › " + x[1], sel: '[data-bl-opt="' + q(o.id) + '"][data-v="' + q(x[0]) + '"]' }); });
     });
     (def.parts || []).forEach(function (p) {
-      if (R.isLatest(p)) out.push({ name: p.name, sel: '.bl-part[data-bl-prow="' + q(p.id) + '"]' });
-      else (p.styles || []).forEach(function (st) { if (R.isLatest(st)) out.push({ name: p.name + " › " + st.name, sel: '[data-bl-part="' + q(p.id) + '"][data-v="' + q(st.id) + '"]' }); });
+      if (R.isLatest(def, p)) out.push({ name: p.name, sel: '.bl-part[data-bl-prow="' + q(p.id) + '"]' });
+      else (p.styles || []).forEach(function (st) { if (R.isLatest(def, st)) out.push({ name: p.name + " › " + st.name, sel: '[data-bl-part="' + q(p.id) + '"][data-v="' + q(st.id) + '"]' }); });
     });
-    (def.fields || []).forEach(function (f) { if (R.isLatest(f)) out.push({ name: f.label, sel: '.bl-field[data-bl-row="' + q(f.id) + '"]' }); });
-    (def.variants || []).forEach(function (v) { if (R.isLatest(v)) out.push({ name: v.name, sel: '.bl-var[data-v="' + q(v.id) + '"]' }); });
+    (def.fields || []).forEach(function (f) { if (R.isLatest(def, f)) out.push({ name: f.label, sel: '.bl-field[data-bl-row="' + q(f.id) + '"]' }); });
+    (def.variants || []).forEach(function (v) { if (R.isLatest(def, v)) out.push({ name: v.name, sel: '.bl-var[data-v="' + q(v.id) + '"]' }); });
     return out;
   };
   /* in the head bar, which stays while the rail scrolls: how many, the round in its card, a click that steps through them */
   R.latestGo = function (def) {
     var all = R.latestOf(def);
     return all.length ? h("button.bl-latest-go", tip({ type: "button", "data-bl-latest": "", "aria-label": LAB.str("latestGo").replace("{n}", String(all.length)) },
-      LAB.str("latestTitle").replace("{round}", function () { return LAB.config().latest; }), LAB.str("latestTip").replace("{names}", function () { return all.map(function (x) { return x.name; }).join(", "); })),
+      LAB.str("latestTitle").replace("{round}", function () { return R.roundOf(def); }), LAB.str("latestTip").replace("{names}", function () { return all.map(function (x) { return x.name; }).join(", "); })),
       LAB.svg("sparkles", 13), h("b.bl-latest-n", String(all.length))) : null;
   };
 
@@ -153,16 +173,37 @@
      an option with an icon is one row, the icon in place of its title (the title and its story in the hover card).
      away: the screen that draws it when the one on show does not (R.awayOf) - its values dimmed, a Go to beside its name ---------- */
   R.optRow = function (def, V, o, away) {
-    var drawnAll = o.values.every(function (x) { return !!x[3]; }), compact = !!o.icon, fresh = R.isLatest(o);
+    var drawnAll = !o.slide && o.values.every(function (x) { return !!x[3]; }), compact = !!o.icon, fresh = R.isLatest(def, o);
     var there = away ? "\n" + say("drawnThere", "screen", away.name) : "", go = away ? R.goTo(o, away) : null;
     return h("div.bl-preview.bl-preview-opt", { "data-bl-rrow": "opt:" + o.id, "data-bl-away": away ? away.id : null, class: (compact ? "bl-optk" : drawnAll ? "bl-opt-i" : "") + (fresh ? " bl-latest" : "") + (away ? " bl-opt-away" : "") || null },
       compact ? [rowIcon(o.icon, o.name, o.about), go] : h("span.bl-preview-k", o.name, go),
-      h(drawnAll ? "div.bl-seg.bl-iseg.bl-oseg" : "div.bl-seg.bl-seg-wrap", { role: "group", "aria-label": o.name }, o.values.map(function (x) {
-        var on = String(x[0]) === String(V.opts[o.id]), mark = drawnAll && String(x[0]) === String(o.def) ? h("span.bl-base", { "aria-hidden": "true" }, "•") : null, nv = !fresh && R.latestV(o, x[0]);
-        return h("button", tip({ type: "button", class: (on ? "on" : "") + (nv ? " bl-latest-v" : ""), "data-bl-opt": o.id, "data-v": x[0], "aria-label": x[1] }, x[1], (x[2] || o.name + " the stage draws") + there + (fresh || nv ? latestSay() : "")),
+      o.slide ? slideRow(def, V, o, fresh, there) : h(drawnAll ? "div.bl-seg.bl-iseg.bl-oseg" : "div.bl-seg.bl-seg-wrap", { role: "group", "aria-label": o.name }, o.values.map(function (x) {
+        var on = String(x[0]) === String(V.opts[o.id]), mark = drawnAll && String(x[0]) === String(o.def) ? h("span.bl-base", { "aria-hidden": "true" }, "•") : null, nv = !fresh && R.latestV(def, o, x[0]);
+        return h("button", tip({ type: "button", class: (on ? "on" : "") + (nv ? " bl-latest-v" : ""), "data-bl-opt": o.id, "data-v": x[0], "aria-label": x[1] }, x[1], (x[2] || o.name + " the stage draws") + there + (fresh || nv ? latestSay(def) : "")),
           drawnAll ? LAB.glyph({ glyph: x[3], name: x[1] }, 18) : x[1], mark);
       })));
   };
+  /* an option whose values are steps along one scale (option.slide; from element-lab's lib/opt-slider.js): a range across the row
+     that picks on release (lab-stage.js; slide.live shows a value on the stage while the thumb moves), its value at the end, the
+     buttons kept under it as its ticks, a click on one picking that stop. Past 21 stops a tick is drawn every fifth stop and the
+     buttons sit in staggered rows (2; 3 past 40), each that many stops wide on its own stop: 51 in one row are 1.3px each and a
+     click on one lands on its neighbour */
+  var SLIDE_MANY = 21;
+  function slideRow(def, V, o, fresh, there) {
+    var vs = o.values, n = vs.length, unit = o.slide.unit || "", K = n > 40 ? 3 : n > SLIDE_MANY ? 2 : 1, at = -1;
+    vs.forEach(function (x, i) { if (at < 0 && String(x[0]) === String(V.opts[o.id])) at = i; });
+    vs.forEach(function (x, i) { if (at < 0 && x[0] === o.def) at = i; });
+    var now = vs[Math.max(at, 0)][0] + unit;
+    return h("div.bl-slide", h("div.bl-track",
+        h("input", { type: "range", min: "0", max: String(n - 1), step: "1", value: String(Math.max(at, 0)), "data-bl-slide": o.id, "aria-label": o.name, "aria-valuetext": now }),
+        h("div.bl-seg.bl-stops" + (K > 1 ? ".bl-rows" : ""), { role: "group", "aria-label": o.name, style: "--n:" + n + (K > 1 ? ";--k:" + K : "") }, vs.map(function (x, i) {
+          var on = String(x[0]) === String(V.opts[o.id]), nv = !fresh && R.latestV(def, o, x[0]);
+          return h("button", tip({ type: "button", tabindex: "-1", class: (on ? "on" : "") + (n > SLIDE_MANY && i % 5 ? " bl-minor" : "") + (nv ? " bl-latest-v" : "") || null,
+            style: K > 1 ? "--i:" + i + ";--row:" + i % K : null, "data-bl-opt": o.id, "data-v": x[0], "aria-label": x[1] }, x[1],
+            (x[2] || o.name + " the stage draws") + there + (fresh || nv ? latestSay(def) : "")), h("span", x[1]));
+        }))),
+      h("output.bl-slide-v", { "aria-hidden": "true" }, now));
+  }
   /* the Go to on a row another screen draws: that screen on the stage, the row lit there (Undo comes back) */
   R.goTo = function (o, away) {
     var t = say("goTo", "screen", away.name);
@@ -277,9 +318,9 @@
       scr && scr.variant ? h("p.bl-dim.bl-shape-note", { "data-bl-rrow": "screen-note" }, LAB.str("screenNote").replace("{screen}", function () { return scr.name; }).replace("{name}", function () { return variant.name; })) : null,
       h("div.bl-vars.bl-vars-i", { "data-bl-rrow": "variant" }, _.layoutsOf(def).map(function (v) {
         var users = others.filter(function (m) { return V.modes[m.id].variant === v.id; }), isOther = users.length > 0 && v.id !== layout.id, star = isMarked(v);
-        return h("button.bl-var", tip({ type: "button", class: (v.id === layout.id ? "on" : "") + (isOther ? " bl-var-other" : "") + (R.isLatest(v) ? " bl-latest-v" : ""), "data-bl-set": "variant", "data-v": v.id,
+        return h("button.bl-var", tip({ type: "button", class: (v.id === layout.id ? "on" : "") + (isOther ? " bl-var-other" : "") + (R.isLatest(def, v) ? " bl-latest-v" : ""), "data-bl-set": "variant", "data-v": v.id,
           "aria-label": v.name + (star ? ", " + (ruled ? "ruled" : "recommended") : "") + (isOther ? ", " + users.map(function (m) { return m.name; }).join(" and ") + "'s pick" : "") },
-          v.name + (star ? " ★ " + (ruled ? "ruled" : "recommended") : ""), (v.summary || "") + users.map(function (m) { return "\n" + m.name + " uses it at " + V.modes[m.id].density + "."; }).join("") + (R.isLatest(v) ? latestSay() : "")),
+          v.name + (star ? " ★ " + (ruled ? "ruled" : "recommended") : ""), (v.summary || "") + users.map(function (m) { return "\n" + m.name + " uses it at " + V.modes[m.id].density + "."; }).join("") + (R.isLatest(def, v) ? latestSay(def) : "")),
           LAB.glyph({ glyph: v.glyph, sketch: v.sketch, name: v.name }, 24), starred(star));
       })),
       h("div.bl-kv-row", { "data-bl-rrow": "density" }, rowIcon("rows-3", "Density", "How much of the block shows. Each field has a priority: it shows up to the density, folds one above it and hides past that, unless you pin it below."),
@@ -346,20 +387,20 @@
        to show the field. The "+ more" row is no field a part reads, so it is never offered */
     var pf = used && p.field && p.field !== MORE ? find(def.fields, p.field) : null;
     var hid = !!pf && (!pf.only || pf.only.indexOf(variant.id) >= 0) && _.fieldState(def, variant, V.density, V, pf.id) === "hide";
-    var pNew = R.isLatest(p);
+    var pNew = R.isLatest(def, p);
     return h("div.bl-part", { "data-bl-row": p.field || null, "data-bl-prow": p.id, class: (used ? "" : "bl-unused") + (drawnAll ? " bl-part-i" : "") + (hid ? " bl-part-hid" : "") + (pNew ? " bl-latest" : "") },
       /* in Focus a part's name goes to it on the stage (drawn there first when this layout leaves it out; Go back undoes that) */
       h("span.bl-part-l", tip(focus ? { "data-bl-jump": p.id, role: "button", tabindex: "0", class: "bl-part-go" } : {}, p.name, (p.what || "") + (used ? "" : "\n" + variant.name + " draws its own; these looks apply to " +
         def.variants.filter(function (x) { return !p.only || p.only.indexOf(x.id) >= 0; }).map(function (x) { return x.name; }).join(", ") + ".") +
-        (focus ? "\n" + LAB.str("jumpTip") + (used && !R.fieldGone(def, V, variant, p.field) ? "" : " — " + LAB.str("jumpDrawFirst")) + "." : "") + (pNew ? latestSay() : "")), p.name, focus ? LAB.svg("locate", 11) : null),
+        (focus ? "\n" + LAB.str("jumpTip") + (used && !R.fieldGone(def, V, variant, p.field) ? "" : " — " + LAB.str("jumpDrawFirst")) + "." : "") + (pNew ? latestSay(def) : "")), p.name, focus ? LAB.svg("locate", 11) : null),
       hid ? h("button.bl-hid", tip({ type: "button", "data-bl-act": "field-show", "data-f": pf.id, "aria-label": LAB.str(cfg.single ? "showField" : "showFieldIn").replace("{field}", function () { return shortLabel(pf.label); }) }, LAB.str("hiddenTitle"),
         LAB.str("hiddenWhy").replace("{why}", V.fields[pf.id] === "hide" ? LAB.str("hiddenPinned") : LAB.str("hiddenPast")).replace("{in}", function () { return cfg.single ? "" : LAB.str("hiddenIn").replace("{mode}", function () { return (find(cfg.modes, V.mode) || cfg.modes[0]).name; }); })),
         LAB.svg("eye-off", 12), h("span", LAB.str("hiddenShow"))) : null,
       h(drawnAll ? "div.bl-seg.bl-iseg.bl-lseg" : "div.bl-seg.bl-seg-wrap", { role: "group", "aria-label": p.name }, p.styles.map(function (s) {
-        var star = ruled ? s.id === mk : !!s.rec, mark = star ? starred(true) : s.id === base ? h("span.bl-base", { "aria-hidden": "true" }, "•") : null, nv = !pNew && R.isLatest(s);
+        var star = ruled ? s.id === mk : !!s.rec, mark = star ? starred(true) : s.id === base ? h("span.bl-base", { "aria-hidden": "true" }, "•") : null, nv = !pNew && R.isLatest(def, s);
         return h("button", tip({ type: "button", class: (s.id === cur ? "on" : "") + (nv ? " bl-latest-v" : ""), "data-bl-part": p.id, "data-v": s.id,
           "aria-label": s.name + (star ? ", " + (ruled ? "ruled" : "recommended") : s.id === base ? ", this variant's own look" : "") },
-          s.name + (star ? " ★" : ""), (s.summary || "") + (s.id === base && !star ? "\nThis variant's own look." : "") + (nv || pNew ? latestSay() : "")),
+          s.name + (star ? " ★" : ""), (s.summary || "") + (s.id === base && !star ? "\nThis variant's own look." : "") + (nv || pNew ? latestSay(def) : "")),
           drawnAll ? LAB.glyph({ glyph: s.glyph, sketch: s.sketch, name: s.name }, 18) : s.name, mark);
       })), R.partOpts(def, V, p, variant));
   };
@@ -473,9 +514,9 @@
       if (!rows.length) return null;
       return h("div.bl-fgroup", h("div.bl-fg-h", h("span", g), h("span.bl-fg-n", String(rows.length))), rows.map(function (f) {
         var prio = _.prioOf(def, variant, f.id, V.opts), auto = _.autoState(prio, V.density), pin = V.fields[f.id];
-        return h("div.bl-field", { "data-bl-row": f.id, class: R.isLatest(f) ? "bl-latest" : null },
+        return h("div.bl-field", { "data-bl-row": f.id, class: R.isLatest(def, f) ? "bl-latest" : null },
           h("span.bl-fl", tip({}, f.label, (f.about ? f.about + "\n" : "") + "Priority " + prio + ": at " + dName + " it would " + auto + "." + (pin ? " Pinned to " + pin + "." : "") +
-            (f.isNew ? "\nNew: the app does not draw this today; it needs code." : "") + (R.isLatest(f) ? latestSay() : "")), shortLabel(f.label), f.isNew ? h("span.bl-new", "new") : null),
+            (f.isNew ? "\nNew: the app does not draw this today; it needs code." : "") + (R.isLatest(def, f) ? latestSay(def) : "")), shortLabel(f.label), f.isNew ? h("span.bl-new", "new") : null),
           h("span.bl-auto", { class: "bl-s-" + (pin || auto), "aria-hidden": "true" }, SL[pin || auto]),
           h("div.bl-seg.bl-mini", { role: "group", "aria-label": f.label + ", " + (pin ? "pinned to " + pin : auto) }, ["auto", "show", "fold", "hide"].map(function (st) {
             return h("button", tip({ type: "button", class: (pin || "auto") === st ? "on" : "", "data-bl-field": f.id, "data-v": st, "aria-label": f.label + ": " + st },

@@ -133,7 +133,7 @@
       });
       c.def = op.def != null ? String(op.def) : (c.values[0] ? c.values[0][0] : "");
       if (c.values.length && !vv[c.def]) bad('option "' + op.id + '" def "' + c.def + '" is not one of its values');
-      /* the round a value joined an older option in (the rail marks it while LAB_CONFIG.latest names that round) */
+      /* the round a value joined an older option in (the rail marks it while it is the block's latest round) */
       Object.keys(op.valuesSince && typeof op.valuesSince === "object" ? op.valuesSince : {}).forEach(function (v) { if (!vv[v]) bad('option "' + op.id + '" valuesSince names unknown value "' + v + '"'); });
       (op.only || []).forEach(function (vid) { if (!vseen[vid]) bad('option "' + op.id + '" only names unknown variant "' + vid + '"'); });
       c.on = op.on == null ? null : (isArr(op.on) ? op.on.slice() : [op.on]);
@@ -141,6 +141,9 @@
       /* the rail tab a block option sits in: "shape" (where the block sits, how big, how arranged, what opens) or "look" */
       if (op.tab != null && op.tab !== "shape" && op.tab !== "look") bad('option "' + op.id + '" tab "' + op.tab + '" must be "shape" or "look"');
       else if (op.tab != null && (c.on || op.card || op.part != null || op.noLine)) bad('option "' + op.id + '" has a tab, but ' + (c.on ? "on puts it in the Elements tab" : op.card ? "card puts it in its card" : op.part != null ? "part puts it under its part's looks" : "noLine puts it in the Use case panel"));
+      /* a slider in place of the buttons, for values that are steps along one scale (a fill, a width): the buttons stay as its ticks */
+      if (op.slide != null && (typeof op.slide !== "object" || isArr(op.slide) || (op.slide.unit != null && typeof op.slide.unit !== "string") || (op.slide.live != null && typeof op.slide.live !== "function"))) { bad('option "' + op.id + '" slide must be { unit: "%", live: function (value) }, both optional'); c.slide = null; }
+      else if (op.slide != null && c.values.length < 3) { bad('option "' + op.id + '" has a slide but ' + c.values.length + " values: a slider needs 3 or more steps"); c.slide = null; }
       return c;
     });
     /* elements: the boxes a block marks that are not fields (a card's edge, a row of tabs), so an option can say it changes them */
@@ -248,6 +251,13 @@
       if (def[key] == null) return;
       String(def[key]).split(/[\/,]/).forEach(function (pid) { if (pid && pid !== "one" && !odseen[pid]) bad(key + ' names "' + pid + '", which is not in order'); });
     });
+    /* a round id on a choice (since:, valuesSince) is a string the rail can order: its date, then letters after a space */
+    var rounds = [];
+    o.options.forEach(function (x) { rounds.push(["option " + x.id, x.since]); Object.keys(x.valuesSince && typeof x.valuesSince === "object" ? x.valuesSince : {}).forEach(function (v) { rounds.push(["option " + x.id + " valuesSince." + v, x.valuesSince[v], 1]); }); });
+    o.parts.forEach(function (x) { rounds.push(["part " + x.id, x.since]); (x.styles || []).forEach(function (st) { rounds.push(["look " + x.id + "." + st.id, st.since]); }); });
+    o.fields.forEach(function (x) { rounds.push(["field " + x.id, x.since]); });
+    o.variants.forEach(function (x) { rounds.push(["variant " + x.id, x.since]); });
+    rounds.forEach(function (r) { if ((r[2] || r[1] != null) && !(typeof r[1] === "string" && r[1].trim() === r[1] && r[1])) bad(r[0] + " since must be a round id, a non-empty string (\"2026-10-25\", \"2026-10-25 B\")"); });
     if (def.art) {
       var aid = def.art.id;
       if (typeof aid !== "string" || !SLUG.test(aid)) bad('art id "' + aid + '" must match ' + SLUG);

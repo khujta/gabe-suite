@@ -50,7 +50,7 @@
   background: transparent; border: 1px dashed var(--bl-line); border-radius: 999px; cursor: pointer;
 }
 .bl-hid:hover, .bl-hid:focus-visible { color: var(--bl-ink); border-style: solid; }
-.bl-hid:focus-visible { outline: 2px solid var(--acc, var(--bl-pick)); outline-offset: 1px; }
+.bl-hid:focus-visible { outline: 2px solid var(--bl-pick); outline-offset: 1px; }
 .bl-part-i .bl-hid { flex: none; align-self: center; }
 
 /* ---------- top bar: the nav gives way (it scrolls on its own, the page picked kept in view, an edge with more behind it
@@ -97,8 +97,8 @@
 .bl-part-go { display: inline-flex; align-items: center; gap: 4px; min-width: 0; cursor: pointer; border-radius: 4px; }
 .bl-part-go > .bv-svg { flex: none; color: var(--bl-dim); }
 .bl-part-go:hover, .bl-part-go:focus-visible { color: var(--bl-strong); text-decoration: underline; text-underline-offset: 2px; }
-.bl-part-go:hover > .bv-svg, .bl-part-go:focus-visible > .bv-svg { color: var(--acc, var(--bl-pick)); }
-.bl-part-go:focus-visible { outline: 2px solid var(--acc, var(--bl-pick)); outline-offset: 1px; }
+.bl-part-go:hover > .bv-svg, .bl-part-go:focus-visible > .bv-svg { color: var(--bl-pick); }
+.bl-part-go:focus-visible { outline: 2px solid var(--bl-pick); outline-offset: 1px; }
 .bl-unused .bl-part-go { opacity: 1; }
 .bl-band-go { cursor: pointer; text-decoration: none !important; }
 .bl-band-go:hover { background: color-mix(in srgb, var(--acc) 26%, transparent); }
@@ -182,10 +182,37 @@
 .bl-popts { flex-basis: 100%; margin: 2px 0 2px 1px; padding: 3px 0 1px 9px; border-left: 2px solid var(--bl-line); row-gap: 5px; }
 .bl-popts .bl-preview-k { font-size: 11px; color: var(--bl-dim); }
 
-/* ---------- the latest round's choices (LAB_CONFIG.latest; a block's since: and valuesSince: name the round): in the rail
+/* ---------- a scale drawn as a slider (option.slide; from element-lab's lib/opt-slider.js): the range across the row, its value at
+   the end. The buttons under it are its ticks, one per stop, centred under the thumb's stops (8px its half width): in the kit's
+   wrapping row (3px between buttons) a tick of 51 was 0.08px wide and its stop off its tick. Past 21 stops a tick is drawn every
+   fifth stop (the others on hover or picked) and the buttons sit in --k rows 3px high, each --k stops wide on its own stop, every
+   tick drawn on the first row's line ---------- */
+:is(#bl-rail, #bl-side) .bl-slide { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; }
+:is(#bl-rail, #bl-side) .bl-track { display: flex; flex-direction: column; flex: 1; min-width: 60px; }
+:is(#bl-rail, #bl-side) .bl-slide input[type="range"] { width: 100%; height: 18px; margin: 0; accent-color: var(--bl-pick); cursor: pointer; }
+:is(#bl-rail, #bl-side) .bl-slide input[type="range"]:focus-visible { outline: 2px solid var(--bl-pick); outline-offset: 1px; }
+:is(#bl-rail, #bl-side) .bl-stops { --r: 8px; display: flex; flex-wrap: nowrap; gap: 0; height: 8px; border: 0; border-radius: 0; overflow: visible;
+  width: calc((100% - 2 * var(--r)) * var(--n) / (var(--n) - 1)); margin-left: calc(var(--r) - (100% - 2 * var(--r)) / (var(--n) - 1) / 2); }
+:is(#bl-rail, #bl-side) .bl-stops button { position: relative; flex: 1; min-width: 0; height: 8px; padding: 0; border: 0; background: transparent; }
+:is(#bl-rail, #bl-side) .bl-stops button > * { display: none; }
+:is(#bl-rail, #bl-side) .bl-stops button::after { content: ""; position: absolute; left: 50%; top: 1px; width: 1px; height: 4px; background: var(--bl-line); }
+:is(#bl-rail, #bl-side) .bl-stops button:hover::after { background: var(--bl-dim); height: 6px; }
+:is(#bl-rail, #bl-side) .bl-stops button.on::after { width: 2px; height: 6px; margin-left: -0.5px; background: var(--bl-pick); }
+:is(#bl-rail, #bl-side) .bl-stops button.bl-minor:not(.on):not(:hover)::after { content: none; }
+:is(#bl-rail, #bl-side) .bl-stops.bl-rows { display: block; position: relative; height: calc(var(--k) * 3px); }
+:is(#bl-rail, #bl-side) .bl-stops.bl-rows button { position: absolute; top: calc(var(--row) * 3px); height: 3px;
+  width: calc(var(--k) * 100% / var(--n)); left: calc((var(--i) + .5 - var(--k) / 2) * 100% / var(--n)); }
+:is(#bl-rail, #bl-side) .bl-stops.bl-rows button::after { top: calc(1px - var(--row) * 3px); pointer-events: none; }
+:is(#bl-rail, #bl-side) .bl-stops button.bl-latest-v::before { top: -7px; left: calc(50% - 3px); }
+:is(#bl-rail, #bl-side) .bl-stops.bl-rows button.bl-latest-v::before { top: calc(-7px - var(--row) * 3px); }
+:is(#bl-rail, #bl-side) .bl-slide-v { min-width: 4.5ch; text-align: right; font: 600 12px/1 var(--bl-mono); font-variant-numeric: tabular-nums; color: var(--bl-ink); }
+.bl-opt-away > .bl-slide { opacity: 0.5; }
+.bl-opt-away:hover > .bl-slide, .bl-opt-away:focus-within > .bl-slide { opacity: 1; }
+@media (prefers-contrast: more) { :is(#bl-rail, #bl-side) .bl-stops button::after { background: var(--bl-dim); } .bl-opt-away > .bl-slide { opacity: 0.75; } }
+/* ---------- the block's latest round's choices (the newest since: and valuesSince: among its own tags, R.roundOf): in the rail
    alone — a soft wash and a "latest" pill on a row the round added (an option, a part, a field), a dot on a value, look or
    layout it added to an older one, a dot on the tab, look section and card holding one, and in the head bar a chip that
-   counts them and steps through them. The stage is never marked. The next round names its own id and the marks move ---------- */
+   counts them and steps through them. The stage is never marked. A round that adds to this block moves its marks; another block's keep theirs ---------- */
 #bl-rail .bl-latest { border-radius: 6px; background: var(--bl-latest-wash); box-shadow: 0 0 0 4px var(--bl-latest-wash); }
 #bl-rail .bl-latest > .bl-preview-k::after, #bl-rail .bl-part.bl-latest > .bl-part-l::after, #bl-rail .bl-field.bl-latest > .bl-fl::after {
   content: "latest"; flex: none; margin-left: 5px; padding: 0 5px; font-size: 9px; font-weight: 700; letter-spacing: 0.05em; line-height: 14px; text-transform: uppercase;

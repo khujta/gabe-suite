@@ -108,7 +108,11 @@ LAB.block({
      variants, card: "order" draws it in the Order tab. An option with `on` (the field or element ids it changes) sits in the
      Elements tab; any other sits in "The block" band of the Look tab, or of the Shape tab with tab: "shape".
      Give every value a glyph (svg inner markup, "@lucide-name", or LAB_GLYPHS.place.top / bottom / left / right / centre /
-     off for where something sits): with a glyph on every value the rail draws icons and keeps the words for the hover card. */
+     off for where something sits): with a glyph on every value the rail draws icons and keeps the words for the hover card.
+     Values that are steps along one scale (a fill, a width; 3 or more) take slide: { unit: "%", live: function (v) {} }: a
+     slider whose buttons stay as its ticks; live shows a step on the stage while the thumb moves.
+     since: "<round id>" on an option, part, look, field or variant (valuesSince: { value: "<id>" } for a value added to an
+     older option) tags the round that added it; the rail marks what the block's newest round added. */
   options: [
     { id: "note", name: "Note", def: "off", values: [["off", "Off", "No note.", "@eye-off"], ["on", "On", "Add a note under the title.", "@message-square"]] }
   ],

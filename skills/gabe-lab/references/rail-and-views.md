@@ -34,6 +34,8 @@ Top to bottom: the **head bar**, the **tab bar**, the **open pane**, and the **Y
 
 **The block** is a band in the Shape tab and one in the Look tab, under the block's icon: the block's own options in the lines, those that name no element (no `on`, the Elements tab's), sit in no card (`card`) and belong to no part (`part`, under its looks). `tab: "shape"` puts one in Shape (where the actions sit, say); the rest are Look's. Each is a title over glyphs when every value has a glyph, else the values in words; an option with an `icon` is one row, the icon in place of its title. A `•` marks the default. The band wraps: an option in glyphs is as wide as its glyphs, so two short ones share a line; an option in words takes a whole line. An option that only picks what the stage shows (`noLine`) is not here: it is the Use case panel's.
 
+**A slider.** An option whose values are steps along one scale (`slide`, `block-contract.md`) is a range across its row with the value at the end, its buttons kept under it as ticks: drag the thumb and the stage shows each step as it passes (when the block gives `live`), let go and it is picked; a click on a tick picks that stop; the arrow keys step one stop at a time and keep the keyboard on the slider. A fine scale draws a tick every fifth stop (the others under the pointer, or picked) and spreads its ticks over two or three thin rows, so each one is wide enough to hit.
+
 **Drawn on another screen (Go to).** For a block with `screens`, an option the screen on show does not draw but another does stays in its band, on a line of its own, its values dimmed (full strength under the pointer or the keyboard), and **Go to <screen>** beside its name. Go to, or a value picked on that row, puts that screen on the stage and lights the row a moment, the keyboard on its value. An option no screen draws, or one waiting on another option's value (`when`), is not listed.
 
 ### The tabs
@@ -110,21 +112,21 @@ The rail's head has an **Undo** button beside Copy. Every change to the view on 
 
 ### The latest round
 
-What the last round of changes added to the choices is marked in the rail, so the owner finds it without reading the whole rail again. The lab's config names the round (`latest` in `lab.config.js`); a choice the block tags with that round (`since:` on an option, a part, a look, a field or a layout; `valuesSince:` for a value added to an older option, `block-contract.md`) is marked. A choice from an earlier round is not, so the marks move each round to what that round added.
+What the last round of changes added to a block's choices is marked in its rail, so the owner finds it without reading the whole rail again. Each block marks its own latest round: the newest round its choices are tagged with (`since:` on an option, a part, a look, a field or a layout; `valuesSince:` for a value added to an older option, `block-contract.md`). A choice from an earlier round is not marked, so a round that adds to a block moves that block's marks to what it added, and leaves every other block's where they are: each page keeps a lime mark on what last changed there.
 
 - **A row the round added** (an option, a part in the Look tab, a field) has a soft wash in the latest colour and a small **LATEST** pill after its name (an option drawn as an icon row, its name in the hover card, has the wash alone).
 - **A value, a look or a layout added to an older row** has a dot in its top-left corner.
 - **The tab, the Look section and the card holding a mark** carry a dot too (a tab's sits top-left; the top-right holds the lit count), so a closed tab still says it has one.
-- **The head bar** has a round chip with a sparkle and a count: the marks this layout and screen draw. Its hover card names them, and names the ones another layout or screen draws. A click steps through them: each one opens its tab, comes into view and flashes. With nothing marked here it is disabled; with no `latest` or nothing tagged it is not drawn.
-- A marked choice's hover card ends with the line "Added in the latest round (…)".
+- **The head bar** has a round chip with a sparkle and a count: the marks this layout and screen draw. Its hover card names them, and names the ones another layout or screen draws. A click steps through them: each one opens its tab, comes into view and flashes. With nothing marked here it is disabled; on a block that tags nothing it is not drawn.
+- A marked choice's hover card ends with the line "Added in this block's latest round (…)".
 - **Only the rail.** The stage, Components, All lines and Screen never show a mark: the marks are about the choices, not about the block being tuned. Nothing about them is stored or goes into a line.
 - The colour is lime in the dark chrome (`--bl-latest`, `#bef264`) and a deep olive in the light one, apart from every tab and field accent. The pink `new` pill on a field is a different thing: it says the app does not draw that field yet.
 
 ### The rail stays put
 
-Every pick draws the rail again, then the block's `LAB.after` hooks run and may reshape it (a row of buttons drawn as a slider, rows gathered into one). The rail keeps its place across that:
+Every pick draws the rail again, then the block's `LAB.after` hooks run and may reshape it (rows gathered into one). The rail keeps its place across that:
 
-- **The control used stays where it was on the screen.** A press, a key or a change on a rail control (an option, a layout value, a field pin, a look, an Order item, a head button, a go-to link) holds where that control sits, and its row's place too. Once the hooks have run, the rail is scrolled so the control is back there, or its row if the control was not drawn again. A hook that reshapes the rail a microtask late is caught up with once.
+- **The control used stays where it was on the screen.** A press, a key or a change on a rail control (an option, a slider, a layout value, a field pin, a look, an Order item, a head button, a go-to link) holds where that control sits, and its row's place too. Once the hooks have run, the rail is scrolled so the control is back there, or its row if the control was not drawn again. A hook that reshapes the rail a microtask late is caught up with once.
 - **A redraw no rail control started** (a pick on the stage, a script's `LAB.set`, a reload) keeps the rail's scroll as it was, put back after the hooks too.
 - **The owner's scroll wins.** A scroll of the rail between the press and the pick, a drag, or a press anywhere else lets the hold go. A tab, a card's fold or the scroll bar holds nothing; they draw nothing.
 - The rail has `overflow-anchor: none`, so the browser's scroll anchoring never moves it by what a hook took away above the view.

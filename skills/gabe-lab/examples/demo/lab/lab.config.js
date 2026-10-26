@@ -10,10 +10,6 @@ window.LAB_CONFIG = {
     { id: "card", title: "Task card", icon: "layout-grid" }
   ],
 
-  /* The latest round of changes to the choices: the rail marks what list.js tags with since: "2026-10-23" (the Dot look of
-     Priority, the Assignee field) and valuesSince (the None row divider), and the head bar counts them. */
-  latest: "2026-10-23",
-
   /* Three detail levels; a variant is drawn at each. */
   densities: ["Lean", "Standard", "Rich"],
 

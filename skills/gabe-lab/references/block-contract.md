@@ -119,7 +119,7 @@ function rowOf(el) {
 | `group` | the band in the Fields tab; default "Fields" |
 | `prio` | integer from 1 (default: the density count). The field shows at density ≥ `prio`, folds at `prio` = density + 1, hides past that |
 | `isNew` | the app does not draw it today: a `new` tag in the rail, "Needs code" in Focus, `needs code` in the port checklist |
-| `since` | the round that added the field to the rail; marked while `latest` names it. Not `isNew`: see "The latest round" |
+| `since` | the round that added the field to the rail; marked while it is the block's newest round. Not `isNew`: see "The latest round" |
 | `only` | variant ids; the field exists only for them (not counted, not in the line for the others) |
 | `today` | `"show"`, `"fold"` or `"hide"`: what the app does with it now. Default `hide` when `isNew`, else `show` |
 | `about` | the hover text |
@@ -235,7 +235,7 @@ For titles use the app's heading face: `font-family: var(--app-heading)` in the 
 
 **After a redraw: `LAB.after`.** A list of functions the kit runs after every redraw of a page that draws blocks (a block page, All lines and Screen), once `LAB.hydrate` has filled every island and the pieces are fitted. A block that must reach into what it drew (say, to put back a live node of the app's own code where its island holds a copy, so the node keeps its listeners) pushes one function, once, with `LAB.after.push(fn)`, and finds its pieces under `#bl-stage`. A hook that throws is caught and the page goes on. On All lines and Screen the pieces are drawings with no rail: `LAB.view()` is null there and `LAB.setOpt` does nothing.
 
-A hook may reshape the rail too (draw a row of option buttons as a slider, gather rows into one). Do it in the hook itself, or at the latest in a microtask it queues (`Promise.resolve().then(...)`): the kit puts the rail's scroll back after the hooks, and catches up once with a microtask, so the control the owner used keeps its place on the screen. A rail reshaped a frame or a timer later (`requestAnimationFrame`, `setTimeout`) moves under the owner's pointer. Keep the rail's `data-bl-*` attributes on what you redraw, so the control used is found again.
+A hook may reshape the rail too (gather rows into one; a slider needs no hook since kit 0.7.0: `option.slide`). Do it in the hook itself, or at the latest in a microtask it queues (`Promise.resolve().then(...)`): the kit puts the rail's scroll back after the hooks, and catches up once with a microtask, so the control the owner used keeps its place on the screen. A rail reshaped a frame or a timer later (`requestAnimationFrame`, `setTimeout`) moves under the owner's pointer. Keep the rail's `data-bl-*` attributes on what you redraw, so the control used is found again.
 
 **Escape.** In Focus, Escape returns to the Matrix. A block with its own way back (a detail it opened, a step it went into) takes the key by handling `keydown` on its own element and calling `e.preventDefault()`; the kit then leaves Focus alone.
 
@@ -281,7 +281,7 @@ options: [
 ]
 ```
 
-`values` are `[id, label, about?, glyph?]`. An option whose every value has a glyph is drawn as a title over icons; otherwise as words. `only: [variantIds]` shows the option, and writes it in the line, only while one of those variants is picked (with screens: drawn on the screen on show). `part: "<part id>"` draws it under that part's looks in the Look tab. `noLine: true` keeps a lab-only preview choice (a menu open, say) out of the lines, and puts it in the Use case panel. `tab: "shape"` puts it in the Shape tab's "The block" band instead of Look's. `card: "order"` draws the option inside the Order tab (a region look). The line carries `id=value` only when the value differs from `def`.
+`values` are `[id, label, about?, glyph?]`. An option whose every value has a glyph is drawn as a title over icons; otherwise as words. `only: [variantIds]` shows the option, and writes it in the line, only while one of those variants is picked (with screens: drawn on the screen on show). `part: "<part id>"` draws it under that part's looks in the Look tab. `noLine: true` keeps a lab-only preview choice (a menu open, say) out of the lines, and puts it in the Use case panel. `tab: "shape"` puts it in the Shape tab's "The block" band instead of Look's. `card: "order"` draws the option inside the Order tab (a region look). `slide` draws it as a slider (below). The line carries `id=value` only when the value differs from `def`.
 
 **Where an option lands.** Ask whether it reaches the lines. One that only picks what the stage shows (`noLine`: a menu drawn open, the node a preview centres on) sits in the **Use case panel** on the right, always in view. One in the lines sits in the rail: with `on` in the **Elements** tab, in the band of its first element; with `card: "order"` in the **Order** tab; with `part` under that part's looks; the rest in **The block**, a band at the top of the Look tab, or of the Shape tab with `tab: "shape"` (a placement, say, that changes the block's shape). `tab` takes `"shape"` or `"look"` and only on such an option; `LAB.block` names one on an option with `on`, `card`, `part` or `noLine`. Each is shown only while its `only` and `when` allow, or dimmed with a Go to when another screen draws it (Screens). In a band a glyph option is as wide as its glyphs and short ones share a line; one in words takes a whole line. Give every value a glyph (the fourth item of the value) wherever you can: **icons instead of so much wording.** A glyph is svg inner markup, `"@lucide-name"` (a name `icons.mjs` lists; add a missing one with `build-icons --add`), or one of the kit's: `LAB_GLYPHS.place.top`, `.bottom`, `.left`, `.right`, `.centre`, `.off` draw where something sits on a screen, so a placement option needs no hand-drawn svg:
 
@@ -301,6 +301,16 @@ Four keys make an option an icon row that lights both ways:
 | `about` | the option's story in the hover card |
 | `when` | `{ optionId: [value ids] }`: the rail shows the option only while each named option holds one of those values (a section's layout only while its view is picked, say). The line carries it either way. A named option may not carry a `when` of its own (a chain, and so a cycle, could hide both for good), and the list may not be empty; `LAB.block` names either. `check` picks the first listed value before it tests the option |
 
+**A slider.** An option whose values are steps along one scale (a fill, a width, a share of the screen) takes `slide: { unit, live }`: the rail draws a range across the row and the value with its unit at the end, and keeps the buttons under it as ticks, one per stop, out of the tab order (a click on one picks that stop). The range picks on release, as a click on its tick would; `live(value)`, when given, runs on every move of the thumb so the stage can show the step before it is picked (set a CSS variable on the boxes it changes; the pick draws it after). The value is a number when the id reads as one. Past 21 stops a tick is drawn every fifth stop (the others on hover or picked), and the ticks sit in staggered rows, 2 past 21 stops and 3 past 40, each that many stops wide and centred on its own stop: 51 ticks in one row are a pixel wide and a click lands on a neighbour. `LAB.block` names a `slide` that is not `{ unit: string, live: function }` (both optional) and a slider with fewer than 3 values. `unit` and `live` are the slider's own; the line carries `id=value` as for any option.
+
+```js
+{ id: "zebra-tint", name: "Zebra tint", on: ["rows"], when: { separators: ["zebra"] }, def: "100",
+  values: [["0", "0"], ["2", "2"], /* … */ ["100", "100"]],
+  slide: { unit: "%", live: function (v) {
+    document.querySelectorAll("#bl-stage .ls-rows").forEach(function (el) { el.style.setProperty("--ls-zebra", v + "%"); });
+  } } }
+```
+
 ```js
 elements: [{ id: "rows", label: "Rows", icon: "list", what: "The box of task rows." }],
 options: [{ id: "separators", name: "Row dividers", icon: "rows-3", about: "What divides one row from the next.", on: ["rows"], def: "lines",
@@ -309,7 +319,9 @@ options: [{ id: "separators", name: "Row dividers", icon: "rows-3", about: "What
 
 ## The latest round: `since` and `valuesSince`
 
-Each round that adds a choice to the rail, or changes one, tags it with the round's id and sets that id as `latest` in `lab.config.js` (`config.md`). The rail marks what carries the id `latest` names, and nothing else: an earlier round's tags stay in the file and simply stop being marked.
+Each round that adds a choice to the rail, or changes one, tags it with the round's id. Each block marks its own latest round: the newest id among its own `since` and `valuesSince` tags, and nothing else. An earlier round's tags stay in the file and simply stop being marked once a newer round adds to the same block; a round that adds to another block leaves this one's marks where they are (the owner of the lab the marks came from: "Even if in another section we create new options, that will only affect the latest for the new section, but not for the others"). Since kit 0.7.0 there is no `latest` in `lab.config.js`; `LAB.config` names one.
+
+A round id is a date, then letters after a space for a second round that day: `"2026-10-25"`, `"2026-10-25 B"`, … `"2026-10-25 Z"`, `"2026-10-25 AA"`. Ids order by the date, then by the letters (a longer run of letters is later). `LAB.block` names an id that is not a non-empty string without spaces around it.
 
 | Key | On | Meaning |
 |---|---|---|
@@ -324,7 +336,7 @@ options: [
 ]
 ```
 
-Tag the choice, not what it draws: a mark is about what the owner can now pick, never the block on the stage. A round that only changes the stage (a fix, a new capture) adds no tag and leaves `latest` alone. A value of a row the round added carries no tag of its own; the row's mark covers it.
+Tag the choice, not what it draws: a mark is about what the owner can now pick, never the block on the stage. A round that only changes the stage (a fix, a new capture) adds no tag. A value of a row the round added carries no tag of its own; the row's mark covers it.
 
 ## Order, regions and `ctx.arrange`
 
@@ -399,14 +411,15 @@ For a block's own CSS, a probe or a screenshot script. The `data-bl-*` hooks are
 | `.bl-popts[data-bl-popts=<part id>]` | a Look row | the part's own options (`option.part`) |
 | `.bl-modepick`, `[data-bl-set=mode][data-v=<mode id>]` | top bar, last item, in its corner | the Layout picker (two or more layouts, block pages only); the drawer's twin is the card `#bl-rail .bl-c-layout`, shown at 900px and under |
 | `.bl-hid[data-bl-act=field-show][data-f=<field id>]`, `.bl-part-hid` | a Look row | the "hidden · show" pill, and the row it dims |
-| `data-bl-set`, `data-bl-opt`, `data-bl-field`, `data-bl-part`, `data-bl-act`, `data-bl-railfold`, `data-bl-item`, `data-bl-jump`, `data-bl-latest` | rail | the pick controls, as before; a keyboard focus on any of them (and on a tab or a go-to link) survives a redraw |
+| `data-bl-set`, `data-bl-opt`, `data-bl-field`, `data-bl-part`, `data-bl-act`, `data-bl-railfold`, `data-bl-item`, `data-bl-jump`, `data-bl-latest`, `data-bl-slide` | rail | the pick controls, as before; a keyboard focus on any of them (and on a tab or a go-to link) survives a redraw |
+| `.bl-slide > .bl-track > input[type=range][data-bl-slide=<option id>]`, `.bl-stops(.bl-rows) > button[data-bl-opt][data-v]`, `output.bl-slide-v` | an option row | a slider (`option.slide`): the range, its ticks (`--n` stops, `--k` rows; each tick `--i`, `--row`, `.bl-minor` between every fifth past 21 stops), the value at the end |
 | `.bl-part-go[data-bl-jump=<part id>]`, `[data-bl-jump="el:<element id>"]` | rail, Focus only | a go-to link (`role=button`, `tabindex=0`): a Look part's name, or an Elements band's icon (`.bl-band-go`) |
 | `.bl-jump` | on the stage | the ring on the box just gone to, for 1.9 s |
 | `#bl-back` | child of `body` | the Go back pill (`role=status`); it exists only while there is something to go back to. Inside: `button.bl-back-go[data-bl-back]`, `span.bl-back-what`, `button.bl-back-x[data-bl-back-x]` |
 | `button.bl-head-copy[data-bl-act=copy]` | head bar | the icon-only Copy; `.bl-done` while its tick shows |
 | `button.bl-head-undo[data-bl-act=undo]` | head bar | Undo; `disabled` while nothing is kept; the count is in the `data-tip-b` hover text |
-| `button.bl-latest-go[data-bl-latest]`, `.bl-latest-n` | head bar | the latest round's chip and its count (the marks this layout and screen draw); absent with no `latest` or nothing tagged, `disabled` with none drawn here. A click steps through them |
-| `.bl-latest`, `.bl-latest-v`, `.bl-has-latest`, `.bl-latest-flash` | rail and panel | a row the latest round added (option row, `.bl-part`, `.bl-field`), a value, look or layout it added, a tab, `.bl-lg` section or card holding one, and the mark the chip just stepped to (1.6 s) |
+| `button.bl-latest-go[data-bl-latest]`, `.bl-latest-n` | head bar | the block's latest round's chip and its count (the marks this layout and screen draw); absent when the block tags nothing, `disabled` with none drawn here. A click steps through them |
+| `.bl-latest`, `.bl-latest-v`, `.bl-has-latest`, `.bl-latest-flash` | rail and panel | a row the block's latest round added (option row, `.bl-part`, `.bl-field`), a value, look or layout it added, a tab, `.bl-lg` section or card holding one, and the mark the chip just stepped to (1.6 s) |
 
 ## Icons
 

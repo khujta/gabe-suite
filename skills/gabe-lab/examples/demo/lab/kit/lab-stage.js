@@ -261,6 +261,12 @@
 
   /* ---------- events (once per page) ---------- */
   var WIRED = false;
+  /* the rail or panel slider an input or change came from: its option (option.slide) and the value at its thumb */
+  function slider(e) {
+    var s = st(), el = e.target, id = el && el.getAttribute && el.getAttribute("data-bl-slide");
+    var o = id && s && s.def ? (s.def.options || []).filter(function (x) { return x.id === id && x.slide; })[0] : null, x = o && o.values[+el.value];
+    return x ? { el: el, o: o, v: x[0] } : null;
+  }
   function wire() {
     if (WIRED) return;
     WIRED = true;
@@ -358,13 +364,25 @@
     document.addEventListener("change", function (e) {
       var s = st(), k = e.target.getAttribute && e.target.getAttribute("data-bl-toggle");
       if (k && s && s.V) { s.V[k] = e.target.checked; render(); }
+      /* a slider picks on release: its stop's tick is clicked, so the pick runs as a click on it would (its flash, Go to, Undo) */
+      var sl = slider(e);
+      if (sl) { var tk = $('[data-bl-opt="' + cssq(sl.o.id) + '"][data-v="' + cssq(sl.v) + '"]', sl.el.closest(".bl-slide")); if (tk) tk.click(); }
+    });
+    /* while the thumb moves: the value at the row's end, and the block's slide.live shows it on the stage (the pick draws it after) */
+    document.addEventListener("input", function (e) {
+      var sl = slider(e), out = sl && $(".bl-slide-v", sl.el.closest(".bl-slide"));
+      if (!sl) return;
+      var unit = sl.o.slide.unit || "";
+      if (out) out.textContent = sl.v + unit;
+      sl.el.setAttribute("aria-valuetext", sl.v + unit);
+      if (sl.o.slide.live) { try { sl.o.slide.live(isNaN(+sl.v) ? sl.v : +sl.v); } catch (er) { console.warn("gabe-lab: slide.live of " + sl.o.id + " threw", er); } }
     });
     document.addEventListener("keydown", function (e) {
       var s = st();
       /* a key typed in a shadow root reaches the page as its host: the box that has the keyboard is the path's first */
       var tg = (e.composedPath && e.composedPath()[0]) || e.target;
       if (!s || !s.V || !e.target.matches || !tg.matches) return;
-      var typing = tg.matches("input, textarea, select, [contenteditable]") || !!tg.isContentEditable;
+      var typing = tg.matches("input:not([type=range]), textarea, select, [contenteditable]") || !!tg.isContentEditable;
       /* Escape leaves Focus, unless a block on the stage took it for its own way back (it called preventDefault) */
       if (e.key === "Escape" && s.V.view === "focus" && !typing && !e.defaultPrevented) set("view", "matrix");
       if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-bl-cell],[data-bl-pcell],[data-bl-jump]")) { e.preventDefault(); e.target.click(); }

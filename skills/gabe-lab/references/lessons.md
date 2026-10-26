@@ -88,6 +88,13 @@ The owner settled what the top bar holds, what the left rail holds, and asked fo
 - **A block that needs the stage's width opens with the panel folded.** On a window narrower than it needs (`useCaseFoldUnder`), the panel starts as a column; opened there, it stays open. Why: in a second lab with a wide block, the open panel's 320 px pushed pieces past their matrix cells, and that lab had folded its own panel under 1600 px by hand.
 - **Mark fields sits with the fields.** Why: it helps read the Fields tab's rows; in the top bar it was a page switch far from what it explains.
 
+### From two labs' rounds on marks and scales (2026-10-25)
+
+- **Each block keeps its own latest mark.** A round that adds to one block moves that block's marks; the others keep theirs. Why: with one round for the whole lab, adding an option to one section wiped the lime dots from every other section, and the owner lost what had last changed there ("we are always going to leave the latest lime dot per section active").
+- **A scale of steps is a slider, not a row of buttons.** Widths, fills and shares that go by 1% are 51 or 101 values; as buttons they wrap over several lines and no one reads them. Why: the owner asked for 1% steps on the console's widths, and "whenever we have this kind of option, I prefer a slider".
+- **A fine slider's ticks need room to be hit.** The ticks are the buttons, so a click on one picks its stop; 51 in one row are about a pixel wide each, and a click lands on a neighbour. Staggered over 2 or 3 rows, each tick is that many stops wide and centred on its own stop. Why: in the kit's wrapping row the 51st tick was 0.08 px wide and sat off its stop.
+- **A slider picks on release.** The rail is drawn again on every pick, so a pick while dragging would rebuild the thumb under the pointer; the stage follows the drag through `live` instead, and the arrow keys keep their focus across each redraw.
+
 ## Lines and rulings
 
 - **Lines are complete**: every option, every look the variant draws, pins, then the auto states. Never a diff against defaults. Why: a diff cannot tell a choice from a default once the lab's recommendation changes.

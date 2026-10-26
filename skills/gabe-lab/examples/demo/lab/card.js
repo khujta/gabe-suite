@@ -293,7 +293,7 @@
         styles: [
           { id: "table", name: "Table", today: true, summary: "A label and its value on each line: as the app draws it.", sketch: [[1, 3], [1, 3], [1, 3]] },
           { id: "chips", name: "Chips", rec: true, summary: "One wrapping row of chips, each with a shape mark or icon.", sketch: [[2, 2, 2]] },
-          { id: "tiles", name: "Tiles", summary: "A tile per fact with its label above: the loud version.", sketch: [[3, 3], [3, 3]] }
+          { id: "tiles", name: "Tiles", since: "2026-10-20", summary: "A tile per fact with its label above: the loud version.", sketch: [[3, 3], [3, 3]] }
         ],
         draw: drawMeta
       },
@@ -419,7 +419,8 @@
 
     options: [
       /* tab "shape": where the actions sit is the Shape tab's "The block" band, not Look's */
-      { id: "actions-at", name: "Actions placement", def: "bottom", tab: "shape", values: [
+      /* this block's own latest round (2026-10-20, the Tiles look and the Above value): the list's newer round does not move it */
+      { id: "actions-at", name: "Actions placement", def: "bottom", tab: "shape", valuesSince: { top: "2026-10-20" }, values: [
         ["bottom", "Below", "Under the details, as the app draws it."],
         ["top", "Above", "Right under the title, so Complete is within reach."]
       ] },

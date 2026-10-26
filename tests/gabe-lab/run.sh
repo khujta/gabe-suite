@@ -66,7 +66,7 @@ need=(
 for f in "${need[@]}"; do
   [ -f "$SK/$f" ] || { echo "⛔ missing: ${SK#$REPO/}/$f"; exit 2; }
 done
-for f in "$HERE"/{lib,static.test,core.test,rail.test,screens.test,side.test,go.test,guards.test,tools.test,scaffold.test,lines.test,rule.test,browser.test,browser-rail.test,browser-go.test,browser-side.test}.mjs; do
+for f in "$HERE"/{lib,static.test,core.test,rail.test,screens.test,side.test,go.test,guards.test,tools.test,scaffold.test,lines.test,rule.test,latest.test,slide.test,browser.test,browser-rail.test,browser-latest.test,browser-go.test,browser-side.test,browser-slide.test}.mjs; do
   [ -f "$f" ] || { echo "⛔ missing: tests/gabe-lab/$(basename "$f")"; exit 2; }
 done
 command -v node >/dev/null || { echo "⛔ node is required"; exit 2; }
@@ -87,8 +87,10 @@ echo "kit core (node only)"
 relay core node "$HERE/core.test.mjs"
 echo "rail: tabs, the open tab, strings, lab-rail.css (node only)"
 relay rail node "$HERE/rail.test.mjs"
-echo "the latest round: since / valuesSince marks in the rail, the head chip, the guards (node only)"
+echo "the latest round: each block's own, since / valuesSince marks in the rail, the head chip, the guards (node only)"
 relay latest node "$HERE/latest.test.mjs"
+echo "a slider: option.slide's range, its ticks in rows, the guards, the wiring (node only)"
+relay slide node "$HERE/slide.test.mjs"
 echo "screens, the Look tab in sections, unlisted, a part's options, ctx.take (node only)"
 relay screens node "$HERE/screens.test.mjs"
 echo "the Use case panel: what the stage shows on the right, the rail's tab bands, Go to (node only)"
@@ -123,6 +125,8 @@ if [ "${GABE_LAB_BROWSER:-}" = "1" ]; then
     relay "browser go" "${wrap[@]}" node "$HERE/browser-go.test.mjs"
     echo "browser: the three areas - the Use case panel, the top bar, the tab bands, Go to, folded and open"
     relay "browser side" "${wrap[@]}" node "$HERE/browser-side.test.mjs"
+    echo "browser: a slider - ticks on their stops, live while moving, a pick on release, the focus kept"
+    relay "browser slide" "${wrap[@]}" node "$HERE/browser-slide.test.mjs"
   else
     echo "browser"
     bad "playwright does not resolve (PLAYWRIGHT_DIR, npm i playwright, or the suite's gabe-docsite): browser cases cannot run"
