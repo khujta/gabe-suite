@@ -14,6 +14,7 @@ not an archaeology dig.
 | `gabe-quip` (1.1.0) | 2026-07-30 | Absorbed into `/gabe-meme` as the surface-wit mode (ledger row 6) — same craft, one skill, the more representative name. |
 | `gabe-align` (1.1.1) | 2026-07-30 | Absorbed into `/gabe-assess` as the boundary check (ledger row 5 fired: slice 5 complete, still quiet). Assess is ruled to become the auto-triggering direction guard. |
 | `gabe-debt` (1.1.1) | 2026-07-30 | Absorbed into `/gabe-health` as the `debt` lens — 0 lifetime uses, same fork/read-only shape. Health also gains the ask-first `estate` sweep and is ruled a production-push gate. |
+| `dev-conventions` (1.0.0) | 2026-10-26 | Operator yes on the estate sweep's ARCHIVE? (gabe-health at the gustify production gate): 0 invocations in the 55-day transcript window. The companion binder, not a suite capability; the conventions it shelved are parked, not deleted. Reinstate is the one move — `git mv` it back and `./install.sh`, whose `[ -d skills/dev-conventions ]` guard stays in place for exactly this. |
 
 ## Reinstate
 

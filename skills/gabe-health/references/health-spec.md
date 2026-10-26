@@ -267,7 +267,7 @@ Ask-first, never auto: every proposal is presented with its evidence and nothing
 without an explicit yes. Two directions — PROMOTE (a behavior recent work repeated that deserves a skill)
 and ARCHIVE? (an installed skill with no use in the window). The rules below bind the ARCHIVE? side.
 
-**Scope.** The suite repo's `skills/gabe-*/` plus `skills/dev-conventions/` — what `install.sh` installs.
+**Scope.** The suite repo's `skills/gabe-*/` — what `install.sh` installs.
 A skill under `~/.claude/skills/` that the suite repo does not carry (a user-level skill such as
 `pixellab-icons`) is listed on one `not suite-managed` line and NEVER proposed for ARCHIVE?: it is the
 user's machine-wide estate, available to every project, and outside this sweep's authority.
@@ -294,7 +294,7 @@ lines / files / skills. Two classes decide more than a count:
   `gabe-next/scripts/next.mjs` routes to `/gabe-mockup`; `gabe-map/scripts/mapquery.py` loads
   `gabe-cc-entity`). Any HARD reference forces **KEEP** — archiving would break running code.
 - **Loaded by description** — a skill the model loads when its description matches the task
-  (`dev-conventions`, and any skill without `disable-model-invocation`) needs no pointer, so a zero
+  (any skill without `disable-model-invocation`) needs no pointer, so a zero
   reference count is its normal state. ARCHIVE? for it needs zero invocations in the window — a
   reference count never decides it.
 

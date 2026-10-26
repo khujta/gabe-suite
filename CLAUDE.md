@@ -10,7 +10,6 @@ A suite for Claude Code: skills, templates, hooks and docs, installed to `~/.cla
 ```text
 skills/gabe-<name>/   SKILL.md (lean core, ≤200 lines) · references/ (the binding deep spec) · scripts/
 skills/_archive/      decommissioned skills, outside install and doctor; README says how to reinstate
-skills/dev-conventions/  the operator's cross-project conventions (not a suite capability)
 templates/            .kdbp/ init files, center shell + generators, tier sections, mockup, debt patterns
 scripts/              suite-doctor.sh · hooks/kdbp/*.sh (installed to ~/.claude/scripts/hooks/kdbp/)
 tests/<name>/run.sh   one battery per checker, hook or generator
