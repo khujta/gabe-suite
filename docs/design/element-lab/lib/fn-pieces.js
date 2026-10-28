@@ -78,7 +78,7 @@
         about: "How much of the bar's height " + NAME[p] + " takes: 100 the whole bar, lower to sit shorter than the others. What does not fit scrolls inside." };
     });
     var END = function (pf) { return '<path d="M2 20.5h20"/><rect x="2" y="12" width="7" height="6" rx="1"/>' + (pf ? '<rect x="11" y="12" width="4" height="6" rx="1"/><rect x="17" y="3" width="5" height="15" rx="1"/>' : '<rect x="11" y="5" width="5" height="13" rx="1"/><rect x="18" y="12" width="4" height="6" rx="1"/>'); };
-    var OWN = { when: { "pf-tall": ["own"] }, on: ["portrait"], card: card, only: only, slide: { unit: "px" } };
+    var OWN = { when: { "pf-tall": ["own"] }, on: ["portrait"], card: card, only: only, slide: { unit: "px" }, since: "2026-10-26 B" };
     var px = function (o) { Object.keys(OWN).forEach(function (k) { o[k] = OWN[k]; }); return o; };
     var BAR = function (y) { return '<rect x="3" y="' + y[0] + '" width="5" height="' + y[1] + '" rx="1"/><rect x="10" y="' + y[2] + '" width="5" height="' + y[3] + '" rx="1"/><rect x="17" y="' + y[4] + '" width="4" height="' + y[5] + '" rx="1"/>'; };
     return [
@@ -90,11 +90,11 @@
         about: "A piece shorter than the bar sits on its bottom edge, as a bar docked at the bottom of the screen, or hangs from its top.",
         values: vals([["bottom", "on the bottom", "Bottoms level: a shorter piece sits lower, its top under the others'.", BAR([4, 16, 10, 10, 7, 13]) + '<path d="M2 21.5h20"/>'],
           ["top", "from the top", "Tops level: a shorter piece ends higher.", BAR([4, 16, 4, 10, 4, 13]) + '<path d="M2 2.5h20"/>']]) },
-      { id: "con-end", name: "the bar's right end", icon: "fnx-swap", on: ["portrait", "command"], card: card, def: "command", only: only,
+      { id: "con-end", name: "the bar's right end", icon: "fnx-swap", on: ["portrait", "command"], card: card, def: "command", only: only, since: "2026-10-26 B",
         about: "Which of the two sits at the bar's right end, the other before it. The command: as the endpoint lab lays them. The portrait: the portrait at the screen's right edge, the command between the middle and it.",
         values: vals([["command", "the command", "The portrait, then the command at the right end.", END(false)],
           ["portrait", "the portrait", "The command, then the portrait at the right end.", END(true)]]) },
-      { id: "pf-tall", name: "the portrait's height", icon: "fnx-h", on: ["portrait"], card: card, def: "bar", only: only,
+      { id: "pf-tall", name: "the portrait's height", icon: "fnx-h", on: ["portrait"], card: card, def: "bar", only: only, since: "2026-10-26 B",
         about: "A share of the bar: the portrait's height in its row above, as every piece's. Its own: a height in px, held between a least and a most, past the bar's top when it is taller (the bar grows to hold it, the other pieces where they were). In Focus, drag the portrait's free edge to set it.",
         values: vals([["bar", "a share of the bar", "Its height in its row above, a share of the bar's.", '<path d="M2 20.5h20"/><path d="M2 7h20" stroke-dasharray="2 2"/><rect x="8" y="10" width="8" height="8" rx="1"/>'],
           ["own", "its own", "A height of its own between a least and a most; drag its edge in Focus.", '<path d="M2 20.5h20"/><path d="M2 11h20" stroke-dasharray="2 2"/><rect x="8" y="5" width="8" height="13" rx="1"/><path d="M10 2.5h4"/>']]) },
@@ -190,6 +190,9 @@
       (g.raw !== g.h.portrait ? " (its own height " + g.raw + " held at its " + (g.raw > g.hi ? "most" : "least") + ")" : "") + "; the bar " + g.bh + "px. In Focus, drag its " + (g.top ? "bottom" : "top") + " edge.") : null;
     vars.insertAdjacentHTML("afterend", String(h("div.fnx-pieces", { "data-bl-rrow": "pieces", role: "group", "aria-label": "the console's pieces: " + n + " of 4 shown" },
       head, rows, total, row("con-end"), row("pf-tall"), row("pf-min"), row("pf-max"), row("pf-h"), read, row("con-off"), row("con-dock"), row("con-w"), row("con-h"), row("con-align"), row("con-view"), row("con-sh"))));
+    /* the latest round's marks (kit 0.5.0: LAB_CONFIG.latest; 0.7.0: the block's newest since:): the kit put them on before these
+       rows were in, so the tab's dot and the head chip's count are put on again with them */
+    if (R && R.latestMarks) { var go = rail.querySelector("[data-bl-latest]"); if (go) go.disabled = false; R.latestMarks(rail, def); }
     /* the other options of a piece that is off, out of the rail; a band, then a group, left with none goes too */
     (def.options || []).forEach(function (o) {
       var r = o.card !== "shape" && rail.querySelector('[data-bl-rrow="opt:' + o.id + '"]'), s = owners(o);

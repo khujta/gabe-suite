@@ -126,6 +126,13 @@ body.fnx-dock-1to1 #bl-stage .bl-live.fnx-docked > .bl-fit { zoom: 1 !important;
 #bl-stage .fnx-pgrip:focus-visible > svg { box-shadow: 0 0 0 calc(2px * var(--zi, 1)) var(--bl-field); }
 /* the portrait's row under its own height: the value set below in place of the height slider */
 #bl-rail .fnx-pnote { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--bl-dim); }
+/* the latest round on a row keyed by its icon: the kit's LATEST pill rides a word key (.bl-preview-k), so such a row had only the
+   wash; the kit's own lime dot (a tab's) on its icon says it too */
+#bl-rail .bl-latest > .bl-kv-i { position: relative; }
+#bl-rail .bl-latest > .bl-kv-i::before {
+  content: ""; position: absolute; top: 0; left: -4px; width: 7px; height: 7px; border-radius: 50%; background: var(--bl-latest);
+  box-shadow: 0 0 0 1.5px var(--bl-rail-bg); pointer-events: none;
+}
 .bv-function .fnx-screen { position: relative; background: #070b14; outline: 1px solid #2b3650; outline-offset: -1px; }
 .bv-function .fnx-clip { position: absolute; inset: 0; overflow: hidden; }
 .bv-function .fnx-clip > .fnx-console { position: absolute; left: 0; bottom: 0; }
