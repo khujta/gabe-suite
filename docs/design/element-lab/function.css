@@ -8,6 +8,11 @@
 .bv-function .fnx-console { display: flex; gap: 8px; padding: 0 4px; box-sizing: border-box; align-items: flex-end; }
 .bv-function .fnx-console.fnx-top { align-items: flex-start; }
 .bv-function .fnx-console > * { flex: none; }
+/* the portrait above the command (lib/fn-pieces.js, con-end): the right column, the portrait as wide as the command, from the
+   command's top to the screen's (under the command, to the screen's foot, when the pieces hang from the bar's top) */
+.bv-function .fnx-console.fnx-stack { position: relative; }
+.bv-function .fnx-console.fnx-stack > [data-bl-f="portrait"], .bv-function .fnx-console.fnx-stack > [data-fnx-held="portrait"] { position: absolute; right: 4px; top: 0; }
+.bv-function .fnx-console.fnx-stack.fnx-top > [data-bl-f="portrait"], .bv-function .fnx-console.fnx-stack.fnx-top > [data-fnx-held="portrait"] { top: auto; bottom: 0; }
 /* the portrait's frame: its view or views one under another, scrolling inside */
 .bv-function .fnx-pslot { display: flex; flex-direction: column; gap: 12px; overflow-x: hidden; overflow-y: auto; box-sizing: border-box; }
 /* the minimap (lib/fn-minimap.js): the world region, a frame of its own at the left. Dark by its own switch, as the station's
@@ -111,6 +116,12 @@ body.fnx-dock #bl-stage .bl-live.fnx-docked { position: fixed; left: 0; right: 0
   overflow: auto; box-sizing: border-box; padding: 6px 0 0; background: var(--bl-bg); border-top: 1px solid var(--bl-line); }
 body.fnx-dock #bl-rail, body.fnx-dock #fnx-side, body.fnx-dock #bl-stage { bottom: var(--fnx-dock, 0px); }
 body.fnx-dock-1to1 #bl-stage .bl-live.fnx-docked > .bl-fit { zoom: 1 !important; }
+/* docked, the portrait above the command (lib/fn-pieces.js column()): the box holds the bar alone, the portrait past its top up to
+   the lab's top bar (seen, not cut: no sideways scroll here), the stage and the use case ending at its left edge */
+body.fnx-dock #bl-stage .bl-live.fnx-docked:has(> .bl-fit .fnx-stack) { overflow: visible; }
+body.fnx-dock #bl-stage .bl-live.fnx-docked .fnx-console.fnx-stack { height: var(--fnx-row) !important; }
+body.fnx-dock.fnx-dock-stack #bl-stage { right: calc(var(--fnx-side, 0px) + var(--fnx-pcol, 0px)); }   /* over the use case's own right */
+body.fnx-dock-stack #fnx-side { right: var(--fnx-pcol, 0px); }
 /* the portrait's own height (lib/fn-pieces.js pf-tall): the grip on its free edge, over the frame's edge, as large on the screen
    at any zoom (--zi undoes Focus's fit); its line and its value show on hover, on focus and while dragging */
 #bl-stage .fnx-console > .fnx-pgrip { position: absolute; z-index: 3; height: calc(12px * var(--zi, 1)); display: flex; align-items: center; justify-content: center;
@@ -140,29 +151,29 @@ body.fnx-dock-1to1 #bl-stage .bl-live.fnx-docked > .bl-fit { zoom: 1 !important;
   font: 600 12px/1.3 ui-monospace, monospace; color: #8794ab; background: rgba(7, 11, 20, .88); border: 1px solid #2b3650; border-radius: 6px; }
 /* the head's options in the Look tab, under the skin (lib/fn-looks.js): the light-or-dark row, the card's name, the hover card */
 #bl-rail .fnx-looks { margin-top: 8px; padding-top: 2px; border-top: 1px solid var(--bl-line); }
-/* the use case at the stage's right (lib/fn-side.js), after Archie's block lab: 320px open, a 46px column folded, the stage giving it
-   the room. The rail's head under the name bar goes: its moments are here, its options in the Look tab */
+/* the use case at the stage's right (lib/fn-side.js), after Archie's block lab: 320px open; folded, gone from the page, a square at
+   the top bar's right end opening it, the stage taking the room. The rail's head under the name bar goes: its moments are here, its
+   options in the Look tab */
 body.fnx-sided { --fnx-side: 320px; }
-body.fnx-sided.fnx-side-shut { --fnx-side: 46px; }
+body.fnx-sided.fnx-side-shut { --fnx-side: 0px; }
 body.fnx-sided #bl-stage { right: var(--fnx-side); }
 body.fnx-sided #bl-rail > header.bl-head { display: none; }
 #fnx-side { position: fixed; top: var(--bl-top); right: 0; bottom: 0; z-index: 4; width: var(--fnx-side, 0px); overflow: auto; box-sizing: border-box;
   padding: 10px 10px 40px; color: var(--bl-ink); background: var(--bl-rail-bg); border-left: 1px solid var(--bl-line); }
-body.fnx-side-shut #fnx-side { padding: 8px 0 24px; overflow-x: hidden; scrollbar-width: none; }
-body.fnx-side-shut .fnx-side-open, body:not(.fnx-side-shut) .fnx-side-strip { display: none; }
+body.fnx-side-shut #fnx-side { display: none; }
 .fnx-side-bar { position: sticky; top: -10px; z-index: 2; display: flex; align-items: center; gap: 8px; margin: -10px -10px 2px; padding: 10px 10px 8px 14px; color: var(--bl-dim); background: var(--bl-rail-bg); box-shadow: 0 1px 0 var(--bl-line); }
 .fnx-side-t { flex: 1; font-size: 13px; font-weight: 600; color: var(--bl-strong); }
-.fnx-side-fold, .fnx-side-g button { position: relative; display: inline-grid; place-items: center; width: 30px; height: 28px; padding: 0; font: inherit; color: var(--bl-dim);
+.fnx-side-fold, .fnx-side-sq { position: relative; display: inline-grid; place-items: center; width: 30px; height: 28px; padding: 0; font: inherit; color: var(--bl-dim);
   background: none; border: 1px solid transparent; border-radius: 7px; cursor: pointer; }
-.fnx-side-fold:hover, .fnx-side-g button:hover, .fnx-side-fold:focus-visible, .fnx-side-g button:focus-visible { color: var(--bl-strong); border-color: var(--bl-line); }
-.fnx-side-g button.on { color: var(--bl-strong); background: var(--bl-pick-wash); border-color: var(--bl-pick-edge); }
-.fnx-side-strip { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.fnx-side-g { display: flex; flex-direction: column; align-items: center; gap: 3px; padding-top: 10px; border-top: 1px solid var(--bl-line); }
+.fnx-side-fold:hover, .fnx-side-sq:hover, .fnx-side-fold:focus-visible, .fnx-side-sq:focus-visible { color: var(--bl-strong); border-color: var(--bl-line); }
+/* the square: a frame of its own, so it reads as one square, not a glyph in the bar */
+#bl-top .fnx-side-sq { width: 28px; height: 28px; border-color: var(--bl-line); }
+#bl-top .fnx-side-sq:hover, #bl-top .fnx-side-sq:focus-visible { border-color: var(--bl-dim); background: var(--bl-pick-wash); }
 .fnx-side-cap { margin: 8px 0 0; color: var(--bl-dim); font-size: 11px; }
 /* under 900px the panel is a band between the rail's drawer and the stage, open, with no fold */
 @media (max-width: 900px) {
   #fnx-side { position: relative; top: auto; right: auto; bottom: auto; z-index: auto; width: auto; overflow: visible; padding: 8px 12px 10px; border-left: 0; border-bottom: 1px solid var(--bl-line); }
-  body.fnx-side-shut .fnx-side-open { display: block; }
-  body.fnx-side-shut .fnx-side-strip, .fnx-side-fold { display: none; }
+  body.fnx-side-shut #fnx-side { display: block; }
+  .fnx-side-fold, #bl-top .fnx-side-sq { display: none; }
   .fnx-side-bar { position: static; margin: 0; padding: 0 0 4px; box-shadow: none; }
 }

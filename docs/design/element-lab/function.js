@@ -503,7 +503,7 @@
     var held = function (p, n) { return n || !g.hold || on(p) ? n : h("div.fnx-held", { "aria-hidden": "true", "data-fnx-held": p, style: "width:" + g.w[p] + "px" }); };
     var P = { minimap: mm, middle: mid, portrait: port ? ctx.f("portrait", h("div.fnx-pslot", { style: "width:" + g.w.portrait + "px;height:" + g.h.portrait + "px" }, port)) : null, command: cmd };
     /* in the bar's order (con-end: the portrait or the command at its right end), as tall as a portrait of its own height taller than it */
-    var bar = h("div.fnx-console", { class: g.top ? "fnx-top" : null, style: "height:" + g.bh + "px" }, g.order.map(function (p) { return held(p, P[p]); }));
+    var bar = h("div.fnx-console", { class: g.cls, style: g.css }, g.order.map(function (p) { return held(p, P[p]); }));
     return FNX_PIECES.frame ? FNX_PIECES.frame(ctx.o, g, bar) : bar;   /* Actual size: in its screen at 1:1, in Focus */
   }
 
