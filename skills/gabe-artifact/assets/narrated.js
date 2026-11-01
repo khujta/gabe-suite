@@ -3,13 +3,19 @@
    and the reading wave — and (script v2) the figures between the paragraphs:
    the one under the voice goes live, its clip restarts, and the page follows the voice
    unless the reader has just scrolled; (script v3) a cue word steps a figure, so a diagram
-   lights the part the voice is naming. Spec: references/narration.md. tools/narrate-build.py
-   fills the four placeholders below; the file travels alone, so the clips ride inline. */
+   lights the part the voice is naming; (1.10.0) the figure the voice is stepping is kept in
+   view wherever its paragraph sits, and only the reader's own input holds that follow — a
+   page asks for a figure with the narration:follow event and moves the voice with
+   window.__narration.seekTo / pause (the seams: references/narration.md §7). Spec: references/narration.md.
+   tools/narrate-build.py fills the five placeholders below; the file travels alone, so the
+   clips ride inline. Every text it sets comes from UI (1.10.0, KIT-7: narration.json "ui"), and the
+   idle line from #pl-title's data-idle-text, the one the gate reads beside #player's data-idle. */
 (function () {
   "use strict";
   var SECS = {{SECS}};
   var DURS = {{DURS}};
   var TIMES = {{TIMES}};
+  var UI = {{UI}};
   var CLIPS = {
 {{CLIPS}}
   };
@@ -27,9 +33,11 @@
     rate: document.getElementById("pl-rate"), ico: document.getElementById("pl-ico")
   };
   var IDLE_ICO = pl.ico ? pl.ico.innerHTML : "";
+  var IDLE = pl.title.getAttribute("data-idle-text") || UI.idle;   /* the idle line is the builder's, so the gate and the page agree */
   function ti(id) { return document.querySelector('.ti[data-target="' + id + '"]'); }
   function row(clip) { return document.querySelector('.listen[data-clip="' + clip + '"]'); }
   function secOf(clip) { return SECS[ORDER.indexOf(clip)]; }
+  function say(key, kw) { return UI[key].replace(/\{(\w+)\}/g, function (_, k) { return kw[k]; }); }
   function mmss(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
   function go(id) {
     if (id === "top") { window.scrollTo({ top: 0 }); return; }
@@ -43,7 +51,7 @@
   var rate = (function () { try { var v = parseFloat(window.localStorage.getItem(RKEY)); return RATES.indexOf(v) >= 0 ? v : 1; } catch (e) { return 1; } })();
   function applyRate() {
     audio.defaultPlaybackRate = rate; audio.playbackRate = rate;   /* a new src resets playbackRate to the default */
-    if (pl.rate) { pl.rate.textContent = rate + "×"; pl.rate.setAttribute("aria-label", "Speed " + rate + "×, press for the next speed"); }
+    if (pl.rate) { pl.rate.textContent = rate + "×"; pl.rate.setAttribute("aria-label", say("speed_aria", { r: rate + "×" })); }
   }
   applyRate();
   if (pl.rate) pl.rate.addEventListener("click", function () {
@@ -98,24 +106,40 @@
       });
     });
   }
-  var cueAt = null;
+  var cueAt = null, cueClip = null, cueWi = -1, namedAt = null, seekAt = 0;
+  audio.addEventListener("seeking", function () { seekAt = Date.now(); });
   function cue(clip, wi) {
     var key = clip == null ? null : clip + ":" + wi;
     if (key === cueAt) return;
     cueAt = key;
-    var want = {};
-    if (clip != null) (CUES[clip] || []).forEach(function (q) { if (!(q.fig in want)) want[q.fig] = 0; if (q.i <= wi) want[q.fig] = q.k; });
+    var want = {}, named = null;
+    if (clip != null) (CUES[clip] || []).forEach(function (q) { if (!(q.fig in want)) want[q.fig] = 0; if (q.i <= wi) { want[q.fig] = q.k; named = q; } });
     Object.keys(shown).forEach(function (id) { if (!(id in want)) stepFig(id, null); });
     Object.keys(want).forEach(function (id) { stepFig(id, want[id]); });
+    /* the last cue the voice has passed names the figure the page keeps in view. A crossing always takes it; a seek
+       landing takes it too, unless a page control asked for its own figure in the last 3 s (narration:follow — a
+       "play this figure" button lands a little before its figure's cue, often past another figure's); a seek landing
+       before every cue lets go */
+    var namedNow = named && named.k >= 1 ? clip + ":" + named.i : null;
+    if (clip == null) held = null;
+    else if (namedNow !== namedAt) {
+      var crossed = namedNow && clip === cueClip && named.i > cueWi && Date.now() - seekAt > 400;
+      var asked = held && held.asked && Date.now() - held.at < 3000;
+      if (crossed || (namedNow && !asked)) holdFig(named.fig, clip);
+      else if (!asked) held = null;
+    }
+    namedAt = namedNow; cueClip = clip; cueWi = wi;
   }
 
   /* ── the figure under the voice: the paragraph holding the crest marks the figures tied to it live (data-p),
      a clip among them restarts, and the page brings paragraph + figure into view — unless the reader scrolled
      in the last few seconds; the reader's hand always outranks the follow ── */
-  var liveKey = null, userAt = 0, FOLLOW_QUIET = 5000;
-  ["wheel", "touchmove"].forEach(function (ev) { window.addEventListener(ev, function () { userAt = Date.now(); }, { passive: true }); });
+  var liveKey = null, livePara = null, liveFigs = [], userAt = 0, FOLLOW_QUIET = 5000;
+  /* the reader's hand is the reader's own input only (isTrusted): 1.9.0 heard any wheel, so a page kept the follow
+     quiet by dispatching one (Inside GPT-2's hush()); a page now says what it wants with narration:follow, below */
+  ["wheel", "touchmove"].forEach(function (ev) { window.addEventListener(ev, function (e) { if (e.isTrusted) userAt = Date.now(); }, { passive: true }); });
   window.addEventListener("keydown", function (e) {
-    if (["PageUp", "PageDown", "ArrowUp", "ArrowDown", "Home", "End"].indexOf(e.key) >= 0) userAt = Date.now();
+    if (e.isTrusted && ["PageUp", "PageDown", "ArrowUp", "ArrowDown", "Home", "End"].indexOf(e.key) >= 0) userAt = Date.now();
   });
   function figsOf(clip, p) { return [].slice.call(document.querySelectorAll('.tx[data-clip="' + clip + '"] > .fig[data-p="' + p + '"]')); }
   function follow(para, figs) {
@@ -126,13 +150,75 @@
     if (top >= dh && bottom - top > window.innerHeight - dh && top < window.innerHeight * 0.45) return;   /* too tall to fit: keep the paragraph high */
     window.scrollTo({ top: window.scrollY + top - dh, behavior: reduced ? "auto" : "smooth" });
   }
+
+  /* ── the figure the voice is stepping (1.10.0): a script often names a figure another paragraph placed (Inside GPT-2:
+     9 of 11 clips), and the paragraph follow alone let it leave the screen; the figure being explained is the focus
+     (operator 2026-10-13, of the page scrolling only a little: "barely seeing the image"). When the voice crosses a cue
+     of step 1 or later, the page holds that figure: the paragraph follow yields to it, and whenever its frame is not in
+     view the page brings the frame's top under the dock — the frame whole when it fits, its top at the dock when it
+     does not. The hold ends 1.5 s after the figure's last cue in the clip (the paragraph follow then catches up, if the
+     voice moved to another paragraph meanwhile), on another clip, and on stop. The frame is the union of the parts
+     marked data-follow-box, when any is rendered; else the figure's drawing: its .widget's children (or the figure's),
+     less figcaption and anything marked data-follow-skip (a step list or a pan hint can be taller than the screen).
+     A page control that carries the voice to a figure ("play this figure") dispatches narration:follow {fig} on the
+     document: the paragraph follow yields to that figure at once, and the page keeps its place until the voice steps
+     it. The reader's own wheel, touch or keys still hold every follow for five seconds. ── */
+  var held = null, movedAt = 0, checkAt = 0, LAST = {};
+  ORDER.forEach(function (clip) { LAST[clip] = {}; CUES[clip].forEach(function (q) { LAST[clip][q.fig] = Math.max(LAST[clip][q.fig] || 0, q.i); }); });
+  function shownFig(id) {
+    var fs = document.querySelectorAll('.fig[data-fig="' + id + '"]');
+    for (var i = 0; i < fs.length; i++) if (fs[i].getBoundingClientRect().height && getComputedStyle(fs[i]).visibility !== "hidden") return fs[i];
+    return null;
+  }
+  function frameOf(f) {
+    var t = Infinity, b = -Infinity;
+    function add(e) { var r = e.getBoundingClientRect(); if (!r.height || getComputedStyle(e).visibility === "hidden") return; t = Math.min(t, r.top); b = Math.max(b, r.bottom); }
+    f.querySelectorAll("[data-follow-box]").forEach(add);
+    if (t === Infinity) {
+      var w = f.querySelector(".widget") || f;
+      [].slice.call(w.children).forEach(function (c) { if (!c.matches("figcaption, [data-follow-skip]")) add(c); });
+      if (t === Infinity) add(w);
+    }
+    return t === Infinity ? null : { top: t, bottom: b };
+  }
+  function holdFig(id, clip, asked) {
+    /* a new hold is checked on the next frame, not after the 250 ms throttle: the page starts moving as the voice names
+       the part (a late start let a click aimed at the figure's own button land on the dock as the frame slid under it) */
+    if (shownFig(id)) { held = { id: id, clip: clip || null, p: liveKey, at: Date.now(), done: 0, asked: !!asked }; checkAt = 0; }
+    else if (!asked) held = null;
+  }
+  document.addEventListener("narration:follow", function (e) { var id = e.detail && e.detail.fig; if (id) holdFig(String(id), null, true); });
+  function keep(c) {
+    if (!held) return;
+    var now = Date.now(), last = LAST[current] ? LAST[current][held.id] : undefined;
+    if (held.clip && held.clip !== current) { held = null; return; }
+    if (last === undefined) { if (now - held.at > 3000) held = null; return; }
+    held.clip = current;
+    if (c >= last) {
+      if (!held.done) held.done = now;
+      else if (now - held.done > 1500) {
+        var moved = held.p !== liveKey; held = null;
+        if (moved && livePara && !audio.paused) follow(livePara, liveFigs);
+        return;
+      }
+    } else held.done = 0;
+    if (audio.paused || now - userAt < FOLLOW_QUIET || now - movedAt < 900 || now - checkAt < 250) return;
+    checkAt = now;
+    var f = shownFig(held.id); if (!f || !(+f.getAttribute("data-step") >= 1)) return;
+    var B = frameOf(f); if (!B) return;
+    var top0 = dock.offsetHeight + 12, foot = window.innerHeight - 8;
+    if (B.bottom - B.top > foot - top0 ? Math.abs(B.top - top0) < 24 : B.top >= top0 - 2 && B.bottom <= foot + 2) return;
+    movedAt = now;
+    window.scrollTo({ top: window.scrollY + B.top - top0, behavior: reduced ? "auto" : "smooth" });
+  }
+
   function setLive(clip, p, para) {
     var key = clip == null ? null : clip + ":" + p;
     if (key === liveKey) return;
-    liveKey = key;
+    liveKey = key; livePara = para || null; liveFigs = [];
     document.querySelectorAll('.fig[data-live="true"]').forEach(function (f) { f.removeAttribute("data-live"); });
     if (key == null) return;
-    var figs = figsOf(clip, p);
+    var figs = liveFigs = figsOf(clip, p);
     figs.forEach(function (f) {
       f.setAttribute("data-live", "true");
       if (still()) return;
@@ -144,7 +230,7 @@
         var fn = window.FXREPLAY && window.FXREPLAY[s.getAttribute("data-fx")]; if (fn) fn();
       });
     });
-    if (para && !audio.paused) follow(para, figs);
+    if (para && !audio.paused && !held) follow(para, figs);   /* a figure the voice is stepping outranks its paragraph */
   }
   function wave() {
     raf = 0;
@@ -155,6 +241,7 @@
     if (c >= 0 && list.length) {
       var para = list[Math.min(list.length - 1, Math.floor(c))].closest("p");
       if (para) setLive(current, para.getAttribute("data-p"), para);
+      keep(c);
       var from = Math.max(0, Math.floor(c) - 4), to = Math.min(list.length - 1, Math.ceil(c) + 4);
       for (var j = from; j <= to; j++) {
         var d = j - c, w = one ? (j === Math.floor(c) ? 1 : 0) : Math.exp(-(d * d) / (2 * 0.9 * 0.9));
@@ -179,15 +266,15 @@
       var item = ti(secOf(clip).id);
       if (item) {
         item.setAttribute("data-playing", String(playing));
-        var b = item.querySelector(".ti-play"), name = secOf(clip).title + ", " + mmss(DURS[clip]);
-        b.setAttribute("aria-label", (playing ? "Pause " : "Play ") + name);
+        var b = item.querySelector(".ti-play"), kw = { t: secOf(clip).title, d: mmss(DURS[clip]) };
+        b.setAttribute("aria-label", say(playing ? "row_pause_aria" : "row_play_aria", kw));
       }
     });
     var playing = !!current && !audio.paused;
     pl.play.setAttribute("data-playing", String(playing));
-    pl.play.setAttribute("aria-label", playing ? "Pause" : "Play");
+    pl.play.setAttribute("aria-label", UI[playing ? "pause" : "play"]);
     allBtn.setAttribute("data-playing", String(playing && chain));
-    var t = current ? secOf(current).title : "Nothing playing · press play";
+    var t = current ? secOf(current).title : IDLE;
     if (pl.title.textContent !== t) {
       pl.title.textContent = t;
       /* what is playing wears its section's icon and tone, the same key as the menu and the section pill */
@@ -216,7 +303,13 @@
   }
   function seekTo(frac) {
     if (audio.readyState >= 1 && audio.duration) audio.currentTime = frac * audio.duration;
-    else pendingSeek = frac;
+    else pendingSeek = { frac: frac };
+    paint(); kick();
+  }
+  /* the same on the clip's own clock, in seconds (the page seam, below): a share of the bar is 1/1000 of the clip */
+  function seekSec(sec) {
+    if (audio.readyState >= 1 && audio.duration) audio.currentTime = Math.min(sec, audio.duration);
+    else pendingSeek = { sec: sec };
     paint(); kick();
   }
   function pause() { audio.pause(); paint(); }
@@ -226,7 +319,10 @@
     play(clip);
   }
   audio.addEventListener("loadedmetadata", function () {
-    if (pendingSeek != null) { audio.currentTime = pendingSeek * audio.duration; pendingSeek = null; }
+    if (pendingSeek != null) {
+      audio.currentTime = pendingSeek.sec != null ? Math.min(pendingSeek.sec, audio.duration) : pendingSeek.frac * audio.duration;
+      pendingSeek = null;
+    }
     paint();
   });
   audio.addEventListener("timeupdate", paint);
@@ -329,7 +425,7 @@
     /* the menu button carries the reader's place: "3 / 7", named in full on hover */
     var k = here ? ids.indexOf(here) : -1, cur = document.getElementById("toc-cur");
     if (cur) cur.textContent = (k < 0 ? "–" : k + 1) + " / " + ids.length;
-    tocBtn.title = k < 0 ? "Sections" : "Sections · you are in " + (k + 1) + " of " + ids.length + ": " + SECS[k].title;
+    tocBtn.title = k < 0 ? UI.sections : say("sections_in", { k: k + 1, n: ids.length, t: SECS[k].title });
     if (!current) paint();
   }
   /* --dock-h keeps a jump from parking a section's title pill under the dock; a font switch in the cog
@@ -418,10 +514,23 @@
   }
   if (vids.length && window.MutationObserver) new MutationObserver(syncVids).observe(root, { attributes: true, attributeFilter: ["data-motion"] });
 
-  /* read-only handle for tools/verify-narration.mjs — the gate reads state, it never drives through this */
+  /* the page seam (references/narration.md §7, "The seams"). The data is read-only: page code reads the timings, the
+     cues and state(), and listens to the audio's events — it never sets audio.src or audio.currentTime, which the
+     dock, the rows, the wave and the cues would not hear. Two verbs move the voice (1.10.0, KIT-4):
+     seekTo(clip, t[, { play: false }]) — t in seconds on that clip's clock; loads the clip and plays unless play is
+     false; a Play all chain survives a move inside the clip it is playing and ends on any other, as with the row's own
+     seek bar; false for an unknown clip or a bad time. pause() — pauses, if anything plays. */
   window.__narration = {
     audio: audio, TIMES: TIMES, DURS: DURS, ORDER: ORDER,
     state: function () { return { clip: current, chain: chain, here: here, rate: rate, live: liveKey, steps: JSON.parse(JSON.stringify(shown)) }; },
-    CUES: CUES
+    CUES: CUES,
+    seekTo: function (clip, t, opts) {
+      if (ORDER.indexOf(clip) < 0 || typeof t !== "number" || !(t >= 0)) return false;
+      if (clip !== current || audio.paused) chain = false;
+      load(clip); seekSec(t);
+      if (!opts || opts.play !== false) play(clip);
+      return true;
+    },
+    pause: function () { if (current && !audio.paused) pause(); }
   };
 })();

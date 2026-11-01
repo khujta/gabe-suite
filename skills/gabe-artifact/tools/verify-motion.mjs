@@ -8,18 +8,23 @@
  * Usage:  node tools/verify-motion.mjs <path/to/page.html>
  *         node tools/verify-motion.mjs                     (defaults to the pattern library)
  *
- * DISCOVERY, in order:
- *   1. window.FXREPLAY — the registry an artifact's animations register into
+ * DISCOVERY, in order (see PRECEDENCE below):
+ *   1. `.ex[data-anim]` cards — the pattern library's own shape; each card
+ *      carries its own stage.
+ *   2. window.FXREPLAY — the registry an artifact's animations register into
  *      ({slug: rebuildFn}); each slug's stage is `[data-fx="<slug>"]`, falling
  *      back to the content column when a fragment does not mark one.
- *   2. `.ex[data-anim]` cards — the pattern library's own shape.
  * A page with neither reports SKIP loudly: nothing to verify is not the same as
  * verified, and must never read as a pass.
  *
- * Two traps this cost us to learn, both still enforced: a fingerprint blind to
- * background-color/border-color reports colour-only animation as frozen, and a
- * sampling window shorter than the animation's own cadence reports a slow loop
- * as dead. FX_WINDOW_MS overrides the window for a page with a slower cadence.
+ * Traps this cost us to learn, all still enforced. A fingerprint blind to a
+ * channel reports a motion through it as frozen, and a page that keeps moving
+ * through it after Paused as still: background-color/border-color first, then
+ * (1.10.0) a path's d inside the same box, a shape's points, a counter whose
+ * text keeps its length, and a fill or stroke set by CSS — FP_STYLE/FP_ATTR
+ * list them, shared with verify-narration.mjs. A sampling window shorter than
+ * the animation's own cadence reports a slow loop as dead; FX_WINDOW_MS
+ * overrides the window for a page with a slower cadence.
  */
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -55,17 +60,24 @@ const srv = createServer(async (q, r) => {
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${srv.address().port}/`;
 
-const FP = (sel) => {
+/* What a frame is made of: every channel an animation can move through. A channel missing here reads a motion through
+   it as frozen, and a page that keeps moving through it after Paused as still. 1.9.0 missed four: a path's d inside
+   the same box, a shape's points, a text change of equal length (a counter, 12 → 34) and a fill, stroke or colour set
+   by CSS. verify-narration.mjs reads the SAME two lists for its rest frame; tests/artifact-motion fails if they part. */
+const FP_STYLE = ['transform', 'opacity', 'strokeDashoffset', 'r', 'd', 'fill', 'stroke', 'color', 'backgroundColor', 'borderColor'];
+const FP_ATTR = ['d', 'points', 'fill', 'stroke', 'data-hot'];
+
+const FP = ([sel, S, A]) => {
   const stage = document.querySelector(sel);
   if (!stage) return 'MISSING:' + sel;
   return [...stage.querySelectorAll('*')].map((n) => {
     const r = n.getBoundingClientRect(), c = getComputedStyle(n);
     return [Math.round(r.x * 10), Math.round(r.y * 10), Math.round(r.width * 10), Math.round(r.height * 10),
-      c.transform, c.strokeDashoffset, c.opacity, c.r, c.backgroundColor, c.borderColor,
-      n.getAttribute('fill'), n.getAttribute('stroke'), n.getAttribute('data-hot'),
-      (n.textContent || '').length].join(',');
+      ...S.map((k) => c[k]), ...A.map((k) => n.getAttribute(k)),
+      [...n.childNodes].filter((t) => t.nodeType === 3).map((t) => t.data).join('')].join(',');   // its own text, not its length
   }).join('|');
 };
+const fpOf = (pg, sel) => pg.evaluate(FP, [sel, FP_STYLE, FP_ATTR]);
 
 let pass = 0, fail = 0, skipped = 0;
 const ok = (n, d = '') => { console.log(`PASS  ${n}${d ? '  — ' + d : ''}`); pass++; };
@@ -127,7 +139,7 @@ for (const s of subjects) {
   const frames = new Set();
   const STEPS = 6;
   for (let k = 0; k < STEPS; k++) {
-    frames.add(await p.evaluate(FP, s.stage));
+    frames.add(await fpOf(p, s.stage));
     await p.waitForTimeout(Math.round(WINDOW_MS / STEPS) + k * 7);   // uneven, to defeat aliasing
   }
   frames.size > 1
@@ -166,7 +178,7 @@ if (!hasCog) {
   const seen = subjects.map(() => new Set());
   for (const g of GAPS) {
     if (g) await p.waitForTimeout(g);
-    for (let i = 0; i < subjects.length; i++) seen[i].add(await p.evaluate(FP, subjects[i].stage));
+    for (let i = 0; i < subjects.length; i++) seen[i].add(await fpOf(p, subjects[i].stage));
   }
   const moved = subjects.filter((s, i) => seen[i].size > 1).map((s) => s.slug);
   moved.length === 0
@@ -188,9 +200,9 @@ await rp.waitForTimeout(500);
 const stalled = [], empty = [];
 for (let i = 0; i < subjects.length; i++) {
   const s = subjects[i];
-  const a = await rp.evaluate(FP, s.stage);
+  const a = await fpOf(rp, s.stage);
   await rp.waitForTimeout(Math.round(WINDOW_MS / 2));
-  const c = await rp.evaluate(FP, s.stage);
+  const c = await fpOf(rp, s.stage);
   if (a !== c) stalled.push(s.slug);
   /* An empty stage is not only zero nodes. The real failure is a START state:
      the animation renders its first frame — a bare container, half the traces

@@ -4,7 +4,8 @@
 Assembles one self-contained HTML file from a work directory — a standalone document by default (a project keeps them in
 .kdbp/explainers/), or with --fragment the host-wrapped Artifact form (no doctype/html/head/body):
 
-  narration.json   title, voice, sections (id, clip, menu label, title, icon), optional icons / lang
+  narration.json   title, voice, sections (id, clip, menu label, title, icon), optional icons / lang / ui (the dock's
+                   own words: "es" names assets/ui.es.json, a map overrides texts of UI below — 1.10.0, KIT-7)
   body.html        the content: <header> + one <section class="sec" id=…> per section, with placeholders, and the
                    page's figure blocks, each between <!-- fig:<id> --> and <!-- /fig --> (lifted out, placed by @fig)
   txt/<clip>.txt   the script IS the section's content: one spoken paragraph per line, and between them the figures
@@ -20,12 +21,13 @@ Placeholders in body.html:
   {{TX:clip}}              the script, every paragraph shown, every word a .w span timed from the clip's WordBoundary
                            events (a number pair is ONE span, .w.n, timed at its first spoken word, its spoken words in
                            data-say); each figure ties to the paragraph before it (data-p) and goes live while it is spoken
-  {{NEXT:id}}              the section foot: "Next: <the next section's title>" (the last one: back to the top)
+  {{NEXT:id}}              the section foot: "Next: <the next section's title>" (the last one: back to the top), in the ui texts
   {{IMG:path}}             a file under the work dir as a data: URI (the file travels alone, so media rides inline)
   {{RUNTIME}} {{CLIP_COUNT}}  generated from the clips, never typed
 
 The chrome is read from assets/artifact-chrome.html (blocks 1–3), so a kit fix reaches every rebuild.
 Usage:  python3 narrate-build.py <workdir> [-o out.html] [--fragment]
+        python3 narrate-build.py --icons      the kit's icon map as JSON (name → Lucide inner SVG), for tools outside the builder
 Spec:   references/narration.md · gate: tools/verify-narration.mjs
 """
 import argparse
@@ -130,9 +132,88 @@ PLAY_SVG = '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path cla
 PAUSE_SVG = '<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'
 
 
+UI = {   # every text the dock, the player, the listen rows and the figures show or say; narration.json "ui" overrides (§3)
+    "dock": "Sections and narration",
+    "sections": "Sections",
+    "sections_aria": "Sections: go to or play any of the {n}",
+    "sections_in": "Sections · you are in {k} of {n}: {t}",
+    "toc_head": "{n} sections · {rt} of narration",
+    "row_play": "Play this section’s audio · {d}",
+    "row_play_aria": "Play {t}, {d}",
+    "row_pause_aria": "Pause {t}, {d}",
+    "play_all": "Play all · the narration from here to the end, {rt}",
+    "play_all_aria": "Play all: the whole narration, {rt}",
+    "go_next": "Next section",
+    "go_next_aria": "Go to the next section",
+    "player": "Narration player",
+    "top": "Start over from the first section",
+    "prev": "Previous section",
+    "prev_aria": "Previous section's audio",
+    "play_view": "Play the section in view",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next section",
+    "next_aria": "Next section's audio",
+    "idle": "Nothing playing · press play",
+    "seek": "Seek within the current section",
+    "restart": "Restart this section",
+    "restart_aria": "Restart this section from the beginning",
+    "stop": "Stop",
+    "speed": "Speed",
+    "speed_aria": "Speed {r}, press for the next speed",
+    "listen": "Listen",
+    "listen_seek": "Seek within: {t}",
+    "still": "A still — click it to enlarge",
+    "clip": "An action clip from the app — click it to enlarge",
+    "enlarge": "Enlarge: {t}",
+    "enlarge_clip": "Click to enlarge",
+    "zoom": "Enlarged figure",
+    "next_to": "Next: {t}",
+    "back_top": "Back to the top",
+    "runtime": "about {m} min",
+    "runtime_half": "about half a minute",
+}
+UI_JS = ("play", "pause", "row_play_aria", "row_pause_aria", "idle", "speed_aria", "sections", "sections_in")   # set while playing
+UIT = dict(UI)   # this page's texts, set by main() from narration.json
+
+
 def die(msg):
     print("narrate-build: " + msg, file=sys.stderr)
     sys.exit(2)
+
+
+def load_ui(cfg):
+    """The page's interface texts: the kit's English, then either a kit set "ui" names (assets/ui.<name>.json) or the
+    texts "ui" maps. An unknown key, an empty text or a placeholder the English text is never given is refused."""
+    spec = cfg.get("ui")
+    if spec is None:
+        return dict(UI)
+    if isinstance(spec, str):
+        p = SKILL / "assets" / f"ui.{spec}.json"
+        if not re.fullmatch(r"[\w-]+", spec) or not p.exists():
+            sets = ", ".join(sorted(x.name[3:-5] for x in (SKILL / "assets").glob("ui.*.json"))) or "none"
+            die(f'"ui": {spec!r} names no kit set (the kit has: {sets}) — or map the texts yourself, {{"idle": "…"}}')
+        spec = json.loads(p.read_text(encoding="utf-8"))
+    if not isinstance(spec, dict):
+        die('"ui" is a kit set\'s name ("es") or a map of interface texts')
+    out = dict(UI)
+    for k, v in spec.items():
+        if k not in UI:
+            die(f'"ui" has no text {k!r} — the texts are: {", ".join(UI)}')
+        if not isinstance(v, str) or not v.strip():
+            die(f'"ui" text {k!r} is empty')
+        takes = set(re.findall(r"\{(\w+)\}", UI[k]))
+        extra = set(re.findall(r"\{(\w+)\}", v)) - takes
+        if extra:
+            die(f'"ui" text {k!r} names {", ".join("{" + x + "}" for x in sorted(extra))}, which it is never given — '
+                f'it takes {", ".join("{" + x + "}" for x in sorted(takes)) or "no placeholder"}')
+        out[k] = v
+    return out
+
+
+def txt(key, **kw):
+    """One of this page's interface texts, its placeholders filled with raw values, escaped once for markup."""
+    return html.escape(re.sub(r"\{(\w+)\}", lambda m: str(kw[m.group(1)]), UIT[key]), quote=True)
 
 
 def icon(name, cls=""):
@@ -151,8 +232,8 @@ def runtime_words(total_s):
     halves = max(1, round(total_s / 30))   # nearest half minute
     whole, half = divmod(halves, 2)
     if whole == 0:
-        return "about half a minute"
-    return f"about {whole}{'½' if half else ''} min"
+        return UIT["runtime_half"]
+    return UIT["runtime"].replace("{m}", f"{whole}{'½' if half else ''}")
 
 
 def chrome_blocks():
@@ -280,13 +361,21 @@ def align(tokens, bounds):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("workdir")
+    ap.add_argument("workdir", nargs="?")
     ap.add_argument("-o", "--out")
     ap.add_argument("--fragment", action="store_true", help="the Artifact host form: no doctype/html/head/body, 15 MB cap")
+    ap.add_argument("--icons", action="store_true",
+                    help="print the kit's icon map as JSON and exit: the seam a tool reads instead of parsing this file (1.10.0, KIT-4)")
     a = ap.parse_args()
+    if a.icons:
+        print(json.dumps(ICONS, ensure_ascii=False, indent=1))
+        return
+    if not a.workdir:
+        ap.error("the work dir is required (or --icons)")
     wd = Path(a.workdir).resolve()
     cfg = json.loads((wd / "narration.json").read_text(encoding="utf-8"))
     ICONS.update(cfg.get("icons", {}))
+    UIT.update(load_ui(cfg))
     secs = cfg["sections"]
     out = Path(a.out) if a.out else wd / f"{cfg.get('slug') or wd.name}.html"
 
@@ -318,7 +407,7 @@ def main():
             if need not in body:
                 die(f"body.html has no {need} for section {s['id']!r}")
     body = re.sub(r"\{\{ICON:([\w-]+)\}\}", lambda m: icon(m.group(1)), body)
-    body = body.replace("{{RUNTIME}}", rt).replace("{{CLIP_COUNT}}", str(len(secs)))
+    body = body.replace("{{RUNTIME}}", html.escape(rt)).replace("{{CLIP_COUNT}}", str(len(secs)))
 
     body = re.sub(r"\{\{IMG:([^}]+)\}\}", lambda m: data_uri(wd / m.group(1)), body)
     # the page's figure blocks leave the body here (after ICON/IMG, so a block may use both); the scripts place them with @fig <id>
@@ -332,9 +421,9 @@ def main():
     body = re.sub(r"<!--\s*fig:([\w-]+)\s*-->(.*?)<!--\s*/fig\s*-->\n?", lift, body, flags=re.S)
 
     def listen(m):
-        clip, label = m.group(1), m.group(2) or "Listen"
+        clip, label = m.group(1), m.group(2) or UIT["listen"]
         return (f'<div class="listen" data-clip="{clip}"><button class="play" type="button">{PLAY_SVG}{PAUSE_SVG}<span>{html.escape(label)}</span></button>'
-                f'<input type="range" class="seek" min="0" max="1000" step="1" value="0" aria-label="Seek within: {html.escape(label)}">'
+                f'<input type="range" class="seek" min="0" max="1000" step="1" value="0" aria-label="{txt("listen_seek", t=label)}">'
                 f'<span class="dur">{mmss(dur[clip])}</span></div>')
     body = re.sub(r"\{\{LISTEN:([\w-]+)(?::([^}]*))?\}\}", listen, body)
 
@@ -359,13 +448,13 @@ def main():
         alt = html.escape(plain(cap), quote=True)
         capt = f"<figcaption>{cap}</figcaption>" if cap else ""
         if kind == "@img":
-            capt = f'<figcaption><span class="kind" title="A still — click it to enlarge">{icon("image")}</span><span>{cap}</span></figcaption>' if cap else ""
-            return (f'<figure class="fig" data-p="{k}" style="--fw:{w + 2}px"><button type="button" data-zoom aria-label="Enlarge: {alt}">'
+            capt = f'<figcaption><span class="kind" title="{txt("still")}">{icon("image")}</span><span>{cap}</span></figcaption>' if cap else ""
+            return (f'<figure class="fig" data-p="{k}" style="--fw:{w + 2}px"><button type="button" data-zoom aria-label="{txt("enlarge", t=plain(cap))}">'
                     f'<img src="{data_uri(path)}" width="{w}" height="{h}" alt="{alt}" decoding="async"></button>{capt}</figure>')
         if kind == "@vid":
-            capt = f'<figcaption><span class="kind" title="An action clip from the app — click it to enlarge">{icon("film")}</span><span>{cap}</span></figcaption>'
+            capt = f'<figcaption><span class="kind" title="{txt("clip")}">{icon("film")}</span><span>{cap}</span></figcaption>'
             return (f'<figure class="fig" data-p="{k}" style="--fw:{w + 2}px"><video muted loop playsinline preload="auto" width="{w}" height="{h}" '
-                    f'aria-label="{alt}" title="Click to enlarge" src="{data_uri(path)}"></video>{capt}</figure>')
+                    f'aria-label="{alt}" title="{txt("enlarge_clip")}" src="{data_uri(path)}"></video>{capt}</figure>')
         die(f"unknown marker {kind!r} — @img, @vid or @fig")
 
     def tx(m):
@@ -421,8 +510,8 @@ def main():
         k = ids.index(m.group(1))
         if k + 1 < len(ids):
             n = byid[ids[k + 1]]
-            return f'<div class="sec-foot"><button class="next-btn" type="button" data-goto="{n["id"]}">Next: {html.escape(n["title"])}{icon("arrow-right")}</button></div>'
-        return f'<div class="sec-foot"><button class="next-btn" type="button" data-goto="top">Back to the top{icon("arrow-up")}</button></div>'
+            return f'<div class="sec-foot"><button class="next-btn" type="button" data-goto="{n["id"]}">{txt("next_to", t=n["title"])}{icon("arrow-right")}</button></div>'
+        return f'<div class="sec-foot"><button class="next-btn" type="button" data-goto="top">{txt("back_top")}{icon("arrow-up")}</button></div>'
     body = re.sub(r"\{\{NEXT:([\w-]+)\}\}", nextbtn, body)
 
     # ── the dock: ONE bar (operator 2026-10-05) — the sections menu, Play all and Next as icons on the left;
@@ -438,35 +527,35 @@ def main():
             f'<li class="ti" data-target="{s["id"]}" style="--c:var(--sec{tone(s["id"], k)})">'
             f'<button class="ti-go" type="button" data-act="go"><span class="ti-ico">{icon(s["icon"])}</span>'
             f'<span class="ti-t">{t_}</span><span class="ti-d">{d}</span></button>'
-            f'<button class="ti-play" type="button" data-act="play" title="Play this section’s audio · {d}" aria-label="Play {t_}, {d}">{PLAY_SVG}{PAUSE_SVG}</button></li>')
-    dock = f'''<nav class="dock" id="dock" aria-label="Sections and narration" data-narration="recorded">
+            f'<button class="ti-play" type="button" data-act="play" title="{txt("row_play", d=d)}" aria-label="{txt("row_play_aria", t=s["title"], d=d)}">{PLAY_SVG}{PAUSE_SVG}</button></li>')
+    dock = f'''<nav class="dock" id="dock" aria-label="{txt("dock")}" data-narration="recorded">
   <div class="dock-in">
     <div class="dk-left">
       <div class="toc-wrap">
-        <button class="dk-icon toc-btn" type="button" id="toc-btn" aria-expanded="false" aria-controls="toc" title="Sections" aria-label="Sections: go to or play any of the {len(secs)}">{icon("list")}<span class="toc-cur" id="toc-cur">1 / {len(secs)}</span>{icon("chevron-down", "chev")}</button>
+        <button class="dk-icon toc-btn" type="button" id="toc-btn" aria-expanded="false" aria-controls="toc" title="{txt("sections")}" aria-label="{txt("sections_aria", n=len(secs))}">{icon("list")}<span class="toc-cur" id="toc-cur">1 / {len(secs)}</span>{icon("chevron-down", "chev")}</button>
         <div class="toc" id="toc" hidden>
-          <p class="toc-head">{icon("headphones")}<span>{len(secs)} sections · {rt} of narration</span></p>
+          <p class="toc-head">{icon("headphones")}<span>{txt("toc_head", n=len(secs), rt=rt)}</span></p>
           <ol class="toc-list">{"".join(items)}</ol>
         </div>
       </div>
-      <button class="dk-icon" type="button" id="playall" title="Play all · the narration from here to the end, {rt}" aria-label="Play all: the whole narration, {rt}">{icon("list-video", "i-all")}{PAUSE_SVG}</button>
-      <button class="dk-icon" type="button" id="gonext" title="Next section" aria-label="Go to the next section">{icon("chevrons-down")}</button>
+      <button class="dk-icon" type="button" id="playall" title="{txt("play_all", rt=rt)}" aria-label="{txt("play_all_aria", rt=rt)}">{icon("list-video", "i-all")}{PAUSE_SVG}</button>
+      <button class="dk-icon" type="button" id="gonext" title="{txt("go_next")}" aria-label="{txt("go_next_aria")}">{icon("chevrons-down")}</button>
     </div>
-    <div class="player" id="player" role="group" aria-label="Narration player">
+    <div class="player" id="player" role="group" aria-label="{txt("player")}" data-idle="true">
       <div class="pl-trans">
-        <button class="pl-btn" type="button" id="pl-top" title="Start over from the first section" aria-label="Start over from the first section">{icon("rewind")}</button>
-        <button class="pl-btn" type="button" id="pl-prev" title="Previous section" aria-label="Previous section's audio">{icon("skip-back")}</button>
-        <button class="pl-btn pl-main" type="button" id="pl-play" title="Play the section in view" aria-label="Play">{PLAY_SVG}{PAUSE_SVG}</button>
-        <button class="pl-btn" type="button" id="pl-next" title="Next section" aria-label="Next section's audio">{icon("skip-forward")}</button>
+        <button class="pl-btn" type="button" id="pl-top" title="{txt("top")}" aria-label="{txt("top")}">{icon("rewind")}</button>
+        <button class="pl-btn" type="button" id="pl-prev" title="{txt("prev")}" aria-label="{txt("prev_aria")}">{icon("skip-back")}</button>
+        <button class="pl-btn pl-main" type="button" id="pl-play" title="{txt("play_view")}" aria-label="{txt("play")}">{PLAY_SVG}{PAUSE_SVG}</button>
+        <button class="pl-btn" type="button" id="pl-next" title="{txt("next")}" aria-label="{txt("next_aria")}">{icon("skip-forward")}</button>
       </div>
       <div class="pl-now">
-        <div class="pl-line"><span class="pl-ico" id="pl-ico" aria-hidden="true">{icon("headphones")}</span><span class="pl-title" id="pl-title" aria-live="polite">Nothing playing · press play</span><span class="pl-time" id="pl-time">0:00 / 0:00</span></div>
-        <input type="range" class="seek pl-seek" id="pl-seek" min="0" max="1000" step="1" value="0" aria-label="Seek within the current section" disabled>
+        <div class="pl-line"><span class="pl-ico" id="pl-ico" aria-hidden="true">{icon("headphones")}</span><span class="pl-title" id="pl-title" aria-live="polite" data-idle-text="{txt("idle")}">{txt("idle")}</span><span class="pl-time" id="pl-time">0:00 / 0:00</span></div>
+        <input type="range" class="seek pl-seek" id="pl-seek" min="0" max="1000" step="1" value="0" aria-label="{txt("seek")}" disabled>
       </div>
       <div class="pl-x">
-        <button class="pl-btn" type="button" id="pl-restart" title="Restart this section" aria-label="Restart this section from the beginning">{icon("rotate-ccw")}</button>
-        <button class="pl-btn" type="button" id="pl-stop" title="Stop" aria-label="Stop">{icon("square")}</button>
-        <button class="pl-btn pl-rate" type="button" id="pl-rate" title="Speed">1×</button>
+        <button class="pl-btn" type="button" id="pl-restart" title="{txt("restart")}" aria-label="{txt("restart_aria")}">{icon("rotate-ccw")}</button>
+        <button class="pl-btn" type="button" id="pl-stop" title="{txt("stop")}" aria-label="{txt("stop")}">{icon("square")}</button>
+        <button class="pl-btn pl-rate" type="button" id="pl-rate" title="{txt("speed")}">1×</button>
       </div>
     </div>
     <div class="dk-right">
@@ -480,10 +569,11 @@ def main():
     js = js.replace("{{SECS}}", json.dumps([{"id": s["id"], "clip": s["clip"], "title": s["title"]} for s in secs], ensure_ascii=False))
     js = js.replace("{{TIMES}}", json.dumps(times, separators=(",", ":")))
     js = js.replace("{{DURS}}", json.dumps(dur))
+    js = js.replace("{{UI}}", json.dumps({k: UIT[k] for k in UI_JS}, ensure_ascii=False).replace("</", "<\\/"))   # a text cannot close the script
     js = js.replace("{{CLIPS}}", ",\n".join(f'    "{c}": "data:audio/mpeg;base64,{b}"' for c, b in clips_b64.items()))
     page_js = (wd / "page.js").read_text(encoding="utf-8") if (wd / "page.js").exists() else ""
 
-    zoom = '<dialog class="zoom" id="zoom" aria-label="Enlarged figure"><img alt="" hidden><video muted loop playsinline hidden></video></dialog>\n'
+    zoom = f'<dialog class="zoom" id="zoom" aria-label="{txt("zoom")}"><img alt="" hidden><video muted loop playsinline hidden></video></dialog>\n'
     inner = f"{dock}\n{body}\n{zoom}\n<script>\n{cog_js}\n{js}\n{page_js}\n</script>\n"
     title = html.escape(cfg["title"])
     if a.fragment:

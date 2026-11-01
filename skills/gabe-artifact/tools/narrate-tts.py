@@ -24,10 +24,15 @@ the right side obeys every spoken-text rule, the left may hold digits, commas, %
 still refused; the shown side must hold a digit, and two pairs need a space between them. Only the spoken side is
 hashed, counted and linted as speech, so a script with no pair hashes as before and turning a spelled number into a
 pair re-synthesizes nothing. The figure id `n` is reserved. Spec: references/narration.md §3.
+Pacing (1.10.0): a figure goes live with the paragraph before its @fig line and holds still until its first cue, and each
+cue starts a step that runs until the next. The lint warns when a clip's first step comes more than four seconds after its
+figure went live, and when a step starts less than one and a half seconds after the one before it — measured on
+mp3/<clip>.words.json when the recording still spells the script, estimated before one. Spec: references/narration.md §3.
 """
 import argparse
 import asyncio
 import hashlib
+import importlib.util
 import json
 import re
 import subprocess
@@ -44,6 +49,10 @@ SENTENCE_MAX = 30          # the register's cap is ~25; past 30 is a rewrite
 PARA_MAX_WORDS = 70        # a paragraph is one idea the reader holds until its figure lands
 UNLANDED_RUN = 3           # this many paragraphs in a row with no figure between them is a concept left unlanded
 CLIP_WORDS = (60, 230)     # ~25 s to ~1.5 min of speech; a longer section wants splitting
+FIRST_ACTION_MAX = 4.0     # seconds a clip's first cued figure may sit live and still before its first step
+CUE_GAP_MIN = 1.5          # seconds from one step's cue to the next — the shortest action a step is given
+PACE_RATE = 2.8            # spoken words a second, for the estimate before a recording (measured 2.5–3.5)
+PACE_HEARD = 0.95          # share of the script's words a recording must still spell for its timings to count
 MARKERS = ("@img", "@vid", "@fig")
 CUE = re.compile(r"\[\[([\w-]+):(\d+)\]\]")
 PAIR = re.compile(r"\[\[n:(.*?)\]\]")   # [[n:SHOWN|SPOKEN]] — narrate-build.py keeps the same pattern
@@ -144,6 +153,92 @@ def lint(clip, text):
     return errs, warns
 
 
+def stamp(voice, rate, text):
+    """What a recording was made from: both engines write it to mp3/<clip>.src.sha256, and a clip is current while it
+    matches. Cues and the shown side of a pair are not in the spoken text, so editing them never re-records."""
+    return hashlib.sha256(f"{voice}|{rate}|{text}".encode()).hexdigest()
+
+
+def current(wd, clip, voice, rate, text):
+    s, mp3 = wd / "mp3" / f"{clip}.src.sha256", wd / "mp3" / f"{clip}.mp3"
+    return mp3.exists() and s.exists() and s.read_text().strip() == stamp(voice, rate, text)
+
+
+def seal(wd, clip, ok, voice, rate, text):
+    """Stamp a recording that passed its word check; unstamp one that failed, so the next run records it again (1.9.0
+    left the old stamp beside a failed recording, and the next run skipped that recording as current)."""
+    s = wd / "mp3" / f"{clip}.src.sha256"
+    if ok:
+        s.write_text(stamp(voice, rate, text))
+    else:
+        s.unlink(missing_ok=True)
+
+
+def builder():
+    """narrate-build.py beside this file: pacing is measured with the tokenizer and aligner the page is built with."""
+    spec = importlib.util.spec_from_file_location("narrate_build", Path(__file__).resolve().with_name("narrate-build.py"))
+    nb = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(nb)
+    return nb
+
+
+def pace(nb, clip, text, bounds=None):
+    """Pacing warnings for one lint-clean script, and whether they were measured on its recording (else estimated).
+    Times are the voice's: a cue starts at the onset of the word it lands on, a paragraph at its first word's."""
+    paras, tie = [], {}   # tie: figure → the paragraph it goes live with (the one before its @fig line)
+    for ln in (ln.strip() for ln in text.splitlines()):
+        if ln.startswith("@fig") and len(ln.split()) > 1:
+            tie.setdefault(ln.split()[1], max(len(paras) - 1, 0))
+        elif ln and not ln.startswith("@"):
+            paras.append(ln)
+    toks = [nb.page_tokens(p) for p in paras]
+    flat = [w for pt in toks for _, say, _, _ in pt for w in say]
+    exact = False
+    if bounds:
+        wt, _ = nb.align(flat, bounds)
+        spelt = {}
+        for b in bounds:
+            spelt.setdefault(b[0], set()).add(nb.norm(b[2]))
+
+        def same(a, b):   # align()'s own match: exact or prefix, on lowercased alphanumerics
+            return bool(a) and bool(b) and (a == b or a.startswith(b) or b.startswith(a))
+        heard = sum(any(same(nb.norm(w), s) for s in spelt.get(t, ())) for w, t in zip(flat, wt))
+        exact = heard >= PACE_HEARD * len(flat)   # a stale recording aligns by substitution, so it spells few words
+    if not exact:
+        wt = [round(1000 * i / PACE_RATE) for i in range(len(flat))]
+    steps, starts, at = [], [], 0   # steps: (ms, "fig:k", paragraph) for every cue of step one or later
+    for pi, pt in enumerate(toks):
+        starts.append(wt[at])
+        for _, say, cs, _ in pt:
+            steps += [(wt[at], c, pi) for c in cs if int(c.split(":")[1]) >= 1]
+            at += len(say)
+    how = "" if exact else f" (estimated at {PACE_RATE:g} words a second, before recording)"
+    warns = []
+    if steps:
+        t, c, pi = steps[0]
+        wait = (t - starts[min(pi, tie.get(c.split(":")[0], pi))]) / 1000
+        if wait > FIRST_ACTION_MAX:
+            warns.append(f"{clip} ¶{pi + 1}: [[{c}]] is the first thing that moves, {wait:.1f} s after its figure goes live{how}"
+                         f" — the reader watches a still figure; open on the action or cue it sooner (≤ {FIRST_ACTION_MAX:g} s)")
+    for (t0, c0, _), (t1, c1, pi) in zip(steps, steps[1:]):
+        if (t1 - t0) / 1000 < CUE_GAP_MIN:
+            warns.append(f"{clip} ¶{pi + 1}: [[{c1}]] starts {(t1 - t0) / 1000:.1f} s after [[{c0}]]{how} — the step before it"
+                         f" has no room to play; give each step a sentence of its own (≥ {CUE_GAP_MIN:g} s)")
+    return warns, exact
+
+
+def pace_report(wd, raws):
+    """Print the pacing warnings of every lint-clean script; return (measured on a recording, estimated)."""
+    nb, n = builder(), [0, 0]
+    for clip, text in raws.items():
+        w = wd / "mp3" / f"{clip}.words.json"
+        warns, exact = pace(nb, clip, text, json.loads(w.read_text(encoding="utf-8")) if w.exists() else None)
+        for x in warns:
+            print(f"WARN  {x}")
+        n[not exact] += 1
+    return n
+
+
 async def synth(edge_tts, text, voice, rate, raw):
     words = []
     c = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
@@ -170,7 +265,7 @@ def main():
     (wd / "mp3").mkdir(exist_ok=True)
 
     bad = False
-    texts = {}
+    texts, raws = {}, {}
     for clip in clips:
         p = wd / "txt" / f"{clip}.txt"
         if not p.exists():
@@ -179,7 +274,7 @@ def main():
             continue
         raw_text = p.read_text(encoding="utf-8")
         errs, warns = lint(clip, raw_text)
-        texts[clip] = spoken(raw_text)
+        texts[clip], raws[clip] = spoken(raw_text), raw_text
         for e in errs:
             print(f"FAIL  {e}")
         for w in warns:
@@ -189,9 +284,13 @@ def main():
         print("lint failed — nothing synthesized")
         sys.exit(1)
     if a.lint_only:
-        print(f"lint clean · {len(texts)} scripts")
+        exact, est = pace_report(wd, raws)
+        print(f"lint clean · {len(texts)} scripts · pace measured on the recording for {exact}, estimated for {est}")
         return
 
+    if voice.startswith("kokoro-82m:"):
+        print(f"narration.json names the local voice {voice!r} — record it with narrate-kokoro.py (this tool speaks edge-tts voices)")
+        sys.exit(2)
     try:
         import edge_tts
     except ImportError:
@@ -200,9 +299,8 @@ def main():
 
     for clip in clips:
         text = texts[clip]
-        src = hashlib.sha256(f"{voice}|{rate}|{text}".encode()).hexdigest()
-        stamp, mp3 = wd / "mp3" / f"{clip}.src.sha256", wd / "mp3" / f"{clip}.mp3"
-        if not a.force and mp3.exists() and stamp.exists() and stamp.read_text().strip() == src:
+        mp3 = wd / "mp3" / f"{clip}.mp3"
+        if not a.force and current(wd, clip, voice, rate, text):
             print(f"skip  {clip}: unchanged since its last synthesis")
             continue
         raw = wd / "mp3" / f"{clip}.raw.mp3"
@@ -222,9 +320,10 @@ def main():
         n_script = len(text.split())
         ok = abs(len(words) - n_script) <= max(2, n_script // 50)   # a hyphenated compound may speak as two words
         print(f"{'ok  ' if ok else 'FAIL'}  {clip}: {len(words)} boundaries for {n_script} script words · {mp3.stat().st_size // 1024} KB")
-        if ok:
-            stamp.write_text(src)
+        seal(wd, clip, ok, voice, rate, text)
         bad |= not ok
+    exact, est = pace_report(wd, raws)
+    print(f"pace measured on the recording for {exact}, estimated for {est}")
     sys.exit(1 if bad else 0)
 
 

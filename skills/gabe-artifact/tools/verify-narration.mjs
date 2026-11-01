@@ -39,6 +39,11 @@ const check = (name, ok, detail) => {
 /* a check this page cannot answer (one section has no next) — said out loud, and never counted as passed */
 const skipped = [];
 const skip = (name, why) => { skipped.push(name); console.log(`SKIP  ${name}  — ${why}`); };
+/* What a moving stage's frame is made of — the SAME two lists as verify-motion.mjs (tests/artifact-motion fails if they
+   part). 1.9.0's rest frame read size, opacity, transform and background only: a line drawn by stroke-dashoffset could
+   rest undrawn, or stop half-drawn, and pass; so could a path's d, a shape's points, a fill or a colour. */
+const FP_STYLE = ['transform', 'opacity', 'strokeDashoffset', 'r', 'd', 'fill', 'stroke', 'color', 'backgroundColor', 'borderColor'];
+const FP_ATTR = ['d', 'points', 'fill', 'stroke', 'data-hot'];
 if (!/data-narration="recorded"/.test(html)) {
   check('the page carries the recorded-narration dock (nav#dock[data-narration="recorded"])', false, 'build it with tools/narrate-build.py');
   process.exit(1);
@@ -58,7 +63,8 @@ async function until(p, fn, arg, ms = 6000) {
 }
 const st = (p) => p.evaluate(() => {
   const n = window.__narration, s = n.state(), a = n.audio;
-  return { clip: s.clip, chain: s.chain, here: s.here, rate: s.rate, t: a.currentTime, paused: a.paused, dur: a.duration || 0, pr: a.playbackRate, title: document.getElementById('pl-title').textContent };
+  return { clip: s.clip, chain: s.chain, here: s.here, rate: s.rate, t: a.currentTime, paused: a.paused, dur: a.duration || 0, pr: a.playbackRate, title: document.getElementById('pl-title').textContent,
+    idle: document.getElementById('player')?.dataset.idle === 'true', idleText: document.getElementById('pl-title').dataset.idleText };
 });
 /* the wave as rendered: which word the timings put under the voice now, and which word is lit hardest */
 const waveNow = (p) => p.evaluate(() => {
@@ -100,13 +106,21 @@ try {
     const dh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-h'));
     const margins = [...document.querySelectorAll('section.sec')].map((s) => parseFloat(getComputedStyle(s).scrollMarginTop));
     const foots = mis.map((m) => document.querySelector(`section.sec[id="${m.id}"] .next-btn`)?.dataset.goto || null);
+    const plt = document.getElementById('pl-title');
     return { hook: !!n, position: cs.position, fixed: fixed.map((e) => e.id || e.className || e.tagName), cogInDock: !!cogEl && dock.contains(cogEl), clear: cog ? right <= cog.left - 4 : false, right: Math.round(right), cogLeft: cog ? Math.round(cog.left) : -1,
-      secs, mis, tocHidden: !!toc && toc.hidden && getComputedStyle(toc).display === 'none', iconOnly, dh, dockH: dock.offsetHeight, margins, foots, ids: mis.map((m) => m.id), overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      secs, mis, tocHidden: !!toc && toc.hidden && getComputedStyle(toc).display === 'none', iconOnly, dh, dockH: dock.offsetHeight, margins, foots, ids: mis.map((m) => m.id), idleText: plt?.dataset.idleText || '', title0: plt?.textContent || '', idle0: document.getElementById('player')?.dataset.idle || '', overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
   });
   check('the narration engine is on the page (window.__narration)', S.hook);
   check('the dock is sticky in the flow, not fixed', S.position === 'sticky', S.position);
   check('nothing on the page is fixed; the cog rides in the dock', S.fixed.length === 0 && S.cogInDock, S.fixed.length ? `fixed: ${S.fixed.slice(0, 3).join(', ')}` : 'cog in #dock');
   check('the dock\'s controls end before the cog', S.clear, `controls end at ${S.right}px, cog at ${S.cogLeft}px`);
+  /* idle is a state, not an English sentence (1.10.0, KIT-7): the engine flags it on #player[data-idle], and the builder
+     writes the line it shows, in the page's language, as #pl-title[data-idle-text]. Every check below that asks "is
+     nothing playing" reads both, never an English literal — a Spanish page would otherwise fail on its own words. */
+  check('the dock says nothing is playing, in the page\'s own words (#player data-idle, #pl-title data-idle-text)',
+    S.idle0 === 'true' && !!S.idleText && S.title0 === S.idleText,
+    S.idleText ? `"${S.title0}"` + (S.title0 === S.idleText ? '' : ` ≠ data-idle-text "${S.idleText}"`) + ` · data-idle ${S.idle0 || 'missing'}`
+      : '#pl-title has no data-idle-text — build it with the 1.10.0 narrate-build.py');
   check('the sections menu lists every narrated section, each iconed, playable and pointing at its section', S.mis.length === S.secs.length && S.mis.every((m) => m.icon && m.play && m.sec), `${S.mis.length} rows · ${S.secs.length} clips`);
   check('the sections menu is hidden until asked (the [hidden] rule is in the page)', S.tocHidden);
   check('Play all and Next are icons, named on hover and to a screen reader', S.iconOnly.every((b) => b.ok), S.iconOnly.map((b) => `${b.id}: ${b.title.split(' · ')[0] || 'no title'}`).join(' · '));
@@ -125,12 +139,12 @@ try {
      on scroll into view (operator 2026-10-05: "when we are not reproducing transcriptions, they should go to the final
      state"). Each stage is scrolled into view and sampled at uneven gaps; then replayed through window.FXREPLAY and left
      to settle — the frame a replay settles on is the finished frame, and it must be the frame the stage rested on. */
-  await page.evaluate(() => {
+  await page.evaluate(([S, A]) => {   // sizes, not positions: the frame is compared across scrolls
     window.__fp = (el) => [el, ...el.querySelectorAll('*')].map((e) => {
       const r = e.getBoundingClientRect(), c = getComputedStyle(e);
-      return [Math.round(r.width), Math.round(r.height), c.opacity, c.transform, c.backgroundColor].join(',');
+      return [Math.round(r.width), Math.round(r.height), ...S.map((k) => c[k]), ...A.map((k) => e.getAttribute(k))].join(',');
     }).join('|') + '#' + el.textContent;
-  });
+  }, [FP_STYLE, FP_ATTR]);
   const stages = await page.evaluate(() => [...document.querySelectorAll('.tx .fig [data-fx]')].map((e) => e.getAttribute('data-fx')));
   const restFP = {}, restBad = [];
   for (const slug of stages) {
@@ -202,7 +216,7 @@ try {
   const started = await until(page, () => window.__narration.audio.currentTime > 0.4);
   let s = await st(page);
   check('play starts the clip of the section in view, and the audio advances', started && s.clip === ORDER[third], `clip ${s.clip}, t ${s.t.toFixed(2)}s`);
-  check('the dock names the playing section', s.title && s.title !== 'Nothing playing · press play', s.title);
+  check('the dock names the playing section', s.title && !s.idle && s.title !== s.idleText, s.title);
   /* the figure under the voice: seek (through the dock's own bar) to the first word of a paragraph that has a figure */
   const target = await page.evaluate((c) => {
     const n = window.__narration, fig = document.querySelector(`.tx[data-clip="${c}"] > .fig`);
@@ -335,29 +349,155 @@ try {
     const r0 = await page.evaluate((q) => {
       const f = document.querySelector(`.fig[data-fig="${q.fig}"]`), parts = [...f.querySelectorAll('[data-k]')];
       return { step: f.getAttribute('data-step'), t: window.__narration.audio.currentTime * 1000, parts: parts.length,
-        next: parts.filter((e) => e.dataset.at === 'next').length,
-        st: [...f.querySelectorAll('[data-fx]')].map((e) => ({ slug: e.getAttribute('data-fx'), fp: window.__fp(e) })) };
+        next: parts.filter((e) => e.dataset.at === 'next').length, slugs: [...f.querySelectorAll('[data-fx]')].map((e) => e.getAttribute('data-fx')) };
     }, ahead);
+    /* each stage is fingerprinted where its finished frame was (1.10.0, KIT-7): paused, centred. Taken wherever the voice
+       had scrolled the page, a size rounds another way, the print differs from the finished one, and a stage still on its
+       finished frame reads as reset — the check could only pass wrongly. Pausing holds the frame; the scroll is put back. */
+    await page.evaluate(() => window.__narration.pause());
+    const y1 = await page.evaluate(() => scrollY);
+    r0.st = [];
+    for (const slug of r0.slugs) {
+      const q = `.fig[data-fig="${ahead.fig}"] [data-fx="${slug}"]`;
+      await page.evaluate((q) => document.querySelector(q).scrollIntoView({ block: 'center', behavior: 'instant' }), q);
+      await sleep(150);
+      r0.st.push({ slug, fp: await page.evaluate((q) => window.__fp(document.querySelector(q)), q) });
+    }
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y1);
     const unreset = r0.st.filter((x) => x.fp === restFP[x.slug]).map((x) => x.slug);
     check('play resets a cued figure to its first frame until its cue (step 0, every part waiting, a moving stage off its finished frame)',
       r0.t < ahead.at && r0.step === '0' && r0.next === r0.parts && r0.parts > 0 && unreset.length === 0,
       `${ahead.clip} · ${ahead.fig} step ${r0.step} at ${(r0.t / 1000).toFixed(1)}s, cue at ${(ahead.at / 1000).toFixed(1)}s · ${r0.next}/${r0.parts} waiting`
       + (r0.st.length ? ` · ${r0.st.length} stage(s) ${unreset.length ? 'still finished: ' + unreset.join(', ') : 'reset'}` : ''));
   }
+  /* the figure the voice is stepping (1.10.0, KIT-3 defect g): the page keeps it in view wherever its paragraph is.
+     Seek, paused, a second before a cue of step 1 or later, inside that cue's own paragraph (so no paragraph change can
+     carry the figure in; a cue naming a figure another paragraph placed is preferred — the shape the paragraph follow
+     alone never reached); scroll the figure off screen; play through the cue: its frame must come under the dock, the
+     way narrated.js measures a frame (data-follow-box parts, else the drawing less figcaption and data-follow-skip).
+     Twice more from the same place: a wheel the page dispatches must not hold the follow (1.9.0 heard any wheel as the
+     reader's hand, and a page hushed the follow with one), and the reader's own wheel must. */
+  const fq = await page.evaluate(() => {
+    const n = window.__narration, cands = [];
+    for (const clip of n.ORDER) {
+      const C = n.CUES[clip] || [], T = n.TIMES[clip], W = [...document.querySelectorAll(`.tx[data-clip="${clip}"] > p > .w`)];
+      for (const q of C) {
+        if (q.k < 1 || !W[q.i]) continue;
+        const p = W[q.i].closest('p'), first = W.findIndex((w) => w.closest('p') === p), f = document.querySelector(`.fig[data-fig="${q.fig}"]`);
+        if (!f || T[q.i] - T[first] < 1300) continue;
+        cands.push({ clip, fig: q.fig, k: q.k, at: T[q.i], from: (T[q.i] - 1100) / 1000 / n.DURS[clip], away: f.closest('.tx') !== p.closest('.tx') || f.getAttribute('data-p') !== p.getAttribute('data-p') });
+      }
+    }
+    return cands.find((c) => c.away) || cands[0] || null;
+  });
+  const frameNow = (id) => page.evaluate((id) => {
+    const vis = (e) => e.getBoundingClientRect().height > 0 && getComputedStyle(e).visibility !== 'hidden';
+    const f = [...document.querySelectorAll(`.fig[data-fig="${id}"]`)].find(vis); if (!f) return null;
+    let t = Infinity, b = -Infinity;
+    const add = (e) => { if (!vis(e)) return; const r = e.getBoundingClientRect(); t = Math.min(t, r.top); b = Math.max(b, r.bottom); };
+    f.querySelectorAll('[data-follow-box]').forEach(add);
+    if (t === Infinity) { const w = f.querySelector('.widget') || f; [...w.children].forEach((c) => { if (!c.matches('figcaption, [data-follow-skip]')) add(c); }); if (t === Infinity) add(w); }
+    const top0 = document.getElementById('dock').offsetHeight + 12, foot = innerHeight - 8;
+    return { top: Math.round(t), bottom: Math.round(b), top0, foot, y: Math.round(scrollY), step: f.getAttribute('data-step'),
+      inView: b - t > foot - top0 ? Math.abs(t - top0) < 24 : t >= top0 - 2 && b <= foot + 2, off: b <= top0 || t >= foot };
+  }, id);
+  const followPass = async (q, hand) => {
+    if ((await st(page)).clip !== q.clip) {
+      await page.evaluate((q) => { const k = document.querySelector(`.listen[data-clip="${q.clip}"] .seek`); k.value = Math.round(q.from * 1000); k.dispatchEvent(new Event('input', { bubbles: true })); }, q);
+      await until(page, (c) => window.__narration.state().clip === c && window.__narration.audio.currentTime > 0, q.clip);
+    }
+    if (!(await st(page)).paused) await page.click('#pl-play');
+    await page.evaluate((q) => { const k = document.querySelector(`.listen[data-clip="${q.clip}"] .seek`); k.value = Math.round(q.from * 1000); k.dispatchEvent(new Event('input', { bubbles: true })); }, q);
+    await sleep(300);
+    const dir = await page.evaluate((id) => {   /* the figure off screen: below the window if there is room above it, else above the dock */
+      const f = document.querySelector(`.fig[data-fig="${id}"]`), r = f.getBoundingClientRect(), H = document.documentElement.scrollHeight - innerHeight;
+      const top0 = document.getElementById('dock').offsetHeight + 12, below = r.top + scrollY - innerHeight - 120, above = r.bottom + scrollY - top0 + 120;
+      if (below >= 0) { scrollTo({ top: below, behavior: 'instant' }); return -1; }
+      if (above <= H) { scrollTo({ top: above, behavior: 'instant' }); return 1; }
+      return 0;
+    }, q.fig);
+    await sleep(200);
+    if (hand === 'page') await page.evaluate(() => window.dispatchEvent(new WheelEvent('wheel', { deltaY: 1 })));
+    if (hand === 'reader') { await page.mouse.move(640, 600); await page.mouse.wheel(0, 40 * (dir || 1)); await sleep(350); }
+    const y0 = (await frameNow(q.fig)).y, off0 = (await frameNow(q.fig)).off;
+    await page.click('#pl-play');
+    await until(page, (q) => +document.querySelector(`.fig[data-fig="${q.fig}"]`).getAttribute('data-step') >= q.k, q, 5000);
+    await sleep(400); await settle();
+    const fr = await frameNow(q.fig);
+    if (!(await st(page)).paused) await page.click('#pl-play');
+    return { ...fr, y0, off0, dir };
+  };
+  if (!fq) {
+    skip('the page brings the figure the voice steps into view, under the dock', 'no cue of step 1 or later has a second of its own paragraph before it');
+    skip('only the reader\'s own hand holds the follow: a wheel the page dispatches does not', 'no cue to follow (see above)');
+  } else {
+    const p1 = await followPass(fq, null);
+    if (!p1.off0) {
+      skip('the page brings the figure the voice steps into view, under the dock', `${fq.fig} cannot be scrolled off screen on this page`);
+      skip('only the reader\'s own hand holds the follow: a wheel the page dispatches does not', 'no figure to scroll away (see above)');
+    } else {
+      check('the page brings the figure the voice steps into view, under the dock', p1.inView,
+        `${fq.clip} · ${fq.fig}${fq.away ? ' (placed by another paragraph)' : ''} step ${p1.step} · frame ${p1.top}–${p1.bottom}px, room ${p1.top0}–${p1.foot}px`);
+      const p2 = await followPass(fq, 'page'), p3 = await followPass(fq, 'reader');
+      const held3 = !p3.inView && Math.abs(p3.y - p3.y0) <= 3;
+      check('only the reader\'s own hand holds the follow: a wheel the page dispatches does not', p2.inView && held3,
+        `after a page's wheel: ${p2.inView ? 'followed' : `held (frame ${p2.top}–${p2.bottom}px)`} · after the reader's wheel: ${held3 ? 'held' : `moved ${p3.y - p3.y0}px`}`);
+    }
+  }
+  /* the page seam (1.10.0, KIT-4): page code moves the voice through window.__narration.seekTo(clip, t) — seconds on the
+     clip's clock — and pause(), never by setting the audio or faking a row's input. On another clip than the one loaded
+     (the one when the page has one section), at 40 % of it: the clip loads, plays from t, and the wave and the dock hear
+     it; pause() pauses; { play: false } moves to 70 % without playing; an unknown clip is refused. */
+  {
+    const cur = (await st(page)).clip, sc = ORDER.find((c) => c !== cur) || ORDER[0];
+    const D = await page.evaluate((c) => window.__narration.DURS[c], sc), t1 = Math.max(1, +(D * 0.4).toFixed(2)), t2 = +(D * 0.7).toFixed(2);
+    const has = await page.evaluate(() => typeof window.__narration.seekTo === 'function' && typeof window.__narration.pause === 'function');
+    let detail = 'window.__narration has no seekTo / pause', ok = false;
+    if (has) {
+      const r = await page.evaluate(([c, t]) => ({ ok: window.__narration.seekTo(c, t), bad: window.__narration.seekTo('no-such-clip', 1) }), [sc, t1]);
+      await until(page, (c) => { const n = window.__narration; return n.state().clip === c && !n.audio.paused && n.audio.currentTime > 0; }, sc, 8000);
+      await sleep(300);
+      const a = await st(page), w = await waveNow(page);
+      await page.evaluate(() => window.__narration.pause()); await sleep(250);
+      const pz = await st(page);
+      await page.evaluate(([c, t]) => window.__narration.seekTo(c, t, { play: false }), [sc, t2]); await sleep(600);
+      const b = await st(page);
+      /* Play all survives a move inside the clip it is playing (as the row's own seek bar) and ends on a move to another */
+      await page.click('#playall');
+      await until(page, () => { const n = window.__narration; return n.state().chain && !n.audio.paused; }, null, 4000);
+      await page.evaluate(([c, t]) => window.__narration.seekTo(c, t), [sc, t1]); await sleep(300);
+      const k1 = await st(page), other = ORDER.find((c) => c !== sc);
+      let k2 = null;
+      if (other) { await page.evaluate((c) => window.__narration.seekTo(c, 1), other); await sleep(300); k2 = await st(page); }
+      const kept = k1.chain === true && k1.clip === sc && !k1.paused, ended = !other || (k2.chain === false && k2.clip === other);
+      const landed = a.clip === sc && !a.paused && a.t >= t1 - 0.3 && a.t <= t1 + 2.5, heard = Math.abs(w.top - w.k) <= 2 && !a.idle && a.title !== a.idleText;
+      ok = r.ok === true && r.bad === false && landed && heard && pz.paused && b.paused && b.clip === sc && Math.abs(b.t - t2) <= 0.3 && kept && ended;
+      detail = `${sc}: seekTo(${t1}s) → ${a.clip} at ${a.t.toFixed(2)}s ${a.paused ? 'paused' : 'playing'}, wave word ${w.top} vs ${w.k} · pause() → ${pz.paused ? 'paused' : 'playing'}`
+        + ` · seekTo(${t2}s, { play: false }) → ${b.t.toFixed(2)}s ${b.paused ? 'paused' : 'playing'} · unknown clip → ${r.bad}`
+        + ` · Play all, a move inside ${sc} → ${kept ? 'chain kept' : 'chain ended'}${other ? `, a move to ${other} → ${ended ? 'chain ended' : 'chain kept'}` : ''}`;
+    }
+    check('a page moves the voice through the seam: seekTo(clip, t) lands at t and plays, pause() pauses, { play: false } only moves, Play all survives a move inside its clip', ok, detail);
+  }
   await page.click('#pl-stop'); await sleep(250); s = await st(page);
   const whole = await page.evaluate(() => document.querySelectorAll('.fig[data-step], [data-at]').length);
   check('stop returns every cued figure whole (no step, no part dimmed)', whole === 0, `${whole} still stepped`);
   /* a widget settles back to its finished frame on its own clock (bars ease, counters climb): poll for it, bounded — a figure that never gets there still fails */
+  /* each stage measured where its rest frame was, centred in view, and the page put back after: a part's rounded box can
+     differ by a pixel 17 000 px below the window (Inside GPT-2's stk-iso, 45 → 46 px, when Stop left the page at its top) */
   let back = [];
+  const y0 = await page.evaluate(() => scrollY);
+  const fpCentred = (slug) => page.evaluate((q) => { const e = document.querySelector(q); e.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.__fp(e); }, `.tx .fig [data-fx="${slug}"]`);
   for (let waited = 0; waited <= 3000; waited += 150) {
     await sleep(150); back = [];
-    for (const slug of stages) if (await page.evaluate((q) => window.__fp(document.querySelector(q)), `.tx .fig [data-fx="${slug}"]`) !== restFP[slug]) back.push(slug);
+    for (const slug of stages) if (await fpCentred(slug) !== restFP[slug]) back.push(slug);
     if (!back.length) break;
   }
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y0);
   check('stop returns every moving figure to its finished frame', back.length === 0, stages.length ? (back.length ? `not finished: ${back.join(', ')}` : `${stages.length} stage(s)`) : 'no moving stage on this page');
   const w0 = await waveNow(page);
   const litAfterStop = await page.evaluate(() => [...document.querySelectorAll('.w')].filter((w) => w.style.getPropertyValue('--w')).length);
-  check('stop pauses, clears the clip and unlights every word', s.paused && s.clip === null && s.title.startsWith('Nothing playing') && litAfterStop === 0 && w0.n === 0);
+  check('stop pauses, clears the clip and unlights every word', s.paused && s.clip === null && s.idle && !!s.idleText && s.title === s.idleText && litAfterStop === 0 && w0.n === 0,
+    `${s.paused ? 'paused' : 'playing'} · clip ${s.clip} · "${s.title}"` + (s.title === s.idleText ? '' : ` ≠ data-idle-text "${s.idleText}"`) + ` · ${litAfterStop} word(s) lit`);
   await page.click('#pl-top'); await until(page, () => window.__narration.audio.currentTime > 0.2); s = await st(page);
   check('start over plays the first section and chains', s.clip === ORDER[0] && s.chain, `clip ${s.clip}, chain ${s.chain}`);
   if (ONE) skip('Play all chains into the next section when a clip ends', 'one section: there is no next clip');

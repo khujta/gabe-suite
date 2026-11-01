@@ -75,7 +75,7 @@ The map generators and their surfaces are documented in their design records, no
 
 | Skill | Version | Purpose |
 |---|---|---|
-| **gabe-artifact** | 1.9.0 | House chrome for published Artifacts: one centred column, one cog, font roster, skins, gates; plain by default, narrated only when asked |
+| **gabe-artifact** | 1.10.0 | House chrome for published Artifacts: one centred column, one cog, font roster, skins, gates; plain by default, narrated only when asked |
 | **gabe-assess** | 1.3.1 | The direction guard: impact, maturity scope and prerequisites before building |
 | **gabe-cc-entity** | 1.0.2 | One entity's slice of the command center as a context pack |
 | **gabe-cc-init** | 1.4.2 | Brownfield command-center adoption, one section per run (human-initiated) |
