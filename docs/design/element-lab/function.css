@@ -3,7 +3,8 @@
    would pad them into less room than their width (a 440px portrait in 420). In dark the ground is the island's own (--fnx-ground) */
 .bv.bv-function { padding: 0; border: 0; border-radius: 0; background: var(--fnx-ground, var(--app-bg)); }
 .bv-function .fnx-col { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-/* the console: the bar of pieces side by side, each in a frame of its share (lib/fn-pieces.js), 8px between two and 4px at each end;
+/* the console: the bar of pieces side by side, each in a frame of its share (lib/fn-pieces.js), 8px between two and 4px at each end
+   (the space between pieces, con-gap, sets both on the bar);
    a shorter piece sits on the bar's bottom edge, or hangs from its top */
 .bv-function .fnx-console { display: flex; gap: 8px; padding: 0 4px; box-sizing: border-box; align-items: flex-end; }
 .bv-function .fnx-console.fnx-top { align-items: flex-start; }
@@ -11,10 +12,15 @@
 /* the portrait above the command (lib/fn-pieces.js, con-end): the right column, the portrait as wide as the command, from the
    command's top to the screen's (under the command, to the screen's foot, when the pieces hang from the bar's top) */
 .bv-function .fnx-console.fnx-stack { position: relative; }
-.bv-function .fnx-console.fnx-stack > [data-bl-f="portrait"], .bv-function .fnx-console.fnx-stack > [data-fnx-held="portrait"] { position: absolute; right: 4px; top: 0; }
+.bv-function .fnx-console.fnx-stack > [data-bl-f="portrait"], .bv-function .fnx-console.fnx-stack > [data-fnx-held="portrait"] { position: absolute; right: var(--fnx-end, 4px); top: 0; }
 .bv-function .fnx-console.fnx-stack.fnx-top > [data-bl-f="portrait"], .bv-function .fnx-console.fnx-stack.fnx-top > [data-fnx-held="portrait"] { top: auto; bottom: 0; }
 /* the portrait's frame: its view or views one under another, scrolling inside */
 .bv-function .fnx-pslot { display: flex; flex-direction: column; gap: 12px; overflow-x: hidden; overflow-y: auto; box-sizing: border-box; }
+/* the space between pieces and their corners (lib/fn-pieces.js con-gap, con-edge; the islands' frames by its own sheet): at no space two
+   neighbours overlap by their border, so they share one line; one corner rounds the portrait's frame too, its foot included */
+.bv-function .fnx-console.fnx-g0 > * + * { margin-left: -1px; }
+.bv-function .fnx-console.fnx-e-even .fnx-mm, .bv-function .fnx-console.fnx-e-even .fnx-pslot { border-radius: 16px; }
+.bv-function .fnx-console.fnx-e-square .fnx-mm { border-radius: 0; }
 /* the minimap (lib/fn-minimap.js): the world region, a frame of its own at the left. Dark by its own switch, as the station's
    disc is; the colours are _minimap.js's own (disc, rim, muted, camera). Its words in the skin's face, set on the frame
    (lib/fn-face.js), mono when none is */

@@ -350,7 +350,7 @@
     if (window.FNX_CHIPS) FNX_CHIPS.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the chip's face and letters, Today's as it ships */
     if (window.FNX_DAY) FNX_DAY.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the portrait's light or dark, the card's name */
     if (window.FNX_FACE) FNX_FACE.island(root, app, !!host.closest(".bl-today-frame"), V);   /* the skin's one face on every text */
-    [window.FNX_STEPS, window.FNX_TESTS, window.FNX_CMD, window.FNX_MID].forEach(function (X) { if (X) X.island(root, app, !!host.closest(".bl-today-frame"), V); });   /* the rows' own controls (the run, told's number column, a test's file), the command, the middle */
+    [window.FNX_STEPS, window.FNX_TESTS, window.FNX_CMD, window.FNX_MID, window.FNX_PIECES].forEach(function (X) { if (X && X.island) X.island(root, app, !!host.closest(".bl-today-frame"), V); });   /* the rows' own controls (the run, told's number column, a test's file), the command, the middle */
     if (!frame) return;
     if (!dark && skin !== "apple") return frame.style.removeProperty("--fnx-ground");
     var bg = [root.querySelector(".lab-app-body"), app].map(function (n) { return n && getComputedStyle(n).backgroundColor; })

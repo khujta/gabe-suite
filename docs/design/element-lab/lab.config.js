@@ -111,7 +111,7 @@ window.LAB_CONFIG = {
 
   /* the latest round of changes to the choices: the rail marks in lime every option a block tags since: "<this id>" (kit 0.5.0).
      Kit 0.7.0 retires this key (each block marks its own newest since:): remove it when the kit is re-vendored, the tags stay */
-  latest: "2026-10-29",
+  latest: "2026-11-02",
 
   /* overrides for the app tokens the capture records: font, bg, fg, muted, surface, border, accent, accentFg, radius, mono */
   tokens: { surface: "#ffffff", accent: "#4f46e5", accentFg: "#ffffff", radius: "10px" },   /* the frozen page's catalog light tokens (capture/snapshot.css); the capture guessed accent from a near-white button and fell back on surface */

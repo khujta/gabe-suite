@@ -49,23 +49,25 @@
      and the bar's width (total, pct of the screen) */
   function geo(o, shown) {
     var W = num(o("con-w"), 1920), H = num(o("con-h"), 560), lo = num(o("pf-min"), 320), hi = num(o("pf-max"), 1080), end = o("con-end"), stack = end === "stack";
+    var gap = isFinite(parseFloat(o("con-gap"))) ? Math.max(0, parseFloat(o("con-gap"))) : GAP, edge = o("con-edge");
     var g = { W: W, H: H, SH: num(o("con-sh"), 1080), stack: stack, top: o("con-align") === "top", hold: o("con-off") === "hold", own: !stack && o("pf-tall") === "own", w: {}, h: {}, pct: 0, total: 0,
-      order: end === "portrait" || stack ? ["minimap", "middle", "command", "portrait"] : IDS, lo: Math.min(lo, hi), hi: Math.max(lo, hi), raw: num(o("pf-h"), 560) };
+      order: end === "portrait" || stack ? ["minimap", "middle", "command", "portrait"] : IDS, lo: Math.min(lo, hi), hi: Math.max(lo, hi), raw: num(o("pf-h"), 560),
+      gap: gap, end: gap / 2, seam: gap || -1 };   /* the space between two pieces, half of it at the bar's ends; at none, two share one border line */
     IDS.forEach(function (p) {
       var s = num(o("w-" + p), SHARE[p][2]), slot = Math.round(W * s / 100);
-      g.w[p] = slot - GAP; g.h[p] = Math.round(H * num(o("h-" + p), 100) / 100);
+      g.w[p] = slot - gap; g.h[p] = Math.round(H * num(o("h-" + p), 100) / 100);
       if (stack && p === "portrait") return;                               /* above the command, in its slot */
       if (shown[p] || g.hold || (stack && p === "command" && shown.portrait)) { g.pct += s; g.total += slot; }   /* a piece off that keeps its place keeps its slot in the bar */
     });
     if (g.own) g.h.portrait = Math.max(g.lo, Math.min(g.hi, g.raw));   /* its own height, held between its least and its most */
     g.bh = Math.max(H, shown.portrait ? g.h.portrait : 0);              /* the bar, as tall as a portrait taller than it */
     if (stack) {   /* the right column: the portrait as wide as the command, from the command's top (the bar's foot when it is off) to the screen's */
-      g.under = shown.command || g.hold ? g.h.command + GAP : 0;
+      g.under = shown.command || g.hold ? g.h.command + g.seam : 0;
       g.w.portrait = g.w.command; g.h.portrait = Math.max(120, g.SH - g.under);
       g.bh = shown.portrait || g.hold ? Math.max(H, g.h.portrait + g.under) : H;
     }
-    g.cls = [g.top ? "fnx-top" : "", stack ? "fnx-stack" : ""].join(" ").trim() || null;
-    g.css = "height:" + g.bh + "px" + (stack ? ";--fnx-row:" + H + "px" : "");
+    g.cls = [g.top ? "fnx-top" : "", stack ? "fnx-stack" : "", gap ? "" : "fnx-g0", edge === "even" || edge === "square" ? "fnx-e-" + edge : ""].join(" ").replace(/\s+/g, " ").trim() || null;
+    g.css = "height:" + g.bh + "px;gap:" + gap + "px;padding:0 " + g.end + "px;--fnx-end:" + g.end + "px" + (stack ? ";--fnx-row:" + H + "px" : "");
     return g;
   }
   /* the variant's width at density d, as the kit's matrix and Focus read it: the bar's, with the pieces the view shows */
@@ -80,7 +82,9 @@
   function options(vals, steps) {
     LAB.icons({ "fnx-w": '<path d="m18 8 4 4-4 4"/><path d="M2 12h20"/><path d="m6 8-4 4 4 4"/>', "fnx-h": '<path d="M12 2v20"/><path d="m8 18 4 4 4-4"/><path d="m8 6 4-4 4 4"/>',
       "fnx-sh": '<rect x="3" y="3" width="18" height="14" rx="2"/><path d="M12 6v8"/><path d="m10 8 2-2 2 2"/><path d="m10 12 2 2 2-2"/><path d="M8 21h8"/>',
-      "fnx-swap": '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>' });
+      "fnx-swap": '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
+      "fnx-gap": '<rect x="2" y="5" width="7" height="14" rx="1.5"/><rect x="15" y="5" width="7" height="14" rx="1.5"/><path d="M11 12h2"/>',
+      "fnx-edge": '<path d="M4 20v-9a7 7 0 0 1 7-7h9"/><path d="M9 20v-6a3 3 0 0 1 3-3h8" stroke-dasharray="2 2"/>' });
     var only = ["console"], card = "shape";
     var wide = IDS.map(function (p) {
       var s = SHARE[p];
@@ -132,7 +136,16 @@
         values: vals([["fit", "fit", "Scaled to the stage, whole.", "@scan"],
           ["actual", "actual size", "In its screen at 1:1, cut at the screen's edge; scroll to see it all.", '<text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="700" stroke="none" fill="currentColor">1:1</text>']]) },
       { id: "con-sh", name: "the screen's height", icon: "fnx-sh", card: card, def: "1080", only: only, slide: { unit: "px" }, values: steps(720, 1440, 60, "px"),
-        about: "The height of the screen the console sits at the bottom of: where Actual size ends the screen, and where the portrait above the command reaches. The console's height is a share of it." }
+        about: "The height of the screen the console sits at the bottom of: where Actual size ends the screen, and where the portrait above the command reaches. The console's height is a share of it." },
+      /* the operator, 2026-11-02: "can we make the margins reduce the space between the components ... That will also probably change
+         the edges of each one of the sections ... suggest options to me based also on the Apple design scale" */
+      { id: "con-gap", name: "the space between pieces", icon: "fnx-gap", on: IDS, card: card, def: String(GAP), only: only, slide: { unit: "px" }, values: steps(0, 12, 2, "px"), since: "2026-11-02",
+        about: "The space between two pieces, and half of it at the bar's ends and under the lab's top bar. Apple's layouts step in 4s: 8 between neighbouring groups (as today), 4 the tight step. At 0 two pieces touch and share one border line, as the panes of a macOS split view do." },
+      { id: "con-edge", name: "the pieces' corners", icon: "fnx-edge", on: IDS, card: card, def: "own", only: only, since: "2026-11-02",
+        about: "Each its own: as drawn, the minimap 10px, the middle 14, the command and the portrait 16. One corner: all four at 16px, Apple's concentric rule (a frame's corner is the corner of what it holds plus the space around it: the 7px cells and tabs sit 8 to 10px in). Square: no corners, as macOS draws the panes of a split view (Finder, Mail, Xcode), best with no space between pieces.",
+        values: vals([["own", "each its own", "As drawn: 10px on the minimap, 14 on the middle, 16 on the command and the portrait.", '<rect x="2" y="7" width="6" height="10" rx="1"/><rect x="10" y="7" width="5" height="10" rx="2.5"/><rect x="17" y="7" width="5" height="10" rx="1.8"/>'],
+          ["even", "one corner, 16px", "All four at 16px, concentric with the 7px cells and tabs inside them.", '<rect x="2" y="7" width="6" height="10" rx="2.5"/><rect x="10" y="7" width="5" height="10" rx="2.5"/><rect x="17" y="7" width="5" height="10" rx="2.5"/>'],
+          ["square", "square", "No corners, the panes of a macOS split view; with no space between them, two pieces share one line.", '<path d="M2 7h20v10H2z"/><path d="M9 7v10"/><path d="M15 7v10"/>']]) }
     ].concat(wide, tall);
   }
   /* the pieces an option tunes, from what it names: a piece itself, a field or an element of the cards (the middle's, in the console)
@@ -172,6 +185,17 @@
         (g.total > g.W ? ", " + (g.total - g.W) + "px of it past the screen's right edge, cut there" : ""))), h("div.fnx-clip", node));
   }
   FNX_PIECES.frame = frame;
+  /* the pieces' corners (con-edge) on the frames the islands draw: the middle's, the command's, the portrait's (the minimap's is in the
+     light DOM, function.css). In the console only, not Today's */
+  var A = ".lab-app-root", EDGE = null;
+  FNX_PIECES.island = function (root, app, today, V) {
+    var host = root.host, e = !today && V && V.variant === "console" && host && host.closest(".fnx-console") ? V.opts["con-edge"] : null;
+    if (e === "even" || e === "square") app.setAttribute("data-fnx-edge", e); else app.removeAttribute("data-fnx-edge");
+    if (!root.adoptedStyleSheets || typeof CSSStyleSheet === "undefined") return;
+    if (!EDGE) { EDGE = new CSSStyleSheet(); EDGE.replaceSync(A + '[data-fnx-edge="even"] :is(.fnx-mid, .fnx-cmd, .expf){border-radius:16px !important}\n' +
+      A + '[data-fnx-edge="square"] :is(.fnx-mid, .fnx-cmd, .expf){border-radius:0 !important}'); }
+    if (root.adoptedStyleSheets.indexOf(EDGE) < 0) root.adoptedStyleSheets = root.adoptedStyleSheets.concat([EDGE]);
+  };
   /* the pieces the view shows: a piece's pin, the one the Fields tab sets */
   function shownOf(V) { var on = {}; IDS.forEach(function (p) { on[p] = LAB.fieldState("function", V, p) !== "hide"; }); return on; }
   function hide(n, off) { if (off) n.setAttribute("data-fnx-off", ""); else n.removeAttribute("data-fnx-off"); }
@@ -211,7 +235,7 @@
       g.stack ? h("p.fnx-ptotal", { "data-fnx-pread": String(g.h.portrait) }, "The portrait over the command: " + g.w.portrait + " × " + g.h.portrait + "px, up to the " + g.SH +
         "px screen's top; across the window, up to the lab's top bar.") : null;
     vars.insertAdjacentHTML("afterend", String(h("div.fnx-pieces", { "data-bl-rrow": "pieces", role: "group", "aria-label": "the console's pieces: " + n + " of 4 shown" },
-      head, rows, total, row("con-end"), g.stack ? null : [row("pf-tall"), row("pf-min"), row("pf-max"), row("pf-h")], read, row("con-off"), row("con-dock"), row("con-w"), row("con-h"), row("con-align"), row("con-view"), row("con-sh"))));
+      head, rows, total, row("con-gap"), row("con-edge"), row("con-end"), g.stack ? null : [row("pf-tall"), row("pf-min"), row("pf-max"), row("pf-h")], read, row("con-off"), row("con-dock"), row("con-w"), row("con-h"), row("con-align"), row("con-view"), row("con-sh"))));
     /* the latest round's marks (kit 0.5.0: LAB_CONFIG.latest; 0.7.0: the block's newest since:): the kit put them on before these
        rows were in, so the tab's dot and the head chip's count are put on again with them */
     if (R && R.latestMarks) { var go = rail.querySelector("[data-bl-latest]"); if (go) go.disabled = false; R.latestMarks(rail, def); }
@@ -288,8 +312,8 @@
      top bar down to the command's top (the bar's foot when the command is off), and the stage and the use case end at its left edge */
   function column(V, c, p) {
     var on = shownOf(V), g = geo(function (k) { return V.opts[k]; }, on), z = c.getBoundingClientRect().width / c.offsetWidth || 1;
-    var bar = document.getElementById("bl-top"), t = ((bar ? bar.getBoundingClientRect().bottom : 0) + 4 - c.getBoundingClientRect().top) / z;
-    var foot = on.command || g.hold ? (g.top ? 0 : g.H - g.h.command) - GAP : g.H, n = Math.max(0, Math.round(foot - t)), one = oneView(p);
+    var bar = document.getElementById("bl-top"), t = ((bar ? bar.getBoundingClientRect().bottom : 0) + g.end * z - c.getBoundingClientRect().top) / z;
+    var foot = on.command || g.hold ? (g.top ? 0 : g.H - g.h.command) - g.seam : g.H, n = Math.max(0, Math.round(foot - t)), one = oneView(p);
     p.style.top = Math.round(t) + "px"; p.style.height = n + "px"; if (one) one.style.height = n + "px";
     document.body.style.setProperty("--fnx-pcol", Math.max(0, Math.round(document.documentElement.clientWidth - p.getBoundingClientRect().left + 4)) + "px");
   }
