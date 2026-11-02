@@ -268,11 +268,21 @@
     body.classList.toggle("fnx-dock-1to1", !!box && V.opts["con-view"] === "actual");
     body.classList.toggle("fnx-dock-stack", !!p);
     if (!p) body.style.removeProperty("--fnx-pcol");
-    if (!box) { body.style.removeProperty("--fnx-dock"); return; }
+    if (!box) { body.style.removeProperty("--fnx-dock"); body.classList.remove("fnx-dock-rail"); return; }
     box.classList.add("fnx-docked");
     if (LAB.fitAll) LAB.fitAll();
     body.style.setProperty("--fnx-dock", box.offsetHeight + "px");
     if (p) column(V, c, p);
+    rail(box, c);
+  }
+  /* docked, the bar's left end empty (the minimap off, its place kept): the rail goes on down to the window's foot, over that empty
+     place, when the first piece drawn starts past the rail's right edge and the bar does not scroll sideways under it. The operator,
+     2026-11-02: "when we hide the minimap, the menu on the left for the options for function goes all the way down to the bottom" */
+  function rail(box, c) {
+    var r = document.getElementById("bl-rail"), left = Infinity;
+    [].forEach.call(c.querySelectorAll(":scope > [data-bl-f]"), function (x) { var b = x.getBoundingClientRect(); if (b.width) left = Math.min(left, b.left); });
+    var still = box.scrollWidth <= box.clientWidth + 1 || getComputedStyle(box).overflowX === "visible";
+    document.body.classList.toggle("fnx-dock-rail", !!r && still && r.getBoundingClientRect().right <= left);
   }
   /* docked, the portrait above the command: the box holds the bar alone (function.css), the portrait past its top, from the lab's
      top bar down to the command's top (the bar's foot when the command is off), and the stage and the use case end at its left edge */

@@ -116,6 +116,8 @@ body.fnx-dock #bl-stage .bl-live.fnx-docked { position: fixed; left: 0; right: 0
   overflow: auto; box-sizing: border-box; padding: 6px 0 0; background: var(--bl-bg); border-top: 1px solid var(--bl-line); }
 body.fnx-dock #bl-rail, body.fnx-dock #fnx-side, body.fnx-dock #bl-stage { bottom: var(--fnx-dock, 0px); }
 body.fnx-dock-1to1 #bl-stage .bl-live.fnx-docked > .bl-fit { zoom: 1 !important; }
+/* docked, the bar's left end empty (lib/fn-pieces.js rail()): the rail down to the window's foot, over the box */
+body.fnx-dock.fnx-dock-rail #bl-rail { bottom: 0; z-index: 7; }
 /* docked, the portrait above the command (lib/fn-pieces.js column()): the box holds the bar alone, the portrait past its top up to
    the lab's top bar (seen, not cut: no sideways scroll here), the stage and the use case ending at its left edge */
 body.fnx-dock #bl-stage .bl-live.fnx-docked:has(> .bl-fit .fnx-stack) { overflow: visible; }
