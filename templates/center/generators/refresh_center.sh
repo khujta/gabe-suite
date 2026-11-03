@@ -69,7 +69,7 @@ fi
 # The entity-model DRAFTER is a projection of the committed c4 `models` block (pulse S18 and
 # /gabe-cc-init rank read entities.draft.json) — it sat on no rail and went stale on every twin
 # (review 2026-09-10). Runs from the install; says so when the skill is absent.
-_DRAFTER="${ECC_ROOT:-$HOME/.claude}/skills/gabe-cc-update/scripts/draft-entities.py"
+_DRAFTER="${GABE_SUITE_ROOT:-$HOME/.claude}/skills/gabe-cc-update/scripts/draft-entities.py"
 if [ -f "$_DRAFTER" ]; then
   python3 "$_DRAFTER" . || echo "── entity drafter: exited $? (report-never-gate)"
 else

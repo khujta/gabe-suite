@@ -658,7 +658,7 @@
     {
      "item": "skills/gabe-cc-update/scripts/write-inflight.py [root]",
      "emits_or_reads": "docs/site/center/inflight.{json,js} (gitignored) from .kdbp/PLAN.json + git via gabe-pulse/scripts/work_scope.py; silent exit 0 without a center",
-     "depends_on": "E8 beat tail (execution-contract.md:119-127 runs it via ${ECC_ROOT:-$HOME/.claude}/skills/gabe-cc-update/scripts/write-inflight.py .) — every spine beat, never a regen",
+     "depends_on": "E8 beat tail (execution-contract.md:119-127 runs it via ${GABE_SUITE_ROOT:-$HOME/.claude}/skills/gabe-cc-update/scripts/write-inflight.py .) — every spine beat, never a regen",
      "guarded_by": "tests/inflight (0.84 s)",
      "note": "install copy byte-identical to the repo"
     },
@@ -2845,7 +2845,7 @@
    "where": "templates/center/generators/refresh_center.sh:54-58 (no drafter call); skills/gabe-cc-update/SKILL.md:39",
    "evidence": "gustify docs/site/center/entities.draft.json head=afb646c9 vs c4-graph.json head=ec655cd0; gastify 458d9d6d vs 9bf0f7e0. angles.py:743 (`str(d.get('head')) != str(head)`) classifies exactly this as STALE, and cc-init SKILL.md:27 says the third lens is 'STALE when the draft's head ≠ the map's'. The drafter is deterministic + honest-empty ×4 (draft-entities.py:11-15) and its battery runs in 0.95 s, yet the only invocations are manual (/gabe-cc-init rank) and regen-example.sh's sibling drafter.",
    "severity": "wrong-on-page",
-   "fix": "Append to refresh_center.sh after the build gate: `python3 \"${ECC_ROOT:-$HOME/.claude}/skills/gabe-cc-update/scripts/draft-entities.py\" .` (the same installed-path shape the E8 tail uses for write-inflight.py) so every regen commit carries a fresh draft; propagate to both twins.",
+   "fix": "Append to refresh_center.sh after the build gate: `python3 \"${GABE_SUITE_ROOT:-$HOME/.claude}/skills/gabe-cc-update/scripts/draft-entities.py\" .` (the same installed-path shape the E8 tail uses for write-inflight.py) so every regen commit carries a fresh draft; propagate to both twins.",
    "cost": "1 script + propagate.sh ×2 twins (each triggers a twin regen, minutes) · 15 min · tests/center + tests/draft-entities + tests/pulse-angles (S18)",
    "verdicts": [
     {
@@ -4901,7 +4901,7 @@
     "title": "draft-entities.py sits on no regen rail — both twins' entities.draft.json are stale (gustify afb646c9 vs ec655cd0, gastify 458d9d6d vs 9bf0f7e0) and every regen re-stales pulse S18 + the cc-init third lens",
     "severity": "debt",
     "why_here": "By design the lens says STALE, but the fix is one guarded line on the rail that already fires, and it must land BEFORE the twin propagations or both twins go stale again the same minute.",
-    "fix": "Append to refresh_center.sh after the gates: `python3 \"${ECC_ROOT:-$HOME/.claude}/skills/gabe-cc-update/scripts/draft-entities.py\" .` guarded by file-exists (the E8 write-inflight shape); 1 tests/center assert.",
+    "fix": "Append to refresh_center.sh after the gates: `python3 \"${GABE_SUITE_ROOT:-$HOME/.claude}/skills/gabe-cc-update/scripts/draft-entities.py\" .` guarded by file-exists (the E8 write-inflight shape); 1 tests/center assert.",
     "cost": "1 script + 1 assert · 15 min · tests/center + tests/draft-entities + tests/pulse-angles; reaches twins via propagate (2 twin regens, serial)"
    },
    {
@@ -5419,7 +5419,7 @@
   "propagate": [
    {
     "target": "gustify (/home/khujta/projects/apps/gustify, graft-pilot @2d6fa5f6, 0 dirty — re-measured now)",
-    "what": "ADDITIONS to the review's entry: (1) the twin regen propagate.sh triggers is NOT browser-gated — scripts/refresh_center.sh:57-64 runs build_center_a3.py → check_center_links.py → `node scripts/verify_center_chrome.mjs` (node:vm); heavy for the graft index + FE extract, so still run alone, but it never needs google-chrome; (2) the rank-13 drafter tail runs from the INSTALL (`${ECC_ROOT:-$HOME/.claude}/skills/gabe-cc-update/scripts/draft-entities.py`) — ./install.sh (step 6, and again after step 10's skill bumps) must precede the propagation or the tail reads the old drafter; (3) `.claude/skills/graft` is absent on this twin (checked) — propagate.sh's DELETE-ON-ADOPTION warning will not fire; (4) scripts/disposition.py is byte-identical to the suite's (cmp SAME) — the rank-21 mv lands as an update, as the plan says.",
+    "what": "ADDITIONS to the review's entry: (1) the twin regen propagate.sh triggers is NOT browser-gated — scripts/refresh_center.sh:57-64 runs build_center_a3.py → check_center_links.py → `node scripts/verify_center_chrome.mjs` (node:vm); heavy for the graft index + FE extract, so still run alone, but it never needs google-chrome; (2) the rank-13 drafter tail runs from the INSTALL (`${GABE_SUITE_ROOT:-$HOME/.claude}/skills/gabe-cc-update/scripts/draft-entities.py`) — ./install.sh (step 6, and again after step 10's skill bumps) must precede the propagation or the tail reads the old drafter; (3) `.claude/skills/graft` is absent on this twin (checked) — propagate.sh's DELETE-ON-ADOPTION warning will not fire; (4) scripts/disposition.py is byte-identical to the suite's (cmp SAME) — the rank-21 mv lands as an update, as the plan says.",
     "command": "df -h /mnt/c | tail -1; bash /home/khujta/projects/gabe_lens/templates/center/generators/propagate.sh /home/khujta/projects/apps/gustify --check; bash /home/khujta/projects/gabe_lens/templates/center/generators/propagate.sh /home/khujta/projects/apps/gustify",
     "cost": "--check 0.11 s · sync = copies + twin regen (minutes, node:vm + FE extract, run alone, no chrome)",
     "risk": "LOW, unchanged — plus the branch caveat: the twin vendors graft-adoption's working tree (457 commits main lacks); the provenance stamp cites a sha main cannot resolve until the suite's PR merges (open 10)."

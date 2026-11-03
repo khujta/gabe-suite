@@ -37,9 +37,9 @@ Design record: `../../docs/design/gabe-map/README.md` (§15). Binding contract: 
 
 1. Treat the text after the invocation as the mode: `status` (default) · `register` · `probe [root]`.
 2. Read `references/kdbp-spec.md` before acting. If missing, E6 applies — STOP.
-3. **status** — `python3 "${ECC_ROOT:-$HOME/.claude}/skills/gabe-map/scripts/mcp-status.py" --server gabe-kdbp` (reads `~/.claude.json`, never `claude mcp get`): registered · disabled here · install parity · `server_sha`. Then the probe (step 5) and relay `kdbp_snapshot`.
+3. **status** — `python3 "${GABE_SUITE_ROOT:-$HOME/.claude}/skills/gabe-map/scripts/mcp-status.py" --server gabe-kdbp` (reads `~/.claude.json`, never `claude mcp get`): registered · disabled here · install parity · `server_sha`. Then the probe (step 5) and relay `kdbp_snapshot`.
 4. **register** — ask-first: `claude mcp add -s user gabe-kdbp -- python3 "$HOME/.claude/skills/gabe-kdbp/scripts/server.py"`; idempotent; a session **restart** is required. `./install.sh --register-mcp` registers both servers.
-5. **probe [root]** — `python3 "${ECC_ROOT:-$HOME/.claude}/skills/gabe-map/scripts/probe.py" --server gabe-kdbp [root]`: tool names + the `kdbp_snapshot` text (honest-empty when the project has no `.kdbp/`).
+5. **probe [root]** — `python3 "${GABE_SUITE_ROOT:-$HOME/.claude}/skills/gabe-map/scripts/probe.py" --server gabe-kdbp [root]`: tool names + the `kdbp_snapshot` text (honest-empty when the project has no `.kdbp/`).
 6. Report (E7): registered/disabled/parity · `.kdbp` present · current phase · `server_sha`.
 
 ## Output contract (summary)

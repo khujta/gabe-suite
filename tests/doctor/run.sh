@@ -76,6 +76,18 @@ echo "# stray" >"$T/home/.claude/templates/gabe/stray-probe.md"
   && ok || { bad "FIRE: an install file with no repo counterpart is named (the reverse walk)"; grep DRIFT "$T/stray.out" | head -3; }
 rm -f "$T/home/.claude/templates/gabe/stray-probe.md"
 
+# ── FIRE: the install root's old name comes back in a skill, then the new name without its fallback ──
+#    (name split so `git grep` for the old name stays empty in this repo)
+SK="$T/repo/skills/gabe-red/SKILL.md"; cp "$SK" "$T/red.bak"
+echo 'Run `node ${ECC''_ROOT:-$HOME/.claude}/x.mjs`.' >>"$SK"
+[ "$(doctor oldroot)" = 1 ] && grep -q "old install-root name ECC.ROOT (rename to GABE_SUITE_ROOT): .*skills/gabe-red/SKILL.md:" "$T/oldroot.out" \
+  && ok || { bad "FIRE: a use of the old install-root name in a shipped skill is named with its line"; grep -i root "$T/oldroot.out" | head -3; }
+cp "$T/red.bak" "$SK"; echo 'Run `node $GABE_SUITE_ROOT/x.mjs`.' >>"$SK"
+[ "$(doctor bareroot)" = 1 ] && grep -q "bare \$GABE_SUITE_ROOT (no :-\$HOME/.claude fallback): .*skills/gabe-red/SKILL.md:" "$T/bareroot.out" \
+  && ok || { bad "FIRE: GABE_SUITE_ROOT without its \$HOME/.claude fallback is named"; grep -i root "$T/bareroot.out" | head -3; }
+grep -q "old install-root name" "$T/bareroot.out" && bad "SILENT: the new name must not read as the old one" || ok
+cp "$T/red.bak" "$SK"
+
 # ── SILENT again: every mutation restored → CLEAN (the restores above are real, not assumed) ──
 [ "$(doctor clean2)" = 0 ] && ok || { bad "SILENT: after restoring every mutation the copy must read CLEAN again"; grep DRIFT "$T/clean2.out" | head -5; }
 

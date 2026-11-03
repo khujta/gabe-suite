@@ -74,7 +74,7 @@ tool exists to kill, applied to its own config.
 `GABE_REPO_ROOT` (the tree to scan) · `GABE_CONFIG` (center.config.json) · `GABE_CENTER_OUT` (write root; twin-read-only
 builds point it at a temp dir) · `GABE_SHELL_SRC` (the shell skeletons) · `GABE_GRAFT_BUILD` (`0` = read the index as found;
 never build) · `GABE_GRAFT_INDEX` (an index built out of tree) · `GABE_TS_DIR` (a `typescript` package for the fe extractor)
-· `GABE_FORMS` (`0` = skip `forms.json` for this run) · `ECC_ROOT` (the install root the refresh rail reads the drafter from, default `~/.claude`). Config keys beyond `entities`:
+· `GABE_FORMS` (`0` = skip `forms.json` for this run) · `GABE_SUITE_ROOT` (the install root the refresh rail reads the drafter from, default `~/.claude`). Config keys beyond `entities`:
 `naming` (words · entities for the naming strategies) · `url_domain_map` (the URL-domain second lens) · `homing`
 (`usage-first`, opt-in, off) · `forms` (`false` = skip the element-forms feed; on by default) · `code.*` globs (recursive `**` accepted).
 

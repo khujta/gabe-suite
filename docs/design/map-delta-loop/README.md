@@ -234,7 +234,7 @@ the emit-noise fix). The access-recall claim is dropped from Fix 3.
 
 **The wire (once per phase, Step 1/2 context load — not per task).** For EVERY declared entity in PLAN.json
 `entities` (a LIST — iterate all, never `entities[0]`), run
-`python3 "${ECC_ROOT:-$HOME/.claude}/skills/gabe-cc-entity/scripts/entity-context.py" <slug> --json`
+`python3 "${GABE_SUITE_ROOT:-$HOME/.claude}/skills/gabe-cc-entity/scripts/entity-context.py" <slug> --json`
 (installed path; auto-resolves the center up from the repo) and print the union of slices as **context A**.
 ANY non-zero exit / STOP is SWALLOWED → "no context A, proceed unscoped"; the reader's E6 route-to-cc-init is
 advisory-only in this reuse and must NEVER halt execute.

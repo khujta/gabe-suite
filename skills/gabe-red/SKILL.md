@@ -63,6 +63,6 @@ Emit the shared beat brief (`**Gabe-Lens brief**` — ENTITY / FEATURE / DID, st
 
 End every run with the three-part beat tail, specified ONCE in
 `../gabe-docs/references/execution-contract.md` §"The beat tail (E8)": `NOW:`/`NEXT:` rendered
-from `node ${ECC_ROOT:-$HOME/.claude}/skills/gabe-next/scripts/next.mjs --json` (or the honest
+from `node ${GABE_SUITE_ROOT:-$HOME/.claude}/skills/gabe-next/scripts/next.mjs --json` (or the honest
 `NEXT: blocked — <reason>` override when this beat knows the router's answer is stale) · the
 conditional `CENTER:` pointer · the PULSE line last, verbatim, silent when silent.

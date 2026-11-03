@@ -100,7 +100,7 @@ times across two repos while the router already knew the answer. Each part degra
 SILENCE — a missing source never prints filler.
 
 1. **`NOW:` / `NEXT:` — printed from the router's own rendered strings, never formatted here.** Run
-   `node ${ECC_ROOT:-$HOME/.claude}/skills/gabe-next/scripts/next.mjs --json` (read-only, zero LLM,
+   `node ${GABE_SUITE_ROOT:-$HOME/.claude}/skills/gabe-next/scripts/next.mjs --json` (read-only, zero LLM,
    no state writes) and print its `now_line` / `next_line` fields VERBATIM:
    ```
    NOW:  <now_line>
@@ -118,7 +118,7 @@ SILENCE — a missing source never prints filler.
 
 2. **`CENTER:` — refresh the in-flight projection, then point at it. Conditional, never a
    gate.** Only when `docs/site/center/center.config.json` exists — first run
-   `python3 ${ECC_ROOT:-$HOME/.claude}/skills/gabe-cc-update/scripts/write-inflight.py .`
+   `python3 ${GABE_SUITE_ROOT:-$HOME/.claude}/skills/gabe-cc-update/scripts/write-inflight.py .`
    (deterministic, zero LLM: projects PLAN.json + git into `docs/site/center/inflight.json`,
    which the board and chrome pill read at view time; when the center has a committed
    `c4-graph.json` the script also rebuilds the gitignored `commits.js` and `spine.js` from
@@ -134,7 +134,7 @@ SILENCE — a missing source never prints filler.
    release pointer — silent when inapplicable.)
 
 3. **The PULSE line — last.** Run
-   `python3 ${ECC_ROOT:-$HOME/.claude}/skills/gabe-pulse/scripts/angles.py . --one-line`
+   `python3 ${GABE_SUITE_ROOT:-$HOME/.claude}/skills/gabe-pulse/scripts/angles.py . --one-line`
    and print its output VERBATIM — at most one line, silence when no signal fires, never an
    all-clear, no suggestions added beside it. The signals, sources, and decay rule live in
    `../../gabe-pulse/references/pulse-spec.md` §5.

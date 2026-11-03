@@ -170,8 +170,16 @@ PY
   op_path="/home/""khujta"
   hits=$(grep -rl "$op_path" "$REPO"/skills "$REPO"/templates "$REPO"/scripts "$REPO"/prompts "$REPO"/schemas "$REPO/install.sh" 2>/dev/null | grep -vE '_archive|__pycache__|\.pyc$|/example/[^/]+/probes/' || true)
   [ -n "$hits" ] && report "invariant" "operator-machine path in shipped surface(s): $(echo "$hits" | tr '\n' ' ')"
-  bare=$(grep -rn '\$ECC_ROOT' "$REPO"/templates "$REPO"/skills 2>/dev/null | grep -v 'ECC_ROOT:-' || true)
-  [ -n "$bare" ] && report "invariant" "bare \$ECC_ROOT (no :-\$HOME/.claude fallback): $(echo "$bare" | cut -d: -f1-2 | tr '\n' ' ')"
+  bare=$(grep -rn '\$GABE_SUITE_ROOT' "$REPO"/templates "$REPO"/skills 2>/dev/null | grep -v 'GABE_SUITE_ROOT:-' || true)
+  [ -n "$bare" ] && report "invariant" "bare \$GABE_SUITE_ROOT (no :-\$HOME/.claude fallback): $(echo "$bare" | cut -d: -f1-2 | tr '\n' ' ')"
+  # The install root's old name: nothing sets it any more (settings.json wires the hooks with
+  # GABE_SUITE_ROOT), so a use of it in a shipped surface or an installed doc is a stale name.
+  # Pattern split so this script never matches itself.
+  old_root="ECC""_ROOT"
+  stale=$(grep -rn "$old_root" "$REPO"/skills "$REPO"/templates "$REPO"/scripts "$REPO"/prompts "$REPO"/schemas "$REPO/install.sh" \
+    "$REPO/README.md" "$REPO/docs/README.md" "$REPO/docs/WORKFLOW.md" "$REPO/docs/GAPS.md" "$REPO/docs/suite-state-audit.md" \
+    "$REPO/docs/workflows" "$REPO/docs/architecture" 2>/dev/null | grep -vE '_archive|__pycache__|\.pyc' || true)
+  [ -n "$stale" ] && report "invariant" "old install-root name $old_root (rename to GABE_SUITE_ROOT): $(echo "$stale" | cut -d: -f1-2 | tr '\n' ' ')"
   # G1 — runtime docs must never present an ARCHIVED skill in INVOCABLE form:
   # docs/WORKFLOW.md, docs/GAPS.md, docs/workflows/ and prompts/ install as
   # live guidance, and a /gabe-<archived> there routes users to a skill that

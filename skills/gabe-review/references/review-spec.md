@@ -287,7 +287,7 @@ into a hook block, never into silence.
   record's `graft@<sha>`, so growth cannot explain it), append the light delta cousin to the map↔grep
   loop — the priced finding above stays exactly as-is; the delta only accumulates for `/gabe-commit`'s
   generator sweep (non-blocking; nothing with no `.kdbp`):
-  `python3 "${ECC_ROOT:-$HOME/.claude}/skills/gabe-commit/scripts/map-deltas.py" append --type add --gen _a3_graft.calls --cmd review --subject "reach(<phase>)" --found "<unreached file>" --pointer "<unreached file>"`.
+  `python3 "${GABE_SUITE_ROOT:-$HOME/.claude}/skills/gabe-commit/scripts/map-deltas.py" append --type add --gen _a3_graft.calls --cmd review --subject "reach(<phase>)" --found "<unreached file>" --pointer "<unreached file>"`.
   A WEB-BRIDGE DRIFT unmatched fetch emits the same way with `--gen _a3_web.bridge`, an ENTITY-SHAPE
   DRIFT orphan route with `--gen route_census` — one line each, the drift subject that fired names the arm.
 - **ENTITY DRIFT** — the phase's declared `entities` (PLAN.json, written at plan time from the

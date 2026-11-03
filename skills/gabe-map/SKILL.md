@@ -49,11 +49,11 @@ Design record: `../../docs/design/gabe-map/README.md`. Binding contract: `refere
 
 1. Treat the text after the invocation as the mode: `status` (default) · `register` · `probe [root]`.
 2. Read `references/map-spec.md` before acting — the binding tool contract, wire laws and emit gates. If missing, E6 applies — STOP.
-3. **status** — run `python3 scripts/mcp-status.py` (installed: `${ECC_ROOT:-$HOME/.claude}/skills/gabe-map/scripts/mcp-status.py`). It reads `~/.claude.json` (never `claude mcp get`, which launches the server to health-check it): registered at user scope? · disabled for this project (`projects[…].disabledMcpServers`)? · the registered command's path vs the installed `server.py` · `server_sha` of the install. Then run the probe (step 5) against the current directory and relay `map_status`. Present the two verbatim.
+3. **status** — run `python3 scripts/mcp-status.py` (installed: `${GABE_SUITE_ROOT:-$HOME/.claude}/skills/gabe-map/scripts/mcp-status.py`). It reads `~/.claude.json` (never `claude mcp get`, which launches the server to health-check it): registered at user scope? · disabled for this project (`projects[…].disabledMcpServers`)? · the registered command's path vs the installed `server.py` · `server_sha` of the install. Then run the probe (step 5) against the current directory and relay `map_status`. Present the two verbatim.
 4. **register** — ask-first, always: show the exact command and run it only after the operator confirms:
    `claude mcp add -s user gabe-map -- python3 "$HOME/.claude/skills/gabe-map/scripts/server.py"` (the shell expands `$HOME`; the harness stores the absolute path). Idempotent: if `~/.claude.json` already carries `mcpServers.gabe-map`, say so and stop. A **restart of the Claude Code session is required** for a stdio server to appear — say so. Equivalent non-interactive form: `./install.sh --register-mcp` in the suite repo.
 5. **probe [root]** — one handshake + `tools/list` + `map_status` through the battery's client:
-   `python3 "${ECC_ROOT:-$HOME/.claude}/skills/gabe-map/scripts/probe.py" [root]` — prints the tool names and the `map_status` text. Honest-empty on a project with no center (`present: false` + the reason); a suite-center repo answers with ruling R8, never `/gabe-cc-init`.
+   `python3 "${GABE_SUITE_ROOT:-$HOME/.claude}/skills/gabe-map/scripts/probe.py" [root]` — prints the tool names and the `map_status` text. Honest-empty on a project with no center (`present: false` + the reason); a suite-center repo answers with ruling R8, never `/gabe-cc-init`.
 6. Report (E7): registered/disabled/path-parity · map present + freshness · server_sha. Never register without the confirmation in step 4.
 
 ## Output contract (summary)

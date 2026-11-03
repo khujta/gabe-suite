@@ -1329,7 +1329,7 @@
    },
    {
     "family": "beat-chain (beat_tail \u00b7 next \u00b7 case_thread)",
-    "today": "Three ECC_ROOT commands \u00d7 six beats with a degrade table the model applies (`\u00b7 [object Object]` renders); measured split INSIDE the tail \u2014 PULSE leg fires (28 offers), inflight leg forgotten (20 commits behind); case_thread's green@ stamp is hook-FORCED (the exemplar rail) but its `-k` expression is hand-built; next.mjs is the most-wired zero-side-effect script.",
+    "today": "Three GABE_SUITE_ROOT commands \u00d7 six beats with a degrade table the model applies (`\u00b7 [object Object]` renders); measured split INSIDE the tail \u2014 PULSE leg fires (28 offers), inflight leg forgotten (20 commits behind); case_thread's green@ stamp is hook-FORCED (the exemplar rail) but its `-k` expression is hand-built; next.mjs is the most-wired zero-side-effect script.",
     "as_tool": "beat_tail NOT a tool (wave-0 PostToolUse hook on PLAN writes \u2192 write-inflight); `next` as a node spawn shim in the sibling namespace (wave 3); case_thread later with `run_cmd` REQUIRED.",
     "gained": "Inflight refresh fires on the event that changes it, not on memory; exit 0/1/2 mapped to explicit fields; one call for a case-scoped run with exact cmd+exit returned.",
     "lost": "Ordering 'after E5 state writes' cannot be tool-enforced; silence-as-honesty turns ambiguous without a `ran` roster; live runner output hidden inside stdio; exit codes become text; a port of next.mjs is a second source of truth.",

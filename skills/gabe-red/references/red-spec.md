@@ -155,7 +155,7 @@ is gated (the red checkpoint), it can no longer be produced without the emit —
 loop's axis-2 wire, closing the "notice + remember to append" discretion that leaves emit advisory:
 
 ```
-python3 "${ECC_ROOT:-$HOME/.claude}/skills/gabe-red/scripts/reach-emit.py" <sym>...
+python3 "${GABE_SUITE_ROOT:-$HOME/.claude}/skills/gabe-red/scripts/reach-emit.py" <sym>...
 ```
 
 It queries `graft callers <sym>` ∪ `graft grep '\b<sym>\b'` — the **word boundary** matters: a short name
