@@ -103,6 +103,19 @@ echo "$out" | grep -q 'declared C999' && ok || bad "pre: declared id with 0 corp
 python3 -c "import json;json.dump({'version':1,'status':'active','current_phase':'1','phases':[{'id':'1','cells':{'exec':'done'},'cases':'NEW C147','proof':None}]},open('.kdbp/PLAN.json','w'))"
 out=$(printf '%s' '{"tool_input":{"command":"git commit -m x"}}' | bash "$PRE" 2>/dev/null)
 echo "$out" | grep -q 'declared C147' && bad "pre: id present in the corpus must NOT warn (M25)" || ok
+# One corpus pass, whatever the id count: a git grep per id ran 4 ids past the 5 s timeout
+# in gustify (8,150 files). The pass must still see adjacent ids — a pattern that consumes
+# the char AFTER an id loses the second of test_C201_C202 and "C203,C204" (false WARN).
+printf 'def test_C201_C202():\n    x = "C203,C204"\n    y = "C2050000"\n' > tests/test_adjacent.py
+git add -f tests/test_adjacent.py
+python3 -c "import json;json.dump({'version':1,'status':'active','current_phase':'1','phases':[{'id':'1','cells':{'exec':'done'},'cases':'NEW C201 C202 C203 C204 C20500 C998','proof':None}]},open('.kdbp/PLAN.json','w'))"
+out=$(printf '%s' '{"tool_input":{"command":"git commit -m x"}}' | bash "$PRE" 2>/dev/null)
+echo "$out" | grep -qE 'declared C20[1-4] ' && bad "pre: adjacent ids (test_C201_C202, \"C203,C204\") must each count as present" || ok
+echo "$out" | grep -q 'declared C998' && ok || bad "pre: the absent id among several must still WARN"
+echo "$out" | grep -q 'declared C20500' && ok || bad "pre: C20500 must not ride on the 7-digit run C2050000"
+mkdir -p "$T/gshim" && printf '#!/usr/bin/env bash\n[ "$1" = grep ] && echo x >> "%s/git.greps"\nexec %s "$@"\n' "$T" "$(command -v git)" > "$T/gshim/git" && chmod +x "$T/gshim/git"
+rm -f "$T/git.greps"; printf '%s' '{"tool_input":{"command":"git commit -m x"}}' | PATH="$T/gshim:$PATH" bash "$PRE" >/dev/null 2>&1
+[ "$(wc -l < "$T/git.greps" 2>/dev/null || echo 0)" -eq 1 ] && ok || bad "pre: 6 declared ids must cost ONE git grep pass, not one per id (the 5 s timeouts)"
 
 # --- pre-checkpoint: shell-side PLAN edit warn (rail R5) -------------------
 out=$(printf '%s' '{"tool_input":{"command":"sed -i s/todo/done/ .kdbp/PLAN.json"}}' | bash "$PRE" 2>/dev/null)

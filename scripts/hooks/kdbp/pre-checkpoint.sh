@@ -79,13 +79,23 @@ try:
             print(" ".join(sorted(set(re.findall(r"(?<![A-Za-z0-9])C[0-9]{1,5}(?![0-9])", ph.get("cases") or "")))))
 except Exception:
     pass' 2>/dev/null || true)
-        for cid in $ids; do
-          # exclude .kdbp — the PLAN that DECLARES the id must not satisfy its own corpus check;
-          # anchored both sides so C147 never rides on C1472 or ABC147 (red-spec's ERE form)
-          if ! git grep -qE "(^|[^A-Za-z0-9])${cid}([^0-9]|\$)" -- ':(exclude).kdbp' 2>/dev/null; then
-            echo "[WARN] C-ID: declared $cid (current phase Cases record) greps 0 hits in the corpus — write the test with $cid in its name, or fix the id in the Cases record"
-          fi
-        done
+        if [ -n "$ids" ]; then
+          # ONE corpus pass collects every id present; each declared id is then a set lookup. A
+          # git grep per id cost 1.2–1.5 s each in an 8k-file repo, so 4 ids ran past the 5 s
+          # hook timeout. Same rule as red-spec's ERE (no alnum before, no digit after, so C147
+          # never rides on C1472 or ABC147): the pattern consumes the char BEFORE the id, never
+          # the one after, so adjacent ids (test_C147_C148, "C1,C2") each match; 6+ digit runs
+          # drop after. Exclude .kdbp — the PLAN that DECLARES the id must not satisfy its own
+          # corpus check. -I skips binaries: an id that lives only in a binary is no test.
+          found=" $(git grep -ohIE '(^|[^A-Za-z0-9])C[0-9]+' -- ':(exclude).kdbp' 2>/dev/null \
+            | grep -oE 'C[0-9]+' | grep -xE 'C[0-9]{1,5}' | sort -u | tr '\n' ' ' || true)"
+          for cid in $ids; do
+            case "$found" in
+              *" $cid "*) ;;
+              *) echo "[WARN] C-ID: declared $cid (current phase Cases record) greps 0 hits in the corpus — write the test with $cid in its name, or fix the id in the Cases record" ;;
+            esac
+          done
+        fi
       fi
   fi
 fi
