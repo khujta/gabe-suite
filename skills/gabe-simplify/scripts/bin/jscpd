@@ -1,0 +1,6 @@
+#!/bin/sh
+# gabe-simplify puts this folder first on PATH. desloppify prefers a `jscpd` on PATH and otherwise runs
+# `npx --yes jscpd`, which downloads the latest jscpd from npm, unpinned. This stub refuses, so that one
+# duplication detector is skipped and nothing is fetched during a run.
+echo "jscpd is off in gabe-simplify runs (no unpinned network installs)" >&2
+exit 3
