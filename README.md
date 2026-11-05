@@ -35,7 +35,7 @@ Skills and hooks for understanding, reviewing, deciding, and shipping — with a
 | **Gabe Mockup** | `/gabe-mockup` | UX/mockup execution — legacy HTML recipes plus React-first Storybook modes |
 | **Gabe Docs** | _(consulted)_ | Documentation house style — CommonMark, Mermaid library, per-well diagram recommendations (used by `/gabe-init`, `/gabe-commit`) |
 
-### Command Surface (33 skills)
+### Command Surface (34 skills)
 
 Every capability is one skill under `skills/<name>/` — the skill name gives the slash
 invocation (`skills/gabe-plan/` ⇒ `/gabe-plan`). Each SKILL.md is a lean core that loads
@@ -76,6 +76,7 @@ covers the full KDBP lifecycle from project init through ship:
 | `/gabe-scope-change` | Scope evolution, one entry point — classifies pivot vs addition; additions execute inline, pivots route to `-pivot` |
 | `/gabe-scope-pivot` | Scope pivot — direction change, archives v{N} and creates v{N+1} |
 | `/gabe-simplify` | A cleanup run on one project folder, on a branch of its own: desloppify (pinned, installed apart) scans, has blind reviewers score the design, triages and works the fix queue one green commit at a time; then Claude Code's bundled `/simplify` reviews the whole diff and finishes what the first pass left half done. Every test that passed before is matched by name to its result after, the checks run again, and the report leads with what changed for a person using the app. Never pushes, opens a PR or merges |
+| `/gabe-skill-guide` | Field guide to one skill — one subject built three times (small, typical, stretch) by a subagent each, every run's cost read from its transcript, every check re-run by hand, the skill's own example as the yardstick; a narrated page that sells the skill: its two labels, its status and what a run costs by mode (USD at API rates, minutes), what it does at a glance, what it can do with each example's source, how to ask for it, where it is strong and what to watch, how it works inside, and what waits on the owner; the checks and logs go to an evidence book (proof of concept) |
 | `/gabe-ux` | Standards-based UX review — maps each main flow from code and captures as a verified step graph, counts taps, fields, waits and what the person must notice, scores it against a re-fetched yardstick (NN/g, WCAG 2.2, platform guidelines) and other apps' help pages, two skeptics per finding, a leaner flow each; plain pages plus a hub (proof of concept: command-center pages later) |
 
 ### KDBP System
@@ -127,6 +128,7 @@ For complex plans, `/gabe-plan` may also create a self-contained HTML review art
 | Find gaps in a design | `/gabe-roast [perspective] [target]` |
 | Find where short-sighted users get lost or trapped | `/gabe-myopic [target]` |
 | Measure whether an app's flows cost too many taps or assume people notice things | `/gabe-ux [app or flows]` |
+| Keep one page per skill: why we have it, what it can do, how to ask for it and what a run costs | `/gabe-skill-guide [skill] [subject]` |
 | Tune the blocks of an existing UI with the owner (variants, densities, fields, looks) and take the decisions back as lines | `/gabe-lab [blocks]` |
 | Assess a change | `/gabe-assess [change]` |
 | Create or manage a plan (with tier picker) | `/gabe-plan [goal]` |

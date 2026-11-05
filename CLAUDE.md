@@ -71,7 +71,7 @@ The map generators and their surfaces are documented in their design records, no
 | Ideas considered, not built | `docs/design/suite-backlog.md` | — |
 | Archived skills | `docs/design/trim-ledger.md` | — |
 
-## Capabilities (33 skills)
+## Capabilities (34 skills)
 
 | Skill | Version | Purpose |
 |---|---|---|
@@ -107,6 +107,7 @@ The map generators and their surfaces are documented in their design records, no
 | **gabe-scope-change** | 2.2.1 | Scope evolution: classifies pivot vs addition |
 | **gabe-scope-pivot** | 2.1.1 | Direction-change scope rewrite (human or router initiated) |
 | **gabe-simplify** | 0.2.0 | A cleanup run on one project folder, on its own branch: desloppify's scan, blind review and fix loop, then /simplify on that diff; tests matched by name, checks rerun, never pushes |
+| **gabe-skill-guide** | 0.8.0 | Field guide to one skill, the template for every skill tried: three measured runs on one subject, costs read from transcripts, checks re-run by hand; a narrated page that sells the skill under its two labels (domain, verb), opening on its status and what a run costs by mode (USD at API rates, minutes) and an at-a-glance summary, with live views, asks to copy and how it works inside (parts on floors, steps with gates, from a quote-checked topology), an evidence book, and a close once its questions are answered |
 | **gabe-ux** | 0.1.0 | Standards-based UX review of an app's flows: verified step graphs, counted cost, yardstick, benchmarks, leaner flows (proof of concept) |
 
 Each skill's full purpose is its SKILL.md `description`. User docs: `docs/workflows/README.md` (chooser), `greenfield.md`, `brownfield.md`; installed under `~/.claude/docs/gabe-suite/`.
