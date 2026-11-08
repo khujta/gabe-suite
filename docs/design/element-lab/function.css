@@ -17,7 +17,8 @@
 /* the portrait's frame: its view or views one under another, scrolling inside */
 .bv-function .fnx-pslot { display: flex; flex-direction: column; gap: 12px; overflow-x: hidden; overflow-y: auto; box-sizing: border-box; }
 /* the space between pieces and their corners (lib/fn-pieces.js con-gap, con-edge; the islands' frames by its own sheet): at no space two
-   neighbours overlap by their border, so they share one line; one corner rounds the portrait's frame too, its foot included */
+   neighbours overlap by their border, so they share one line, each one a pixel wider (geo) so the bar keeps its ends; one corner rounds
+   the portrait's frame too, its foot included */
 .bv-function .fnx-console.fnx-g0 > * + * { margin-left: -1px; }
 .bv-function .fnx-console.fnx-e-even .fnx-mm, .bv-function .fnx-console.fnx-e-even .fnx-pslot { border-radius: 16px; }
 .bv-function .fnx-console.fnx-e-square .fnx-mm { border-radius: 0; }

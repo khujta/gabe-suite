@@ -52,13 +52,21 @@
     var gap = isFinite(parseFloat(o("con-gap"))) ? Math.max(0, parseFloat(o("con-gap"))) : GAP, edge = o("con-edge");
     var g = { W: W, H: H, SH: num(o("con-sh"), 1080), stack: stack, top: o("con-align") === "top", hold: o("con-off") === "hold", own: !stack && o("pf-tall") === "own", w: {}, h: {}, pct: 0, total: 0,
       order: end === "portrait" || stack ? ["minimap", "middle", "command", "portrait"] : IDS, lo: Math.min(lo, hi), hi: Math.max(lo, hi), raw: num(o("pf-h"), 560),
-      gap: gap, end: gap / 2, seam: gap || -1 };   /* the space between two pieces, half of it at the bar's ends; at none, two share one border line */
-    IDS.forEach(function (p) {
+      gap: gap, end: Math.ceil(gap / 2), seam: gap };   /* the space between two pieces, half of it (a whole pixel) at the bar's ends; at none, two side by side share one
+      border line, and the portrait sits on the command's top line (its frame scrolls on under its foot, so the command's border is the one line there) */
+    var lead = true, last = null;
+    g.order.forEach(function (p) {
       var s = num(o("w-" + p), SHARE[p][2]), slot = Math.round(W * s / 100);
       g.w[p] = slot - gap; g.h[p] = Math.round(H * num(o("h-" + p), 100) / 100);
       if (stack && p === "portrait") return;                               /* above the command, in its slot */
       if (shown[p] || g.hold || (stack && p === "command" && shown.portrait)) { g.pct += s; g.total += slot; }   /* a piece off that keeps its place keeps its slot in the bar */
+      else return;
+      /* at none, a piece after the first starts one pixel back over its neighbour's border (function.css): one pixel wider, so its
+         right edge stays on its slot's, the bar still meets both ends, and the portrait over the command keeps the command's edges */
+      if (!gap && !lead) g.w[p] += 1;
+      lead = false; last = p;
     });
+    if (last) g.w[last] -= 2 * g.end - gap;   /* at an odd space each end's whole pixel takes one more than the space: the right end's piece gives it back, the bar its slots' width */
     if (g.own) g.h.portrait = Math.max(g.lo, Math.min(g.hi, g.raw));   /* its own height, held between its least and its most */
     g.bh = Math.max(H, shown.portrait ? g.h.portrait : 0);              /* the bar, as tall as a portrait taller than it */
     if (stack) {   /* the right column: the portrait as wide as the command, from the command's top (the bar's foot when it is off) to the screen's */
@@ -139,8 +147,8 @@
         about: "The height of the screen the console sits at the bottom of: where Actual size ends the screen, and where the portrait above the command reaches. The console's height is a share of it." },
       /* the operator, 2026-11-02: "can we make the margins reduce the space between the components ... That will also probably change
          the edges of each one of the sections ... suggest options to me based also on the Apple design scale" */
-      { id: "con-gap", name: "the space between pieces", icon: "fnx-gap", on: IDS, card: card, def: String(GAP), only: only, slide: { unit: "px" }, values: steps(0, 12, 2, "px"), since: "2026-11-02",
-        about: "The space between two pieces, and half of it at the bar's ends and under the lab's top bar. Apple's layouts step in 4s: 8 between neighbouring groups (as today), 4 the tight step. At 0 two pieces touch and share one border line, as the panes of a macOS split view do." },
+      { id: "con-gap", name: "the space between pieces", icon: "fnx-gap", on: IDS, card: card, def: String(GAP), only: only, slide: { unit: "px" }, values: steps(0, 12, 1, "px"), since: "2026-11-02",
+        about: "The space between two pieces, and half of it (a whole pixel, rounded up) at the bar's ends and under the lab's top bar. Apple's layouts step in 4s: 8 between neighbouring groups (as today), 4 the tight step; 1 is a hairline apart. At 0 two pieces touch and share one border line, as the panes of a macOS split view do." },
       { id: "con-edge", name: "the pieces' corners", icon: "fnx-edge", on: IDS, card: card, def: "own", only: only, since: "2026-11-02",
         about: "Each its own: as drawn, the minimap 10px, the middle 14, the command and the portrait 16. One corner: all four at 16px, Apple's concentric rule (a frame's corner is the corner of what it holds plus the space around it: the 7px cells and tabs sit 8 to 10px in). Square: no corners, as macOS draws the panes of a split view (Finder, Mail, Xcode), best with no space between pieces.",
         values: vals([["own", "each its own", "As drawn: 10px on the minimap, 14 on the middle, 16 on the command and the portrait.", '<rect x="2" y="7" width="6" height="10" rx="1"/><rect x="10" y="7" width="5" height="10" rx="2.5"/><rect x="17" y="7" width="5" height="10" rx="1.8"/>'],
