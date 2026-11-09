@@ -561,6 +561,22 @@
         "Face", fo ? tg.label + ": " + fo.name + "." : tg.label + ": auto, the face the look draws. Click to set one."),
         h("span.bl-ty-aa", fo ? { "data-ty-stack": fo.stack } : {}, "Aa")));
   }
+  /* the × after a section's count (0.8.4): unticks every row of the section at once; what the batch set stays. Drawn only while
+     a row is ticked */
+  function batchClear(def, tg) {
+    var n = tg.apply.length;
+    if (!n) return null;
+    return h("button.bl-batch-x", tip({ type: "button", "data-bl-tytick": tg.key, "data-v": "none", "aria-label": tg.label + ": untick all " + n },
+      "Untick all", "Unticks the " + n + " ticked " + (n === 1 ? "row" : "rows") + " of " + tg.label + ". What the batch set stays."), "×");
+  }
+  /* a column's tag after a row's name (0.8.4): its first letter, or as many letters as tell the list's columns apart; the
+     column's name is in the row's hover card */
+  function colTag(cs, c) {
+    var nm = String(c.name), n = 1;
+    var same = function (o) { return o !== c && String(o.name).slice(0, n).toLowerCase() === nm.slice(0, n).toLowerCase(); };
+    while (n < nm.length && cs.some(same)) n++;
+    return nm.charAt(0).toUpperCase() + nm.slice(1, n).toLowerCase();
+  }
   /* a section's batch, on its band: how many rows are ticked, and the way into its editor */
   function batchBtn(def, V, tg) {
     var n = tg.apply.length, open = R.tyOpen === tg.key, bt = batchType(V, tg), mixed = n > 1 && (bt.ds || bt.df);
@@ -689,7 +705,7 @@
       var tg = tyTarget(def, "@" + g);
       return h("div.bl-fgroup", { class: tg ? "bl-flist" : null },
         h("div.bl-fg-h", tg ? { "data-bl-lrow": tg.key, class: R.tyOpen === tg.key ? "bl-ty-open" : null } : {},
-          h("span", g), h("span.bl-fg-n", String(rows.length)), tg ? batchBtn(def, V, tg) : null),
+          h("span", g), h("span.bl-fg-n", String(rows.length)), tg ? batchBtn(def, V, tg) : null, tg ? batchClear(def, tg) : null),
         tg && R.tyOpen === tg.key ? R.typeEditor(def, V, tg) : null, rows.map(function (f) {
         var prio = _.prioOf(def, variant, f.id, V.opts), auto = _.autoState(prio, V.density), pin = V.fields[f.id], now = pin || auto;
         var cs = _.colsOf(def, f.id), keys = cs.length ? cs.map(function (c) { return f.id + "." + c.id; }) : [f.id];
@@ -706,7 +722,7 @@
           var cls = [ki === 0 && R.isLatest(def, f) ? "bl-latest" : "", now !== "show" ? "bl-off" : "", R.tyOpen === k ? "bl-ty-open" : "", ki > 0 ? "bl-field-col" : ""].join(" ").trim();
           return h("div.bl-field", Object.assign(ki === 0 ? { "data-bl-row": f.id } : { "data-bl-crow": k }, { "data-bl-state": now, class: cls || null }),
             h("span.bl-fl.bl-fl-tk", tip({}, name, (c && c.about ? c.about + "\n" : "") + say + (ki > 0 ? "\nShown, folded or hidden with " + f.label + " (its first row)." : "")),
-              h("span.bl-fl-h", tg ? tickBox(def, g, k, name) : null, h("span.bl-fl-t", shortLabel(f.label))), c ? h("span.bl-colt", c.name.toLowerCase()) : null, ki === 0 && f.isNew ? h("span.bl-new", "new") : null),
+              h("span.bl-fl-h", tg ? tickBox(def, g, k, name) : null, h("span.bl-fl-t", shortLabel(f.label))), c ? h("span.bl-colt", { "aria-label": c.name }, colTag(cs, c)) : null, ki === 0 && f.isNew ? h("span.bl-new", "new") : null),
             ki === 0 ? seg : null,
             own ? typeBtns(def, V, own) : h("span"), own && R.tyOpen === k ? R.typeEditor(def, V, own) : null);
         });

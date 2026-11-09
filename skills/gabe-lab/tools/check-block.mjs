@@ -423,7 +423,8 @@ export async function checkBlock(c, def) {
       const key = sec.key, A = sec.keys.slice(0, Math.max(1, Math.min(2, sec.keys.length - 1))), Bk = sec.keys.slice(A.length, A.length + 1);
       const ticked = async () => page.evaluate((k) => document.querySelectorAll(`#bl-rail .bl-tk.on[data-bl-tytick="${k}"]`).length, key);
       const count = async () => page.evaluate((k) => { const b = document.querySelector(`#bl-rail [data-bl-tyopen="${k}"][data-v="batch"]`); return b ? b.querySelector('b').textContent : null; }, key);
-      const startNone = (await ticked()) === 0 && (await count()) === '0';
+      const xOf = async () => page.evaluate((k) => !!document.querySelector(`#bl-rail .bl-batch-x[data-bl-tytick="${k}"]`), key);
+      const startNone = (await ticked()) === 0 && (await count()) === '0' && !(await xOf());
       for (const k of A) await click(`#bl-rail .bl-tk[data-bl-tytick="${key}"][data-v="key:${k}"]`);
       const seg = async () => (await lineNow()).split(' | ').filter((x) => /^type:/.test(x))[0] || '';
       const quiet = !(await seg()) && (await count()) === String(A.length);
@@ -444,12 +445,15 @@ export async function checkBlock(c, def) {
       if (font) await click(`#bl-rail [data-bl-tyed="${key}"] [data-bl-tyfont][data-v="${font}"]`);
       const s2 = await seg(), fMiss = font ? A.concat(Bk).filter((k) => !new RegExp('(^|\\s)' + k.replace(/[.]/g, '\\.') + '=[^\\s]*/' + font + '(\\s|$)').test(s2)) : [];
       const rest = sec.keys.slice(A.length + Bk.length).filter((k) => has(s2, k));
-      await page.evaluate((g) => LAB.tickType(g, 'none'), key.slice(1));
+      /* the × after the count (0.8.4) unticks them all and keeps what was set */
+      const xShown = await xOf();
+      if (xShown) await click(`#bl-rail .bl-batch-x[data-bl-tytick="${key}"]`);
+      const xCleared = xShown && (await ticked()) === 0 && (await count()) === '0' && !(await xOf()) && !!(await seg());
       await click('#bl-rail [data-bl-act=rec]');
       const cleared = !/ \| type:/.test(await lineNow()) && (await ticked()) === 0;
-      return { ok: startNone && quiet && !aMiss.length && !bSet.length && /^2rem/.test(big) && bQuiet && !fMiss.length && !rest.length && cleared,
+      return { ok: startNone && quiet && !aMiss.length && !bSet.length && /^2rem/.test(big) && bQuiet && !fMiss.length && !rest.length && xCleared && cleared,
         detail: `${key.slice(1)}: ${startNone ? 'starts unticked' : 'does NOT start unticked'}; ticks ${quiet ? 'only select' : 'CHANGE the line'}; batch 1.53125rem ${aMiss.length ? 'missing ' + aMiss.join(' ') : 'on ' + A.length + ' ticked'}${bSet.length ? ', ALSO on ' + bSet.join(' ') : ''}; opens on the biggest "${big}"; ` +
-          `a row ticked after ${bQuiet ? 'waits' : 'changed'}; face ${font || 'none'} ${fMiss.length ? 'missing ' + fMiss.join(' ') : 'on every ticked'}${rest.length ? '; unticked set: ' + rest.join(' ') : ''}; None + Recommended ${cleared ? 'clear' : 'keep some'}` };
+          `a row ticked after ${bQuiet ? 'waits' : 'changed'}; face ${font || 'none'} ${fMiss.length ? 'missing ' + fMiss.join(' ') : 'on every ticked'}${rest.length ? '; unticked set: ' + rest.join(' ') : ''}; × ${xCleared ? 'unticks all, keeps what was set' : xShown ? 'does NOT untick all, or drops what was set' : 'MISSING'}; Recommended ${cleared ? 'clears' : 'keeps some'}` };
     });
     await guard(B, ruling ? '"Ruled" restores the exact lines and clears the saved ones' : '"Recommended" restores the exact lines and clears the saved ones', async () => {
       await click('#bl-rail [data-bl-act=rec]');
