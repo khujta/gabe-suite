@@ -344,6 +344,17 @@ lists: ["Stats"],
 
 A list's look scales with it only when its rows' inner sizes are in `em`: the size lands on the field's first tag (`ctx.f`), so a label or a value inside it set in `px` keeps its size.
 
+**A list's columns, and what its band sets: `cols` and ticks** (0.8.2). Rows that draw two texts apart, a stat's name in the text face and its figure in mono, are not one font: a size and a face set on the field reach only what inherits them, and the value keeps its own. Name the texts as columns: a list entry `{ group: "<group>", cols: [[id, name, about?], …] }`, and mark each text inside the field `data-bl-tc="<id>"` (the kit's `U.kv` and `U.tile` mark `label` and `value`, `U.chip` its text as `value`). Each column of each row is then a type of its own, keyed `<field>.<column>` (`cost.label`), and the field is set only by its columns. The first tag in the field that carries the mark takes the column's size and face.
+
+Every member of a list, a row or with columns a row's column, carries a tick in the Fields tab, and the band sets only what is ticked. The ticks keep the order they were ticked in: the first ticked is the default the band shows (ringed), and a member ticked after it takes the size and face the default has set, so it follows the band. A member unticked keeps what it has. The band's editor opens on **Sets**: a button per column (every row's label, every row's value), All and None. At first the first column of every row is ticked (a list without columns: every row). So the owner sets the labels as one batch, unticks Label and ticks Value, and sets the values as another. Ticks are the visit's only, never in a line. `LAB.block` names a `cols` that is not a list of `[id, name]`, a column id that is not an id or comes twice, and a field id that reads as a column of another field (`cost.label` beside a list field `cost` with a `label` column).
+
+```js
+lists: [{ group: "Stats", cols: [["label", "Label", "The stat's name"], ["value", "Value", "What it says"]] }],
+// in the block: h("span.uc-bar-l", { "data-bl-tc": "label" }, s.label), h("b.uc-bar-v", { "data-bl-tc": "value" }, s.value)
+```
+
+A column no look draws (a chip draws only its value) is still a tick and a pair of buttons: they set nothing until a look draws it, and the button reads Auto dimmed.
+
 ## The latest round: `since` and `valuesSince`
 
 Each round that adds a choice to the rail, or changes one, tags it with the round's id. Each block marks its own latest round: the newest id among its own `since` and `valuesSince` tags, and nothing else. An earlier round's tags stay in the file and simply stop being marked once a newer round adds to the same block; a round that adds to another block leaves this one's marks where they are (the owner of the lab the marks came from: "Even if in another section we create new options, that will only affect the latest for the new section, but not for the others"). Since kit 0.7.0 there is no `latest` in `lab.config.js`; `LAB.config` names one.
@@ -432,7 +443,9 @@ For a block's own CSS, a probe or a screenshot script. The `data-bl-*` hooks are
 | `.bl-ty > button[data-bl-tyopen=<field>][data-v=size\|font]`, `.bl-ty-auto` | in a Fields row | the field's size and face; `.bl-ty-auto` while it follows the look (the button then shows, dimmed, what the stage draws) |
 | `.bl-tyed[data-bl-tyed=<field>]`: `[data-bl-tyfont]`, `[data-bl-tyunit]`, `input[data-bl-tyrange][data-unit]`, `[data-bl-tysize]` | under the open row | the field's type editor: a face, a unit, the size slider, the size back to Auto |
 | `.bl-opt-ovr`, `.bl-ovr` | in a band | (0.8.0) an option with `type` whose fields the Fields tab set apart, and its **Fields** chip |
-| `.bl-flist > .bl-fg-h[data-bl-lrow=@<group>]`, its `.bl-ty > button[data-bl-tyopen=@<group>]`, `.bl-ty-mixed`; `.bl-tyed-list[data-bl-tyed=@<group>]` | Fields tab | (0.8.1) a list's band, its size and face for every row (`.bl-ty-mixed` when the rows differ), and its editor under the band; the editor's controls take the key `@<group>` |
+| `.bl-flist > .bl-fg-h[data-bl-lrow=@<group>]`, its `.bl-ty > button[data-bl-tyopen=@<group>]`, `.bl-ty-mixed`; `.bl-tyed-list[data-bl-tyed=@<group>]` | Fields tab | (0.8.1) a list's band, its size and face (0.8.2: the default's, the first ticked; `.bl-ty-mixed` when a ticked member differs from it), and its editor under the band; the editor's controls take the key `@<group>` |
+| `.bl-tk[data-bl-tytick=@<group>][data-v=key:<key>]` (`.on`, `.bl-tk-1` the default); `.bl-ty-ticks [data-bl-tytick][data-v=col:<id>\|all\|none]`; `.bl-tycols > .bl-tycol` with a column's `[data-bl-tyopen=<field>.<column>]` | Fields tab | (0.8.2) a list member's tick, the band editor's Sets row, and a row's column lines under it, each with its own size and face |
+| `[data-bl-tc=<column>]` | in a block's field | (0.8.2) the text a list column sets (`U.kv`, `U.tile`: `label`, `value`; `U.chip`: `value`) |
 | `#bl-side`, `body.bl-sided`, `body.bl-side-shut` | page, right of the stage | the Use case panel (block pages only); `bl-side-shut` while folded |
 | `.bl-side-open > header.bl-head` | in the panel | Preview (`[data-bl-rrow=state]`), the stamp (`.bl-side-cap`), the Screen row, `.bl-case[data-bl-rrow=case]` (caseRow), `.bl-opts[data-bl-rrow=shown]` (the `noLine` options) |
 | `.bl-screens[data-bl-rrow=screen]`, `[data-bl-set=screen][data-v=<screen id>]` | in the panel, under Preview | the Screen row (blocks with `screens`); `aria-pressed=true` on the screen on show; `.bl-screen-how` is its how line |

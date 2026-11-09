@@ -287,7 +287,7 @@
       { id: "actions", label: "Actions", group: "Actions", prio: 1, about: "Complete, Snooze and Delete." }
     ],
     /* the facts are drawn alike (chips, tiles or rows), so the Fields tab sets their size and face at once (0.8.1) */
-    lists: ["Facts"],
+    lists: [{ group: "Facts", cols: [["label", "Label", "the name a tile or a row of facts draws"], ["value", "Value", "what it says: a chip draws only this"]] }],
 
     parts: [
       {

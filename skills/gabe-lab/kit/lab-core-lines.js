@@ -13,6 +13,23 @@
   var has = _.has, find = _.find, clone = _.clone, isArr = Array.isArray;
   var SLUG = _.SLUG_RE, ID = _.ID_RE, MORE = _.MORE;
   var DEFS = {}, DERIVED = (_.DERIVED = {});
+  /* a type key (0.8.2): a field ("title"), or a column of a field in a list with columns ("cost.label"); a field of such a
+     list is set by its columns only. typeKey says which, or why the key is not one */
+  _.colsOf = function (def, fid) { var f = find(def.fields || [], fid); return (f && def.listCols && def.listCols[f.group]) || []; };
+  _.typeKey = function (def, key) {
+    key = String(key);
+    if (find(def.fields || [], key)) {
+      var cs = _.colsOf(def, key);
+      return cs.length ? { why: 'type: field "' + key + '" is set by its columns (' + cs.map(function (c) { return key + "." + c.id; }).join(", ") + ")" } : { fid: key, col: null };
+    }
+    var m = /^(.+)\.([^.]+)$/.exec(key), c = m ? find(_.colsOf(def, m[1]), m[2]) : null;
+    return c ? { fid: m[1], col: m[2] } : { why: 'type: block "' + def.id + '" has no field "' + key + '"' };
+  };
+  _.typeKeys = function (def) {
+    var out = [];
+    (def.fields || []).forEach(function (f) { var cs = _.colsOf(def, f.id); if (cs.length) cs.forEach(function (c) { out.push(f.id + "." + c.id); }); else out.push(f.id); });
+    return out;
+  };
   var RESERVED = ["mode", "variant", "density", "icons", "skin", "order", "more"];
   /* A piece's root carries bv-<block id> and bv-<block id>-<variant id>, and lab.css styles the primitives under bv-* too: a
      block called "bar" would be drawn as a 6px pill. These are the bv-* class names the kit styles or emits, minus the ones
@@ -104,13 +121,31 @@
       if (f.today != null && !STATES[f.today]) bad('field "' + f.id + '" today must be show, fold or hide');
       return c;
     });
-    /* lists (0.8.1): field groups drawn alike (a row of chips, a column of stats); the Fields tab sets their size and face at once */
-    o.lists = [];
+    /* lists (0.8.1): field groups drawn alike (a row of chips, a column of stats); the Fields tab sets their size and face at once.
+       An entry { group, cols: [[id, name], …] } (0.8.2) names the texts each row draws apart (a stat's label, its value), each
+       marked data-bl-tc="<id>" inside the field: each column is then a type of its own, and the field is set by its columns */
+    o.lists = []; o.listCols = {};
     if (def.lists != null) {
-      if (!isArr(def.lists)) bad("lists must be a list of field group labels");
-      else def.lists.forEach(function (g) {
-        if (typeof g !== "string" || !o.fields.some(function (f) { return f.group === g; })) bad('lists names "' + g + '", which no field has as its group');
-        else if (o.lists.indexOf(g) < 0) o.lists.push(g);
+      if (!isArr(def.lists)) bad("lists must be a list of field group labels, or { group, cols }");
+      else def.lists.forEach(function (e) {
+        var g = typeof e === "string" ? e : e && typeof e === "object" ? e.group : null;
+        if (typeof g !== "string" || !o.fields.some(function (f) { return f.group === g; })) { bad('lists names "' + g + '", which no field has as its group'); return; }
+        if (o.lists.indexOf(g) >= 0) return;
+        o.lists.push(g);
+        if (typeof e === "string" || e.cols == null) return;
+        if (!isArr(e.cols) || !e.cols.length) { bad('list "' + g + '" cols must be a list of [id, name]'); return; }
+        var cs = [];
+        e.cols.forEach(function (c) {
+          var z = isArr(c) ? { id: c[0], name: c[1], about: c[2] } : c && typeof c === "object" ? { id: c.id, name: c.name, about: c.about } : {};
+          if (typeof z.id !== "string" || !ID.test(z.id)) { bad('list "' + g + '" column id "' + z.id + '" must match ' + ID); return; }
+          if (cs.some(function (x) { return x.id === z.id; })) { bad('list "' + g + '" names column "' + z.id + '" twice'); return; }
+          z.name = z.name || z.id; cs.push(z);
+        });
+        if (cs.length) o.listCols[g] = cs;
+      });
+      o.fields.forEach(function (f) {
+        var m = /^(.+)\.([^.]+)$/.exec(f.id), b = m ? find(o.fields, m[1]) : null;
+        if (b && (o.listCols[b.group] || []).some(function (c) { return c.id === m[2]; })) bad('field id "' + f.id + '" reads as column "' + m[2] + '" of field "' + m[1] + '"');
       });
     }
     /* variants */
@@ -169,7 +204,8 @@
         if (typeof op.type !== "object" || isArr(op.type)) { bad('option "' + op.id + '" type must be { fieldId: { valueId: "1.25rem/head" } }'); op.type = null; }
         else Object.keys(op.type).forEach(function (fid) {
           var per = op.type[fid];
-          if (!fseen[fid]) bad('option "' + op.id + '" type names "' + fid + '", which is not a field');
+          var tk = _.typeKey(o, fid);
+          if (tk.why) bad('option "' + op.id + '" ' + tk.why);
           if (!per || typeof per !== "object" || isArr(per)) { bad('option "' + op.id + '" type of "' + fid + '" must be { valueId: "1.25rem/head" }'); return; }
           Object.keys(per).forEach(function (vid) {
             if (!op.values.some(function (x) { return x[0] === vid; })) { bad('option "' + op.id + '" type of "' + fid + '" names unknown value "' + vid + '"'); return; }
@@ -432,7 +468,7 @@
     (p.c || "").split(",").forEach(function (kv) { var a = kv.split(":"); if (styleExists(def, a[0], a[1])) v.parts[a[0]] = a[1]; });
     if (p.ord) v.order = _.orderNorm(def, p.ord);
     /* t=name:1.25rem/head,level:0.75rem - a field's type; one that does not read is dropped */
-    if (p.t != null) { v.type = v.type || {}; p.t.split(",").forEach(function (kv) { var i = kv.indexOf(":"), fid = kv.slice(0, i), r = i > 0 && find(def.fields, fid) ? _.typeRead(kv.slice(i + 1)) : null; if (r && r.t) v.type[fid] = r.t; }); }
+    if (p.t != null) { v.type = v.type || {}; p.t.split(",").forEach(function (kv) { var i = kv.indexOf(":"), fid = kv.slice(0, i), r = i > 0 && !_.typeKey(def, fid).why ? _.typeRead(kv.slice(i + 1)) : null; if (r && r.t) v.type[fid] = r.t; }); }
     return v;
   }
   function hashOf(v) {
@@ -465,7 +501,7 @@
       .concat(has(v.fields, MORE) ? [MORE + "=" + v.fields[MORE]] : []);
     var auto = def.fields.filter(function (f) { return by(f.only) && !has(v.fields, f.id); }).map(function (f) { return f.id + "=" + _.autoState(_.prioOf(def, by(f.only), f.id, v.opts), v.density); });
     /* a field's own size or face (the Fields tab), shared by every layout like the options: only those set */
-    var types = def.fields.filter(function (f) { return v.type && has(v.type, f.id) && _.typeStr(v.type[f.id]); }).map(function (f) { return f.id + "=" + _.typeStr(v.type[f.id]); });
+    var types = _.typeKeys(def).filter(function (k) { return v.type && has(v.type, k) && _.typeStr(v.type[k]); }).map(function (k) { return k + "=" + _.typeStr(v.type[k]); });
     return head.join(" ") + (pins.length ? " | pinned: " + pins.join(" ") : "") + (types.length ? " | type: " + types.join(" ") : "") + (auto.length ? " | auto: " + auto.join(" ") : "");
   }
   /* the block's text: one line per mode */
@@ -567,7 +603,8 @@
           if (!kv) return;
           var at = kv.indexOf("="), fid = kv.slice(0, at), val = kv.slice(at + 1);
           if (at <= 0 || !val) { why('type: "' + kv + '" is not field=size/font'); return; }
-          if (!find(def.fields, fid)) { why('type: block "' + def.id + '" has no field "' + fid + '"'); return; }
+          var tk = _.typeKey(def, fid);
+          if (tk.why) { why(tk.why); return; }
           if (has(tseen, fid)) why('type: "' + fid + '" is repeated (the later one wins)');
           tseen[fid] = 1;
           var r = _.typeRead(val);

@@ -38,7 +38,7 @@ block:list mode=comfortable variant=two-line density=3 icons=line skin=today sep
 | `order=…` | the arrangement of the Order tab (`region/region`, parts split by `,`); written only when it is not the block's recommended one |
 | `priority.style=chip` | the look of a part. Written for every part the variant draws, so the line is complete; for a part the variant does not draw (`only`), only when it was picked, and then read back as named |
 | `\| pinned:` | the fields the owner pinned (show, fold or hide) and `more=hide`. Everything else follows the density |
-| `\| type:` | (0.8.0) a field's size and face set in the Fields tab: `title=1.25rem/head`, `level=0.75rem`, `name=/segoe`. Written for every field that has one, in every layout's line (the type is shared by the layouts, like the options); a field with none is left to the look. The size keeps the unit the owner set it in: `rem` (the default) follows the reader's text size, `vw` follows the window's width, `px`, `pt` and `in` are fixed. The face is an id from the lab's `fonts` (`config.md`). A list set on its band (0.8.1) writes each of its fields here, one entry each |
+| `\| type:` | (0.8.0) a field's size and face set in the Fields tab: `title=1.25rem/head`, `level=0.75rem`, `name=/segoe`. Written for every field that has one, in every layout's line (the type is shared by the layouts, like the options); a field with none is left to the look. The size keeps the unit the owner set it in: `rem` (the default) follows the reader's text size, `vw` follows the window's width, `px`, `pt` and `in` are fixed. The face is an id from the lab's `fonts` (`config.md`). A list set on its band (0.8.1) writes each of its fields here, one entry each. A list with columns (0.8.2) writes a key per column, `cost.label=1rem/segoe cost.value=1.25rem/consolas`, never the field itself |
 | `\| auto:` | what the density gives every other field. Lint only: the loader ignores it, so a later change of a field's priority moves the field, not the old line |
 | `# …` | a comment from the first `#` that follows a space (or starts the line) to the end. Stripped |
 
@@ -93,6 +93,7 @@ Every row is trimmed and an empty row is skipped. The Load box in the rail and o
 | any other name | `unknown token "<k>=<v>" (not a variant, density, icons, skin, mode, order, option, field or part look of block "<id>")` |
 | a `type:` entry without `=` or a value | `type: "<kv>" is not field=size/font` |
 | a `type:` entry for an unknown field | `type: block "<id>" has no field "<f>"` |
+| a `type:` entry for a field a list sets by its columns (0.8.2) | `type: field "<f>" is set by its columns (<f>.<a>, <f>.<b>)` |
 | the same field twice in `type:` | `type: "<f>" is repeated (the later one wins)` |
 | a size that is not a number and a unit | `type: <f> size "<s>" is not a number and a unit (rem, em, vw, px, pt, in)` |
 | a size outside its unit's range | `type: <f> size "<s>" is outside <min>–<max><unit>` |
@@ -236,6 +237,7 @@ Items, in the order they print. Layout names in brackets mean the item applies t
 | `icon set: <name> (default <name>)` | a non-default icon set |
 | `skin: <name> — apply its look across the block` | a skin other than the first |
 | `set type: every row of <group> (<fields>) size <size> face <font> (the look draws the rest)` | (0.8.1) every field of a list carries the same type: one item for the list |
+| `set type: the <column> of every row of <group> (<fields>) size <size> face <font> (the look draws the rest)` | (0.8.2) one column of every row of a list carries the same type: one item per column (a row's column set apart is its own item, `set type: <field> · <column> …`) |
 | `set type: <field> size <size> face <font> (the look draws the rest)` | (0.8.0) a field has a size or face set in the Fields tab; only the parts set are named |
 | `order: arrange the parts in regions <a/b,c>` or `order: one region - no grouping of the parts` | an explicit arrangement |
 

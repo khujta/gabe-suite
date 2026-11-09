@@ -203,14 +203,45 @@
       if (!t.size && !t.font) delete V.type[fid];
     });
   }
-  /* the fields a type key sets: one field, or every field of a list ("@<group>", def.lists) */
-  function tyFids(def, key) { var tg = R.tyTarget(def, key); return tg ? tg.fids : []; }
-  function typeSet(key, part, val) {
-    var s = st(), def = s.def, V = s.V, fids = tyFids(def, key);
-    if (!fids.length) return;
-    V.type = V.type || {};
-    fids.forEach(function (fid) { typeApply(def, V, fid, part, val); });
+  /* the type keys a control sets: one key (a field, or a column of one, "cost.label"), or what a list's band has ticked
+     ("@<group>", def.lists; R.tyTicks, 0.8.2) */
+  function tyKeys(def, key) { var tg = R.tyTarget(def, key); return tg ? tg.apply : []; }
+  function flashKeys(def, ks) {
+    var fids = [];
+    ks.forEach(function (k) { var f = _.typeKey(def, k).fid || k; if (fids.indexOf(f) < 0) fids.push(f); });
     R.flashSet(fids);
+  }
+  function typeSet(key, part, val) {
+    var s = st(), def = s.def, V = s.V, ks = tyKeys(def, key);
+    if (!ks.length) return;
+    V.type = V.type || {};
+    ks.forEach(function (k) { typeApply(def, V, k, part, val); });
+    flashKeys(def, ks);
+    render();
+  }
+  /* a tick on a list (0.8.2): what its band sets, in the order ticked (the first is the default the band shows). One ticked
+     takes the size and face the default carries, so it follows the band; one unticked keeps what it has. The ticks are this
+     visit's only, never in a line */
+  function typeTick(g, v) {
+    var s = st(), def = s.def, V = s.V, all = R.tyMembers(def, g), was = R.tyTicks(def, g).slice(), on = was.slice(), lead = was[0] || null;
+    var colOf = function (k) { return k.slice(k.lastIndexOf(".") + 1); };
+    if (v === "all") on = on.concat(all.filter(function (k) { return on.indexOf(k) < 0; }));
+    else if (v === "none") on = [];
+    else if (v.indexOf("col:") === 0) {
+      var ks = all.filter(function (k) { return colOf(k) === v.slice(4); }), every = ks.length && ks.every(function (k) { return on.indexOf(k) >= 0; });
+      on = every ? on.filter(function (k) { return ks.indexOf(k) < 0; }) : on.concat(ks.filter(function (k) { return on.indexOf(k) < 0; }));
+    } else if (v.indexOf("key:") === 0) {
+      var k1 = v.slice(4), i = on.indexOf(k1);
+      if (all.indexOf(k1) < 0) return;
+      if (i >= 0) on.splice(i, 1); else on.push(k1);
+    } else return;
+    R.tySetTicks(def, g, on);
+    var t = lead ? (V.type || {})[lead] || {} : {}, added = on.filter(function (k) { return was.indexOf(k) < 0; });
+    if (lead && added.length && (t.size || t.font)) {
+      V.type = V.type || {};
+      added.forEach(function (k) { if (t.size) typeApply(def, V, k, "size", t.size); if (t.font) typeApply(def, V, k, "font", t.font); });
+    }
+    flashKeys(def, added.length ? added : was.filter(function (k) { return on.indexOf(k) < 0; }));
     render();
   }
   function typeApply(def, V, fid, part, val) {
@@ -228,7 +259,9 @@
     });
     if (t.size || t.font) V.type[fid] = t; else delete V.type[fid];
   }
-  LAB.setType = function (fid, part, val) { if (st() && st().def) typeSet(fid, part, val || null); };
+  LAB.setType = function (key, part, val) { if (st() && st().def) typeSet(key, part, val || null); };
+  /* a list's ticks from a block's own control or a check: "all", "none", "col:<id>", "key:<type key>" */
+  LAB.tickType = function (group, v) { if (st() && st().def) typeTick(group, v); };
   /* a control drawn inside a block that sets what the rail sets (a menu's layout switch picks its variant) */
   LAB.set = function (k, v) { if (st() && st().def) set(k, v); };
   /* ...and one that sets a rail option, so the line keeps it */
@@ -363,18 +396,19 @@
       var go = t.closest("#bl-rail [data-bl-go]");
       if (go) { R.tipHide(); set("screen", go.getAttribute("data-bl-go")); R.railGo(null, go.getAttribute("data-bl-go-opt")); return; }
       /* a field's size or face: the first click opens its editor under the row (one open at a time), a second closes it */
-      var ty = t.closest("#bl-rail [data-bl-tyopen],#bl-rail [data-bl-tyfont],#bl-rail [data-bl-tyunit],#bl-rail [data-bl-tysize]");
+      var ty = t.closest("#bl-rail [data-bl-tyopen],#bl-rail [data-bl-tyfont],#bl-rail [data-bl-tyunit],#bl-rail [data-bl-tysize],#bl-rail [data-bl-tytick]");
       if (ty) {
         R.tipHide();
+        if (ty.hasAttribute("data-bl-tytick")) return typeTick(ty.getAttribute("data-bl-tytick").slice(1), ty.getAttribute("data-v") || "");
         if (ty.hasAttribute("data-bl-tyopen")) { var tf = ty.getAttribute("data-bl-tyopen"); R.tyOpen = R.tyOpen === tf ? null : tf; return render(); }
         if (ty.hasAttribute("data-bl-tyfont")) return typeSet(ty.getAttribute("data-bl-tyfont"), "font", ty.getAttribute("data-v") || null);
         if (ty.hasAttribute("data-bl-tysize")) return typeSet(ty.getAttribute("data-bl-tysize"), "size", null);
         /* a unit: a size set is kept as the same length in the new unit; on Auto, only the unit to edit in changes */
-        var uf = ty.getAttribute("data-bl-tyunit"), uu = ty.getAttribute("data-v"), ufs = tyFids(def, uf);
+        var uf = ty.getAttribute("data-bl-tyunit"), uu = ty.getAttribute("data-v"), ufs = tyKeys(def, uf);
         R.tyUnit[uf] = uu;
-        ufs.forEach(function (fid) { R.tyUnit[fid] = uu; });
-        var conv = ufs.filter(function (fid) { var c = ((V.type || {})[fid] || {}).size; return c && _.sizeOf(c).unit !== uu; });
-        if (conv.length) { V.type = V.type || {}; conv.forEach(function (fid) { typeApply(def, V, fid, "size", _.sizeIn(_.sizeOf(V.type[fid].size).px, uu)); }); R.flashSet(conv); }
+        ufs.forEach(function (k) { R.tyUnit[k] = uu; });
+        var conv = ufs.filter(function (k) { var c = ((V.type || {})[k] || {}).size; return c && _.sizeOf(c).unit !== uu; });
+        if (conv.length) { V.type = V.type || {}; conv.forEach(function (k) { typeApply(def, V, k, "size", _.sizeIn(_.sizeOf(V.type[k].size).px, uu)); }); flashKeys(def, conv); }
         return render();
       }
       var b = t.closest("[data-bl-set],[data-bl-opt],[data-bl-field],[data-bl-cell],[data-bl-part],[data-bl-pcell],[data-bl-act]");
@@ -440,7 +474,7 @@
         var tv = tr.value + tr.getAttribute("data-unit"), to = $(".bl-ty-v", tr.parentNode), tfid = tr.getAttribute("data-bl-tyrange");
         if (to) to.textContent = tv;
         tr.setAttribute("aria-valuetext", tv);
-        tyFids(st().def, tfid).forEach(function (fid) { $$('#bl-stage [data-bl-f="' + cssq(fid) + '"]').forEach(function (n) { if (!n.closest(".bl-today-frame")) n.style.fontSize = tv; }); });
+        tyKeys(st().def, tfid).forEach(function (k) { R.typeNodes(k).forEach(function (n) { n.style.fontSize = tv; }); });
         return;
       }
       var sl = slider(e), out = sl && $(".bl-slide-v", sl.el.closest(".bl-slide"));

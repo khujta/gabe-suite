@@ -290,3 +290,15 @@
 .bl-ty button.bl-ty-mixed { color: var(--bl-ink); border-style: dotted; border-color: var(--bl-pick); }
 .bl-ty button.bl-ty-mixed small { font-size: 10px; opacity: 1; }
 .bl-tyed-list { margin: 0 0 4px; }
+/* 0.8.2: a list's ticks (what its band sets; the first ticked, ringed, is the default it shows) and a row's column lines */
+.bl-tk { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin: 0 5px 0 0; padding: 0; border: 1.5px solid var(--bl-dim); border-radius: 4px; background: transparent; color: var(--bl-bg, #fff); font-size: 10px; font-weight: 700; line-height: 1; cursor: pointer; vertical-align: -2px; }
+.bl-tk.on { background: var(--bl-pick); border-color: var(--bl-pick); }
+.bl-tk.bl-tk-1 { box-shadow: 0 0 0 2px var(--bl-wash3), 0 0 0 3.5px var(--bl-pick); }
+.bl-tk:focus-visible { outline: 2px solid var(--bl-pick); outline-offset: 2px; }
+.bl-fl.bl-fl-tk { display: inline-flex; align-items: center; min-width: 0; }
+.bl-tycols { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 3px; margin: 2px 0 2px 10px; padding-left: 8px; border-left: 1px dashed var(--bl-line, rgba(127,127,127,.35)); }
+.bl-tycol { display: flex; align-items: center; gap: 0; min-width: 0; }
+.bl-tycol-n { flex: 1 1 auto; min-width: 0; font-size: 11px; color: var(--bl-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bl-field.bl-off > .bl-tycols { opacity: 0.45; }
+.bl-ty button.bl-ty-none { opacity: 0.6; }
+.bl-ty-ticks .bl-seg button.bl-tk-some { border-style: dashed; border-color: var(--bl-pick); color: var(--bl-ink); }

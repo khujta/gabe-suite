@@ -382,14 +382,15 @@
   /* ---------- the primitives variants draw with (lab.css styles the bv-* classes) ---------- */
   var U = (LAB.ui = {});
   U.tone = function (t) { return t ? "bv-" + t : ""; };
-  U.chip = function (text, tone, icon) { return text ? h("span.bv-chip", { class: U.tone(tone) }, icon || null, h("span", text)) : null; };
+  /* the texts a list's columns can set apart (0.8.2): data-bl-tc="label" on a name, "value" on what it says */
+  U.chip = function (text, tone, icon) { return text ? h("span.bv-chip", { class: U.tone(tone) }, icon || null, h("span", { "data-bl-tc": "value" }, text)) : null; };
   U.dot = function (tone) { return h("span.bv-dot", { class: U.tone(tone) }); };
   U.bar = function (pct, tone) {
     var p = Math.max(0, Math.min(100, pct || 0));
     return h("span.bv-bar", { class: U.tone(tone) }, h("i", { style: "width:" + p.toFixed(1) + "%" }));
   };
-  U.kv = function (k, v, tone, sub) { return v == null || v === "" ? null : h("div.bv-kv", h("span.bv-k", k), h("span.bv-v", { class: U.tone(tone) }, v), sub ? h("span.bv-kv-sub", sub) : null); };
-  U.tile = function (k, v, sub, tone) { return v == null || v === "" ? null : h("div.bv-tile", h("span.bv-k", k), h("span.bv-big", { class: U.tone(tone) }, v), sub ? h("span.bv-sub", sub) : null); };
+  U.kv = function (k, v, tone, sub) { return v == null || v === "" ? null : h("div.bv-kv", h("span.bv-k", { "data-bl-tc": "label" }, k), h("span.bv-v", { class: U.tone(tone), "data-bl-tc": "value" }, v), sub ? h("span.bv-kv-sub", sub) : null); };
+  U.tile = function (k, v, sub, tone) { return v == null || v === "" ? null : h("div.bv-tile", h("span.bv-k", { "data-bl-tc": "label" }, k), h("span.bv-big", { class: U.tone(tone), "data-bl-tc": "value" }, v), sub ? h("span.bv-sub", sub) : null); };
   /* tone colours the title (ok, bad, warn, info) */
   U.sec = function (title, icon, body, extra, tone) {
     var b = kids([body], []).join("");
@@ -549,6 +550,14 @@
     attrs = sm ? attrs.replace(sm[0], ' style="' + (sm[1].trim() ? sm[1].replace(/;?\s*$/, ";") : "") + esc(css) + '"') : attrs + ' style="' + esc(css) + '"';
     return m[1] + attrs + m[3] + ">" + html.slice(m[0].length);
   };
+  /* a column of a list (0.8.2): the first tag in the field marked data-bl-tc="<column>" takes the column's type */
+  var typedIn = function (html, col, t) {
+    var css = _.typeCss(t), re = new RegExp('<[a-zA-Z][a-zA-Z0-9-]*(?:\\s[^>]*)?\\sdata-bl-tc="' + String(col).replace(/[^a-z0-9-]/g, "") + '"[^>]*>'), m = css ? re.exec(html) : null;
+    if (!m) return html;
+    var tag = m[0], end = /\/?>$/.exec(tag)[0], body = tag.slice(0, tag.length - end.length), sm = /\sstyle="([^"]*)"/.exec(body);
+    body = sm ? body.replace(sm[0], ' style="' + (sm[1].trim() ? sm[1].replace(/;?\s*$/, ";") : "") + esc(css) + '"') : body + ' style="' + esc(css) + '"';
+    return html.slice(0, m.index) + body + end + html.slice(m.index + tag.length);
+  };
   _.prioOf = prioOf; _.autoState = autoState; _.prioDeps = prioDeps; _.MORE = MORE; _.morePin = morePin; _.fieldState = fieldState; _.mark = mark;
 
   /* a part's look: the owner's pick, else the variant's own default, else the recommended look */
@@ -622,6 +631,7 @@
         if (s === "hide") return null;
         html = mark(fid, html);
         if (V.type && V.type[fid]) html = typed(html, V.type[fid]);
+        if (V.type && _.colsOf) _.colsOf(def, fid).forEach(function (c) { var t = V.type[fid + "." + c.id]; if (t) html = typedIn(html, c.id, t); });
         if (s === "fold") { folds.push({ fid: fid, html: html }); return null; }
         return LAB.raw(html);
       },
