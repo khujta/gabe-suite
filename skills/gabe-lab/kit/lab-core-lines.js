@@ -104,6 +104,15 @@
       if (f.today != null && !STATES[f.today]) bad('field "' + f.id + '" today must be show, fold or hide');
       return c;
     });
+    /* lists (0.8.1): field groups drawn alike (a row of chips, a column of stats); the Fields tab sets their size and face at once */
+    o.lists = [];
+    if (def.lists != null) {
+      if (!isArr(def.lists)) bad("lists must be a list of field group labels");
+      else def.lists.forEach(function (g) {
+        if (typeof g !== "string" || !o.fields.some(function (f) { return f.group === g; })) bad('lists names "' + g + '", which no field has as its group');
+        else if (o.lists.indexOf(g) < 0) o.lists.push(g);
+      });
+    }
     /* variants */
     o.variants = isArr(def.variants) ? def.variants.slice() : [];
     if (!o.variants.length) { _.report('LAB.block "' + id + '": needs at least one variant'); return null; }

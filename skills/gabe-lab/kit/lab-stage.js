@@ -203,10 +203,17 @@
       if (!t.size && !t.font) delete V.type[fid];
     });
   }
-  function typeSet(fid, part, val) {
-    var s = st(), def = s.def, V = s.V;
-    if (!find(def.fields, fid)) return;
+  /* the fields a type key sets: one field, or every field of a list ("@<group>", def.lists) */
+  function tyFids(def, key) { var tg = R.tyTarget(def, key); return tg ? tg.fids : []; }
+  function typeSet(key, part, val) {
+    var s = st(), def = s.def, V = s.V, fids = tyFids(def, key);
+    if (!fids.length) return;
     V.type = V.type || {};
+    fids.forEach(function (fid) { typeApply(def, V, fid, part, val); });
+    R.flashSet(fids);
+    render();
+  }
+  function typeApply(def, V, fid, part, val) {
     var t = Object.assign({}, V.type[fid] || {});
     if (val) t[part] = val; else delete t[part];
     if (val) optTypes(def).some(function (o) {
@@ -220,8 +227,6 @@
       });
     });
     if (t.size || t.font) V.type[fid] = t; else delete V.type[fid];
-    R.flashSet([fid]);
-    render();
   }
   LAB.setType = function (fid, part, val) { if (st() && st().def) typeSet(fid, part, val || null); };
   /* a control drawn inside a block that sets what the rail sets (a menu's layout switch picks its variant) */
@@ -365,9 +370,11 @@
         if (ty.hasAttribute("data-bl-tyfont")) return typeSet(ty.getAttribute("data-bl-tyfont"), "font", ty.getAttribute("data-v") || null);
         if (ty.hasAttribute("data-bl-tysize")) return typeSet(ty.getAttribute("data-bl-tysize"), "size", null);
         /* a unit: a size set is kept as the same length in the new unit; on Auto, only the unit to edit in changes */
-        var uf = ty.getAttribute("data-bl-tyunit"), uu = ty.getAttribute("data-v"), cur = ((V.type || {})[uf] || {}).size;
+        var uf = ty.getAttribute("data-bl-tyunit"), uu = ty.getAttribute("data-v"), ufs = tyFids(def, uf);
         R.tyUnit[uf] = uu;
-        if (cur && _.sizeOf(cur).unit !== uu) return typeSet(uf, "size", _.sizeIn(_.sizeOf(cur).px, uu));
+        ufs.forEach(function (fid) { R.tyUnit[fid] = uu; });
+        var conv = ufs.filter(function (fid) { var c = ((V.type || {})[fid] || {}).size; return c && _.sizeOf(c).unit !== uu; });
+        if (conv.length) { V.type = V.type || {}; conv.forEach(function (fid) { typeApply(def, V, fid, "size", _.sizeIn(_.sizeOf(V.type[fid].size).px, uu)); }); R.flashSet(conv); }
         return render();
       }
       var b = t.closest("[data-bl-set],[data-bl-opt],[data-bl-field],[data-bl-cell],[data-bl-part],[data-bl-pcell],[data-bl-act]");
@@ -433,7 +440,7 @@
         var tv = tr.value + tr.getAttribute("data-unit"), to = $(".bl-ty-v", tr.parentNode), tfid = tr.getAttribute("data-bl-tyrange");
         if (to) to.textContent = tv;
         tr.setAttribute("aria-valuetext", tv);
-        $$('#bl-stage [data-bl-f="' + cssq(tfid) + '"]').forEach(function (n) { if (!n.closest(".bl-today-frame")) n.style.fontSize = tv; });
+        tyFids(st().def, tfid).forEach(function (fid) { $$('#bl-stage [data-bl-f="' + cssq(fid) + '"]').forEach(function (n) { if (!n.closest(".bl-today-frame")) n.style.fontSize = tv; }); });
         return;
       }
       var sl = slider(e), out = sl && $(".bl-slide-v", sl.el.closest(".bl-slide"));

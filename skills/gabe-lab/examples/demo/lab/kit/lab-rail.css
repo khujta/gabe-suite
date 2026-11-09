@@ -283,3 +283,10 @@
 .bl-opt-ovr:hover > *, .bl-opt-ovr:focus-within > * { opacity: 1; }
 .bl-ovr { display: inline-block; margin-left: 6px; padding: 0 5px; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--bl-pick); border: 1px dashed var(--bl-pick); border-radius: 999px; vertical-align: 1px; }
 @media (prefers-contrast: more) { .bl-field.bl-off > :not(.bl-tyed), .bl-opt-ovr > :not(.bl-preview-k) { opacity: 0.75; } }
+/* a list (0.8.1): its band carries the size and face of every row, in the rows' own column; mixed reads as a dotted button */
+.bl-flist > .bl-fg-h { padding-right: 3px; }
+.bl-fg-h .bl-ty { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.bl-fg-h.bl-ty-open .bl-ty button[aria-expanded="true"] { box-shadow: 0 0 0 1.5px var(--bl-pick); }
+.bl-ty button.bl-ty-mixed { color: var(--bl-ink); border-style: dotted; border-color: var(--bl-pick); }
+.bl-ty button.bl-ty-mixed small { font-size: 10px; opacity: 1; }
+.bl-tyed-list { margin: 0 0 4px; }

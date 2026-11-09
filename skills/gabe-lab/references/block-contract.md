@@ -331,6 +331,19 @@ Name only the values that set it: a value left out sets nothing there. `LAB.bloc
   type: { level: { s: "0.6875rem", m: "0.75rem", l: "1.0625rem" } } }
 ```
 
+**A list of fields drawn alike: `lists`** (0.8.1). A group of fields the block draws the same way (a row of chips, a column of stats, the facts of a card) is a list: `lists: ["<group label>", …]`, each a `group` some field carries. Its band in the Fields tab then carries the size and face buttons a row carries, and they set every field of the group at once, so the owner does not tune the rows one by one. The band shows the value the rows share, `mixed` (a dotted button) when a row was set on its own after, and on Auto what the look draws (one number, or `≈` when the rows differ, the range in its hover). The line still names each field under `| type:`, and the port checklist folds a list whose rows all carry the same type into one item. Name only groups whose fields share a font: a group of a title, a date and a menu is not a list. `LAB.block` names a `lists` that is not a list of strings, or a group no field has.
+
+```js
+fields: [
+  { id: "cost", label: "Cost a run", group: "Stats", prio: 1 },
+  { id: "time", label: "Time a run", group: "Stats", prio: 1 },
+  { id: "uses", label: "Uses", group: "Stats", prio: 2 }
+],
+lists: ["Stats"],
+```
+
+A list's look scales with it only when its rows' inner sizes are in `em`: the size lands on the field's first tag (`ctx.f`), so a label or a value inside it set in `px` keeps its size.
+
 ## The latest round: `since` and `valuesSince`
 
 Each round that adds a choice to the rail, or changes one, tags it with the round's id. Each block marks its own latest round: the newest id among its own `since` and `valuesSince` tags, and nothing else. An earlier round's tags stay in the file and simply stop being marked once a newer round adds to the same block; a round that adds to another block leaves this one's marks where they are (the owner of the lab the marks came from: "Even if in another section we create new options, that will only affect the latest for the new section, but not for the others"). Since kit 0.7.0 there is no `latest` in `lab.config.js`; `LAB.config` names one.
@@ -419,6 +432,7 @@ For a block's own CSS, a probe or a screenshot script. The `data-bl-*` hooks are
 | `.bl-ty > button[data-bl-tyopen=<field>][data-v=size\|font]`, `.bl-ty-auto` | in a Fields row | the field's size and face; `.bl-ty-auto` while it follows the look (the button then shows, dimmed, what the stage draws) |
 | `.bl-tyed[data-bl-tyed=<field>]`: `[data-bl-tyfont]`, `[data-bl-tyunit]`, `input[data-bl-tyrange][data-unit]`, `[data-bl-tysize]` | under the open row | the field's type editor: a face, a unit, the size slider, the size back to Auto |
 | `.bl-opt-ovr`, `.bl-ovr` | in a band | (0.8.0) an option with `type` whose fields the Fields tab set apart, and its **Fields** chip |
+| `.bl-flist > .bl-fg-h[data-bl-lrow=@<group>]`, its `.bl-ty > button[data-bl-tyopen=@<group>]`, `.bl-ty-mixed`; `.bl-tyed-list[data-bl-tyed=@<group>]` | Fields tab | (0.8.1) a list's band, its size and face for every row (`.bl-ty-mixed` when the rows differ), and its editor under the band; the editor's controls take the key `@<group>` |
 | `#bl-side`, `body.bl-sided`, `body.bl-side-shut` | page, right of the stage | the Use case panel (block pages only); `bl-side-shut` while folded |
 | `.bl-side-open > header.bl-head` | in the panel | Preview (`[data-bl-rrow=state]`), the stamp (`.bl-side-cap`), the Screen row, `.bl-case[data-bl-rrow=case]` (caseRow), `.bl-opts[data-bl-rrow=shown]` (the `noLine` options) |
 | `.bl-screens[data-bl-rrow=screen]`, `[data-bl-set=screen][data-v=<screen id>]` | in the panel, under Preview | the Screen row (blocks with `screens`); `aria-pressed=true` on the screen on show; `.bl-screen-how` is its how line |

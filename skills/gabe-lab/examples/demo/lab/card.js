@@ -286,6 +286,8 @@
       { id: "draft", label: "Comment box", group: "Detail", prio: 3 },
       { id: "actions", label: "Actions", group: "Actions", prio: 1, about: "Complete, Snooze and Delete." }
     ],
+    /* the facts are drawn alike (chips, tiles or rows), so the Fields tab sets their size and face at once (0.8.1) */
+    lists: ["Facts"],
 
     parts: [
       {

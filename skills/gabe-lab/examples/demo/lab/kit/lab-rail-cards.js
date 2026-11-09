@@ -506,36 +506,53 @@
   var fmtN = function (n) { return String(+(+n).toFixed(5)); };
   /* the row's button is narrow: two decimals there (0.6875 reads 0.69), the exact value in its hover and in the editor */
   var fmtS = function (n) { return String(+(+n).toFixed(2)); };
-  function typeBtns(def, V, f) {
-    var t = (V.type || {})[f.id] || {}, z = t.size ? _.sizeOf(t.size) : null, fo = t.font ? find(LAB.config().fonts, t.font) : null, open = R.tyOpen === f.id;
-    var ex = { "aria-expanded": open ? "true" : "false", "aria-controls": "bl-tyed-" + f.id };
+  /* what the buttons and the editor set: one field, or a list (0.8.1: def.lists, a group of fields drawn alike), keyed "@<group>" */
+  function tyTarget(def, key) {
+    key = String(key);
+    if (key.charAt(0) !== "@") { var f = find(def.fields, key); return f ? { key: key, label: f.label, fids: [key], list: false } : null; }
+    var g = key.slice(1), fids = def.fields.filter(function (x) { return x.group === g; }).map(function (x) { return x.id; });
+    return fids.length && (def.lists || []).indexOf(g) >= 0 ? { key: key, label: g, fids: fids, list: true } : null;
+  }
+  R.tyTarget = tyTarget;
+  /* what a target's fields share for one part: the value, "" when none of them sets it, null when they differ (mixed) */
+  function tyShared(V, fids, part) {
+    var vals = fids.map(function (fid) { return ((V.type || {})[fid] || {})[part] || ""; }), a = vals[0];
+    return vals.every(function (x) { return x === a || (part === "size" && x && a && _.sameSize(x, a)); }) ? a : null;
+  }
+  R.tyShared = tyShared;
+  var edId = function (key) { return "bl-tyed-" + String(key).replace(/[^A-Za-z0-9_-]/g, "_"); };
+  function typeBtns(def, V, tg) {
+    var zs = tyShared(V, tg.fids, "size"), fs = tyShared(V, tg.fids, "font"), z = zs ? _.sizeOf(zs) : null, fo = fs ? find(LAB.config().fonts, fs) : null, open = R.tyOpen === tg.key;
+    var ex = { "aria-expanded": open ? "true" : "false", "aria-controls": edId(tg.key) }, who = tg.list ? "Every row of " + tg.label : tg.label;
+    var cls = function (v, on) { return on ? "on" : v === null ? "bl-ty-mixed" : "bl-ty-auto"; };
     return h("span.bl-ty",
-      h("button.bl-ty-size", tip(Object.assign({ type: "button", class: z ? "on" : "bl-ty-auto", "data-bl-tyopen": f.id, "data-v": "size", "data-ty": "size", "data-ty-field": f.id, "aria-label": f.label + ": size" + (z ? " " + t.size : ", auto") }, ex),
-        "Size", z ? f.label + " is " + t.size + " here, set in this tab." : "Auto: the size the look draws. Click to set one."),
-        z ? [h("b", fmtS(z.n)), h("small", z.unit)] : [h("b", "·"), h("small", R.tyUnit[f.id] || "rem")]),
-      h("button.bl-ty-font", tip(Object.assign({ type: "button", class: fo ? "on" : "bl-ty-auto", "data-bl-tyopen": f.id, "data-v": "font", "data-ty": "font", "data-ty-field": f.id, "aria-label": f.label + ": face" + (fo ? " " + fo.name : ", auto") }, ex),
-        "Face", fo ? f.label + " is set in " + fo.name + " here." : "Auto: the face the look draws. Click to set one."),
+      h("button.bl-ty-size", tip(Object.assign({ type: "button", class: cls(zs, z), "data-bl-tyopen": tg.key, "data-v": "size", "data-ty": "size", "data-ty-field": tg.fids.join(" "), "aria-label": tg.label + ": size" + (z ? " " + zs : zs === null ? ", mixed" : ", auto") }, ex),
+        "Size", z ? who + " is " + zs + " here, set in this tab." : zs === null ? "Mixed: the rows of " + tg.label + " differ. Click to set one size for all of them." : tg.list ? "Auto: each row the size the look draws. Click to set one for every row." : "Auto: the size the look draws. Click to set one."),
+        z ? [h("b", fmtS(z.n)), h("small", z.unit)] : zs === null ? [h("small", "mixed")] : [h("b", "·"), h("small", R.tyUnit[tg.key] || "rem")]),
+      h("button.bl-ty-font", tip(Object.assign({ type: "button", class: cls(fs, fo), "data-bl-tyopen": tg.key, "data-v": "font", "data-ty": "font", "data-ty-field": tg.fids.join(" "), "aria-label": tg.label + ": face" + (fo ? " " + fo.name : fs === null ? ", mixed" : ", auto") }, ex),
+        "Face", fo ? who + " is set in " + fo.name + " here." : fs === null ? "Mixed: the rows of " + tg.label + " differ. Click to set one face for all of them." : tg.list ? "Auto: each row the face the look draws. Click to set one for every row." : "Auto: the face the look draws. Click to set one."),
         h("span.bl-ty-aa", fo ? { "data-ty-stack": fo.stack } : {}, "Aa")));
   }
-  R.typeEditor = function (def, V, f) {
-    var t = (V.type || {})[f.id] || {}, z = t.size ? _.sizeOf(t.size) : null, unit = z ? z.unit : R.tyUnit[f.id] || "rem", U = _.UNITS[unit];
-    var by = (def.options || []).filter(function (o) { return o.type && o.type[f.id]; }).map(function (o) { return o.name; });
-    return h("div.bl-tyed", { id: "bl-tyed-" + f.id, "data-bl-tyed": f.id },
+  R.typeEditor = function (def, V, tg) {
+    var zs = tyShared(V, tg.fids, "size"), fs = tyShared(V, tg.fids, "font"), z = zs ? _.sizeOf(zs) : null, unit = z ? z.unit : R.tyUnit[tg.key] || "rem", U = _.UNITS[unit];
+    var by = (def.options || []).filter(function (o) { return o.type && tg.fids.some(function (fid) { return o.type[fid]; }); }).map(function (o) { return o.name; });
+    return h("div.bl-tyed", { id: edId(tg.key), "data-bl-tyed": tg.key, class: tg.list ? "bl-tyed-list" : null },
+      tg.list ? h("p.bl-dim.bl-ty-by", "Sets every row of " + tg.label + " at once (" + tg.fids.length + " fields). A row set on its own after that makes the list read mixed.") : null,
       h("div.bl-tyed-r", h("span.bl-tyed-k", "Face"),
-        h("div.bl-seg.bl-ty-fonts", { role: "group", "aria-label": f.label + ": face" },
-          h("button", tip({ type: "button", class: t.font ? "" : "on", "data-bl-tyfont": f.id, "data-v": "", "aria-label": "Auto" }, "Auto", "The face the look draws."), "Auto"),
+        h("div.bl-seg.bl-ty-fonts", { role: "group", "aria-label": tg.label + ": face" },
+          h("button", tip({ type: "button", class: fs === "" ? "on" : "", "data-bl-tyfont": tg.key, "data-v": "", "aria-label": "Auto" }, "Auto", tg.list ? "Each row the face the look draws." : "The face the look draws."), "Auto"),
           LAB.config().fonts.map(function (fo) {
-            return h("button", tip({ type: "button", class: t.font === fo.id ? "on" : "", "data-bl-tyfont": f.id, "data-v": fo.id, "aria-label": fo.name }, fo.name, fo.about || ""), h("span.bl-ty-aa", { "data-ty-stack": fo.stack }, "Aa"));
+            return h("button", tip({ type: "button", class: fs === fo.id ? "on" : "", "data-bl-tyfont": tg.key, "data-v": fo.id, "aria-label": fo.name }, fo.name, fo.about || ""), h("span.bl-ty-aa", { "data-ty-stack": fo.stack }, "Aa"));
           }))),
       h("div.bl-tyed-r", h("span.bl-tyed-k", "Unit"),
-        h("div.bl-seg.bl-ty-units", { role: "group", "aria-label": f.label + ": unit" }, _.UNIT_IDS.map(function (u) {
-          return h("button", tip({ type: "button", class: u === unit ? "on" : "", "data-bl-tyunit": f.id, "data-v": u, "aria-label": u }, u, _.UNITS[u].about.charAt(0).toUpperCase() + _.UNITS[u].about.slice(1) + "."), u);
+        h("div.bl-seg.bl-ty-units", { role: "group", "aria-label": tg.label + ": unit" }, _.UNIT_IDS.map(function (u) {
+          return h("button", tip({ type: "button", class: u === unit ? "on" : "", "data-bl-tyunit": tg.key, "data-v": u, "aria-label": u }, u, _.UNITS[u].about.charAt(0).toUpperCase() + _.UNITS[u].about.slice(1) + "."), u);
         }))),
       h("div.bl-tyed-r.bl-ty-slide", h("span.bl-tyed-k", "Size"),
-        h("input", { type: "range", min: String(U.min), max: String(U.max), step: String(U.step), value: z ? String(z.n) : String(U.min), "data-bl-tyrange": f.id, "data-unit": unit, "data-auto": z ? null : "1",
-          "aria-label": f.label + ": size in " + unit, "aria-valuetext": z ? t.size : "auto" }),
-        h("output.bl-ty-v", z ? fmtN(z.n) + unit : "auto"),
-        h("button.bl-btn.bl-ty-reset", tip({ type: "button", class: z ? "" : "on", "data-bl-tysize": f.id, "data-v": "", "aria-label": f.label + ": size auto" }, "Auto", "Back to the size the look draws."), "Auto")),
+        h("input", { type: "range", min: String(U.min), max: String(U.max), step: String(U.step), value: z ? String(z.n) : String(U.min), "data-bl-tyrange": tg.key, "data-ty-field": tg.fids.join(" "), "data-unit": unit, "data-auto": z ? null : "1",
+          "aria-label": tg.label + ": size in " + unit, "aria-valuetext": z ? zs : zs === null ? "mixed" : "auto" }),
+        h("output.bl-ty-v", z ? fmtN(z.n) + unit : zs === null ? "mixed" : "auto"),
+        h("button.bl-btn.bl-ty-reset", tip({ type: "button", class: zs === "" ? "on" : "", "data-bl-tysize": tg.key, "data-v": "", "aria-label": tg.label + ": size auto" }, "Auto", tg.list ? "Every row back to the size the look draws." : "Back to the size the look draws."), "Auto")),
       by.length ? h("p.bl-dim.bl-ty-by", "Also set by " + by.join(", ") + " (Look): a value there sets it here, and a size here that matches a value picks it.") : null);
   };
   /* once the stage is drawn: what Auto stands for (the size and face the stage draws), and each glyph in its face. A face given
@@ -563,16 +580,23 @@
     var r = document.getElementById("bl-rail");
     if (!r || typeof getComputedStyle === "undefined") return;
     r.querySelectorAll("[data-ty-stack]").forEach(function (g) { g.style.fontFamily = stackOn(g.getAttribute("data-ty-stack")); });
+    /* a list's button stands for its rows: one number when the look draws them alike, else the smallest to the largest in its hover */
     r.querySelectorAll(".bl-ty-auto[data-ty-field]").forEach(function (b) {
-      var fid = b.getAttribute("data-ty-field"), n = liveNode(fid);
-      if (!n) { b.classList.add("bl-ty-none"); return; }
-      var cs = getComputedStyle(n), unit = R.tyUnit[fid] || "rem";
-      if (b.getAttribute("data-ty") === "size") { var v = _.sizeOf(_.sizeIn(parseFloat(cs.fontSize), unit)); b.querySelector("b").textContent = fmtS(v.n); b.setAttribute("data-tip", "Size · auto"); b.setAttribute("data-tip-b", "The look draws " + f2(v.n) + v.unit + " (" + cs.fontSize + ") here. Click to set one."); }
+      var ns = b.getAttribute("data-ty-field").split(" ").map(liveNode).filter(Boolean);
+      if (!ns.length) { b.classList.add("bl-ty-none"); return; }
+      var cs = getComputedStyle(ns[0]), unit = R.tyUnit[b.getAttribute("data-bl-tyopen")] || "rem";
+      if (b.getAttribute("data-ty") === "size") {
+        var px = ns.map(function (n) { return parseFloat(getComputedStyle(n).fontSize); }), lo = Math.min.apply(null, px), hi = Math.max.apply(null, px);
+        var v = _.sizeOf(_.sizeIn(lo, unit)), w = _.sizeOf(_.sizeIn(hi, unit));
+        b.querySelector("b").textContent = hi - lo < 0.25 ? fmtS(v.n) : "≈";
+        b.setAttribute("data-tip", "Size · auto");
+        b.setAttribute("data-tip-b", hi - lo < 0.25 ? "The look draws " + f2(v.n) + v.unit + " (" + cs.fontSize + ") here. Click to set one." : "The look draws these rows from " + f2(v.n) + " to " + f2(w.n) + w.unit + " here. Click to set one size for every row.");
+      }
       else b.querySelector(".bl-ty-aa").style.fontFamily = cs.fontFamily;
     });
     r.querySelectorAll('input[data-bl-tyrange][data-auto]').forEach(function (inp) {
-      var n = liveNode(inp.getAttribute("data-bl-tyrange")), v = n ? _.sizeOf(_.sizeIn(parseFloat(getComputedStyle(n).fontSize), inp.getAttribute("data-unit"))) : null;
-      if (v) { inp.value = String(v.n); var o = inp.parentNode.querySelector(".bl-ty-v"); if (o) o.textContent = "auto · " + fmtN(v.n) + v.unit; }
+      var n = liveNode((inp.getAttribute("data-ty-field") || inp.getAttribute("data-bl-tyrange")).split(" ")[0]), v = n ? _.sizeOf(_.sizeIn(parseFloat(getComputedStyle(n).fontSize), inp.getAttribute("data-unit"))) : null;
+      if (v) { inp.value = String(v.n); var o = inp.parentNode.querySelector(".bl-ty-v"); if (o && o.textContent === "auto") o.textContent = "auto · " + fmtN(v.n) + v.unit; }
     });
   };
   /* an option whose value the Fields tab has set apart: the fields it names now carry a size or face it gives (R.optRow dims it) */
@@ -599,7 +623,13 @@
       groups.map(function (g) {
       var rows = def.fields.filter(function (f) { return f.group === g && drawn(f); });
       if (!rows.length) return null;
-      return h("div.bl-fgroup", h("div.bl-fg-h", h("span", g), h("span.bl-fg-n", String(rows.length))), rows.map(function (f) {
+      /* a list (def.lists): its band sets the size and face of every row at once, its editor under the band */
+      var tg = (def.lists || []).indexOf(g) >= 0 ? tyTarget(def, "@" + g) : null;
+      return h("div.bl-fgroup", { class: tg ? "bl-flist" : null },
+        h("div.bl-fg-h", tg ? { "data-bl-lrow": tg.key, class: R.tyOpen === tg.key ? "bl-ty-open" : null } : {},
+          h("span", tg ? tip({}, g + " · a list", "Its rows are drawn alike, so the size and face on this band set every row at once (" + tg.fids.length + " fields). A row can still be set on its own after.") : {}, g),
+          h("span.bl-fg-n", String(rows.length)), tg ? typeBtns(def, V, tg) : null),
+        tg && R.tyOpen === tg.key ? R.typeEditor(def, V, tg) : null, rows.map(function (f) {
         var prio = _.prioOf(def, variant, f.id, V.opts), auto = _.autoState(prio, V.density), pin = V.fields[f.id];
         var now = pin || auto, cls = [R.isLatest(def, f) ? "bl-latest" : "", now !== "show" ? "bl-off" : "", R.tyOpen === f.id ? "bl-ty-open" : ""].join(" ").trim();
         return h("div.bl-field", { "data-bl-row": f.id, "data-bl-state": now, class: cls || null },
@@ -610,7 +640,7 @@
               st === "auto" ? "Auto" : st === "show" ? "Show" : st === "fold" ? "Fold" : "Hide",
               st === "auto" ? "Follow the density: " + auto + " here." : st === "show" ? "Always drawn." : st === "fold" ? "Always behind “+ " + LAB.str("more") + "”." : "Never drawn."),
               st === "auto" ? "A" : SL[st]);
-          })), typeBtns(def, V, f), R.tyOpen === f.id ? R.typeEditor(def, V, f) : null);
+          })), typeBtns(def, V, tyTarget(def, f.id)), R.tyOpen === f.id ? R.typeEditor(def, V, tyTarget(def, f.id)) : null);
       }));
     }), moreRow(V, c)]);
   };

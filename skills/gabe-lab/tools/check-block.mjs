@@ -406,6 +406,27 @@ export async function checkBlock(c, def) {
       const cleared = !/ \| type:/.test(await lineNow());
       return { ok: inLine && drawn !== false && cleared, detail: `${fid}: ${clip(tSeg, 90)}; stage ${drawn === null ? 'draws it nowhere here' : drawn ? 'draws it' : 'does NOT draw it'}; Recommended ${cleared ? 'clears it' : 'keeps it'}` };
     });
+    /* a list (0.8.1): the size on its band sets every row; one row set apart makes the band read mixed; Auto gives them all back */
+    const lists = def.lists || [];
+    if (!lists.length) skip('a list\'s band sets the size of every row at once', 'the block declares no lists');
+    else await guard(B, 'a list\'s band sets the size of every row at once', async () => {
+      await click('#bl-rail [data-bl-act=rec]');
+      const g = lists[0], key = '@' + g, fids = (def.fields || []).filter((f) => f.group === g).map((f) => f.id);
+      if (!(await page.evaluate((k) => !!document.querySelector(`#bl-rail [data-bl-tyopen="${k}"][data-v="size"]`), key))) return { ok: false, detail: `${g}: its band has no size button` };
+      await click(`#bl-rail [data-bl-tyopen="${key}"][data-v="size"]`);
+      await page.evaluate((k) => { const r = document.querySelector(`#bl-rail input[data-bl-tyrange="${k}"]`); if (!r) return; r.value = '1.53125'; r.dispatchEvent(new Event('change', { bubbles: true })); }, key);
+      await wait(40);
+      const tSeg = (await lineNow()).split(' | ').filter((x) => /^type:/.test(x))[0] || '';
+      const missing = fids.filter((f) => !new RegExp('(^|\\s)' + f.replace(/[.]/g, '\\.') + '=1\\.53125rem(\\s|$)').test(tSeg));
+      const band = await page.evaluate((k) => { const b = document.querySelector(`#bl-rail [data-bl-tyopen="${k}"][data-v="size"]`); return b ? b.textContent : ''; }, key);
+      await page.evaluate((f) => LAB.setType(f, 'size', '0.84375rem'), fids[0]);
+      await wait(40);
+      const mixed = await page.evaluate((k) => { const b = document.querySelector(`#bl-rail [data-bl-tyopen="${k}"][data-v="size"]`); return !!b && b.classList.contains('bl-ty-mixed'); }, key);
+      await click(`#bl-rail [data-bl-tyed="${key}"] [data-bl-tysize]`);
+      const cleared = !/ \| type:/.test(await lineNow());
+      await click('#bl-rail [data-bl-act=rec]');
+      return { ok: !missing.length && mixed && cleared, detail: `${g} (${fids.length} rows): ${missing.length ? 'missing ' + missing.join(' ') : 'every row 1.53125rem'}, band "${clip(band, 16)}"; one row apart ${mixed ? 'reads mixed' : 'does NOT read mixed'}; Auto ${cleared ? 'gives every row back' : 'keeps some'}` };
+    });
     await guard(B, ruling ? '"Ruled" restores the exact lines and clears the saved ones' : '"Recommended" restores the exact lines and clears the saved ones', async () => {
       await click('#bl-rail [data-bl-act=rec]');
       const back = await lines();

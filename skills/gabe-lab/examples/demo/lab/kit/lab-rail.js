@@ -580,7 +580,7 @@
   var HOLD = null, HOLD_MS = 1500;
   var HOLD_ATTRS = ["data-bl-set", "data-bl-opt", "data-bl-field", "data-bl-part", "data-bl-act", "data-bl-item", "data-bl-jump", "data-bl-slide",
     "data-bl-tyopen", "data-bl-tyfont", "data-bl-tyunit", "data-bl-tysize", "data-bl-tyrange"];
-  var ROW_ATTRS = ["data-bl-rrow", "data-bl-prow", "data-bl-row"];
+  var ROW_ATTRS = ["data-bl-rrow", "data-bl-prow", "data-bl-row", "data-bl-lrow"];
   var sel = function (attrs) { return attrs.map(function (n) { return "[" + n + "]"; }).join(", "); };
   function hold(e) {
     var r = $("#bl-rail"), t = e.target, at = [], c, row, k;

@@ -110,10 +110,18 @@ export function portItems(LAB, def, after, ruledModes, allModes) {
     if (a.icons !== defIcons) out.push(`icon set: ${(sets.filter((s) => s.id === a.icons)[0] || { name: a.icons }).name} (default ${(sets.filter((s) => s.id === defIcons)[0] || { name: defIcons }).name})`);
     if (a.skin !== cfg.skins[0].id) out.push(`skin: ${(cfg.skins.filter((s) => s.id === a.skin)[0] || { name: a.skin }).name} — apply its look across the block`);
     /* a field's type (0.8.0): its size in the unit the owner set it in, and its face by the lab's font name */
+    const typeSay = (t) => { const r = LAB._.typeRead(t).t || {}, fo = r.font ? (cfg.fonts.filter((x) => x.id === r.font)[0] || { name: r.font }) : null; return `${r.size ? ` size ${r.size}` : ''}${fo ? ` face ${fo.name}` : ''}`; };
+    /* a list (0.8.1) whose rows all carry the same type is one item */
+    const said = {};
+    (def.lists || []).forEach((g) => {
+      const fs = def.fields.filter((f) => f.group === g), ts = fs.map((f) => (a.type || {})[f.id] || '');
+      if (fs.length < 2 || !ts[0] || ts.some((t) => t !== ts[0])) return;
+      fs.forEach((f) => { said[f.id] = 1; });
+      out.push(`set type: every row of ${g} (${fs.map((f) => f.label).join(', ')})${typeSay(ts[0])} (the look draws the rest)`);
+    });
     def.fields.forEach((f) => {
-      const t = (a.type || {})[f.id]; if (!t) return;
-      const r = LAB._.typeRead(t).t || {}, fo = r.font ? (cfg.fonts.filter((x) => x.id === r.font)[0] || { name: r.font }) : null;
-      out.push(`set type: ${f.label}${r.size ? ` size ${r.size}` : ''}${fo ? ` face ${fo.name}` : ''} (the look draws the rest)`);
+      const t = (a.type || {})[f.id]; if (!t || said[f.id]) return;
+      out.push(`set type: ${f.label}${typeSay(t)} (the look draws the rest)`);
     });
     if (a.orderRaw === 'one') out.push('order: one region - no grouping of the parts');
     else if (a.orderRaw) out.push(`order: arrange the parts in regions ${a.orderRaw}${def.orderRec && a.orderRaw === def.orderRec ? ' (the recommended grouping)' : ''}`);
