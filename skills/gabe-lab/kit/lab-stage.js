@@ -203,8 +203,8 @@
       if (!t.size && !t.font) delete V.type[fid];
     });
   }
-  /* the type keys a control sets: one key (a field, or a column of one, "cost.label"), or what a list's band has ticked
-     ("@<group>", def.lists; R.tyTicks, 0.8.2) */
+  /* the type keys a control sets: one key (a field, or a column of one, "cost.label"), or what a section's batch has ticked
+     ("@<group>", any field group; R.tyTicks, 0.8.3) */
   function tyKeys(def, key) { var tg = R.tyTarget(def, key); return tg ? tg.apply : []; }
   function flashKeys(def, ks) {
     var fids = [];
@@ -219,29 +219,19 @@
     flashKeys(def, ks);
     render();
   }
-  /* a tick on a list (0.8.2): what its band sets, in the order ticked (the first is the default the band shows). One ticked
-     takes the size and face the default carries, so it follows the band; one unticked keeps what it has. The ticks are this
-     visit's only, never in a line */
+  /* a row's tick (0.8.3): in its section's batch or not, in the order ticked (the batch opens on the first's face). A tick
+     only selects: it changes no size and no face. The ticks are this visit's only, never in a line */
   function typeTick(g, v) {
-    var s = st(), def = s.def, V = s.V, all = R.tyMembers(def, g), was = R.tyTicks(def, g).slice(), on = was.slice(), lead = was[0] || null;
-    var colOf = function (k) { return k.slice(k.lastIndexOf(".") + 1); };
+    var s = st(), def = s.def, all = R.tyMembers(def, g), on = R.tyTicks(def, g).slice();
     if (v === "all") on = on.concat(all.filter(function (k) { return on.indexOf(k) < 0; }));
     else if (v === "none") on = [];
-    else if (v.indexOf("col:") === 0) {
-      var ks = all.filter(function (k) { return colOf(k) === v.slice(4); }), every = ks.length && ks.every(function (k) { return on.indexOf(k) >= 0; });
-      on = every ? on.filter(function (k) { return ks.indexOf(k) < 0; }) : on.concat(ks.filter(function (k) { return on.indexOf(k) < 0; }));
-    } else if (v.indexOf("key:") === 0) {
+    else if (v.indexOf("key:") === 0) {
       var k1 = v.slice(4), i = on.indexOf(k1);
       if (all.indexOf(k1) < 0) return;
       if (i >= 0) on.splice(i, 1); else on.push(k1);
     } else return;
     R.tySetTicks(def, g, on);
-    var t = lead ? (V.type || {})[lead] || {} : {}, added = on.filter(function (k) { return was.indexOf(k) < 0; });
-    if (lead && added.length && (t.size || t.font)) {
-      V.type = V.type || {};
-      added.forEach(function (k) { if (t.size) typeApply(def, V, k, "size", t.size); if (t.font) typeApply(def, V, k, "font", t.font); });
-    }
-    flashKeys(def, added.length ? added : was.filter(function (k) { return on.indexOf(k) < 0; }));
+    if (v.indexOf("key:") === 0) flashKeys(def, [v.slice(4)]);
     render();
   }
   function typeApply(def, V, fid, part, val) {
@@ -260,7 +250,7 @@
     if (t.size || t.font) V.type[fid] = t; else delete V.type[fid];
   }
   LAB.setType = function (key, part, val) { if (st() && st().def) typeSet(key, part, val || null); };
-  /* a list's ticks from a block's own control or a check: "all", "none", "col:<id>", "key:<type key>" */
+  /* a section's ticks from a block's own control or a check: "all", "none", "key:<type key>" */
   LAB.tickType = function (group, v) { if (st() && st().def) typeTick(group, v); };
   /* a control drawn inside a block that sets what the rail sets (a menu's layout switch picks its variant) */
   LAB.set = function (k, v) { if (st() && st().def) set(k, v); };

@@ -236,7 +236,7 @@ Items, in the order they print. Layout names in brackets mean the item applies t
 | `option <name>: <value> (the block's default is <value>)` | a non-default option |
 | `icon set: <name> (default <name>)` | a non-default icon set |
 | `skin: <name> — apply its look across the block` | a skin other than the first |
-| `set type: every row of <group> (<fields>) size <size> face <font> (the look draws the rest)` | (0.8.1) every field of a list carries the same type: one item for the list |
+| `set type: every row of <group> (<fields>) size <size> face <font> (the look draws the rest)` | (0.8.1; any section 0.8.3) every field of a section carries the same type: one item for the section |
 | `set type: the <column> of every row of <group> (<fields>) size <size> face <font> (the look draws the rest)` | (0.8.2) one column of every row of a list carries the same type: one item per column (a row's column set apart is its own item, `set type: <field> · <column> …`) |
 | `set type: <field> size <size> face <font> (the look draws the rest)` | (0.8.0) a field has a size or face set in the Fields tab; only the parts set are named |
 | `order: arrange the parts in regions <a/b,c>` or `order: one region - no grouping of the parts` | an explicit arrangement |

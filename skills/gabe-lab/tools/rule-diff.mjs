@@ -111,9 +111,12 @@ export function portItems(LAB, def, after, ruledModes, allModes) {
     if (a.skin !== cfg.skins[0].id) out.push(`skin: ${(cfg.skins.filter((s) => s.id === a.skin)[0] || { name: a.skin }).name} — apply its look across the block`);
     /* a field's type (0.8.0): its size in the unit the owner set it in, and its face by the lab's font name */
     const typeSay = (t) => { const r = LAB._.typeRead(t).t || {}, fo = r.font ? (cfg.fonts.filter((x) => x.id === r.font)[0] || { name: r.font }) : null; return `${r.size ? ` size ${r.size}` : ''}${fo ? ` face ${fo.name}` : ''}`; };
-    /* a list (0.8.1) whose rows all carry the same type is one item; a list with columns (0.8.2), one item per column so set */
+    /* a section (a field group; 0.8.1 lists, 0.8.3 every section) whose rows all carry the same type is one item; a list with
+       columns (0.8.2), one item per column so set */
     const said = {}, keyLabel = (k) => { const tk = LAB._.typeKey(def, k), f = def.fields.filter((x) => x.id === tk.fid)[0], c = f && tk.col ? LAB._.colsOf(def, tk.fid).filter((x) => x.id === tk.col)[0] : null; return f ? f.label + (c ? ` · ${c.name}` : '') : k; };
-    (def.lists || []).forEach((g) => {
+    const groups = [];
+    def.fields.forEach((f) => { if (groups.indexOf(f.group) < 0) groups.push(f.group); });
+    groups.forEach((g) => {
       const fs = def.fields.filter((f) => f.group === g), cs = (def.listCols || {})[g] || [];
       (cs.length ? cs : [null]).forEach((c) => {
         const ks = fs.map((f) => (c ? `${f.id}.${c.id}` : f.id)), ts = ks.map((k) => (a.type || {})[k] || '');

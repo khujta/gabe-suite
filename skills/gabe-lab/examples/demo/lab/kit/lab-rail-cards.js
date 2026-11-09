@@ -506,21 +506,18 @@
   var fmtN = function (n) { return String(+(+n).toFixed(5)); };
   /* the row's button is narrow: two decimals there (0.6875 reads 0.69), the exact value in its hover and in the editor */
   var fmtS = function (n) { return String(+(+n).toFixed(2)); };
-  /* what the buttons and the editor set: a type key (_.typeKey: a field, or a column of a field, "cost.label", 0.8.2), or a list
-     ("@<group>", def.lists). A list's members are its fields, or with columns each field's columns; its band sets the members
-     ticked in it (R.tyTick, this visit only, never in a line), in the order they were ticked: the first is the default the band
-     shows, and a member ticked after it takes the size and face the default has set (it follows the band) */
+  /* what the buttons and the editor set: a type key (_.typeKey: a field, or a column of a field, "cost.label", 0.8.2), or a
+     section's batch ("@<group>", 0.8.3): every section of the Fields tab sets the rows ticked in it at once. A row's tick sits
+     before its name; none is ticked at first, and the ticks last this visit only (R.tyTick, never in a line), in the order they
+     were ticked. A field of a list with columns (def.lists, cols) draws a row per column, so a stat's label and its value are
+     ticked, and batched, apart. A batch opens on the biggest size set among the ticked and the face of the first ticked */
   R.tyTick = R.tyTick || {};
-  var colOf = function (k) { return k.slice(k.lastIndexOf(".") + 1); };
   function members(def, g) {
-    var cs = (def.listCols || {})[g] || [];
-    return def.fields.filter(function (f) { return f.group === g; }).reduce(function (a, f) { return a.concat(cs.length ? cs.map(function (c) { return f.id + "." + c.id; }) : [f.id]); }, []);
+    return _.typeKeys(def).filter(function (k) { var f = find(def.fields, _.typeKey(def, k).fid); return !!f && f.group === g; });
   }
-  /* at first a list ticks the first column of every row (its labels, say), or every field when it has no columns */
   function ticks(def, g) {
-    var id = def.id + "|" + g, all = members(def, g), cs = (def.listCols || {})[g] || [];
-    if (!R.tyTick[id]) R.tyTick[id] = cs.length ? all.filter(function (k) { return colOf(k) === cs[0].id; }) : all.slice();
-    return (R.tyTick[id] = R.tyTick[id].filter(function (k) { return all.indexOf(k) >= 0; }));
+    var id = def.id + "|" + g, all = members(def, g);
+    return (R.tyTick[id] = (R.tyTick[id] || []).filter(function (k) { return all.indexOf(k) >= 0; }));
   }
   R.tyMembers = members; R.tyTicks = ticks;
   R.tySetTicks = function (def, g, list) { R.tyTick[def.id + "|" + g] = list.slice(); };
@@ -532,69 +529,66 @@
   function tyTarget(def, key) {
     key = String(key);
     if (key.charAt(0) === "@") {
-      var g = key.slice(1);
-      if ((def.lists || []).indexOf(g) < 0) return null;
+      var g = key.slice(1), all = members(def, g);
+      if (!all.length) return null;
       var on = ticks(def, g);
-      return { key: key, label: g, list: true, group: g, keys: on.slice(0, 1), apply: on, all: members(def, g) };
+      return { key: key, label: g, list: true, group: g, keys: on.slice(0, 1), apply: on, all: all };
     }
     return _.typeKey(def, key).why ? null : { key: key, label: keyLabel(def, key), keys: [key], apply: [key] };
   }
   R.tyTarget = tyTarget;
   var edId = function (key) { return "bl-tyed-" + String(key).replace(/[^A-Za-z0-9_-]/g, "_"); };
   var tyOf = function (V, k) { return (V.type || {})[k] || {}; };
+  /* what a batch opens on: the biggest size set among the ticked, the face of the first ticked; and how many differ from it */
+  function batchType(V, tg) {
+    var big = null, f0 = tg.apply.length ? tyOf(V, tg.apply[0]).font || null : null, t = {};
+    tg.apply.forEach(function (k) { var x = tyOf(V, k).size, z = x ? _.sizeOf(x) : null; if (z && (!big || z.px > _.sizeOf(big).px)) big = x; });
+    if (big) t.size = big;
+    if (f0) t.font = f0;
+    var differ = function (part) { return tg.apply.filter(function (k) { var x = tyOf(V, k)[part] || "", y = t[part] || ""; return !(x === y || (part === "size" && x && y && _.sameSize(x, y))); }).length; };
+    return { t: t, ds: differ("size"), df: differ("font") };
+  }
+  R.tyBatch = batchType;
+  /* a row's own two buttons: its size and its face */
   function typeBtns(def, V, tg) {
     var k0 = tg.keys[0], open = R.tyOpen === tg.key, ex = { "aria-expanded": open ? "true" : "false", "aria-controls": edId(tg.key) };
-    if (!k0) {
-      var no = "Nothing ticked in " + tg.label + ": tick the rows (or a column) the band should set. Click to open it.";
-      return h("span.bl-ty",
-        h("button.bl-ty-size", tip(Object.assign({ type: "button", class: "bl-ty-auto bl-ty-none", "data-bl-tyopen": tg.key, "data-v": "size", "aria-label": tg.label + ": size, nothing ticked" }, ex), "Size", no), h("b", "·"), h("small", "none")),
-        h("button.bl-ty-font", tip(Object.assign({ type: "button", class: "bl-ty-auto bl-ty-none", "data-bl-tyopen": tg.key, "data-v": "font", "aria-label": tg.label + ": face, nothing ticked" }, ex), "Face", no), h("span.bl-ty-aa", "Aa")));
-    }
     var t = tyOf(V, k0), z = t.size ? _.sizeOf(t.size) : null, fo = t.font ? find(LAB.config().fonts, t.font) : null;
-    /* the ticked that do not carry what the default carries: the band still shows the default, its edge dotted */
-    var differ = function (part) { return tg.apply.filter(function (k) { var x = tyOf(V, k)[part] || "", y = t[part] || ""; return k !== k0 && !(x === y || (part === "size" && x && y && _.sameSize(x, y))); }).length; };
-    var ds = tg.list ? differ("size") : 0, df = tg.list ? differ("font") : 0;
-    var who = tg.list ? tg.label + ": the " + tg.apply.length + " ticked, shown by the first, " + keyLabel(def, k0) : tg.label;
-    var cls = function (on, d) { return (on ? "on" : "bl-ty-auto") + (d ? " bl-ty-mixed" : ""); };
-    var dsay = function (d) { return d ? " " + d + " of the ticked " + (d === 1 ? "differs" : "differ") + " from it; a change here sets them all." : ""; };
     return h("span.bl-ty",
-      h("button.bl-ty-size", tip(Object.assign({ type: "button", class: cls(z, ds), "data-bl-tyopen": tg.key, "data-v": "size", "data-ty": "size", "data-ty-field": k0, "aria-label": tg.label + ": size" + (z ? " " + t.size : ", auto") }, ex),
-        "Size", (z ? who + ": " + t.size + ", set in this tab." : who + ": auto, the size the look draws. Click to set one.") + dsay(ds)),
+      h("button.bl-ty-size", tip(Object.assign({ type: "button", class: z ? "on" : "bl-ty-auto", "data-bl-tyopen": tg.key, "data-v": "size", "data-ty": "size", "data-ty-field": k0, "aria-label": tg.label + ": size" + (z ? " " + t.size : ", auto") }, ex),
+        "Size", z ? tg.label + ": " + t.size + ", set in this tab." : tg.label + ": auto, the size the look draws. Click to set one."),
         z ? [h("b", fmtS(z.n)), h("small", z.unit)] : [h("b", "·"), h("small", R.tyUnit[tg.key] || "rem")]),
-      h("button.bl-ty-font", tip(Object.assign({ type: "button", class: cls(fo, df), "data-bl-tyopen": tg.key, "data-v": "font", "data-ty": "font", "data-ty-field": k0, "aria-label": tg.label + ": face" + (fo ? " " + fo.name : ", auto") }, ex),
-        "Face", (fo ? who + ": " + fo.name + "." : who + ": auto, the face the look draws. Click to set one.") + dsay(df)),
+      h("button.bl-ty-font", tip(Object.assign({ type: "button", class: fo ? "on" : "bl-ty-auto", "data-bl-tyopen": tg.key, "data-v": "font", "data-ty": "font", "data-ty-field": k0, "aria-label": tg.label + ": face" + (fo ? " " + fo.name : ", auto") }, ex),
+        "Face", fo ? tg.label + ": " + fo.name + "." : tg.label + ": auto, the face the look draws. Click to set one."),
         h("span.bl-ty-aa", fo ? { "data-ty-stack": fo.stack } : {}, "Aa")));
   }
-  /* a member's tick in its row: ✓ when the band sets it, the first ticked ringed (the default the band shows) */
-  function tickBox(def, g, key, label) {
-    var on = ticks(def, g), i = on.indexOf(key), first = i === 0;
-    return h("button.bl-tk", tip({ type: "button", class: (i >= 0 ? "on" : "") + (first ? " bl-tk-1" : ""), "data-bl-tytick": "@" + g, "data-v": "key:" + key, "aria-pressed": i >= 0 ? "true" : "false", "aria-label": label + (first ? ": ticked, the default" : i >= 0 ? ": ticked" : ": not ticked") },
-      i < 0 ? "Not ticked" : first ? "Ticked · the default" : "Ticked",
-      i < 0 ? "Tick to have the " + g + " band set this one too: it takes the size and face the band has set." : first ? "The " + g + " band shows this one, and the others ticked follow it. Untick to leave the band; the next ticked becomes the default." : "The " + g + " band sets this one too. Untick to keep it as it is."), i >= 0 ? "✓" : "");
+  /* a section's batch, on its band: how many rows are ticked, and the way into its editor */
+  function batchBtn(def, V, tg) {
+    var n = tg.apply.length, open = R.tyOpen === tg.key, bt = batchType(V, tg), mixed = n > 1 && (bt.ds || bt.df);
+    var say = n ? "Sets the size and face of the " + n + " ticked " + (n === 1 ? "row" : "rows") + " of " + tg.label + " at once. It opens on the biggest size among them and the face of the first ticked, " + keyLabel(def, tg.apply[0]) + "." + (mixed ? " They differ now: a change there sets them all." : "")
+      : "Tick rows of " + tg.label + " (the box before each name) to set them here at once. Nothing is ticked yet.";
+    return h("button.bl-batch", tip({ type: "button", class: [open ? "on" : "", n ? "" : "bl-batch-0", mixed ? "bl-ty-mixed" : ""].join(" ").trim() || null, "data-bl-tyopen": tg.key, "data-v": "batch",
+      "aria-expanded": open ? "true" : "false", "aria-controls": edId(tg.key), "aria-label": tg.label + ": batch, " + n + " selected" }, "Batch · " + n + " selected", say),
+      h("b", String(n)), h("span", " selected"), h("span.bl-batch-go", open ? "▴" : "▾"));
   }
-  /* the band's editor opens on which members it sets: each column across every row, All, None */
-  function tickBar(def, V, tg) {
-    var cs = (def.listCols || {})[tg.group] || [], on = tg.apply, all = tg.all;
-    var state = function (ks) { var n = ks.filter(function (k) { return on.indexOf(k) >= 0; }).length; return n && n === ks.length ? "on" : n ? "bl-tk-some" : ""; };
-    return [h("div.bl-tyed-r.bl-ty-ticks", h("span.bl-tyed-k", "Sets"),
-      h("div.bl-seg", { role: "group", "aria-label": tg.label + ": what the band sets" },
-        cs.map(function (c) {
-          var ks = all.filter(function (k) { return colOf(k) === c.id; });
-          return h("button", tip({ type: "button", class: state(ks), "data-bl-tytick": tg.key, "data-v": "col:" + c.id, "aria-label": c.name + " of every row" }, c.name, (c.about ? c.about + "\n" : "") + "Tick or untick the " + c.name.toLowerCase() + " of every row of " + tg.label + "."), c.name);
-        }),
-        h("button", tip({ type: "button", class: state(all), "data-bl-tytick": tg.key, "data-v": "all", "aria-label": "Tick all" }, "All", "Tick every " + (cs.length ? "column of every row" : "row") + "."), "All"),
-        h("button", tip({ type: "button", class: on.length ? "" : "on", "data-bl-tytick": tg.key, "data-v": "none", "aria-label": "Untick all" }, "None", "Untick everything: the band then sets nothing."), "None"))),
-      h("p.bl-dim.bl-ty-by", on.length ? on.length + " ticked. The band shows the first, " + keyLabel(def, on[0]) + ", and sets them all; one ticked after takes what the band has set." : "Nothing ticked: tick " + (cs.length ? "a column here or " : "") + "rows below.")];
+  /* a row's tick, before its name: in the section's batch or not */
+  function tickBox(def, g, key, label) {
+    var on = ticks(def, g), i = on.indexOf(key);
+    return h("button.bl-tk", tip({ type: "button", class: i >= 0 ? "on" : null, "data-bl-tytick": "@" + g, "data-v": "key:" + key, "aria-pressed": i >= 0 ? "true" : "false", "aria-label": label + (i >= 0 ? ": in the batch" : ": not in the batch") },
+      i >= 0 ? "In the " + g + " batch" : "Not in the batch",
+      i >= 0 ? (i === 0 ? "Ticked first: the batch opens on its face. " : "") + "The " + g + " batch sets this row with the others ticked. Click to leave it out." : "Tick to set this row with the others ticked in " + g + " (Batch, on the section's band)."), i >= 0 ? "✓" : "");
   }
   R.typeEditor = function (def, V, tg) {
-    var k0 = tg.keys[0], t = k0 ? tyOf(V, k0) : {}, z = t.size ? _.sizeOf(t.size) : null, unit = z ? z.unit : R.tyUnit[tg.key] || "rem", U = _.UNITS[unit];
+    var k0 = tg.keys[0], bt = tg.list ? batchType(V, tg) : null, t = bt ? bt.t : k0 ? tyOf(V, k0) : {};
+    var z = t.size ? _.sizeOf(t.size) : null, unit = z ? z.unit : R.tyUnit[tg.key] || "rem", U = _.UNITS[unit];
     var by = (def.options || []).filter(function (o) { return o.type && tg.apply.some(function (k) { return o.type[k]; }); }).map(function (o) { return o.name; });
+    var dif = bt ? [bt.ds ? bt.ds + " in size" : "", bt.df ? bt.df + " in face" : ""].filter(Boolean).join(", ") : "";
     return h("div.bl-tyed", { id: edId(tg.key), "data-bl-tyed": tg.key, class: tg.list ? "bl-tyed-list" : null },
-      tg.list ? tickBar(def, V, tg) : null,
+      tg.list ? h("p.bl-dim.bl-ty-by", k0 ? tg.apply.length + " ticked: " + tg.apply.map(function (k) { return keyLabel(def, k); }).join(", ") + ". A size or a face here sets them all" + (dif && tg.apply.length > 1 ? " (they differ now: " + dif + ")" : "") + "."
+        : "Nothing ticked in " + tg.label + ": tick the box before a row's name.") : null,
       k0 ? [
         h("div.bl-tyed-r", h("span.bl-tyed-k", "Face"),
           h("div.bl-seg.bl-ty-fonts", { role: "group", "aria-label": tg.label + ": face" },
-            h("button", tip({ type: "button", class: t.font ? "" : "on", "data-bl-tyfont": tg.key, "data-v": "", "aria-label": "Auto" }, "Auto", "The face the look draws."), "Auto"),
+            h("button", tip({ type: "button", class: t.font ? "" : "on", "data-bl-tyfont": tg.key, "data-v": "", "aria-label": "Auto" }, "Auto", tg.list ? "The ticked back to the face the look draws." : "The face the look draws."), "Auto"),
             LAB.config().fonts.map(function (fo) {
               return h("button", tip({ type: "button", class: t.font === fo.id ? "on" : "", "data-bl-tyfont": tg.key, "data-v": fo.id, "aria-label": fo.name }, fo.name, fo.about || ""), h("span.bl-ty-aa", { "data-ty-stack": fo.stack }, "Aa"));
             }))),
@@ -603,7 +597,7 @@
             return h("button", tip({ type: "button", class: u === unit ? "on" : "", "data-bl-tyunit": tg.key, "data-v": u, "aria-label": u }, u, _.UNITS[u].about.charAt(0).toUpperCase() + _.UNITS[u].about.slice(1) + "."), u);
           }))),
         h("div.bl-tyed-r.bl-ty-slide", h("span.bl-tyed-k", "Size"),
-          h("input", { type: "range", min: String(U.min), max: String(U.max), step: String(U.step), value: z ? String(z.n) : String(U.min), "data-bl-tyrange": tg.key, "data-ty-field": k0, "data-unit": unit, "data-auto": z ? null : "1",
+          h("input", { type: "range", min: String(U.min), max: String(U.max), step: String(U.step), value: z ? String(z.n) : String(U.min), "data-bl-tyrange": tg.key, "data-ty-field": tg.list ? tg.apply.join(" ") : k0, "data-unit": unit, "data-auto": z ? null : "1",
             "aria-label": tg.label + ": size in " + unit, "aria-valuetext": z ? t.size : "auto" }),
           h("output.bl-ty-v", z ? fmtN(z.n) + unit : "auto"),
           h("button.bl-btn.bl-ty-reset", tip({ type: "button", class: z ? "" : "on", "data-bl-tysize": tg.key, "data-v": "", "aria-label": tg.label + ": size auto" }, "Auto", tg.list ? "The ticked back to the size the look draws." : "Back to the size the look draws."), "Auto"))
@@ -659,8 +653,10 @@
       }
       else b.querySelector(".bl-ty-aa").style.fontFamily = cs.fontFamily;
     });
+    /* a batch's slider on Auto stands at the biggest size the stage draws among its ticked */
     r.querySelectorAll('input[data-bl-tyrange][data-auto]').forEach(function (inp) {
-      var n = liveNode((inp.getAttribute("data-ty-field") || inp.getAttribute("data-bl-tyrange")).split(" ")[0]), v = n ? _.sizeOf(_.sizeIn(parseFloat(getComputedStyle(n).fontSize), inp.getAttribute("data-unit"))) : null;
+      var ns = (inp.getAttribute("data-ty-field") || inp.getAttribute("data-bl-tyrange")).split(" ").map(liveNode).filter(Boolean);
+      var px = ns.length ? Math.max.apply(null, ns.map(function (n) { return parseFloat(getComputedStyle(n).fontSize); })) : 0, v = px ? _.sizeOf(_.sizeIn(px, inp.getAttribute("data-unit"))) : null;
       if (v) { inp.value = String(v.n); var o = inp.parentNode.querySelector(".bl-ty-v"); if (o && o.textContent === "auto") o.textContent = "auto · " + fmtN(v.n) + v.unit; }
     });
   };
@@ -688,32 +684,32 @@
       groups.map(function (g) {
       var rows = def.fields.filter(function (f) { return f.group === g && drawn(f); });
       if (!rows.length) return null;
-      /* a list (def.lists): its band sets the members ticked in it, its editor under the band; a row ticks itself, or with
-         columns each of its columns, in a line of its own under it */
-      var tg = (def.lists || []).indexOf(g) >= 0 ? tyTarget(def, "@" + g) : null, cs = tg ? (def.listCols || {})[g] || [] : [];
+      /* every section batches (0.8.3): its band says how many rows are ticked and opens the batch's editor under it; a row's
+         tick sits before its name. A field of a list with columns draws a row per column, its Auto/Show/Fold/Hide on the first */
+      var tg = tyTarget(def, "@" + g);
       return h("div.bl-fgroup", { class: tg ? "bl-flist" : null },
         h("div.bl-fg-h", tg ? { "data-bl-lrow": tg.key, class: R.tyOpen === tg.key ? "bl-ty-open" : null } : {},
-          h("span", tg ? tip({}, g + " · a list", "Its rows are drawn alike, so the size and face on this band set the ones ticked in it (" + tg.apply.length + " of " + tg.all.length + " now)" +
-            (cs.length ? ", by column: " + cs.map(function (c) { return c.name; }).join(", ") : "") + ". The first ticked is the default the band shows; a row can still be set on its own.") : {}, g),
-          h("span.bl-fg-n", String(rows.length)), tg ? typeBtns(def, V, tg) : null),
+          h("span", g), h("span.bl-fg-n", String(rows.length)), tg ? batchBtn(def, V, tg) : null),
         tg && R.tyOpen === tg.key ? R.typeEditor(def, V, tg) : null, rows.map(function (f) {
-        var prio = _.prioOf(def, variant, f.id, V.opts), auto = _.autoState(prio, V.density), pin = V.fields[f.id];
-        var now = pin || auto, own = cs.length ? null : tyTarget(def, f.id), opened = own ? R.tyOpen === f.id : cs.some(function (c) { return R.tyOpen === f.id + "." + c.id; });
-        var cls = [R.isLatest(def, f) ? "bl-latest" : "", now !== "show" ? "bl-off" : "", opened ? "bl-ty-open" : "", cs.length ? "bl-field-cols" : ""].join(" ").trim();
-        return h("div.bl-field", { "data-bl-row": f.id, "data-bl-state": now, class: cls || null },
-          h("span.bl-fl", tip(tg && !cs.length ? { class: "bl-fl-tk" } : {}, f.label, (f.about ? f.about + "\n" : "") + "Priority " + prio + ": at " + dName + " it would " + auto + "." + (pin ? " Pinned to " + pin + "." : "") +
-            (f.isNew ? "\nNew: the app does not draw this today; it needs code." : "") + (R.isLatest(def, f) ? latestSay(def) : "")), tg && !cs.length ? tickBox(def, g, f.id, f.label) : null, shortLabel(f.label), f.isNew ? h("span.bl-new", "new") : null),
-          h("div.bl-seg.bl-mini", { role: "group", "aria-label": f.label + ", " + (pin ? "pinned to " + pin : auto) }, ["auto", "show", "fold", "hide"].map(function (st) {
-            return h("button", tip({ type: "button", class: (pin || "auto") === st ? "on" : "", "data-bl-field": f.id, "data-v": st, "aria-label": f.label + ": " + st },
-              st === "auto" ? "Auto" : st === "show" ? "Show" : st === "fold" ? "Fold" : "Hide",
-              st === "auto" ? "Follow the density: " + auto + " here." : st === "show" ? "Always drawn." : st === "fold" ? "Always behind “+ " + LAB.str("more") + "”." : "Never drawn."),
-              st === "auto" ? "A" : SL[st]);
-          })), own ? typeBtns(def, V, own) : h("span"), own && R.tyOpen === f.id ? R.typeEditor(def, V, own) : null,
-          cs.length ? h("div.bl-tycols", cs.map(function (c) {
-            var k = f.id + "." + c.id, mt = tyTarget(def, k);
-            return h("span.bl-tycol", tickBox(def, g, k, f.label + " · " + c.name), h("span.bl-tycol-n", tip({}, c.name, (c.about ? c.about + "\n" : "") + "The " + c.name.toLowerCase() + " of " + f.label + ": its own size and face, or the band's when ticked."), c.name), typeBtns(def, V, mt));
-          })) : null,
-          cs.length ? cs.map(function (c) { var k = f.id + "." + c.id; return R.tyOpen === k ? R.typeEditor(def, V, tyTarget(def, k)) : null; }) : null);
+        var prio = _.prioOf(def, variant, f.id, V.opts), auto = _.autoState(prio, V.density), pin = V.fields[f.id], now = pin || auto;
+        var cs = _.colsOf(def, f.id), keys = cs.length ? cs.map(function (c) { return f.id + "." + c.id; }) : [f.id];
+        var seg = h("div.bl-seg.bl-mini", { role: "group", "aria-label": f.label + ", " + (pin ? "pinned to " + pin : auto) }, ["auto", "show", "fold", "hide"].map(function (st) {
+          return h("button", tip({ type: "button", class: (pin || "auto") === st ? "on" : "", "data-bl-field": f.id, "data-v": st, "aria-label": f.label + ": " + st },
+            st === "auto" ? "Auto" : st === "show" ? "Show" : st === "fold" ? "Fold" : "Hide",
+            st === "auto" ? "Follow the density: " + auto + " here." : st === "show" ? "Always drawn." : st === "fold" ? "Always behind “+ " + LAB.str("more") + "”." : "Never drawn."),
+            st === "auto" ? "A" : SL[st]);
+        }));
+        var say = (f.about ? f.about + "\n" : "") + "Priority " + prio + ": at " + dName + " it would " + auto + "." + (pin ? " Pinned to " + pin + "." : "") +
+          (f.isNew ? "\nNew: the app does not draw this today; it needs code." : "") + (R.isLatest(def, f) ? latestSay(def) : "");
+        return keys.map(function (k, ki) {
+          var c = cs.length ? cs[ki] : null, own = tyTarget(def, k), name = f.label + (c ? " · " + c.name : "");
+          var cls = [ki === 0 && R.isLatest(def, f) ? "bl-latest" : "", now !== "show" ? "bl-off" : "", R.tyOpen === k ? "bl-ty-open" : "", ki > 0 ? "bl-field-col" : ""].join(" ").trim();
+          return h("div.bl-field", Object.assign(ki === 0 ? { "data-bl-row": f.id } : { "data-bl-crow": k }, { "data-bl-state": now, class: cls || null }),
+            h("span.bl-fl.bl-fl-tk", tip({}, name, (c && c.about ? c.about + "\n" : "") + say + (ki > 0 ? "\nShown, folded or hidden with " + f.label + " (its first row)." : "")),
+              h("span.bl-fl-h", tg ? tickBox(def, g, k, name) : null, h("span.bl-fl-t", shortLabel(f.label))), c ? h("span.bl-colt", c.name.toLowerCase()) : null, ki === 0 && f.isNew ? h("span.bl-new", "new") : null),
+            ki === 0 ? seg : null,
+            own ? typeBtns(def, V, own) : h("span"), own && R.tyOpen === k ? R.typeEditor(def, V, own) : null);
+        });
       }));
     }), moreRow(V, c)]);
   };
