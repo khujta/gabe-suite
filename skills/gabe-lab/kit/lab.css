@@ -252,7 +252,7 @@ button, input, textarea { font-family: inherit; }
 .bl-field:hover { background: var(--bl-field-wash) !important; }
 .bl-fl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bl-new { margin-left: 5px; padding: 0 5px; font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--bl-field-ink); border: 1px solid var(--bl-field-edge); border-radius: 999px; }
-.bl-auto { width: 16px; text-align: center; font-weight: 700; font-size: 10.5px; border-radius: 4px; }
+/* 0.8.0: the row's state letter (.bl-auto) is gone; a row not drawn is dimmed whole (lab-rail.css, .bl-off) */
 .bl-s-show { color: var(--bl-ok); } .bl-s-fold { color: var(--bl-warn); } .bl-s-hide { color: var(--bl-off); }
 .bl-mini button { padding: 1px 6px; font-size: 10.5px; }
 /* a pin wears its state's colour; Auto wears the card's */

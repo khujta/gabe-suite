@@ -1,7 +1,8 @@
 /* gabe-lab - check-roundtrip.mjs: the in-page line round-trip, as source text for page.evaluate.
  *
  * For one block it builds, from the registry, every view a line can describe - each variant x density x mode, each variant x
- * part look, each option value, icon set, skin, field pin (and the more pin), and the recommended order - writes its line
+ * part look, each option value, icon set, skin, field pin (and the more pin), a field's type (each unit, each face), and the
+ * recommended order - writes its line
  * with LAB.lineOf, lints it (nothing may be skipped), parses it back and writes it again: the two lines must be equal.
  * Returns { n: lines tried, bad: [reasons] }. ES5, runs in the lab page. */
 export const ROUNDTRIP_SRC = function (id) {
@@ -38,6 +39,16 @@ export const ROUNDTRIP_SRC = function (id) {
     ['show', 'fold', 'hide'].forEach(function (st) { var v = fresh(m0, first, d1); v.fields[f.id] = st; chk(v, m0, 'pin ' + f.id + '=' + st); });
   });
   var vm = fresh(m0, first, d1); vm.fields.more = 'hide'; chk(vm, m0, 'more=hide');
+  /* a field's type (0.8.0): the first field in each unit, in each face alone and with a size, then every field typed at once */
+  var f0 = def.fields[0], U = LAB._.UNITS;
+  if (f0) {
+    LAB._.UNIT_IDS.forEach(function (u) { var v = fresh(m0, first, d1); v.type[f0.id] = { size: U[u].min + u }; chk(v, m0, 'type ' + f0.id + '=' + U[u].min + u); });
+    cfg.fonts.forEach(function (fo) {
+      var v = fresh(m0, first, d1); v.type[f0.id] = { font: fo.id }; chk(v, m0, 'type ' + f0.id + '=/' + fo.id);
+      var w = fresh(m0, first, d1); w.type[f0.id] = { size: '1.25rem', font: fo.id }; chk(w, m0, 'type ' + f0.id + '=1.25rem/' + fo.id);
+    });
+    var va = fresh(m0, first, d1); def.fields.forEach(function (f) { va.type[f.id] = { size: '0.875rem' }; }); chk(va, m0, 'type: every field 0.875rem');
+  }
   if (def.orderRec) { var vo = fresh(m0, first, d1); vo.order = LAB._.orderNorm(def, def.orderRec); chk(vo, m0, 'order=' + def.orderRec); }
   return { n: n, bad: bad };
 }.toString();

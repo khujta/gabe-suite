@@ -560,7 +560,8 @@
   }
   /* the focused rail (or Use case panel) control */
   var FOCUS_ATTRS = ["data-bl-set", "data-bl-opt", "data-bl-field", "data-bl-part", "data-bl-act", "data-bl-railfold", "data-bl-item", "data-bl-rtab", "data-bl-jump", "data-bl-latest",
-    "data-bl-go", "data-bl-toggle", "data-bl-side-set", "data-bl-side-to", "data-bl-side", "data-bl-slide"];
+    "data-bl-go", "data-bl-toggle", "data-bl-side-set", "data-bl-side-to", "data-bl-side", "data-bl-slide",
+    "data-bl-tyopen", "data-bl-tyfont", "data-bl-tyunit", "data-bl-tysize", "data-bl-tyrange"];
   R.focusKey = function (r) {
     var a = document.activeElement;
     if (!a || !r.contains(a)) return null;
@@ -577,7 +578,8 @@
      keeps the scroll as it was. A tab, a card's fold or the scroll bar holds nothing (they draw nothing); a scroll of the rail,
      a drag or a press anywhere else lets the hold go. */
   var HOLD = null, HOLD_MS = 1500;
-  var HOLD_ATTRS = ["data-bl-set", "data-bl-opt", "data-bl-field", "data-bl-part", "data-bl-act", "data-bl-item", "data-bl-jump", "data-bl-slide"];
+  var HOLD_ATTRS = ["data-bl-set", "data-bl-opt", "data-bl-field", "data-bl-part", "data-bl-act", "data-bl-item", "data-bl-jump", "data-bl-slide",
+    "data-bl-tyopen", "data-bl-tyfont", "data-bl-tyunit", "data-bl-tysize", "data-bl-tyrange"];
   var ROW_ATTRS = ["data-bl-rrow", "data-bl-prow", "data-bl-row"];
   var sel = function (attrs) { return attrs.map(function (n) { return "[" + n + "]"; }).join(", "); };
   function hold(e) {

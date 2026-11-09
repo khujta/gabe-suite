@@ -45,6 +45,53 @@
     { id: "today", name: "Today", about: "The app's look as it ships" },
     { id: "apple", name: "Apple", about: "Apple HIG pass", css: "kit/skins/apple.css" }
   ];
+  /* the faces a field's type can take (the Fields tab's font glyph): the skin's three, then a roster. A stack that starts
+     with var( is read from the stage, so the skin decides the face */
+  var DEF_FONTS = [
+    { id: "head", name: "Title face", about: "The skin's title face", stack: "var(--bv-head)" },
+    { id: "text", name: "Text face", about: "The skin's text face", stack: "var(--bv-font)" },
+    { id: "mono", name: "Mono face", about: "The skin's mono face", stack: "var(--bv-mono)" },
+    { id: "segoe", name: "Segoe UI", about: "Windows' system face", stack: "'Segoe UI', system-ui, sans-serif" },
+    { id: "cm", name: "Computer Modern", about: "TeX's face, as 3Blue1Brown sets it", stack: "'CMU Serif', 'Latin Modern Roman', 'Computer Modern', KaTeX_Main, serif" },
+    { id: "consolas", name: "Consolas", about: "Windows' mono face", stack: "Consolas, 'Cascadia Mono', ui-monospace, monospace" }
+  ];
+  /* a field's size: a number and a unit. rem follows the reader's text size, em the block's own, vw the window's width;
+     px, pt and in are fixed. rem and em step by 1/32 (half a pixel at a 16px root), so every whole and half pixel is a stop. px is what one unit is worth in pixels (em at the 16px root, vw at the window's width) */
+  var UNITS = {
+    rem: { min: 0.5, max: 4, step: 0.03125, px: 16, about: "follows the reader's text size; the same at every width" },
+    em: { min: 0.5, max: 4, step: 0.03125, px: 16, about: "follows the block's own text size" },
+    vw: { min: 0.5, max: 5, step: 0.05, px: 0, about: "a share of the window's width: it grows and shrinks with the screen" },
+    px: { min: 8, max: 64, step: 1, px: 1, about: "fixed pixels" },
+    pt: { min: 6, max: 48, step: 0.5, px: 4 / 3, about: "fixed points, as print sets them" },
+    in: { min: 0.08, max: 0.67, step: 0.01, px: 96, about: "fixed inches" }
+  };
+  var UNIT_IDS = ["rem", "em", "vw", "px", "pt", "in"];
+  var SIZE_RE = /^(\d+(?:\.\d+)?)(rem|em|vw|px|pt|in)$/;
+  _.UNITS = UNITS; _.UNIT_IDS = UNIT_IDS; _.SIZE_RE = SIZE_RE;
+  var unitPx = function (u) { return UNITS[u].px || ((typeof window !== "undefined" && window.innerWidth ? window.innerWidth : 1440) / 100); };
+  /* "1.25rem" -> { n: 1.25, unit: "rem", px: 20 } or null */
+  _.sizeOf = function (str) { var m = SIZE_RE.exec(String(str || "")); return m ? { n: +m[1], unit: m[2], px: +m[1] * unitPx(m[2]) } : null; };
+  /* px in a unit, rounded to its step */
+  _.sizeIn = function (px, u) { var U = UNITS[u], n = Math.round(px / unitPx(u) / U.step) * U.step; n = Math.min(U.max, Math.max(U.min, n)); return +n.toFixed(5) + u; };
+  /* a field's type token value: "1.25rem", "/head" or "1.25rem/head" */
+  _.typeStr = function (t) { return t ? (t.size || "") + (t.font ? "/" + t.font : "") : ""; };
+  /* the reverse, with the reason it fails (null when it reads) */
+  _.typeRead = function (val) {
+    var m = /^([^/]*)(?:\/(.*))?$/.exec(String(val)), size = m[1] || null, font = m[2] == null ? null : m[2], fonts = LAB.config().fonts;
+    if (!size && !font) return { why: "names neither a size nor a font" };
+    if (size) {
+      var z = _.sizeOf(size);
+      if (!z) return { why: 'size "' + size + '" is not a number and a unit (' + UNIT_IDS.join(", ") + ")" };
+      if (z.n < UNITS[z.unit].min || z.n > UNITS[z.unit].max) return { why: 'size "' + size + '" is outside ' + UNITS[z.unit].min + "–" + UNITS[z.unit].max + z.unit };
+    }
+    if (font != null && !fonts.some(function (f) { return f.id === font; })) return { why: 'font "' + font + '" is not one of the lab\'s (' + fonts.map(function (f) { return f.id; }).join(", ") + ")" };
+    var t = {};
+    if (size) t.size = size;
+    if (font) t.font = font;
+    return { t: t };
+  };
+  /* two sizes the same to a quarter pixel (an option's declared size against the one Fields set) */
+  _.sameSize = function (a, b) { var x = _.sizeOf(a), y = _.sizeOf(b); return !!(x && y && Math.abs(x.px - y.px) < 0.25); };
   var DEF_STRINGS = {
     copy: "Copy", copied: "Copied", copyLines: "Copy lines", copyAll: "Copy every line", pasteTo: "paste back to Claude",
     recommended: "Recommended", ruled: "Ruled", clearPins: "Clear pins", load: "Load", pastePlaceholder: "Paste lines to load them",
@@ -165,6 +212,11 @@
     };
     c.iconSets = listOf("iconSets", DEF_ICON_SETS);
     c.skins = listOf("skins", DEF_SKINS);
+    c.fonts = listOf("fonts", DEF_FONTS).filter(function (f) {
+      if (typeof f.stack === "string" && f.stack.trim()) return true;
+      bad("fonts id \"" + f.id + "\" needs a stack (the CSS font-family it sets)"); return false;
+    });
+    if (!c.fonts.length) c.fonts = DEF_FONTS.map(clone);
     /* blocks and extra pages */
     c.blocks = [];
     var bseen = {};
@@ -481,6 +533,22 @@
   function fieldState(def, variant, d, V, fid) { return (V.fields && V.fields[fid]) || autoState(prioOf(def, variant, fid, V.opts), d); }
   /* data-bl-f on the first opening tag (a custom tag with a hyphen, leading whitespace both fine) */
   var mark = function (fid, html) { return html.replace(/^(\s*<[a-zA-Z][a-zA-Z0-9-]*)/, '$1 data-bl-f="' + esc(fid) + '"'); };
+  /* a field's type (the Fields tab's size and font) as the style of its first tag: a style it has keeps its rules, the type's
+     come after them and win. Every variant takes it, the one flagged today: true too (that flag is the port checklist's); the
+     Today frame is the capture as it ships and never passes through ctx.f, so it is never typed */
+  _.typeCss = function (t) {
+    var out = [], f = t && t.font ? find(LAB.config().fonts, t.font) : null;
+    if (t && t.size && _.sizeOf(t.size)) out.push("font-size:" + t.size);
+    if (f) out.push("font-family:" + f.stack);
+    return out.join(";");
+  };
+  var typed = function (html, t) {
+    var css = _.typeCss(t), m = css ? /^(\s*<[a-zA-Z][a-zA-Z0-9-]*)([^>]*?)(\/?)>/.exec(html) : null;
+    if (!m) return html;
+    var attrs = m[2], sm = /\sstyle="([^"]*)"/.exec(attrs);
+    attrs = sm ? attrs.replace(sm[0], ' style="' + (sm[1].trim() ? sm[1].replace(/;?\s*$/, ";") : "") + esc(css) + '"') : attrs + ' style="' + esc(css) + '"';
+    return m[1] + attrs + m[3] + ">" + html.slice(m[0].length);
+  };
   _.prioOf = prioOf; _.autoState = autoState; _.prioDeps = prioDeps; _.MORE = MORE; _.morePin = morePin; _.fieldState = fieldState; _.mark = mark;
 
   /* a part's look: the owner's pick, else the variant's own default, else the recommended look */
@@ -553,6 +621,7 @@
         var s = state(fid);
         if (s === "hide") return null;
         html = mark(fid, html);
+        if (V.type && V.type[fid]) html = typed(html, V.type[fid]);
         if (s === "fold") { folds.push({ fid: fid, html: html }); return null; }
         return LAB.raw(html);
       },

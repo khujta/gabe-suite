@@ -367,8 +367,7 @@ export async function checkBlock(c, def) {
       const row = await page.evaluate(() => {
         const rows = Array.prototype.slice.call(document.querySelectorAll('#bl-rail .bl-field[data-bl-row]')).filter((r) => r.getAttribute('data-bl-row') !== 'more');
         if (!rows.length) return null;
-        const a = rows[0].querySelector('.bl-auto'), st = /bl-s-(show|fold|hide)/.exec(a ? a.className : '');
-        return { f: rows[0].getAttribute('data-bl-row'), auto: st ? st[1] : 'show' };
+        return { f: rows[0].getAttribute('data-bl-row'), auto: rows[0].getAttribute('data-bl-state') || 'show' };
       });
       if (!row) return { ok: false, detail: 'the rail has no field rows' };
       const pin = row.auto === 'hide' ? 'show' : 'hide';
@@ -377,6 +376,35 @@ export async function checkBlock(c, def) {
       const pinSeg = seg.filter((s) => /^pinned:/.test(s))[0] || '', autoSeg = seg.filter((s) => /^auto:/.test(s))[0] || '';
       const ok = new RegExp('(^|\\s)' + row.f.replace(/[.]/g, '\\.') + '=' + pin + '(\\s|$)').test(pinSeg) && autoSeg.indexOf(' ' + row.f + '=') < 0 && l !== base[modes.indexOf((await view()).mode)];
       return { ok, detail: `${row.f}=${pin}: ${clip(l.slice(l.indexOf('|')), 160)}` };
+    });
+    /* a field's size and face (0.8.0): set in the Fields tab, they reach the line under "| type:" and the stage draws them */
+    if (!hasFields) skip('a field\'s size and face reach the line under "| type:" and draw on the stage', 'the block declares no fields');
+    else await guard(B, 'a field\'s size and face reach the line under "| type:" and draw on the stage', async () => {
+      await click('#bl-rail [data-bl-act=rec]');
+      const fid = await page.evaluate(() => {
+        const rows = Array.prototype.slice.call(document.querySelectorAll('#bl-rail .bl-field[data-bl-row]')).filter((r) => r.getAttribute('data-bl-row') !== 'more' && r.querySelector('[data-bl-tyopen]'));
+        const on = rows.filter((r) => r.getAttribute('data-bl-state') === 'show')[0] || rows[0];
+        return on ? on.getAttribute('data-bl-row') : null;
+      });
+      if (!fid) return { ok: false, detail: 'no Fields row carries the size and face buttons' };
+      await click(`#bl-rail [data-bl-tyopen="${fid}"][data-v="font"]`);
+      const font = await page.evaluate((f) => { const b = document.querySelector(`#bl-rail [data-bl-tyed="${f}"] [data-bl-tyfont]:not([data-v=""])`); return b ? b.getAttribute('data-v') : null; }, fid);
+      if (!font) return { ok: false, detail: `${fid}: its editor drew no face` };
+      await click(`#bl-rail [data-bl-tyed="${fid}"] [data-bl-tyfont][data-v="${font}"]`);
+      /* the slider's release: a size no option is likely to name, so it stays the field's own */
+      await page.evaluate((f) => { const r = document.querySelector(`#bl-rail input[data-bl-tyrange="${f}"]`); if (!r) return; r.value = '1.53125'; r.dispatchEvent(new Event('change', { bubbles: true })); }, fid);
+      await wait(40);
+      const l = await lineNow(), tSeg = l.split(' | ').filter((x) => /^type:/.test(x))[0] || '';
+      const drawn = await page.evaluate((f) => {
+        const n = Array.prototype.slice.call(document.querySelectorAll(`#bl-stage [data-bl-f="${f}"]`)).filter((x) => !x.closest('.bl-today-frame'))[0];
+        if (!n) return null;
+        const root = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        return Math.abs(parseFloat(getComputedStyle(n).fontSize) - 1.53125 * root) < 0.6;
+      }, fid);
+      const inLine = new RegExp('(^|\\s)' + fid.replace(/[.]/g, '\\.') + '=1\\.53125rem/' + font + '(\\s|$)').test(tSeg);
+      await click('#bl-rail [data-bl-act=rec]');
+      const cleared = !/ \| type:/.test(await lineNow());
+      return { ok: inLine && drawn !== false && cleared, detail: `${fid}: ${clip(tSeg, 90)}; stage ${drawn === null ? 'draws it nowhere here' : drawn ? 'draws it' : 'does NOT draw it'}; Recommended ${cleared ? 'clears it' : 'keeps it'}` };
     });
     await guard(B, ruling ? '"Ruled" restores the exact lines and clears the saved ones' : '"Recommended" restores the exact lines and clears the saved ones', async () => {
       await click('#bl-rail [data-bl-act=rec]');

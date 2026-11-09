@@ -5,7 +5,7 @@ A line is the owner's decision for one layout of one block, written so it can be
 ## The grammar
 
 ```
-line      = "block:" id { " " token } [ " | pinned: " pin { " " pin } ] [ " | auto: " auto { " " auto } ] [ " # comment" ]
+line      = "block:" id { " " token } [ " | pinned: " pin { " " pin } ] [ " | type: " type { " " type } ] [ " | auto: " auto { " " auto } ] [ " # comment" ]
 token     = "mode=" mode
           | "variant=" variant
           | "density=" 1..N
@@ -15,6 +15,8 @@ token     = "mode=" mode
           | "order=" arrangement
           | part ".style=" look
 pin       = field "=" ( "show" | "fold" | "hide" )  |  "more=hide"
+type      = field "=" size [ "/" font ]  |  field "=/" font
+size      = number unit              (unit: rem em vw px pt in; rem and em 0.5-4 by 1/32, vw 0.5-5 by 0.05, px 8-64 by 1, pt 6-48 by 0.5, in 0.08-0.67 by 0.01)
 auto      = field "=" ( "show" | "fold" | "hide" )
 ```
 
@@ -36,6 +38,7 @@ block:list mode=comfortable variant=two-line density=3 icons=line skin=today sep
 | `order=…` | the arrangement of the Order tab (`region/region`, parts split by `,`); written only when it is not the block's recommended one |
 | `priority.style=chip` | the look of a part. Written for every part the variant draws, so the line is complete; for a part the variant does not draw (`only`), only when it was picked, and then read back as named |
 | `\| pinned:` | the fields the owner pinned (show, fold or hide) and `more=hide`. Everything else follows the density |
+| `\| type:` | (0.8.0) a field's size and face set in the Fields tab: `title=1.25rem/head`, `level=0.75rem`, `name=/segoe`. Written for every field that has one, in every layout's line (the type is shared by the layouts, like the options); a field with none is left to the look. The size keeps the unit the owner set it in: `rem` (the default) follows the reader's text size, `vw` follows the window's width, `px`, `pt` and `in` are fixed. The face is an id from the lab's `fonts` (`config.md`) |
 | `\| auto:` | what the density gives every other field. Lint only: the loader ignores it, so a later change of a field's priority moves the field, not the old line |
 | `# …` | a comment from the first `#` that follows a space (or starts the line) to the end. Stripped |
 
@@ -74,7 +77,7 @@ Every row is trimmed and an empty row is skipped. The Load box in the rail and o
 | the block is not registered | `unknown block "<id>" (blocks: …)` |
 | a token without `=` or with an empty side | `malformed token "<kv>" (a token is name=value)` |
 | the same name twice | `token "<name>" is repeated (the later one wins)` |
-| a segment after `\|` that is not `pinned:` or `auto:` | `segment "<w>" after \| is neither "pinned:" nor "auto:"` |
+| a segment after `\|` that is not `pinned:`, `type:` or `auto:` | `segment "<w>" after \| is neither "pinned:", "type:" nor "auto:"` |
 | bad `mode` | `unknown mode "<m>" (modes: …)` |
 | bad `variant` | `unknown variant "<v>" (variants: …)` |
 | bad `density` | `density "<d>" is not a whole number from 1 to <N>` |
@@ -88,13 +91,19 @@ Every row is trimmed and an empty row is skipped. The Load box in the rail and o
 | a part that does not exist | `block "<id>" has no part "<p>"` |
 | a look that does not exist | `part "<p>" has no look "<l>" (looks: …)` |
 | any other name | `unknown token "<k>=<v>" (not a variant, density, icons, skin, mode, order, option, field or part look of block "<id>")` |
+| a `type:` entry without `=` or a value | `type: "<kv>" is not field=size/font` |
+| a `type:` entry for an unknown field | `type: block "<id>" has no field "<f>"` |
+| the same field twice in `type:` | `type: "<f>" is repeated (the later one wins)` |
+| a size that is not a number and a unit | `type: <f> size "<s>" is not a number and a unit (rem, em, vw, px, pt, in)` |
+| a size outside its unit's range | `type: <f> size "<s>" is outside <min>–<max><unit>` |
+| a face the lab does not list | `type: <f> font "<x>" is not one of the lab's (<ids>)` |
 | a bad `auto:` entry | `auto: "<kv>" is not field=show\|fold\|hide of block "<id>" (auto: is ignored on load)` |
 
 An unknown field in `pinned:` reads as `unknown token`. A skipped token leaves that setting at the block's default for the line.
 
 ## The hash
 
-The page keeps the view in the URL hash so a link reopens it. Keys: `s` state, `m` mode (left out in a single-mode lab), `v` variant, `d` density, `i` icon set, `skin`, `view` (`matrix`, `focus` or `parts`), `today=0` (Today hidden in Focus), `marks=1` (field marks on), `o=id:value,…` options, `c=part:look,…` looks, `f=field:state,…` pins, `ord=` the order. Example:
+The page keeps the view in the URL hash so a link reopens it. Keys: `s` state, `m` mode (left out in a single-mode lab), `v` variant, `d` density, `i` icon set, `skin`, `view` (`matrix`, `focus` or `parts`), `today=0` (Today hidden in Focus), `marks=1` (field marks on), `o=id:value,…` options, `c=part:look,…` looks, `f=field:state,…` pins, `t=field:size/font,…` the fields' types (0.8.0), `ord=` the order. Example:
 
 ```
 #s=typical&m=compact&v=rows&d=2&i=tint&skin=apple&view=matrix&o=separators:lines&c=due:chip&f=tags:hide,more:hide
@@ -226,6 +235,7 @@ Items, in the order they print. Layout names in brackets mean the item applies t
 | `option <name>: <value> (the block's default is <value>)` | a non-default option |
 | `icon set: <name> (default <name>)` | a non-default icon set |
 | `skin: <name> — apply its look across the block` | a skin other than the first |
+| `set type: <field> size <size> face <font> (the look draws the rest)` | (0.8.0) a field has a size or face set in the Fields tab; only the parts set are named |
 | `order: arrange the parts in regions <a/b,c>` or `order: one region - no grouping of the parts` | an explicit arrangement |
 
 The flags that decide these are `isNew`, field `today`, variant `today: true` and look `today: true` (see `block-contract.md`). A checklist that says "compare by hand" is the kit being honest that the block file did not say what the app does today.

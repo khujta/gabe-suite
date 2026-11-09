@@ -317,6 +317,20 @@ options: [{ id: "separators", name: "Row dividers", icon: "rows-3", about: "What
   values: [["lines", "Lines", "A hairline between rows.", '<path d="M4 7H20M4 12H20M4 17H20"/>'], …] }]
 ```
 
+**An option that sets a field's size or face** (0.8.0). An option whose values change the size or the face of a field (a title that grows with a "Big" value, a version tag set in mono) declares it with `type: { <field id>: { <value id>: "<size>[/<font>]" } }`, sizes in a unit the Fields tab knows (`rem` by default, see `lines.md`) and fonts by the lab's ids (`config.md`, `fonts`). The block's CSS still draws the option as before; `type` only tells the kit what that CSS draws, so the two ways of setting it agree:
+
+- Picking a value of the option clears what the Fields tab set for those parts of those fields: the option draws them again.
+- A size or face set in the Fields tab that equals one of the option's values (a size to a quarter pixel) picks that value instead of being kept as the field's own.
+- One that equals none stays the field's own (`| type:` in the line), and the option shows it is set apart: no value lit, the row dimmed, a **Fields** chip whose hover names the fields.
+
+Name only the values that set it: a value left out sets nothing there. `LAB.block` names a `type` of the wrong shape, an unknown field or value, and a size or face that does not read.
+
+```js
+{ id: "ver-size", name: "Version size", part: "level", def: "m",
+  values: [["s", "Small"], ["m", "Medium"], ["l", "Large"]],
+  type: { level: { s: "0.6875rem", m: "0.75rem", l: "1.0625rem" } } }
+```
+
 ## The latest round: `since` and `valuesSince`
 
 Each round that adds a choice to the rail, or changes one, tags it with the round's id. Each block marks its own latest round: the newest id among its own `since` and `valuesSince` tags, and nothing else. An earlier round's tags stay in the file and simply stop being marked once a newer round adds to the same block; a round that adds to another block leaves this one's marks where they are (the owner of the lab the marks came from: "Even if in another section we create new options, that will only affect the latest for the new section, but not for the others"). Since kit 0.7.0 there is no `latest` in `lab.config.js`; `LAB.config` names one.
@@ -401,6 +415,10 @@ For a block's own CSS, a probe or a screenshot script. The `data-bl-*` hooks are
 | `.bl-rpane-h` | in a pane | the pane's one-line head; `data-away` carries the "in other shapes" note on Fields while lit |
 | `[data-bl-rrow^=block-]` then `.bl-opts` | Shape and Look tabs, at the top | "The block": a band head (`block-shape`, `block-look`), then the options in the lines that land there (absent when none) |
 | `.bl-opt-away[data-bl-away=<screen id>]`, `button.bl-go[data-bl-go=<screen id>][data-bl-go-opt=<option id>]` | in a band | an option another screen draws, dimmed, and its Go to |
+| `.bl-field[data-bl-row=<field>][data-bl-state=show\|fold\|hide]`, `.bl-off` | Fields tab | (0.8.0) a field's row and the state it is in now; `.bl-off` dims a row whose field is not drawn in full |
+| `.bl-ty > button[data-bl-tyopen=<field>][data-v=size\|font]`, `.bl-ty-auto` | in a Fields row | the field's size and face; `.bl-ty-auto` while it follows the look (the button then shows, dimmed, what the stage draws) |
+| `.bl-tyed[data-bl-tyed=<field>]`: `[data-bl-tyfont]`, `[data-bl-tyunit]`, `input[data-bl-tyrange][data-unit]`, `[data-bl-tysize]` | under the open row | the field's type editor: a face, a unit, the size slider, the size back to Auto |
+| `.bl-opt-ovr`, `.bl-ovr` | in a band | (0.8.0) an option with `type` whose fields the Fields tab set apart, and its **Fields** chip |
 | `#bl-side`, `body.bl-sided`, `body.bl-side-shut` | page, right of the stage | the Use case panel (block pages only); `bl-side-shut` while folded |
 | `.bl-side-open > header.bl-head` | in the panel | Preview (`[data-bl-rrow=state]`), the stamp (`.bl-side-cap`), the Screen row, `.bl-case[data-bl-rrow=case]` (caseRow), `.bl-opts[data-bl-rrow=shown]` (the `noLine` options) |
 | `.bl-screens[data-bl-rrow=screen]`, `[data-bl-set=screen][data-v=<screen id>]` | in the panel, under Preview | the Screen row (blocks with `screens`); `aria-pressed=true` on the screen on show; `.bl-screen-how` is its how line |

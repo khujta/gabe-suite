@@ -245,3 +245,41 @@
 @keyframes bl-latest-flash { 0%, 35% { box-shadow: 0 0 0 2px var(--bl-latest); } 100% { box-shadow: 0 0 0 4px var(--bl-latest-wash); } }
 @media (prefers-reduced-motion: reduce) { #bl-rail .bl-latest-flash { animation: none; box-shadow: 0 0 0 2px var(--bl-latest); } }
 @media (prefers-contrast: more) { #bl-rail .bl-latest { box-shadow: 0 0 0 1px var(--bl-latest); } }
+
+/* ---------- a field's type (0.8.0): the Fields row's size and face, its editor, and a look option the Fields tab set apart ----------
+   A row whose field is not drawn at this density is dimmed whole (the state letter it used to carry is gone); hovering or
+   focusing it brings it back to full. The size button shows the size set, or on Auto the size the stage draws, dimmed; the face
+   button is "Aa" in its face */
+.bl-field { grid-template-columns: minmax(0, 1fr) auto auto; }
+.bl-field.bl-off > :not(.bl-tyed) { opacity: 0.45; transition: opacity 0.12s; }
+.bl-field.bl-off:hover > *, .bl-field.bl-off:focus-within > * { opacity: 1; }
+.bl-ty { display: inline-flex; gap: 2px; }
+.bl-ty button { display: inline-flex; align-items: baseline; justify-content: center; gap: 1px; min-width: 28px; height: 20px; padding: 0 4px; font: inherit; font-size: 10.5px; line-height: 20px; color: var(--bl-ink); background: transparent; border: 1px solid var(--bl-line); border-radius: 5px; cursor: pointer; }
+.bl-ty button:hover { background: var(--bl-wash3); }
+.bl-ty button.on { color: var(--bl-strong); background: var(--bl-pick-wash); border-color: var(--bl-pick); }
+.bl-ty button.bl-ty-auto { color: var(--bl-dim); border-style: dashed; }
+.bl-ty button.bl-ty-none { opacity: 0.5; }
+.bl-ty-size { min-width: 44px !important; font-variant-numeric: tabular-nums; }
+.bl-ty-size b { font-weight: 600; }
+.bl-ty-size small { font-size: 10px; opacity: 0.8; }
+.bl-ty-aa { font-size: 12px; line-height: 1; }
+.bl-ty-open > .bl-ty button[aria-expanded="true"] { box-shadow: 0 0 0 1.5px var(--bl-pick); }
+.bl-tyed { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 5px; margin: 3px 0 4px; padding: 7px 8px; border-radius: 6px; background: var(--bl-wash3); border-left: 3px solid var(--bl-pick); }
+.bl-tyed-r { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.bl-tyed-k { flex: 0 0 34px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--bl-dim); }
+.bl-tyed .bl-seg { flex-wrap: wrap; }
+.bl-tyed .bl-seg button { padding: 2px 7px; font-size: 11px; }
+.bl-ty-fonts .bl-ty-aa { font-size: 13px; }
+.bl-tyed .bl-ty-fonts button { padding: 2px 5px; }
+.bl-tyed .bl-ty-units button { padding: 2px 6px; }
+.bl-ty-slide input[type="range"] { flex: 1; min-width: 0; height: 18px; margin: 0; accent-color: var(--bl-pick); cursor: pointer; }
+.bl-ty-slide input[data-auto] { opacity: 0.55; }
+.bl-ty-v { min-width: 7ch; text-align: right; font: 600 11.5px/1 var(--bl-mono); font-variant-numeric: tabular-nums; color: var(--bl-ink); }
+.bl-ty-reset { padding: 2px 8px; font-size: 11px; }
+.bl-ty-reset.on { color: var(--bl-strong); background: var(--bl-pick-wash); border-color: var(--bl-pick); }
+.bl-ty-by { margin: 0; font-size: 11px; }
+/* an option whose fields the Fields tab set apart: no value lit, the row dimmed, a "Fields" chip that says so */
+.bl-opt-ovr > :not(.bl-preview-k) { opacity: 0.5; }
+.bl-opt-ovr:hover > *, .bl-opt-ovr:focus-within > * { opacity: 1; }
+.bl-ovr { display: inline-block; margin-left: 6px; padding: 0 5px; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--bl-pick); border: 1px dashed var(--bl-pick); border-radius: 999px; vertical-align: 1px; }
+@media (prefers-contrast: more) { .bl-field.bl-off > :not(.bl-tyed), .bl-opt-ovr > :not(.bl-preview-k) { opacity: 0.75; } }

@@ -174,11 +174,12 @@
      away: the screen that draws it when the one on show does not (R.awayOf) - its values dimmed, a Go to beside its name ---------- */
   R.optRow = function (def, V, o, away) {
     var drawnAll = !o.slide && o.values.every(function (x) { return !!x[3]; }), compact = !!o.icon, fresh = R.isLatest(def, o);
-    var there = away ? "\n" + say("drawnThere", "screen", away.name) : "", go = away ? R.goTo(o, away) : null;
-    return h("div.bl-preview.bl-preview-opt", { "data-bl-rrow": "opt:" + o.id, "data-bl-away": away ? away.id : null, class: (compact ? "bl-optk" : drawnAll ? "bl-opt-i" : "") + (fresh ? " bl-latest" : "") + (away ? " bl-opt-away" : "") || null },
-      compact ? [rowIcon(o.icon, o.name, o.about), go] : h("span.bl-preview-k", o.name, go),
+    var there = away ? "\n" + say("drawnThere", "screen", away.name) : "", go = away ? R.goTo(o, away) : null, over = R.optOver(def, V, o);
+    var ovr = over.length ? h("span.bl-ovr", tip({}, "Set in Fields", over.join(", ") + (over.length > 1 ? " are" : " is") + " set in the Fields tab apart from these values. Pick one to go back to it."), "Fields") : null;
+    return h("div.bl-preview.bl-preview-opt", { "data-bl-rrow": "opt:" + o.id, "data-bl-away": away ? away.id : null, class: (compact ? "bl-optk" : drawnAll ? "bl-opt-i" : "") + (fresh ? " bl-latest" : "") + (away ? " bl-opt-away" : "") + (over.length ? " bl-opt-ovr" : "") || null },
+      compact ? [rowIcon(o.icon, o.name, o.about), go, ovr] : h("span.bl-preview-k", o.name, go, ovr),
       o.slide ? slideRow(def, V, o, fresh, there) : h(drawnAll ? "div.bl-seg.bl-iseg.bl-oseg" : "div.bl-seg.bl-seg-wrap", { role: "group", "aria-label": o.name }, o.values.map(function (x) {
-        var on = String(x[0]) === String(V.opts[o.id]), mark = drawnAll && String(x[0]) === String(o.def) ? h("span.bl-base", { "aria-hidden": "true" }, "•") : null, nv = !fresh && R.latestV(def, o, x[0]);
+        var on = !over.length && String(x[0]) === String(V.opts[o.id]), mark = drawnAll && String(x[0]) === String(o.def) ? h("span.bl-base", { "aria-hidden": "true" }, "•") : null, nv = !fresh && R.latestV(def, o, x[0]);
         return h("button", tip({ type: "button", class: (on ? "on" : "") + (nv ? " bl-latest-v" : ""), "data-bl-opt": o.id, "data-v": x[0], "aria-label": x[1] }, x[1], (x[2] || o.name + " the stage draws") + there + (fresh || nv ? latestSay(def) : "")),
           drawnAll ? LAB.glyph({ glyph: x[3], name: x[1] }, 18) : x[1], mark);
       })));
@@ -486,10 +487,9 @@
   function moreRow(V, c) {
     var pin = V.fields[MORE], st = pin || (c.fold ? "show" : "hide"), word = "“+ " + LAB.str("more") + "” row";
     return h("div.bl-fgroup.bl-fg-more", h("div.bl-fg-h", h("span", "Folded fields")),
-      h("div.bl-field", { "data-bl-row": MORE },
+      h("div.bl-field", { "data-bl-row": MORE, "data-bl-state": st, class: st !== "show" ? "bl-off" : null },
         h("span.bl-fl", tip({}, word, "Where a folded field goes: a “+N " + LAB.str("more") + "” row at the foot of the block, that opens to show them." +
           "\nHide it and folded fields are drawn nowhere on the block; only the Fields tab lists them. On the block, Fold then works as Hide." + (c.fold ? "" : "\nNothing folds here right now, so there is no row to draw.")), word),
-        h("span.bl-auto", { class: "bl-s-" + st, "aria-hidden": "true" }, SL[st]),
         h("div.bl-seg.bl-mini", { role: "group", "aria-label": word + ", " + (pin ? "pinned to hide" : "auto") }, ["auto", "show", "fold", "hide"].map(function (s) {
           var can = s === "auto" || s === "hide";
           return h("button", can ? tip({ type: "button", class: (pin || "auto") === s ? "on" : "", "data-bl-field": MORE, "data-v": s, "aria-label": word + ": " + s },
@@ -497,6 +497,93 @@
             : { type: "button", disabled: "", "aria-hidden": "true", tabindex: "-1" }, s === "auto" ? "A" : SL[s]);
         }))));
   }
+  /* ---------- a field's type: its size (a number in a unit) and its face, set here or by a look's option ----------
+     The two buttons say what is set; on Auto they show, dimmed, what the stage draws (R.typeFill reads it once the stage is
+     drawn). Either opens the field's editor under its row, one at a time: the faces as glyphs, the units, a slider. The unit a
+     field is edited in is kept per field for this visit (R.tyUnit); only a size set reaches the line, in its own unit */
+  R.tyOpen = R.tyOpen || null;
+  R.tyUnit = R.tyUnit || {};
+  var fmtN = function (n) { return String(+(+n).toFixed(5)); };
+  /* the row's button is narrow: two decimals there (0.6875 reads 0.69), the exact value in its hover and in the editor */
+  var fmtS = function (n) { return String(+(+n).toFixed(2)); };
+  function typeBtns(def, V, f) {
+    var t = (V.type || {})[f.id] || {}, z = t.size ? _.sizeOf(t.size) : null, fo = t.font ? find(LAB.config().fonts, t.font) : null, open = R.tyOpen === f.id;
+    var ex = { "aria-expanded": open ? "true" : "false", "aria-controls": "bl-tyed-" + f.id };
+    return h("span.bl-ty",
+      h("button.bl-ty-size", tip(Object.assign({ type: "button", class: z ? "on" : "bl-ty-auto", "data-bl-tyopen": f.id, "data-v": "size", "data-ty": "size", "data-ty-field": f.id, "aria-label": f.label + ": size" + (z ? " " + t.size : ", auto") }, ex),
+        "Size", z ? f.label + " is " + t.size + " here, set in this tab." : "Auto: the size the look draws. Click to set one."),
+        z ? [h("b", fmtS(z.n)), h("small", z.unit)] : [h("b", "·"), h("small", R.tyUnit[f.id] || "rem")]),
+      h("button.bl-ty-font", tip(Object.assign({ type: "button", class: fo ? "on" : "bl-ty-auto", "data-bl-tyopen": f.id, "data-v": "font", "data-ty": "font", "data-ty-field": f.id, "aria-label": f.label + ": face" + (fo ? " " + fo.name : ", auto") }, ex),
+        "Face", fo ? f.label + " is set in " + fo.name + " here." : "Auto: the face the look draws. Click to set one."),
+        h("span.bl-ty-aa", fo ? { "data-ty-stack": fo.stack } : {}, "Aa")));
+  }
+  R.typeEditor = function (def, V, f) {
+    var t = (V.type || {})[f.id] || {}, z = t.size ? _.sizeOf(t.size) : null, unit = z ? z.unit : R.tyUnit[f.id] || "rem", U = _.UNITS[unit];
+    var by = (def.options || []).filter(function (o) { return o.type && o.type[f.id]; }).map(function (o) { return o.name; });
+    return h("div.bl-tyed", { id: "bl-tyed-" + f.id, "data-bl-tyed": f.id },
+      h("div.bl-tyed-r", h("span.bl-tyed-k", "Face"),
+        h("div.bl-seg.bl-ty-fonts", { role: "group", "aria-label": f.label + ": face" },
+          h("button", tip({ type: "button", class: t.font ? "" : "on", "data-bl-tyfont": f.id, "data-v": "", "aria-label": "Auto" }, "Auto", "The face the look draws."), "Auto"),
+          LAB.config().fonts.map(function (fo) {
+            return h("button", tip({ type: "button", class: t.font === fo.id ? "on" : "", "data-bl-tyfont": f.id, "data-v": fo.id, "aria-label": fo.name }, fo.name, fo.about || ""), h("span.bl-ty-aa", { "data-ty-stack": fo.stack }, "Aa"));
+          }))),
+      h("div.bl-tyed-r", h("span.bl-tyed-k", "Unit"),
+        h("div.bl-seg.bl-ty-units", { role: "group", "aria-label": f.label + ": unit" }, _.UNIT_IDS.map(function (u) {
+          return h("button", tip({ type: "button", class: u === unit ? "on" : "", "data-bl-tyunit": f.id, "data-v": u, "aria-label": u }, u, _.UNITS[u].about.charAt(0).toUpperCase() + _.UNITS[u].about.slice(1) + "."), u);
+        }))),
+      h("div.bl-tyed-r.bl-ty-slide", h("span.bl-tyed-k", "Size"),
+        h("input", { type: "range", min: String(U.min), max: String(U.max), step: String(U.step), value: z ? String(z.n) : String(U.min), "data-bl-tyrange": f.id, "data-unit": unit, "data-auto": z ? null : "1",
+          "aria-label": f.label + ": size in " + unit, "aria-valuetext": z ? t.size : "auto" }),
+        h("output.bl-ty-v", z ? fmtN(z.n) + unit : "auto"),
+        h("button.bl-btn.bl-ty-reset", tip({ type: "button", class: z ? "" : "on", "data-bl-tysize": f.id, "data-v": "", "aria-label": f.label + ": size auto" }, "Auto", "Back to the size the look draws."), "Auto")),
+      by.length ? h("p.bl-dim.bl-ty-by", "Also set by " + by.join(", ") + " (Look): a value there sets it here, and a size here that matches a value picks it.") : null);
+  };
+  /* once the stage is drawn: what Auto stands for (the size and face the stage draws), and each glyph in its face. A face given
+     as var(--…) is read on the stage, where the skin sets it */
+  function liveNode(fid) {
+    var s = LAB._st, V = s && s.V, sel = '[data-bl-f="' + String(fid).replace(/"/g, '\\"') + '"]';
+    var pick = V ? document.querySelector('#bl-stage [data-bl-cell="' + V.variant + '"][data-d="' + V.density + '"] ' + sel) : null;
+    if (pick) return pick;
+    var all = document.querySelectorAll("#bl-stage " + sel);
+    for (var i = 0; i < all.length; i++) if (!all[i].closest(".bl-today-frame")) return all[i];
+    return null;
+  }
+  R.typeLive = liveNode;
+  function stackOn(stack) {
+    if (!/var\(/.test(stack)) return stack;
+    var bv = document.querySelector("#bl-stage .bv");
+    if (!bv) return "";
+    var p = document.createElement("span");
+    p.style.fontFamily = stack; bv.appendChild(p);
+    var got = getComputedStyle(p).fontFamily; p.remove();
+    return got;
+  }
+  var f2 = function (n) { return fmtN(n); };
+  R.typeFill = function () {
+    var r = document.getElementById("bl-rail");
+    if (!r || typeof getComputedStyle === "undefined") return;
+    r.querySelectorAll("[data-ty-stack]").forEach(function (g) { g.style.fontFamily = stackOn(g.getAttribute("data-ty-stack")); });
+    r.querySelectorAll(".bl-ty-auto[data-ty-field]").forEach(function (b) {
+      var fid = b.getAttribute("data-ty-field"), n = liveNode(fid);
+      if (!n) { b.classList.add("bl-ty-none"); return; }
+      var cs = getComputedStyle(n), unit = R.tyUnit[fid] || "rem";
+      if (b.getAttribute("data-ty") === "size") { var v = _.sizeOf(_.sizeIn(parseFloat(cs.fontSize), unit)); b.querySelector("b").textContent = fmtS(v.n); b.setAttribute("data-tip", "Size · auto"); b.setAttribute("data-tip-b", "The look draws " + f2(v.n) + v.unit + " (" + cs.fontSize + ") here. Click to set one."); }
+      else b.querySelector(".bl-ty-aa").style.fontFamily = cs.fontFamily;
+    });
+    r.querySelectorAll('input[data-bl-tyrange][data-auto]').forEach(function (inp) {
+      var n = liveNode(inp.getAttribute("data-bl-tyrange")), v = n ? _.sizeOf(_.sizeIn(parseFloat(getComputedStyle(n).fontSize), inp.getAttribute("data-unit"))) : null;
+      if (v) { inp.value = String(v.n); var o = inp.parentNode.querySelector(".bl-ty-v"); if (o) o.textContent = "auto · " + fmtN(v.n) + v.unit; }
+    });
+  };
+  /* an option whose value the Fields tab has set apart: the fields it names now carry a size or face it gives (R.optRow dims it) */
+  R.optOver = function (def, V, o) {
+    if (!o.type) return [];
+    return Object.keys(o.type).filter(function (fid) {
+      var t = (V.type || {})[fid], per = o.type[fid];
+      if (!t) return false;
+      return Object.keys(per).some(function (vid) { var d = _.typeRead(per[vid]).t || {}; return (d.size && t.size) || (d.font && t.font); });
+    }).map(function (fid) { var f = find(def.fields, fid); return f ? f.label : fid; });
+  };
   R.fieldsCard = function (def, V, variant) {
     var c = _.counts(def, variant, V.density, V), groups = [], dName = dn(V.density);
     def.fields.forEach(function (f) { if (groups.indexOf(f.group) < 0) groups.push(f.group); });
@@ -514,16 +601,16 @@
       if (!rows.length) return null;
       return h("div.bl-fgroup", h("div.bl-fg-h", h("span", g), h("span.bl-fg-n", String(rows.length))), rows.map(function (f) {
         var prio = _.prioOf(def, variant, f.id, V.opts), auto = _.autoState(prio, V.density), pin = V.fields[f.id];
-        return h("div.bl-field", { "data-bl-row": f.id, class: R.isLatest(def, f) ? "bl-latest" : null },
+        var now = pin || auto, cls = [R.isLatest(def, f) ? "bl-latest" : "", now !== "show" ? "bl-off" : "", R.tyOpen === f.id ? "bl-ty-open" : ""].join(" ").trim();
+        return h("div.bl-field", { "data-bl-row": f.id, "data-bl-state": now, class: cls || null },
           h("span.bl-fl", tip({}, f.label, (f.about ? f.about + "\n" : "") + "Priority " + prio + ": at " + dName + " it would " + auto + "." + (pin ? " Pinned to " + pin + "." : "") +
             (f.isNew ? "\nNew: the app does not draw this today; it needs code." : "") + (R.isLatest(def, f) ? latestSay(def) : "")), shortLabel(f.label), f.isNew ? h("span.bl-new", "new") : null),
-          h("span.bl-auto", { class: "bl-s-" + (pin || auto), "aria-hidden": "true" }, SL[pin || auto]),
           h("div.bl-seg.bl-mini", { role: "group", "aria-label": f.label + ", " + (pin ? "pinned to " + pin : auto) }, ["auto", "show", "fold", "hide"].map(function (st) {
             return h("button", tip({ type: "button", class: (pin || "auto") === st ? "on" : "", "data-bl-field": f.id, "data-v": st, "aria-label": f.label + ": " + st },
               st === "auto" ? "Auto" : st === "show" ? "Show" : st === "fold" ? "Fold" : "Hide",
               st === "auto" ? "Follow the density: " + auto + " here." : st === "show" ? "Always drawn." : st === "fold" ? "Always behind “+ " + LAB.str("more") + "”." : "Never drawn."),
               st === "auto" ? "A" : SL[st]);
-          })));
+          })), typeBtns(def, V, f), R.tyOpen === f.id ? R.typeEditor(def, V, f) : null);
       }));
     }), moreRow(V, c)]);
   };
