@@ -1,0 +1,5 @@
+Is each ending proven? A change that breaks a gate needs a test to catch it. This journey asks the tests. The goal here: find the endings no test pins.
+[[proof:1]]Back on complete session, press A, tests. [[proof:2]]Four tests pass through it. Three pin the success, and one pins the four oh four.
+@fig proof
+[[proof:3]]Across the endpoint, tests pin [[n:3|three]] endings of [[n:12|twelve]]. The four oh nine is not among them.
+[[proof:4]]The candidate: a proof lens in the command. The middle dims what a test already pins, so the gaps stay lit. [[proof:5]]Two gaps already stand out: the progress writers after the commit, on no path and with no test.

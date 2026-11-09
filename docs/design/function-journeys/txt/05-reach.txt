@@ -1,0 +1,5 @@
+Who else needs it? So far, every answer stayed inside one endpoint. This journey looks across the app. The goal here: see what breaks across the app before you change one function.
+[[reach:1]]Press the gate chip, and one function stays lit. [[reach:2]]Require household answers [[n:409|four oh nine]], setup required, when the user has no household yet.
+@fig reach
+[[reach:3]]Press W, call chain. The portrait shows one caller, post complete, and stops there. Nothing says that [[n:51|fifty-one]] of the app's [[n:80|eighty]] endpoints pass through this gate.
+[[reach:4]]Candidate one: a scope in the command, this endpoint or the whole app. [[reach:5]]Candidate two: in the app scope, the middle lists the endpoints by entity, all twenty pantry endpoints among them, and the minimap lights them.

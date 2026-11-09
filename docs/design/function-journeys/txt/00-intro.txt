@@ -1,0 +1,5 @@
+What this page walks. This page is for a developer who opens the console on the Gustify endpoint that completes a cooking session. It walks five journeys through three panels, one click at a time. The goal here: leave with a short list of options for the lab, each tied to a question.
+[[plan:1]]First, which function in the endpoint matters most. [[plan:2]]Then which tables that function writes, and who commits. [[plan:3]]Then why it would refuse a request. [[plan:4]]Then who else in the app needs it. [[plan:5]]Then whether each ending is pinned by a test. [[plan:6]]Last, the list of options the journeys ask for.
+@fig plan
+[[how:1]]Each journey opens with its question and its goal. [[how:2]]Then the voice walks the console one click at a time, and the panel that answers lights up. [[how:3]]A dashed blue outline marks a candidate, something the lab does not draw yet.
+@fig how

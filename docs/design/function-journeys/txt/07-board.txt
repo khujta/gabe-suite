@@ -1,0 +1,4 @@
+What the journeys ask for. Five journeys, and each one stopped where the console stops today. This section sorts what they asked for by panel. The goal here: pick which options the lab builds first.
+[[board:1]]The command asks for four: roles as a second level, a path level by kind of ending, a scope for the whole app, and a proof lens. [[board:2]]The middle asks for three: follow the portrait's view, dim and never hide, and list endpoints by entity. [[board:3]]The portrait asks for two: who commits, one press away, and a flag on a raise with no status.
+@fig board
+Pick the ones to build, and the lab adds them as options. Then the same walk repeats for the next piece, the tables.

@@ -1,0 +1,5 @@
+What does it write? Complete session is now in the portrait. This journey reads its data, table by table. The goal here: name every table it writes, and who commits.
+[[writes:1]]Press E, data, and the portrait turns to the tables. [[writes:2]]It reads [[n:3|three]] tables and writes [[n:4|four]]: the session itself, the dish history, the ingredient history and the pantry.
+@fig writes
+[[writes:3]]One more write hides behind a call: the notifications table, cleared by the timer helper. [[writes:4]]And the commit row says no. Complete session never commits; its caller, post complete, does.
+[[writes:5]]Candidate one: the middle follows the view, so data turns the middle to the table tab, with the four written tables ringed. [[writes:6]]Candidate two: the commit row names post complete, one press away.

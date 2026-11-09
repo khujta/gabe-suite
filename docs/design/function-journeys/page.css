@@ -1,0 +1,77 @@
+/* Function Console Journeys: the page's own parts. The console sketches picture the app, so they keep the Apple dark
+   skin in every theme; everything else reads the kit's tokens and follows the skin and the theme. */
+:root { --cand: #0077a8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --cand: #64d2ff; } }
+:root[data-theme="dark"] { --cand: #64d2ff; }
+
+/* hover glyphs: a word or none on the glyph, the concept in its hover */
+.legend, .qstrip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.qstrip { width: 100%; max-width: var(--read); margin: 0 auto 2px; }
+.hv { position: relative; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid var(--rule);
+      border-radius: 999px; background: var(--raised); color: var(--ink-soft); font-size: var(--fs-sm); cursor: help; }
+.hv svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hv.cand { color: var(--cand); border-style: dashed; border-color: var(--cand); }
+.hv.off { opacity: .6; border-style: dashed; }
+.hv .num { display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; border-radius: 50%; background: #0a84ff; color: #fff; font-size: var(--fs-xs); }
+.qstrip .sep { color: var(--ink-soft); font-size: var(--fs-sm); }
+.hv[data-tip]:hover::after, .hv[data-tip]:focus-visible::after {
+  content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 6; width: max-content; max-width: min(19rem, 72vw);
+  padding: 6px 9px; border-radius: 8px; background: var(--ink); color: var(--ground); font-size: var(--fs-sm); line-height: 1.35;
+  white-space: normal; pointer-events: none; }
+.hv:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header .src { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink-soft); font-size: var(--fs-sm); }
+
+/* the console sketch: a picture of the app, wider than a phone, scrolled inside its own box */
+.sk { overflow-x: auto; border-radius: 14px; }
+.sk > svg { display: block; width: 100%; min-width: 960px; height: auto; }
+.sk .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.sk .ov { transition: opacity .35s ease; }
+.fig[data-step] .sk .ov[data-at="next"] { opacity: 0; }
+.sk .ov[data-at="now"] .hl { stroke-width: 3.5; }
+.sk .ov[data-at="past"] .hl { stroke-opacity: .45; }
+.sk .ov[data-at="past"] .hlf { opacity: .07; }
+.sk .cur { pointer-events: none; }
+
+/* cards: a journey or a way of walking it */
+.jcards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 8px; }
+.jcards li { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; align-items: center; padding: 9px 12px;
+             border: 1px solid var(--rule); border-radius: 10px; background: var(--raised); min-width: 0; }
+.jcards .ic { grid-row: span 2; display: grid; place-items: center; width: 2em; height: 2em; border-radius: 8px; background: var(--accent-soft); color: var(--accent); }
+.jcards .ic svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.jcards b { color: var(--ink); }
+.jcards span:not(.ic) { color: var(--ink-soft); font-size: var(--fs-sm); }
+.jcards li:has(.ic + b + span + .j) { padding-right: 46px; }
+.jcards .j, .board .j { font-style: normal; font-size: var(--fs-xs); font-weight: 600; padding: 1px 7px; border-radius: 999px;
+                        background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.jcards .j { position: absolute; top: 9px; right: 10px; }
+.jcards.how li:nth-child(3) { border-style: dashed; border-color: var(--cand); }
+.jcards.how li:nth-child(3) .ic { color: var(--cand); }
+.fig[data-step] .jcards li[data-at="now"], .fig[data-step] .ladder li[data-at="now"], .fig[data-step] .board > div[data-at="now"] {
+  border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+/* the ladder: piece, flavor, function, view, on dark tiles so the kinds keep the app's colours */
+.ladder { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 720px) { .ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ladder li { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--raised); min-width: 0; }
+.ladder .rung { color: var(--ink); font-weight: 600; }
+.ladder .sub { color: var(--ink-soft); font-size: var(--fs-sm); }
+.ladder .glyphs, .ladder .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.ladder .g { display: inline-grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 7px; background: #1c1c1e; color: var(--c); }
+.ladder .g svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ladder .g .fn { font-style: italic; font-weight: 700; }
+.ladder .chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: #1c1c1e; color: #ebebf5; font-size: var(--fs-xs); }
+.ladder .chip i, .ladder .fcard i { width: .6em; height: .6em; border-radius: 50%; background: var(--c); }
+.ladder .fcard { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 7px 9px; border-radius: 8px; background: #1c1c1e;
+                 box-shadow: inset 0 0 0 2px #ff453a; color: #fff; font-size: var(--fs-sm); min-width: 0; }
+.ladder .fcard b { overflow-wrap: anywhere; }
+.ladder .fcard span { color: rgba(235, 235, 245, .7); }
+
+/* the board: nine candidates under the panel that would carry them */
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 760px) { .board { grid-template-columns: 1fr; } }
+.board > div { padding: 10px 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--raised); min-width: 0; }
+.board h4 { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; color: var(--ink); }
+.board h4 svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.board h4 b { margin-left: auto; color: var(--ink-soft); font-weight: 600; }
+.board ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.board li { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 6px 9px; border: 1px dashed var(--cand); border-radius: 8px; font-size: var(--fs-sm); }

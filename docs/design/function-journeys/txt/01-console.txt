@@ -1,0 +1,5 @@
+Three panels, one ladder. Before the journeys, the console itself. This section shows what each panel is for, and the ladder a click climbs. The goal here: know which panel answers which kind of question.
+[[panels:1]]The command, bottom right, holds points of view, never values. [[panels:2]]The middle is the ground: every card of the endpoint, in bands by the stage of the request. [[panels:3]]The portrait magnifies the one card you clicked. [[panels:4]]The minimap follows the click, so this page leaves it out.
+@fig panels
+A click climbs four rungs. [[ladder:1]]First a piece, one of eight kinds. [[ladder:2]]Then a flavor, the role inside that kind. [[ladder:3]]Then one function, the card you pick. [[ladder:4]]Last, one of its six views, from the overview to the tests.
+@fig ladder

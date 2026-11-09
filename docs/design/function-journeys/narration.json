@@ -1,0 +1,66 @@
+{
+ "title": "Function Console Journeys",
+ "slug": "function-journeys",
+ "description": "Five journeys through the element lab's console on one Gustify function, and the options they ask for.",
+ "voice": "kokoro-82m:bf_emma",
+ "rate": "1.2",
+ "sections": [
+  {
+   "id": "intro",
+   "clip": "00-intro",
+   "title": "What this page walks",
+   "icon": "map"
+  },
+  {
+   "id": "console",
+   "clip": "01-console",
+   "title": "Three panels, one ladder",
+   "icon": "panel-bottom"
+  },
+  {
+   "id": "find",
+   "clip": "02-find",
+   "title": "Which function matters?",
+   "icon": "search"
+  },
+  {
+   "id": "writes",
+   "clip": "03-writes",
+   "title": "What does it write?",
+   "icon": "database"
+  },
+  {
+   "id": "refuses",
+   "clip": "04-refuses",
+   "title": "Why would it refuse?",
+   "icon": "gavel"
+  },
+  {
+   "id": "reach",
+   "clip": "05-reach",
+   "title": "Who else needs it?",
+   "icon": "git-fork"
+  },
+  {
+   "id": "proof",
+   "clip": "06-proof",
+   "title": "Is each ending proven?",
+   "icon": "list-checks"
+  },
+  {
+   "id": "board",
+   "clip": "07-board",
+   "title": "What the journeys ask for",
+   "icon": "list"
+  }
+ ],
+ "icons": {
+  "table": "<path d=\"M12 3v18\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M3 15h18\"/>",
+  "smartphone": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>",
+  "braces": "<path d=\"M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1\"/><path d=\"M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1\"/>",
+  "zoom-in": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>",
+  "circle-help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>",
+  "mouse-pointer-click": "<path d=\"M14 4.1 12 6\"/><path d=\"m5.1 8-2.9-.8\"/><path d=\"m6 12-1.9 2\"/><path d=\"M7.2 2.2 8 5.1\"/><path d=\"M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z\"/>",
+  "square-dashed": "<path d=\"M5 3a2 2 0 0 0-2 2\"/><path d=\"M19 3a2 2 0 0 1 2 2\"/><path d=\"M21 19a2 2 0 0 1-2 2\"/><path d=\"M5 21a2 2 0 0 1-2-2\"/><path d=\"M9 3h1\"/><path d=\"M9 21h1\"/><path d=\"M14 3h1\"/><path d=\"M14 21h1\"/><path d=\"M3 9v1\"/><path d=\"M21 9v1\"/><path d=\"M3 14v1\"/><path d=\"M21 14v1\"/>"
+ }
+}

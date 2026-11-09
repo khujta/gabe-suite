@@ -1,0 +1,442 @@
+{
+ "endpoint": "POST /cooking/sessions/{session_id}/complete",
+ "source": "docs/design/workflow-panel/all-endpoints.html AE_DATA (gustify map head 05007957, the element lab's snapshot)",
+ "cards": [
+  {
+   "name": "post_complete",
+   "file": "apps/api/api/cooking.py",
+   "role": "caller",
+   "stage": "HANDLER",
+   "level": 0
+  },
+  {
+   "name": "AuthContext.require_household",
+   "file": "apps/api/auth/context.py",
+   "role": "gate",
+   "stage": "HANDLER",
+   "level": 1
+  },
+  {
+   "name": "get_auth_context",
+   "file": "apps/api/auth/context.py",
+   "role": "caller",
+   "stage": "GATE",
+   "level": 1
+  },
+  {
+   "name": "EventBus.publish",
+   "file": "apps/api/events/bus.py",
+   "role": "pure",
+   "stage": "HANDLER",
+   "level": 1
+  },
+  {
+   "name": "complete_session",
+   "file": "apps/api/services/cooking.py",
+   "role": "accessor",
+   "stage": "HANDLER",
+   "level": 1
+  },
+  {
+   "name": "on_cooked_meal_created",
+   "file": "apps/api/services/progression.py",
+   "role": "caller",
+   "stage": "HANDLER",
+   "level": 1
+  },
+  {
+   "name": "on_cooked_meal_created",
+   "file": "apps/api/services/skills.py",
+   "role": "caller",
+   "stage": "HANDLER",
+   "level": 1
+  },
+  {
+   "name": "build_auth_context",
+   "file": "apps/api/auth/context.py",
+   "role": "caller",
+   "stage": "GATE",
+   "level": 2
+  },
+  {
+   "name": "_replay_completion",
+   "file": "apps/api/services/cooking.py",
+   "role": "accessor",
+   "stage": "HANDLER",
+   "level": 2
+  },
+  {
+   "name": "_resolve_storage_method",
+   "file": "apps/api/services/cooking.py",
+   "role": "pure",
+   "stage": "HANDLER",
+   "level": 2
+  },
+  {
+   "name": "clear_pending_cooking_timer_notifications",
+   "file": "apps/api/services/notifications.py",
+   "role": "accessor",
+   "stage": "HANDLER",
+   "level": 2
+  },
+  {
+   "name": "recompute_node_progress_for_cook",
+   "file": "apps/api/services/progression.py",
+   "role": "caller",
+   "stage": "HANDLER",
+   "level": 2
+  },
+  {
+   "name": "recompute_skills_for_cook",
+   "file": "apps/api/services/skills.py",
+   "role": "accessor",
+   "stage": "HANDLER",
+   "level": 2
+  },
+  {
+   "name": "FirebaseTokenVerifier.verify",
+   "file": "apps/api/auth/verifier.py",
+   "role": "pure",
+   "stage": "GATE",
+   "level": 3
+  },
+  {
+   "name": "MockTokenVerifier.verify",
+   "file": "apps/api/auth/verifier.py",
+   "role": "pure",
+   "stage": "GATE",
+   "level": 3
+  },
+  {
+   "name": "load_household_context",
+   "file": "apps/api/services/ownership.py",
+   "role": "accessor",
+   "stage": "GATE",
+   "level": 3
+  },
+  {
+   "name": "resolve_or_create_user",
+   "file": "apps/api/services/ownership.py",
+   "role": "accessor",
+   "stage": "GATE",
+   "level": 3
+  },
+  {
+   "name": "_parse_uuid",
+   "file": "apps/api/services/cooking.py",
+   "role": "pure",
+   "stage": "HANDLER",
+   "level": 3
+  },
+  {
+   "name": "_category_map",
+   "file": "apps/api/services/progression.py",
+   "role": "accessor",
+   "stage": "HANDLER",
+   "level": 3
+  },
+  {
+   "name": "_compute_kind_stats",
+   "file": "apps/api/services/progression.py",
+   "role": "accessor",
+   "stage": "HANDLER",
+   "level": 3
+  },
+  {
+   "name": "_cooked_recipe_facts",
+   "file": "apps/api/services/progression.py",
+   "role": "accessor",
+   "stage": "HANDLER",
+   "level": 3
+  },
+  {
+   "name": "_kind_codes",
+   "file": "apps/api/services/progression.py",
+   "role": "pure",
+   "stage": "HANDLER",
+   "level": 3
+  },
+  {
+   "name": "_nodes_for_codes",
+   "file": "apps/api/services/progression.py",
+   "role": "accessor",
+   "stage": "HANDLER",
+   "level": 3
+  },
+  {
+   "name": "_upsert_node_progress",
+   "file": "apps/api/services/progression.py",
+   "role": "accessor",
+   "stage": "HANDLER",
+   "level": 3
+  },
+  {
+   "name": "_cooked_recipe_skills",
+   "file": "apps/api/services/skills.py",
+   "role": "accessor",
+   "stage": "HANDLER",
+   "level": 3
+  },
+  {
+   "name": "_distinct_session_counts",
+   "file": "apps/api/services/skills.py",
+   "role": "accessor",
+   "stage": "HANDLER",
+   "level": 3
+  },
+  {
+   "name": "_get_firebase_app",
+   "file": "apps/api/auth/verifier.py",
+   "role": "pure",
+   "stage": "GATE",
+   "level": 4
+  },
+  {
+   "name": "identity_from_firebase_claims",
+   "file": "apps/api/auth/verifier.py",
+   "role": "pure",
+   "stage": "GATE",
+   "level": 4
+  },
+  {
+   "name": "get_principal_location",
+   "file": "apps/api/services/ownership.py",
+   "role": "accessor",
+   "stage": "GATE",
+   "level": 4
+  },
+  {
+   "name": "_compute_kind_stats._facts",
+   "file": "apps/api/services/progression.py",
+   "role": "pure",
+   "stage": "HANDLER",
+   "level": 4
+  },
+  {
+   "name": "_distinct_session_counts._row_skills",
+   "file": "apps/api/services/skills.py",
+   "role": "pure",
+   "stage": "HANDLER",
+   "level": 4
+  },
+  {
+   "name": "_firebase_credential",
+   "file": "apps/api/auth/verifier.py",
+   "role": "pure",
+   "stage": "GATE",
+   "level": 5
+  },
+  {
+   "name": "fnname:_load_json",
+   "file": "",
+   "role": "none",
+   "stage": "NONE",
+   "level": null
+  },
+  {
+   "name": "CookedMealCreated",
+   "file": "apps/api/events/types.py",
+   "role": "none",
+   "stage": "NONE",
+   "level": null
+  },
+  {
+   "name": "fn:ema:CompletionResponse",
+   "file": "ema:CompletionResponse",
+   "role": "none",
+   "stage": "NONE",
+   "level": null
+  }
+ ],
+ "tables": [
+  {
+   "name": "canonical_ingredients",
+   "rw": "r"
+  },
+  {
+   "name": "cooking_sessions",
+   "rw": "rw"
+  },
+  {
+   "name": "dish_history_events",
+   "rw": "rw"
+  },
+  {
+   "name": "node_progress",
+   "rw": "rw"
+  },
+  {
+   "name": "pantry_items",
+   "rw": "rw"
+  },
+  {
+   "name": "recipes",
+   "rw": "r"
+  },
+  {
+   "name": "recipe_ingredients",
+   "rw": "r"
+  },
+  {
+   "name": "skill_progress",
+   "rw": "rw"
+  },
+  {
+   "name": "skill_tree",
+   "rw": "r"
+  },
+  {
+   "name": "tree_node",
+   "rw": "r"
+  },
+  {
+   "name": "ingredient_history_events",
+   "rw": "w"
+  },
+  {
+   "name": "notifications",
+   "rw": "w"
+  },
+  {
+   "name": "users",
+   "rw": "rw"
+  },
+  {
+   "name": "memberships",
+   "rw": "r"
+  },
+  {
+   "name": "households",
+   "rw": "r"
+  },
+  {
+   "name": "locations",
+   "rw": "r"
+  }
+ ],
+ "endings": [
+  {
+   "code": 429,
+   "kind": "refusal",
+   "stage": "EDGE",
+   "say": "Rate limit exceeded. Try again shortly.",
+   "tests": []
+  },
+  {
+   "code": 429,
+   "kind": "refusal",
+   "stage": "EDGE",
+   "say": "Rate limit exceeded. Try again shortly.",
+   "tests": []
+  },
+  {
+   "code": 401,
+   "kind": "refusal",
+   "stage": "GATE",
+   "say": "Not authenticated",
+   "tests": []
+  },
+  {
+   "code": 401,
+   "kind": "refusal",
+   "stage": "GATE",
+   "say": "invalid token",
+   "tests": []
+  },
+  {
+   "code": 400,
+   "kind": "framework",
+   "stage": "INPUT",
+   "say": "There was an error parsing the body",
+   "tests": []
+  },
+  {
+   "code": 422,
+   "kind": "framework",
+   "stage": "INPUT",
+   "say": "JSON decode error",
+   "tests": []
+  },
+  {
+   "code": 422,
+   "kind": "validation",
+   "stage": "INPUT",
+   "say": null,
+   "tests": [
+    "C251"
+   ]
+  },
+  {
+   "code": 200,
+   "kind": "success",
+   "stage": "ANSWER",
+   "say": null,
+   "tests": [
+    "C250",
+    "C264"
+   ]
+  },
+  {
+   "code": 400,
+   "kind": "refusal",
+   "stage": "HANDLER",
+   "say": "Invalid session ID",
+   "tests": []
+  },
+  {
+   "code": 404,
+   "kind": "refusal",
+   "stage": "HANDLER",
+   "say": "Not found",
+   "tests": [
+    "C231"
+   ]
+  },
+  {
+   "code": 409,
+   "kind": "refusal",
+   "stage": "HANDLER",
+   "say": "setup required",
+   "tests": []
+  },
+  {
+   "code": 500,
+   "kind": "uncaught",
+   "stage": "UNCAUGHT",
+   "say": null,
+   "tests": []
+  }
+ ],
+ "tests": [
+  {
+   "id": "C1087",
+   "pins": [
+    200
+   ]
+  },
+  {
+   "id": "C250",
+   "pins": [
+    200
+   ]
+  },
+  {
+   "id": "C251",
+   "pins": [
+    422
+   ]
+  },
+  {
+   "id": "C264",
+   "pins": [
+    200
+   ]
+  },
+  {
+   "id": "C231",
+   "pins": [
+    404
+   ]
+  }
+ ]
+}

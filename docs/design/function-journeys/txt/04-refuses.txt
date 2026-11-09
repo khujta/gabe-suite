@@ -1,0 +1,5 @@
+Why would it refuse? Writes are what a success leaves behind. This journey reads the other side, the ways the function says no. The goal here: tell which ending a refusal reaches, and which error has no status.
+[[refuses:1]]Press R, decides, and the portrait turns to what the function checks. [[refuses:2]]It checks two things: that the session exists, and that it belongs to the caller. Both refusals answer [[n:404|four oh four]].
+@fig refuses
+[[refuses:3]]Then what it raises. Session not found, raised twice, becomes the four oh four. Value error carries no status, so the portrait cannot say which ending it reaches. A flag on that row is the first candidate.
+[[refuses:4]]The second: decides lights the four oh four in the middle's ending tab, among all [[n:12|twelve]]. [[refuses:5]]The third: a path level in the command, by kind of ending, never by code. Pick refusal, and the middle keeps only that path's functions, in run order.
