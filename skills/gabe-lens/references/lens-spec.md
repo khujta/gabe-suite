@@ -345,7 +345,9 @@ When an analogy no longer fits:
 
 **NEVER apply a Gabe Block for:**
 - Trivial facts (file counts, dates, version numbers)
-- Step-by-step procedures (just list the steps)
+- Step-by-step procedures the reader performs (just list the steps)
+- Something that runs: a feature, a request, a change, a code path, a repository. It takes the software shape of
+  `explaining-software.md`, with at most one Gabe Block inside it for its one hard idea
 - Code that speaks for itself (a 3-line function doesn't need an analogy)
 - Concepts the user has already demonstrated understanding of (avoid condescension)
 
