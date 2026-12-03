@@ -277,11 +277,15 @@
       caps.classList.add("g-picked");
       select(go, true);
     });
-    /* the voice: the engine sets data-step on the figure; cue k (from 1) selects tab k */
+    /* the voice: the engine sets data-step on the figure; cue k (from 1) selects tab k. When the voice leaves the
+       section (another clip, Stop, the end) the engine takes data-step away and the figure goes back to its rest
+       frame, tab 1, unless the reader picked a tab (0.8.1, 2026-11-07: Stop left the last cued tab up, and a still in
+       tab 1 stayed hidden) */
     if (window.MutationObserver) new MutationObserver(function () {
       var s = fig.getAttribute("data-step");
+      if (s === null) { if (!caps.classList.contains("g-picked")) select(0); return; }
       caps.classList.remove("g-picked");
-      if (s !== null) select(Math.max(1, +s) - 1);
+      select(Math.max(1, +s) - 1);
     }).observe(fig, { attributes: true, attributeFilter: ["data-step"] });
 
     document.querySelectorAll(".g-see").forEach(function (see) {

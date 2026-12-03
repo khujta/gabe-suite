@@ -3,7 +3,7 @@ name: gabe-skill-guide
 description: "A field guide to one Claude Code skill, built the same way every time. It tries the skill on one subject three times, small, typical and stretch, by one subagent each, measures every run from its transcript (the model's time, the tools' time, turns, tokens, the skill's files it read) and checks every result again by hand. Then it writes a page that sells the skill to whoever would use it: its two labels and its status, what a run costs by mode, what it can do, how to ask for it, where it is strong and what to watch, how it works inside, and what waits on the owner. A narrated, animated page on gabe-artifact's engine (1.10.0 or later), in Look A, set in Computer Modern, with a Focus mode that hides the running text. Checks and logs stay in the ledger and an evidence book for the host's dashboard."
 when_to_use: "After a skill is tried or installed, to keep one page per skill that says why we have it and what it can do: a skill tried in a lab, a skill a team is about to rely on, a skill whose reasons nobody wrote down. Not for deciding whether a skill is safe to install (a static review, collisions), not for a skill's own tests, and not for a page about an app (gabe-artifact, gabe-imagine)."
 metadata:
-  version: 0.8.0
+  version: 0.8.1
   status: "proof of concept: the first guide is anatomy's, on its own dial gauge"
 ---
 
