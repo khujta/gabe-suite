@@ -1,7 +1,8 @@
 /* gabe-lab - check-roundtrip.mjs: the in-page line round-trip, as source text for page.evaluate.
  *
  * For one block it builds, from the registry, every view a line can describe - each variant x density x mode, each variant x
- * part look, each option value, icon set, skin, field pin (and the more pin), and the recommended order - writes its line
+ * part look, each option value, icon set, skin, field pin (and the more pin), a field's type (each unit, each face), and the
+ * recommended order - writes its line
  * with LAB.lineOf, lints it (nothing may be skipped), parses it back and writes it again: the two lines must be equal.
  * Returns { n: lines tried, bad: [reasons] }. ES5, runs in the lab page. */
 export const ROUNDTRIP_SRC = function (id) {
@@ -38,6 +39,19 @@ export const ROUNDTRIP_SRC = function (id) {
     ['show', 'fold', 'hide'].forEach(function (st) { var v = fresh(m0, first, d1); v.fields[f.id] = st; chk(v, m0, 'pin ' + f.id + '=' + st); });
   });
   var vm = fresh(m0, first, d1); vm.fields.more = 'hide'; chk(vm, m0, 'more=hide');
+  /* a field's type (0.8.0): the first type key in each unit, in each face alone and with a size, then every key typed at once;
+     a key is a field, or a column of a field in a list with columns (0.8.2), and the first such column is tried alone too */
+  var keys = LAB._.typeKeys(def), k0 = keys[0], U = LAB._.UNITS;
+  if (k0) {
+    LAB._.UNIT_IDS.forEach(function (u) { var v = fresh(m0, first, d1); v.type[k0] = { size: U[u].min + u }; chk(v, m0, 'type ' + k0 + '=' + U[u].min + u); });
+    cfg.fonts.forEach(function (fo) {
+      var v = fresh(m0, first, d1); v.type[k0] = { font: fo.id }; chk(v, m0, 'type ' + k0 + '=/' + fo.id);
+      var w = fresh(m0, first, d1); w.type[k0] = { size: '1.25rem', font: fo.id }; chk(w, m0, 'type ' + k0 + '=1.25rem/' + fo.id);
+    });
+    var kc = keys.filter(function (k) { return LAB._.typeKey(def, k).col; })[0];
+    if (kc && kc !== k0) { var vc = fresh(m0, first, d1); vc.type[kc] = { size: '1.25rem', font: cfg.fonts[0] && cfg.fonts[0].id }; chk(vc, m0, 'type ' + kc + ' (a column)'); }
+    var va = fresh(m0, first, d1); keys.forEach(function (k) { va.type[k] = { size: '0.875rem' }; }); chk(va, m0, 'type: every key 0.875rem');
+  }
   if (def.orderRec) { var vo = fresh(m0, first, d1); vo.order = LAB._.orderNorm(def, def.orderRec); chk(vo, m0, 'order=' + def.orderRec); }
   return { n: n, bad: bad };
 }.toString();

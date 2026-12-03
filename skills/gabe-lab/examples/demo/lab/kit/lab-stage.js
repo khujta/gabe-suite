@@ -151,6 +151,8 @@
     fitAll();
     if (cellBack) { var cb = $('#bl-stage [data-bl-pcell="' + cssq(cellBack[0]) + '"][data-v="' + cssq(cellBack[1]) + '"]'); if (cb) cb.focus({ preventScroll: true }); }
     S.runAfter();
+    /* the Fields rows' Auto (the size and face the stage draws) is read once the stage is drawn */
+    if (R.typeFill) R.typeFill();
     /* the rail's scroll once more after the hooks: one that reshapes the rail moved what the scroll above put back */
     R.railKeep(r, keep);
     /* after the hooks, so a box one lays (a ghost over a shadow root) is there to light again and to flash */
@@ -183,6 +185,73 @@
     if (sv === "auto") delete V.fields[fid]; else V.fields[fid] = sv;
     render();
   }
+  /* ---------- a field's type (the Fields tab) and the look's options that set it ----------
+     An option may declare type: { <field>: { <value>: "<size>[/<font>]" } }: its CSS draws those. Picking one of its values
+     clears what the Fields tab set for those parts, so the option draws them again; a size or face set in Fields that equals one
+     of its values picks that value instead of being kept apart; one that equals none stays, and the option shows it is set apart */
+  function optTypes(def) { return (def.options || []).filter(function (o) { return o.type; }); }
+  function typeClearFor(def, V, oid) {
+    var o = find(def.options || [], oid);
+    if (!o || !o.type || !V.type) return;
+    Object.keys(o.type).forEach(function (fid) {
+      var t = V.type[fid]; if (!t) return;
+      Object.keys(o.type[fid]).forEach(function (vid) {
+        var d = _.typeRead(o.type[fid][vid]).t || {};
+        if (d.size) delete t.size;
+        if (d.font) delete t.font;
+      });
+      if (!t.size && !t.font) delete V.type[fid];
+    });
+  }
+  /* the type keys a control sets: one key (a field, or a column of one, "cost.label"), or what a section's batch has ticked
+     ("@<group>", any field group; R.tyTicks, 0.8.3) */
+  function tyKeys(def, key) { var tg = R.tyTarget(def, key); return tg ? tg.apply : []; }
+  function flashKeys(def, ks) {
+    var fids = [];
+    ks.forEach(function (k) { var f = _.typeKey(def, k).fid || k; if (fids.indexOf(f) < 0) fids.push(f); });
+    R.flashSet(fids);
+  }
+  function typeSet(key, part, val) {
+    var s = st(), def = s.def, V = s.V, ks = tyKeys(def, key);
+    if (!ks.length) return;
+    V.type = V.type || {};
+    ks.forEach(function (k) { typeApply(def, V, k, part, val); });
+    flashKeys(def, ks);
+    render();
+  }
+  /* a row's tick (0.8.3): in its section's batch or not, in the order ticked (the batch opens on the first's face). A tick
+     only selects: it changes no size and no face. The ticks are this visit's only, never in a line */
+  function typeTick(g, v) {
+    var s = st(), def = s.def, all = R.tyMembers(def, g), on = R.tyTicks(def, g).slice();
+    if (v === "all") on = on.concat(all.filter(function (k) { return on.indexOf(k) < 0; }));
+    else if (v === "none") on = [];
+    else if (v.indexOf("key:") === 0) {
+      var k1 = v.slice(4), i = on.indexOf(k1);
+      if (all.indexOf(k1) < 0) return;
+      if (i >= 0) on.splice(i, 1); else on.push(k1);
+    } else return;
+    R.tySetTicks(def, g, on);
+    if (v.indexOf("key:") === 0) flashKeys(def, [v.slice(4)]);
+    render();
+  }
+  function typeApply(def, V, fid, part, val) {
+    var t = Object.assign({}, V.type[fid] || {});
+    if (val) t[part] = val; else delete t[part];
+    if (val) optTypes(def).some(function (o) {
+      var per = o.type[fid]; if (!per) return false;
+      return o.values.some(function (x) {
+        var d = _.typeRead(per[x[0]] || "").t; if (!d || !d[part]) return false;
+        var same = part === "size" ? _.sameSize(d.size, val) : d.font === val;
+        if (!same) return false;
+        V.opts[o.id] = x[0]; delete t[part];
+        return true;
+      });
+    });
+    if (t.size || t.font) V.type[fid] = t; else delete V.type[fid];
+  }
+  LAB.setType = function (key, part, val) { if (st() && st().def) typeSet(key, part, val || null); };
+  /* a section's ticks from a block's own control or a check: "all", "none", "key:<type key>" */
+  LAB.tickType = function (group, v) { if (st() && st().def) typeTick(group, v); };
   /* a control drawn inside a block that sets what the rail sets (a menu's layout switch picks its variant) */
   LAB.set = function (k, v) { if (st() && st().def) set(k, v); };
   /* ...and one that sets a rail option, so the line keeps it */
@@ -190,6 +259,7 @@
     var s = st(); if (!s || !s.def) return;
     var o = find(s.def.options || [], id);
     s.V.opts[id] = v;
+    typeClearFor(s.def, s.V, id);
     if (o && o.on) R.flashSet(o.on);
     render();
   };
@@ -315,6 +385,22 @@
       /* an option another screen draws: its Go to puts that screen on the stage, the row lit there (Undo comes back) */
       var go = t.closest("#bl-rail [data-bl-go]");
       if (go) { R.tipHide(); set("screen", go.getAttribute("data-bl-go")); R.railGo(null, go.getAttribute("data-bl-go-opt")); return; }
+      /* a field's size or face: the first click opens its editor under the row (one open at a time), a second closes it */
+      var ty = t.closest("#bl-rail [data-bl-tyopen],#bl-rail [data-bl-tyfont],#bl-rail [data-bl-tyunit],#bl-rail [data-bl-tysize],#bl-rail [data-bl-tytick]");
+      if (ty) {
+        R.tipHide();
+        if (ty.hasAttribute("data-bl-tytick")) return typeTick(ty.getAttribute("data-bl-tytick").slice(1), ty.getAttribute("data-v") || "");
+        if (ty.hasAttribute("data-bl-tyopen")) { var tf = ty.getAttribute("data-bl-tyopen"); R.tyOpen = R.tyOpen === tf ? null : tf; return render(); }
+        if (ty.hasAttribute("data-bl-tyfont")) return typeSet(ty.getAttribute("data-bl-tyfont"), "font", ty.getAttribute("data-v") || null);
+        if (ty.hasAttribute("data-bl-tysize")) return typeSet(ty.getAttribute("data-bl-tysize"), "size", null);
+        /* a unit: a size set is kept as the same length in the new unit; on Auto, only the unit to edit in changes */
+        var uf = ty.getAttribute("data-bl-tyunit"), uu = ty.getAttribute("data-v"), ufs = tyKeys(def, uf);
+        R.tyUnit[uf] = uu;
+        ufs.forEach(function (k) { R.tyUnit[k] = uu; });
+        var conv = ufs.filter(function (k) { var c = ((V.type || {})[k] || {}).size; return c && _.sizeOf(c).unit !== uu; });
+        if (conv.length) { V.type = V.type || {}; conv.forEach(function (k) { typeApply(def, V, k, "size", _.sizeIn(_.sizeOf(V.type[k].size).px, uu)); }); flashKeys(def, conv); }
+        return render();
+      }
       var b = t.closest("[data-bl-set],[data-bl-opt],[data-bl-field],[data-bl-cell],[data-bl-part],[data-bl-pcell],[data-bl-act]");
       if (!b) return;
       /* a pick in the rail or the panel flashes what it changes once the stage is drawn again */
@@ -323,6 +409,7 @@
       /* a value picked on a row another screen draws shows that screen too, so the pick is seen */
       if (b.hasAttribute("data-bl-opt")) {
         V.opts[b.getAttribute("data-bl-opt")] = b.getAttribute("data-v");
+        typeClearFor(def, V, b.getAttribute("data-bl-opt"));
         var aw = b.closest("[data-bl-away]");
         if (!aw) return render();
         set("screen", aw.getAttribute("data-bl-away")); R.railGo(null, b.getAttribute("data-bl-opt")); return;
@@ -344,7 +431,7 @@
       var a = b.getAttribute("data-bl-act");
       if (a === "copy") { LAB.copy(LAB.textOf(def, V), b); }
       else if (a === "undo") { if (G) G.undo(); }
-      else if (a === "rec") { var d = LAB.defaults(def); V.modes = d.modes; LAB.flat(V, V.mode); V.icons = d.icons; V.opts = d.opts; V.parts = d.parts; V.order = d.order; render(); }
+      else if (a === "rec") { var d = LAB.defaults(def); V.modes = d.modes; LAB.flat(V, V.mode); V.icons = d.icons; V.opts = d.opts; V.parts = d.parts; V.order = d.order; V.type = d.type || {}; render(); }
       else if (a === "order-groups") { V.order = _.orderNorm(def, def.orderSuggest); render(); }
       else if (a === "order-reset") { V.order = _.orderNorm(def, "one"); render(); }
       else if (a === "order-rec") { V.order = ""; render(); }
@@ -364,12 +451,22 @@
     document.addEventListener("change", function (e) {
       var s = st(), k = e.target.getAttribute && e.target.getAttribute("data-bl-toggle");
       if (k && s && s.V) { s.V[k] = e.target.checked; render(); }
+      var tr = e.target.closest && e.target.closest("#bl-rail input[data-bl-tyrange]");
+      if (tr) { typeSet(tr.getAttribute("data-bl-tyrange"), "size", tr.value + tr.getAttribute("data-unit")); return; }
       /* a slider picks on release: its stop's tick is clicked, so the pick runs as a click on it would (its flash, Go to, Undo) */
       var sl = slider(e);
       if (sl) { var tk = $('[data-bl-opt="' + cssq(sl.o.id) + '"][data-v="' + cssq(sl.v) + '"]', sl.el.closest(".bl-slide")); if (tk) tk.click(); }
     });
     /* while the thumb moves: the value at the row's end, and the block's slide.live shows it on the stage (the pick draws it after) */
     document.addEventListener("input", function (e) {
+      var tr = e.target.closest && e.target.closest("#bl-rail input[data-bl-tyrange]");
+      if (tr) {
+        var tv = tr.value + tr.getAttribute("data-unit"), to = $(".bl-ty-v", tr.parentNode), tfid = tr.getAttribute("data-bl-tyrange");
+        if (to) to.textContent = tv;
+        tr.setAttribute("aria-valuetext", tv);
+        tyKeys(st().def, tfid).forEach(function (k) { R.typeNodes(k).forEach(function (n) { n.style.fontSize = tv; }); });
+        return;
+      }
       var sl = slider(e), out = sl && $(".bl-slide-v", sl.el.closest(".bl-slide"));
       if (!sl) return;
       var unit = sl.o.slide.unit || "";

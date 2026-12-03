@@ -13,6 +13,23 @@
   var has = _.has, find = _.find, clone = _.clone, isArr = Array.isArray;
   var SLUG = _.SLUG_RE, ID = _.ID_RE, MORE = _.MORE;
   var DEFS = {}, DERIVED = (_.DERIVED = {});
+  /* a type key (0.8.2): a field ("title"), or a column of a field in a list with columns ("cost.label"); a field of such a
+     list is set by its columns only. typeKey says which, or why the key is not one */
+  _.colsOf = function (def, fid) { var f = find(def.fields || [], fid); return (f && def.listCols && def.listCols[f.group]) || []; };
+  _.typeKey = function (def, key) {
+    key = String(key);
+    if (find(def.fields || [], key)) {
+      var cs = _.colsOf(def, key);
+      return cs.length ? { why: 'type: field "' + key + '" is set by its columns (' + cs.map(function (c) { return key + "." + c.id; }).join(", ") + ")" } : { fid: key, col: null };
+    }
+    var m = /^(.+)\.([^.]+)$/.exec(key), c = m ? find(_.colsOf(def, m[1]), m[2]) : null;
+    return c ? { fid: m[1], col: m[2] } : { why: 'type: block "' + def.id + '" has no field "' + key + '"' };
+  };
+  _.typeKeys = function (def) {
+    var out = [];
+    (def.fields || []).forEach(function (f) { var cs = _.colsOf(def, f.id); if (cs.length) cs.forEach(function (c) { out.push(f.id + "." + c.id); }); else out.push(f.id); });
+    return out;
+  };
   var RESERVED = ["mode", "variant", "density", "icons", "skin", "order", "more"];
   /* A piece's root carries bv-<block id> and bv-<block id>-<variant id>, and lab.css styles the primitives under bv-* too: a
      block called "bar" would be drawn as a 6px pill. These are the bv-* class names the kit styles or emits, minus the ones
@@ -104,6 +121,33 @@
       if (f.today != null && !STATES[f.today]) bad('field "' + f.id + '" today must be show, fold or hide');
       return c;
     });
+    /* lists (0.8.1): field groups drawn alike (a row of chips, a column of stats); the Fields tab sets their size and face at once.
+       An entry { group, cols: [[id, name], …] } (0.8.2) names the texts each row draws apart (a stat's label, its value), each
+       marked data-bl-tc="<id>" inside the field: each column is then a type of its own, and the field is set by its columns */
+    o.lists = []; o.listCols = {};
+    if (def.lists != null) {
+      if (!isArr(def.lists)) bad("lists must be a list of field group labels, or { group, cols }");
+      else def.lists.forEach(function (e) {
+        var g = typeof e === "string" ? e : e && typeof e === "object" ? e.group : null;
+        if (typeof g !== "string" || !o.fields.some(function (f) { return f.group === g; })) { bad('lists names "' + g + '", which no field has as its group'); return; }
+        if (o.lists.indexOf(g) >= 0) return;
+        o.lists.push(g);
+        if (typeof e === "string" || e.cols == null) return;
+        if (!isArr(e.cols) || !e.cols.length) { bad('list "' + g + '" cols must be a list of [id, name]'); return; }
+        var cs = [];
+        e.cols.forEach(function (c) {
+          var z = isArr(c) ? { id: c[0], name: c[1], about: c[2] } : c && typeof c === "object" ? { id: c.id, name: c.name, about: c.about } : {};
+          if (typeof z.id !== "string" || !ID.test(z.id)) { bad('list "' + g + '" column id "' + z.id + '" must match ' + ID); return; }
+          if (cs.some(function (x) { return x.id === z.id; })) { bad('list "' + g + '" names column "' + z.id + '" twice'); return; }
+          z.name = z.name || z.id; cs.push(z);
+        });
+        if (cs.length) o.listCols[g] = cs;
+      });
+      o.fields.forEach(function (f) {
+        var m = /^(.+)\.([^.]+)$/.exec(f.id), b = m ? find(o.fields, m[1]) : null;
+        if (b && (o.listCols[b.group] || []).some(function (c) { return c.id === m[2]; })) bad('field id "' + f.id + '" reads as column "' + m[2] + '" of field "' + m[1] + '"');
+      });
+    }
     /* variants */
     o.variants = isArr(def.variants) ? def.variants.slice() : [];
     if (!o.variants.length) { _.report('LAB.block "' + id + '": needs at least one variant'); return null; }
@@ -155,6 +199,21 @@
     o.elements = o.elements.map(function (e) { var z = {}; for (var q in e) if (has(e, q)) z[q] = e[q]; z.label = e.label || e.id; return z; });
     o.options.forEach(function (op) {
       (op.on || []).forEach(function (t) { if (!fseen[t] && !eseen[t] && t !== MORE) bad('option "' + op.id + '" on names "' + t + '", which is neither a field nor an element'); });
+      /* the size or face each value gives a field, so the Fields tab and this option stay in step: { field: { value: "0.75rem/mono" } } */
+      if (op.type != null) {
+        if (typeof op.type !== "object" || isArr(op.type)) { bad('option "' + op.id + '" type must be { fieldId: { valueId: "1.25rem/head" } }'); op.type = null; }
+        else Object.keys(op.type).forEach(function (fid) {
+          var per = op.type[fid];
+          var tk = _.typeKey(o, fid);
+          if (tk.why) bad('option "' + op.id + '" ' + tk.why);
+          if (!per || typeof per !== "object" || isArr(per)) { bad('option "' + op.id + '" type of "' + fid + '" must be { valueId: "1.25rem/head" }'); return; }
+          Object.keys(per).forEach(function (vid) {
+            if (!op.values.some(function (x) { return x[0] === vid; })) { bad('option "' + op.id + '" type of "' + fid + '" names unknown value "' + vid + '"'); return; }
+            var r = _.typeRead(per[vid]);
+            if (r.why) bad('option "' + op.id + '" type of "' + fid + '" for "' + vid + '": ' + r.why);
+          });
+        });
+      }
       if (op.when == null) return;
       if (typeof op.when !== "object" || isArr(op.when)) { bad('option "' + op.id + '" when must be { optionId: [value ids] }'); op.when = null; return; }
       var w = {};
@@ -350,7 +409,7 @@
     (def.options || []).forEach(function (o) { opts[o.id] = o.def; });
     cfg.modes.forEach(function (m) { modes[m.id] = { variant: rec.id, density: m.density, fields: {} }; });
     mode = mode && has(modes, mode) ? mode : labMode();
-    var v = { state: def.states[0].key, mode: mode, modes: modes, variant: rec.id, density: modes[mode].density, icons: defIcons(def), skin: skin || labSkin(def), view: "matrix", today: true, marks: false, opts: opts, fields: modes[mode].fields, parts: {}, order: "" };
+    var v = { state: def.states[0].key, mode: mode, modes: modes, variant: rec.id, density: modes[mode].density, icons: defIcons(def), skin: skin || labSkin(def), view: "matrix", today: true, marks: false, opts: opts, fields: modes[mode].fields, parts: {}, order: "", type: {} };
     /* the screen on show, a block with screens only: the first, as the app opens */
     if (def.screens) v.screen = def.screens[0].id;
     return v;
@@ -393,7 +452,7 @@
       if (i > 0) { try { p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { p[kv.slice(0, i)] = kv.slice(i + 1); } }
     });
     if (p.m && modeIds().indexOf(p.m) >= 0 && p.m !== v.mode) flat(stash(v), p.m);
-    if (p.v) { v.fields = {}; v.parts = {}; v.order = ""; }
+    if (p.v) { v.fields = {}; v.parts = {}; v.order = ""; v.type = {}; }
     if (p.s && def.states.some(function (s) { return s.key === p.s; })) v.state = p.s;
     /* a hash from before the screens that named a screen's variant opens that screen */
     if (p.v && find(def.variants, p.v)) { if (screenAt(def, p.v)) v.screen = screenAt(def, p.v).id; else v.variant = p.v; }
@@ -408,6 +467,8 @@
     (p.f || "").split(",").forEach(function (kv) { var a = kv.split(":"); if ((find(def.fields, a[0]) && has(STATES, a[1])) || _.morePin(a[0], a[1])) v.fields[a[0]] = a[1]; });
     (p.c || "").split(",").forEach(function (kv) { var a = kv.split(":"); if (styleExists(def, a[0], a[1])) v.parts[a[0]] = a[1]; });
     if (p.ord) v.order = _.orderNorm(def, p.ord);
+    /* t=name:1.25rem/head,level:0.75rem - a field's type; one that does not read is dropped */
+    if (p.t != null) { v.type = v.type || {}; p.t.split(",").forEach(function (kv) { var i = kv.indexOf(":"), fid = kv.slice(0, i), r = i > 0 && !_.typeKey(def, fid).why ? _.typeRead(kv.slice(i + 1)) : null; if (r && r.t) v.type[fid] = r.t; }); }
     return v;
   }
   function hashOf(v) {
@@ -415,8 +476,9 @@
     var o = Object.keys(v.opts || {}).map(function (k) { return k + ":" + v.opts[k]; }).join(",");
     var f = Object.keys(v.fields || {}).map(function (k) { return k + ":" + v.fields[k]; }).join(",");
     var c = Object.keys(v.parts || {}).map(function (k) { return k + ":" + v.parts[k]; }).join(",");
+    var t = Object.keys(v.type || {}).filter(function (k) { return _.typeStr(v.type[k]); }).map(function (k) { return k + ":" + _.typeStr(v.type[k]); }).join(",");
     return "s=" + v.state + (v.screen ? "&sc=" + v.screen : "") + (!cfg.single && cfg.modeIds.indexOf(v.mode) >= 0 ? "&m=" + v.mode : "") + "&v=" + v.variant + "&d=" + v.density + "&i=" + v.icons + "&skin=" + v.skin + "&view=" + v.view +
-      (v.today ? "" : "&today=0") + (v.marks ? "&marks=1" : "") + (o ? "&o=" + o : "") + (c ? "&c=" + c : "") + (f ? "&f=" + f : "") + (v.order ? "&ord=" + v.order : "");
+      (v.today ? "" : "&today=0") + (v.marks ? "&marks=1" : "") + (o ? "&o=" + o : "") + (c ? "&c=" + c : "") + (f ? "&f=" + f : "") + (t ? "&t=" + t : "") + (v.order ? "&ord=" + v.order : "");
   }
   LAB.readHash = readHash; LAB.hashOf = hashOf;
   LAB.writeHash = function (v) { LAB.setHash(hashOf(v)); };
@@ -438,7 +500,9 @@
     var pins = def.fields.filter(function (f) { return has(v.fields, f.id); }).map(function (f) { return f.id + "=" + v.fields[f.id]; })
       .concat(has(v.fields, MORE) ? [MORE + "=" + v.fields[MORE]] : []);
     var auto = def.fields.filter(function (f) { return by(f.only) && !has(v.fields, f.id); }).map(function (f) { return f.id + "=" + _.autoState(_.prioOf(def, by(f.only), f.id, v.opts), v.density); });
-    return head.join(" ") + (pins.length ? " | pinned: " + pins.join(" ") : "") + (auto.length ? " | auto: " + auto.join(" ") : "");
+    /* a field's own size or face (the Fields tab), shared by every layout like the options: only those set */
+    var types = _.typeKeys(def).filter(function (k) { return v.type && has(v.type, k) && _.typeStr(v.type[k]); }).map(function (k) { return k + "=" + _.typeStr(v.type[k]); });
+    return head.join(" ") + (pins.length ? " | pinned: " + pins.join(" ") : "") + (types.length ? " | type: " + types.join(" ") : "") + (auto.length ? " | auto: " + auto.join(" ") : "");
   }
   /* the block's text: one line per mode */
   function textOf(def, v) { return modeIds().map(function (m) { return lineOf(def, modeView(v, m), m); }).join("\n"); }
@@ -533,7 +597,23 @@
         });
         return;
       }
-      if (i > 0 && seg && !/^pinned:/.test(seg)) why('segment "' + seg.split(/\s+/)[0] + '" after | is neither "pinned:" nor "auto:"');
+      if (i > 0 && /^type:/.test(seg)) {
+        var tseen = {};
+        seg.replace(/^type:/, "").trim().split(/\s+/).forEach(function (kv) {
+          if (!kv) return;
+          var at = kv.indexOf("="), fid = kv.slice(0, at), val = kv.slice(at + 1);
+          if (at <= 0 || !val) { why('type: "' + kv + '" is not field=size/font'); return; }
+          var tk = _.typeKey(def, fid);
+          if (tk.why) { why(tk.why); return; }
+          if (has(tseen, fid)) why('type: "' + fid + '" is repeated (the later one wins)');
+          tseen[fid] = 1;
+          var r = _.typeRead(val);
+          if (r.why) { why('type: ' + fid + " " + r.why); return; }
+          v.type[fid] = r.t;
+        });
+        return;
+      }
+      if (i > 0 && seg && !/^pinned:/.test(seg)) why('segment "' + seg.split(/\s+/)[0] + '" after | is neither "pinned:", "type:" nor "auto:"');
       seg.replace(/^pinned:/, "").trim().split(/\s+/).forEach(function (kv) {
         if (!kv) return;
         var a = kv.split("=");
@@ -590,7 +670,7 @@
       var g = got.v, lay = layoutOf(def0, g);
       parts.forEach(function (p) { if (!drawer(def0, lay, p.only) && !has(got.looks, p.id)) unpicked[p.id] = 1; });
       (got.mode ? [got.mode] : modeIds()).forEach(function (k) { v.modes[k] = g.modes[k]; });
-      v.icons = g.icons; v.opts = g.opts; v.skin = g.skin; v.order = g.order || "";
+      v.icons = g.icons; v.opts = g.opts; v.skin = g.skin; v.order = g.order || ""; v.type = g.type || {};
       /* a line from before the screens that named a screen's variant opens on that screen */
       if (g.screen && def0.screens && g.screen !== def0.screens[0].id) v.screen = g.screen;
       Object.keys(got.looks).forEach(function (k) {

@@ -317,6 +317,42 @@ options: [{ id: "separators", name: "Row dividers", icon: "rows-3", about: "What
   values: [["lines", "Lines", "A hairline between rows.", '<path d="M4 7H20M4 12H20M4 17H20"/>'], …] }]
 ```
 
+**An option that sets a field's size or face** (0.8.0). An option whose values change the size or the face of a field (a title that grows with a "Big" value, a version tag set in mono) declares it with `type: { <field id>: { <value id>: "<size>[/<font>]" } }`, sizes in a unit the Fields tab knows (`rem` by default, see `lines.md`) and fonts by the lab's ids (`config.md`, `fonts`). The block's CSS still draws the option as before; `type` only tells the kit what that CSS draws, so the two ways of setting it agree:
+
+- Picking a value of the option clears what the Fields tab set for those parts of those fields: the option draws them again.
+- A size or face set in the Fields tab that equals one of the option's values (a size to a quarter pixel) picks that value instead of being kept as the field's own.
+- One that equals none stays the field's own (`| type:` in the line), and the option shows it is set apart: no value lit, the row dimmed, a **Fields** chip whose hover names the fields.
+
+Name only the values that set it: a value left out sets nothing there. `LAB.block` names a `type` of the wrong shape, an unknown field or value, and a size or face that does not read.
+
+```js
+{ id: "ver-size", name: "Version size", part: "level", def: "m",
+  values: [["s", "Small"], ["m", "Medium"], ["l", "Large"]],
+  type: { level: { s: "0.6875rem", m: "0.75rem", l: "1.0625rem" } } }
+```
+
+**A section's batch** (0.8.1 for lists, every section 0.8.3). Every section of the Fields tab (the fields that share a `group`) sets its rows' size and face at once, so the owner does not tune the rows one by one. A tick sits before each row's name, none ticked at first. The section's band shows how many rows are ticked (`0 selected`), an × after the count while any is ticked (0.8.4: it unticks them all, and what the batch set stays), and opens the batch editor under the band, the same Face, Unit and Size a row's editor holds; it sets every ticked row with one redraw. It opens on the biggest size set among the ticked and on the face of the first ticked (a row on Auto counts as unset); a dotted band says the ticked rows differ now. A tick only selects: ticking or unticking a row changes nothing on the stage or in the line, and a row ticked after the batch was set takes its values only when the batch is set again. A row left unticked keeps its own. The ticks last the visit and never reach a line. Which rows go together is the owner's call: a title, a date and a menu in one batch is allowed, and rarely what they want. The line still names each field under `| type:`, and the port checklist folds a section whose rows all carry the same type into one item. `lists: ["<group>"]` is no longer needed for the batch (it still parses); `LAB.block` names a `lists` that is not a list, or a group no field has.
+
+```js
+fields: [
+  { id: "cost", label: "Cost a run", group: "Stats", prio: 1 },
+  { id: "time", label: "Time a run", group: "Stats", prio: 1 },
+  { id: "uses", label: "Uses", group: "Stats", prio: 2 }
+],
+// no lists entry needed (0.8.3): the Stats section batches its ticked rows
+```
+
+A section's look scales with it only when its rows' inner sizes are in `em`: the size lands on the field's first tag (`ctx.f`), so a label or a value inside it set in `px` keeps its size.
+
+**A list's columns: `cols`** (0.8.2; drawn as rows of their own 0.8.3). Rows that draw two texts apart, a stat's name in the text face and its figure in mono, are not one font: a size and a face set on the field reach only what inherits them, and the value keeps its own. Name the texts as columns: a list entry `{ group: "<group>", cols: [[id, name, about?], …] }`, and mark each text inside the field `data-bl-tc="<id>"` (the kit's `U.kv` and `U.tile` mark `label` and `value`, `U.chip` its text as `value`). Each column of each row is then a type of its own, keyed `<field>.<column>` (`cost.label`), and the field is set only by its columns. The first tag in the field that carries the mark takes the column's size and face. In the Fields tab such a field draws one flat row per column, one under the other: the field's name and the column's tag (0.8.4: its first letter, or as many letters as tell the columns apart: Cost a run L, Cost a run V; the column's name in the row's hover card), its tick, its own size and face; Auto, Show, Fold and Hide sit on the first. So the owner ticks every label row and sets them as one batch, then unticks them, ticks every value row and sets those as another. `LAB.block` names a `cols` that is not a list of `[id, name]`, a column id that is not an id or comes twice, and a field id that reads as a column of another field (`cost.label` beside a list field `cost` with a `label` column).
+
+```js
+lists: [{ group: "Stats", cols: [["label", "Label", "The stat's name"], ["value", "Value", "What it says"]] }],
+// in the block: h("span.uc-bar-l", { "data-bl-tc": "label" }, s.label), h("b.uc-bar-v", { "data-bl-tc": "value" }, s.value)
+```
+
+A column no look draws (a chip draws only its value) is still a row, with its tick and its two buttons: they set nothing until a look draws it, and the button reads Auto dimmed.
+
 ## The latest round: `since` and `valuesSince`
 
 Each round that adds a choice to the rail, or changes one, tags it with the round's id. Each block marks its own latest round: the newest id among its own `since` and `valuesSince` tags, and nothing else. An earlier round's tags stay in the file and simply stop being marked once a newer round adds to the same block; a round that adds to another block leaves this one's marks where they are (the owner of the lab the marks came from: "Even if in another section we create new options, that will only affect the latest for the new section, but not for the others"). Since kit 0.7.0 there is no `latest` in `lab.config.js`; `LAB.config` names one.
@@ -401,6 +437,13 @@ For a block's own CSS, a probe or a screenshot script. The `data-bl-*` hooks are
 | `.bl-rpane-h` | in a pane | the pane's one-line head; `data-away` carries the "in other shapes" note on Fields while lit |
 | `[data-bl-rrow^=block-]` then `.bl-opts` | Shape and Look tabs, at the top | "The block": a band head (`block-shape`, `block-look`), then the options in the lines that land there (absent when none) |
 | `.bl-opt-away[data-bl-away=<screen id>]`, `button.bl-go[data-bl-go=<screen id>][data-bl-go-opt=<option id>]` | in a band | an option another screen draws, dimmed, and its Go to |
+| `.bl-field[data-bl-row=<field>][data-bl-state=show\|fold\|hide]`, `.bl-off` | Fields tab | (0.8.0) a field's row and the state it is in now; `.bl-off` dims a row whose field is not drawn in full |
+| `.bl-ty > button[data-bl-tyopen=<field>][data-v=size\|font]`, `.bl-ty-auto` | in a Fields row | the field's size and face; `.bl-ty-auto` while it follows the look (the button then shows, dimmed, what the stage draws) |
+| `.bl-tyed[data-bl-tyed=<field>]`: `[data-bl-tyfont]`, `[data-bl-tyunit]`, `input[data-bl-tyrange][data-unit]`, `[data-bl-tysize]` | under the open row | the field's type editor: a face, a unit, the size slider, the size back to Auto |
+| `.bl-opt-ovr`, `.bl-ovr` | in a band | (0.8.0) an option with `type` whose fields the Fields tab set apart, and its **Fields** chip |
+| `.bl-flist > .bl-fg-h[data-bl-lrow=@<group>]`, its `button.bl-batch[data-bl-tyopen=@<group>][data-v=batch]` (`b` the count; `.on` open, `.bl-batch-0` nothing ticked, `.bl-ty-mixed` the ticked differ); `button.bl-batch-x[data-bl-tytick=@<group>][data-v=none]` (0.8.4, only while a row is ticked); `.bl-tyed-list[data-bl-tyed=@<group>]` | Fields tab | (0.8.3) a section's band: how many rows are ticked, and the way into its batch editor under the band; the editor's controls take the key `@<group>` |
+| `.bl-fl-tk > .bl-fl-h > .bl-tk[data-bl-tytick=@<group>][data-v=key:<key>]` (`.on`) and `.bl-fl-t`, the tick and the name on one line (a column's pill and the new mark wrap under the name); `.bl-field.bl-field-col[data-bl-crow=<field>.<column>]` with `.bl-colt` (the column's tag, 0.8.4) | Fields tab | (0.8.3) a row's tick, before its name; a field's second and later column rows (the first carries `data-bl-row`), each with its own `[data-bl-tyopen=<field>.<column>]` |
+| `[data-bl-tc=<column>]` | in a block's field | (0.8.2) the text a list column sets (`U.kv`, `U.tile`: `label`, `value`; `U.chip`: `value`) |
 | `#bl-side`, `body.bl-sided`, `body.bl-side-shut` | page, right of the stage | the Use case panel (block pages only); `bl-side-shut` while folded |
 | `.bl-side-open > header.bl-head` | in the panel | Preview (`[data-bl-rrow=state]`), the stamp (`.bl-side-cap`), the Screen row, `.bl-case[data-bl-rrow=case]` (caseRow), `.bl-opts[data-bl-rrow=shown]` (the `noLine` options) |
 | `.bl-screens[data-bl-rrow=screen]`, `[data-bl-set=screen][data-v=<screen id>]` | in the panel, under Preview | the Screen row (blocks with `screens`); `aria-pressed=true` on the screen on show; `.bl-screen-how` is its how line |

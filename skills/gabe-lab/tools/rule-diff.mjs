@@ -20,7 +20,8 @@ export function modeSnap(LAB, def, view, mode) {
   const _ = LAB._, V = LAB.modeView(view, mode);
   const variant = def.variants.filter((x) => x.id === V.variant)[0] || def.variants[0];
   const out = { mode, variant: variant.id, variantName: variant.name, density: V.density, icons: V.icons, skin: V.skin, opts: {}, order: _.orderNow(def, V) || '', orderRaw: V.order || '',
-    parts: {}, picked: {}, fields: {}, more: (V.fields && V.fields.more) || null };
+    parts: {}, picked: {}, fields: {}, more: (V.fields && V.fields.more) || null, type: {} };
+  Object.keys(V.type || {}).forEach((k) => { const t = _.typeStr(V.type[k]); if (t) out.type[k] = t; });
   Object.keys(V.opts || {}).forEach((k) => { out.opts[k] = V.opts[k]; });
   (def.parts || []).forEach((p) => { if (!p.only || p.only.indexOf(variant.id) >= 0) { out.parts[p.id] = _.styleOf(def, variant, V, p.id); out.picked[p.id] = out.parts[p.id] !== _.baseStyle(variant, p); } });
   def.fields.forEach((f) => {
@@ -66,6 +67,7 @@ export function diffItems(LAB, def, before, after, modes) {
       if (x !== y) out.push(`field ${f.id}: ${x} → ${y}`);
     });
     if (b.more !== a.more) out.push(`more: ${b.more || 'auto'} → ${a.more || 'auto'}`);
+    LAB._.typeKeys(def).forEach((k) => { const x = (b.type || {})[k] || '', y = (a.type || {})[k] || ''; if (x !== y) out.push(`type ${k}: ${x || 'auto'} → ${y || 'auto'}`); });
     per[m] = out;
   });
   return group(per, modes, tagAll);
@@ -107,6 +109,26 @@ export function portItems(LAB, def, after, ruledModes, allModes) {
     const defIcons = def.icons || cfg.iconSets[0].id, sets = LAB.iconSetsFor(def);
     if (a.icons !== defIcons) out.push(`icon set: ${(sets.filter((s) => s.id === a.icons)[0] || { name: a.icons }).name} (default ${(sets.filter((s) => s.id === defIcons)[0] || { name: defIcons }).name})`);
     if (a.skin !== cfg.skins[0].id) out.push(`skin: ${(cfg.skins.filter((s) => s.id === a.skin)[0] || { name: a.skin }).name} — apply its look across the block`);
+    /* a field's type (0.8.0): its size in the unit the owner set it in, and its face by the lab's font name */
+    const typeSay = (t) => { const r = LAB._.typeRead(t).t || {}, fo = r.font ? (cfg.fonts.filter((x) => x.id === r.font)[0] || { name: r.font }) : null; return `${r.size ? ` size ${r.size}` : ''}${fo ? ` face ${fo.name}` : ''}`; };
+    /* a section (a field group; 0.8.1 lists, 0.8.3 every section) whose rows all carry the same type is one item; a list with
+       columns (0.8.2), one item per column so set */
+    const said = {}, keyLabel = (k) => { const tk = LAB._.typeKey(def, k), f = def.fields.filter((x) => x.id === tk.fid)[0], c = f && tk.col ? LAB._.colsOf(def, tk.fid).filter((x) => x.id === tk.col)[0] : null; return f ? f.label + (c ? ` · ${c.name}` : '') : k; };
+    const groups = [];
+    def.fields.forEach((f) => { if (groups.indexOf(f.group) < 0) groups.push(f.group); });
+    groups.forEach((g) => {
+      const fs = def.fields.filter((f) => f.group === g), cs = (def.listCols || {})[g] || [];
+      (cs.length ? cs : [null]).forEach((c) => {
+        const ks = fs.map((f) => (c ? `${f.id}.${c.id}` : f.id)), ts = ks.map((k) => (a.type || {})[k] || '');
+        if (ks.length < 2 || !ts[0] || ts.some((t) => t !== ts[0])) return;
+        ks.forEach((k) => { said[k] = 1; });
+        out.push(`set type: ${c ? `the ${c.name.toLowerCase()} of ` : ''}every row of ${g} (${fs.map((f) => f.label).join(', ')})${typeSay(ts[0])} (the look draws the rest)`);
+      });
+    });
+    LAB._.typeKeys(def).forEach((k) => {
+      const t = (a.type || {})[k]; if (!t || said[k]) return;
+      out.push(`set type: ${keyLabel(k)}${typeSay(t)} (the look draws the rest)`);
+    });
     if (a.orderRaw === 'one') out.push('order: one region - no grouping of the parts');
     else if (a.orderRaw) out.push(`order: arrange the parts in regions ${a.orderRaw}${def.orderRec && a.orderRaw === def.orderRec ? ' (the recommended grouping)' : ''}`);
     per[m] = out;

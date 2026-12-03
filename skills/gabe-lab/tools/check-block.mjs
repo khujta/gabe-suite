@@ -367,8 +367,7 @@ export async function checkBlock(c, def) {
       const row = await page.evaluate(() => {
         const rows = Array.prototype.slice.call(document.querySelectorAll('#bl-rail .bl-field[data-bl-row]')).filter((r) => r.getAttribute('data-bl-row') !== 'more');
         if (!rows.length) return null;
-        const a = rows[0].querySelector('.bl-auto'), st = /bl-s-(show|fold|hide)/.exec(a ? a.className : '');
-        return { f: rows[0].getAttribute('data-bl-row'), auto: st ? st[1] : 'show' };
+        return { f: rows[0].getAttribute('data-bl-row'), auto: rows[0].getAttribute('data-bl-state') || 'show' };
       });
       if (!row) return { ok: false, detail: 'the rail has no field rows' };
       const pin = row.auto === 'hide' ? 'show' : 'hide';
@@ -377,6 +376,84 @@ export async function checkBlock(c, def) {
       const pinSeg = seg.filter((s) => /^pinned:/.test(s))[0] || '', autoSeg = seg.filter((s) => /^auto:/.test(s))[0] || '';
       const ok = new RegExp('(^|\\s)' + row.f.replace(/[.]/g, '\\.') + '=' + pin + '(\\s|$)').test(pinSeg) && autoSeg.indexOf(' ' + row.f + '=') < 0 && l !== base[modes.indexOf((await view()).mode)];
       return { ok, detail: `${row.f}=${pin}: ${clip(l.slice(l.indexOf('|')), 160)}` };
+    });
+    /* a field's size and face (0.8.0): set in the Fields tab, they reach the line under "| type:" and the stage draws them */
+    if (!hasFields) skip('a field\'s size and face reach the line under "| type:" and draw on the stage', 'the block declares no fields');
+    else await guard(B, 'a field\'s size and face reach the line under "| type:" and draw on the stage', async () => {
+      await click('#bl-rail [data-bl-act=rec]');
+      /* the key the row's own buttons set: the field, or with list columns (0.8.2) its first column */
+      const fid = await page.evaluate(() => {
+        const rows = Array.prototype.slice.call(document.querySelectorAll('#bl-rail .bl-field[data-bl-row]')).filter((r) => r.getAttribute('data-bl-row') !== 'more' && r.querySelector('[data-bl-tyopen]'));
+        const on = rows.filter((r) => r.getAttribute('data-bl-state') === 'show')[0] || rows[0];
+        return on ? on.querySelector('[data-bl-tyopen]').getAttribute('data-bl-tyopen') : null;
+      });
+      if (!fid) return { ok: false, detail: 'no Fields row carries the size and face buttons' };
+      await click(`#bl-rail [data-bl-tyopen="${fid}"][data-v="font"]`);
+      const font = await page.evaluate((f) => { const b = document.querySelector(`#bl-rail [data-bl-tyed="${f}"] [data-bl-tyfont]:not([data-v=""])`); return b ? b.getAttribute('data-v') : null; }, fid);
+      if (!font) return { ok: false, detail: `${fid}: its editor drew no face` };
+      await click(`#bl-rail [data-bl-tyed="${fid}"] [data-bl-tyfont][data-v="${font}"]`);
+      /* the slider's release: a size no option is likely to name, so it stays the field's own */
+      await page.evaluate((f) => { const r = document.querySelector(`#bl-rail input[data-bl-tyrange="${f}"]`); if (!r) return; r.value = '1.53125'; r.dispatchEvent(new Event('change', { bubbles: true })); }, fid);
+      await wait(40);
+      const l = await lineNow(), tSeg = l.split(' | ').filter((x) => /^type:/.test(x))[0] || '';
+      const drawn = await page.evaluate((k) => {
+        const tk = LAB._.typeKey(LAB._st.def, k), f = tk.fid || k;
+        const n = Array.prototype.slice.call(document.querySelectorAll(`#bl-stage [data-bl-f="${f}"]`)).filter((x) => !x.closest('.bl-today-frame'))
+          .map((x) => (!tk.col || x.matches(`[data-bl-tc="${tk.col}"]`) ? x : x.querySelector(`[data-bl-tc="${tk.col}"]`))).filter(Boolean)[0];
+        if (!n) return null;
+        const root = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        return Math.abs(parseFloat(getComputedStyle(n).fontSize) - 1.53125 * root) < 0.6;
+      }, fid);
+      const inLine = new RegExp('(^|\\s)' + fid.replace(/[.]/g, '\\.') + '=1\\.53125rem/' + font + '(\\s|$)').test(tSeg);
+      await click('#bl-rail [data-bl-act=rec]');
+      const cleared = !/ \| type:/.test(await lineNow());
+      return { ok: inLine && drawn !== false && cleared, detail: `${fid}: ${clip(tSeg, 90)}; stage ${drawn === null ? 'draws it nowhere here' : drawn ? 'draws it' : 'does NOT draw it'}; Recommended ${cleared ? 'clears it' : 'keeps it'}` };
+    });
+    /* a section's batch (0.8.3): every section's band says how many rows are ticked and opens an editor that sets them all.
+       Rows start unticked; a tick only selects (nothing changes); the batch opens on the biggest size set among the ticked and
+       sets every ticked row; a row left out keeps its own */
+    const secs = await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('#bl-rail .bl-fg-h[data-bl-lrow]'), (hd) => {
+      const k = hd.getAttribute('data-bl-lrow');
+      return { key: k, keys: Array.prototype.map.call(document.querySelectorAll(`#bl-rail .bl-tk[data-bl-tytick="${k}"]`), (b) => b.getAttribute('data-v').slice(4)) };
+    }));
+    const sec = secs.filter((x) => x.keys.length >= 3)[0] || secs.filter((x) => x.keys.length >= 2)[0];
+    if (!sec) skip('a section\'s batch sets the ticked rows', hasFields ? 'no section has two rows' : 'the block declares no fields');
+    else await guard(B, 'a section\'s batch sets the ticked rows', async () => {
+      await click('#bl-rail [data-bl-act=rec]');
+      const key = sec.key, A = sec.keys.slice(0, Math.max(1, Math.min(2, sec.keys.length - 1))), Bk = sec.keys.slice(A.length, A.length + 1);
+      const ticked = async () => page.evaluate((k) => document.querySelectorAll(`#bl-rail .bl-tk.on[data-bl-tytick="${k}"]`).length, key);
+      const count = async () => page.evaluate((k) => { const b = document.querySelector(`#bl-rail [data-bl-tyopen="${k}"][data-v="batch"]`); return b ? b.querySelector('b').textContent : null; }, key);
+      const xOf = async () => page.evaluate((k) => !!document.querySelector(`#bl-rail .bl-batch-x[data-bl-tytick="${k}"]`), key);
+      const startNone = (await ticked()) === 0 && (await count()) === '0' && !(await xOf());
+      for (const k of A) await click(`#bl-rail .bl-tk[data-bl-tytick="${key}"][data-v="key:${k}"]`);
+      const seg = async () => (await lineNow()).split(' | ').filter((x) => /^type:/.test(x))[0] || '';
+      const quiet = !(await seg()) && (await count()) === String(A.length);
+      await click(`#bl-rail [data-bl-tyopen="${key}"][data-v="batch"]`);
+      await page.evaluate((k) => { const r = document.querySelector(`#bl-rail input[data-bl-tyrange="${k}"]`); if (!r) return; r.value = '1.53125'; r.dispatchEvent(new Event('change', { bubbles: true })); }, key);
+      await wait(40);
+      const at = (s, k, v) => new RegExp('(^|\\s)' + k.replace(/[.]/g, '\\.') + '=' + v.replace(/[.]/g, '\\.') + '(/|\\s|$)').test(s);
+      const has = (s, k) => new RegExp('(^|\\s)' + k.replace(/[.]/g, '\\.') + '=').test(s);
+      const s1 = await seg(), aMiss = A.filter((k) => !at(s1, k, '1.53125rem')), bSet = Bk.filter((k) => has(s1, k));
+      /* the biggest: one ticked row set bigger on its own, the batch opens on it */
+      await page.evaluate((k) => LAB.setType(k, 'size', '2rem'), A[A.length - 1]);
+      await wait(40);
+      const big = await page.evaluate((k) => { const o = document.querySelector(`#bl-rail [data-bl-tyed="${k}"] .bl-ty-v`); return o ? o.textContent : ''; }, key);
+      /* a row ticked after changes nothing until the batch is set again */
+      let bQuiet = true;
+      if (Bk.length) { await click(`#bl-rail .bl-tk[data-bl-tytick="${key}"][data-v="key:${Bk[0]}"]`); bQuiet = !has(await seg(), Bk[0]); }
+      const font = await page.evaluate((k) => { const b = document.querySelector(`#bl-rail [data-bl-tyed="${k}"] [data-bl-tyfont]:not([data-v=""])`); return b ? b.getAttribute('data-v') : null; }, key);
+      if (font) await click(`#bl-rail [data-bl-tyed="${key}"] [data-bl-tyfont][data-v="${font}"]`);
+      const s2 = await seg(), fMiss = font ? A.concat(Bk).filter((k) => !new RegExp('(^|\\s)' + k.replace(/[.]/g, '\\.') + '=[^\\s]*/' + font + '(\\s|$)').test(s2)) : [];
+      const rest = sec.keys.slice(A.length + Bk.length).filter((k) => has(s2, k));
+      /* the × after the count (0.8.4) unticks them all and keeps what was set */
+      const xShown = await xOf();
+      if (xShown) await click(`#bl-rail .bl-batch-x[data-bl-tytick="${key}"]`);
+      const xCleared = xShown && (await ticked()) === 0 && (await count()) === '0' && !(await xOf()) && !!(await seg());
+      await click('#bl-rail [data-bl-act=rec]');
+      const cleared = !/ \| type:/.test(await lineNow()) && (await ticked()) === 0;
+      return { ok: startNone && quiet && !aMiss.length && !bSet.length && /^2rem/.test(big) && bQuiet && !fMiss.length && !rest.length && xCleared && cleared,
+        detail: `${key.slice(1)}: ${startNone ? 'starts unticked' : 'does NOT start unticked'}; ticks ${quiet ? 'only select' : 'CHANGE the line'}; batch 1.53125rem ${aMiss.length ? 'missing ' + aMiss.join(' ') : 'on ' + A.length + ' ticked'}${bSet.length ? ', ALSO on ' + bSet.join(' ') : ''}; opens on the biggest "${big}"; ` +
+          `a row ticked after ${bQuiet ? 'waits' : 'changed'}; face ${font || 'none'} ${fMiss.length ? 'missing ' + fMiss.join(' ') : 'on every ticked'}${rest.length ? '; unticked set: ' + rest.join(' ') : ''}; × ${xCleared ? 'unticks all, keeps what was set' : xShown ? 'does NOT untick all, or drops what was set' : 'MISSING'}; Recommended ${cleared ? 'clears' : 'keeps some'}` };
     });
     await guard(B, ruling ? '"Ruled" restores the exact lines and clears the saved ones' : '"Recommended" restores the exact lines and clears the saved ones', async () => {
       await click('#bl-rail [data-bl-act=rec]');
