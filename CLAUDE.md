@@ -91,7 +91,7 @@ The map generators and their surfaces are documented in their design records, no
 | **gabe-init** | 2.3.10 | Project setup: `.kdbp/`, the KDBP hooks, project type, maturity (human-initiated) |
 | **gabe-kdbp** | 1.0.3 | MCP server: a project's `.kdbp/` lifecycle state as read-only tools |
 | **gabe-lab** | 0.7.0 | Block lab for tuning an existing app's UI with its owner: captured Today, variant × density matrix, focus, components, three areas (the top bar with the layout picker last, a settings rail in tabs, a foldable Use case panel at the right), a block on several screens with the Look tab in sections, each block's latest round marked in the rail, a slider for a scale of steps, go-to-it in Focus with a Go back pill, and Undo; decisions come back as lines, rulings and a port checklist |
-| **gabe-lens** | 2.6.0 | Cognitive translation: analogies, maps, constraint boxes, the plain line |
+| **gabe-lens** | 2.7.0 | Cognitive translation: analogies, maps, constraint boxes, the plain line, the software shape |
 | **gabe-map** | 1.5.0 | MCP server: the project's committed codebase map as seventeen tools |
 | **gabe-meme** | 1.2.0 | Persona-matched meme generation and surface wit |
 | **gabe-mockup** | 2.2.0 | Mockup lift SOP over a per-project manifest |
