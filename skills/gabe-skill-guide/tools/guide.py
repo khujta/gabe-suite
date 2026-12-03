@@ -29,8 +29,10 @@ One work dir per guided skill holds `guide.json`, the ledger every number on the
 The page shows what a run of the skill costs (USD, time, what an install adds); the checks, the transcripts and the logs
 stay in the ledger and the evidence book, for a host's dashboard. The ledger's commands are in ledger.py, the opening in
 opening.py, the inside in inside.py.
-The page is then recorded and built by gabe-artifact's narrated engine (narrate-tts.py, narrate-build.py) and gated by
-its verify-*.mjs; see references/page.md. Standard library only.
+The page is then recorded by gabe-voice (voice.py record; a new page says "voice": "queue", operator ruling 2026-12-01),
+built by gabe-artifact's narrated engine (narrate-build.py) and gated by its verify-*.mjs; see references/page.md.
+scaffold keeps a page's voice and rate when narration.json already names them, so a re-scaffold never re-records a
+page in another voice; --voice / --rate change them. Standard library only.
 Exit: 0 done · 1 refused (a stale source, an unwritten script, a number not in the ledger) · 2 usage
 """
 from __future__ import annotations
@@ -417,9 +419,12 @@ def cmd_scaffold(a) -> int:
     (page / "txt").mkdir(parents=True, exist_ok=True)
     (page / "shots").mkdir(exist_ok=True)
     secs = sections(g)
+    # the page's voice: --voice, else the one it was recorded in, else gabe-voice's queue (operator ruling 2026-12-01)
+    was = json.loads((page / "narration.json").read_text(encoding="utf-8")) if (page / "narration.json").is_file() else {}
     narration = {"title": g["title"], "slug": f"{g['skill']}-guide",
                  "description": f"What the {g['skill']} skill can do, how to ask for it, where it is strong and what to watch for.",
-                 "voice": a.voice, "rate": a.rate, "font": g.get("font") or "cm",
+                 "voice": a.voice or was.get("voice") or "queue", "rate": a.rate or was.get("rate") or "+4%",
+                 "font": g.get("font") or "cm",
                  "icons": {"info": INFO, **inside.ICONS, **opening.ICONS, **(g.get("icons") or {})}, "sections": secs}
     (page / "narration.json").write_text(json.dumps(narration, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     parts = [f"""<div class="artifact-page">
@@ -640,8 +645,10 @@ def main() -> int:
     p.add_argument("--log")
     p = sub.add_parser("scaffold")
     p.add_argument("work", type=Path)
-    p.add_argument("--voice", default="en-US-AndrewNeural")
-    p.add_argument("--rate", default="+4%")
+    p.add_argument("--voice", help="\"queue\" (gabe-voice picks the reader), a queue voice such as edge:en-US-AndrewNeural "
+                                   "(pinned); a bare edge-tts name is refused at record since 2026-12-03 (write edge:<name>); "
+                                   "default: the page's own, else queue")
+    p.add_argument("--rate", help="default: the page's own, else +4%%")
     p = sub.add_parser("lint")
     p.add_argument("work", type=Path)
     p = sub.add_parser("evidence")

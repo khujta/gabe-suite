@@ -56,7 +56,8 @@ Copy it as the starting work dir of a new explainer when no earlier one exists.
   "slug": "tier3-operability",              // output file name
   "description": "…",                       // optional — the standalone <meta name="description">
   "lang": "en",                             // optional — the standalone <html lang>
-  "voice": "en-US-AndrewNeural",            // any edge-tts voice — or "kokoro-82m:<name>", the local engine (§4)
+  "voice": "queue",                         // a new explainer: gabe-voice picks the reader from the operator's queue (below)
+                                            // — or any edge-tts voice, or "kokoro-82m:<name>", the local engine (§4)
   "rate": "+4%",                            // edge-tts: a percentage · Kokoro: a speed, "1.0"
   "icons": { "name": "<svg inner markup>" }, // optional, beyond the builder's ~47 Lucide icons
   "ui": "es",                               // optional — the dock's own words: a kit set, or a map of texts (below)

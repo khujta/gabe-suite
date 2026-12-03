@@ -151,7 +151,8 @@ python3 <skill>/tools/guide.py cost <work> <run> <agent.jsonl> [--usd N]   # aga
 python3 <skill>/tools/guide.py scaffold <work>            # page/: narration.json, body.html, page.css, page.js, stubs
 python3 <skill>/tools/guide.py lint <work>                # PASS before any recording
 <venv>/bin/python <artifact>/tools/narrate-tts.py <work>/page --lint-only
-<venv>/bin/python <artifact>/tools/narrate-tts.py <work>/page           # records only what changed
+<venv>/bin/python <voice>/tools/voice.py plan <work>/page    # who would read it and what it spends; spends nothing
+heavy <venv>/bin/python <voice>/tools/voice.py record <work>/page   # in the background; records only what changed
 python3 <artifact>/tools/narrate-build.py <work>/page -o <work>/page/<skill>-guide.html
 python3 <skill>/tools/guide.py evidence <work>            # stops on a changed source
 heavy node <artifact>/tools/verify-artifact-chrome.mjs <work>/page/<skill>-guide.html
@@ -159,7 +160,14 @@ heavy node <artifact>/tools/verify-narration.mjs <work>/page/<skill>-guide.html
 heavy node <artifact>/tools/verify-motion.mjs <work>/page/<skill>-guide.html
 ```
 
-`<artifact>` is gabe-artifact's directory, 1.10.0 or later (Focus, Computer Modern, the pace lint); `<venv>` holds edge-tts (narration.md §4). Scaffold again whenever the ledger
+`<artifact>` is gabe-artifact's directory, 1.10.0 or later (Focus, Computer Modern, the pace lint); `<voice>` is
+gabe-voice's; `<venv>` holds edge-tts and gabe-voice's providers (narration.md §4). A new page says `"voice": "queue"`
+and gabe-voice picks its reader (operator ruling 2026-12-01: everything that does voice goes through gabe-voice);
+`scaffold --voice edge:en-US-AndrewNeural` pins one voice of the queue. `voice.py record` takes one of its recording
+slots and waits up to 30 minutes for one (exit 75 if none frees), so run it in the background. A page scaffolded before
+the ruling keeps its voice and is not moved to the queue (operator 2026-12-03: nothing made before is retrofitted). If it
+is ever recorded again, it names that voice by its queue id (`edge:en-US-AndrewNeural`): `narrate-tts.py` refuses a
+bare edge-tts name since 2026-12-03, and the clips recorded already stay current under the id. Scaffold again whenever the ledger
 changes: the figures follow it; the scripts and the recordings stay unless their spoken words changed.
 
 ## 6 · Size and where it goes

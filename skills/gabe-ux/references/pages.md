@@ -75,6 +75,6 @@ The gate is strictly serial: one browser at a time, never in parallel with other
 
 When `<work>/narrated/<fid>/narration.json` exists, the build writes `body.html`, `page.css` and `page.js` into that folder. Once every clip in the script has its `mp3/`, the build hands the folder to gabe-artifact's recorded engine (`narrate-build.py`), which replaces the plain page with the narrated one.
 
-Record with `gabe-artifact/tools/narrate-tts.py <dir>`. Gate with `verify-narration.mjs` as well.
+The script's `narration.json` says `"voice": "queue"`, and gabe-voice records it (operator 2026-12-01: everything that does voice goes through gabe-voice): `<venv>/bin/python ~/.claude/skills/gabe-voice/tools/voice.py plan <dir>`, then `voice.py record <dir>` in the background (it takes one of two recording slots). Lint first with `gabe-artifact/tools/narrate-tts.py <dir> --lint-only`. Gate with `verify-narration.mjs` as well.
 
 The script's clip paths are relative to the narrated folder, so the work dir must sit where those relative paths resolve. Gabe-artifact's `references/narration.md` is the spec. A narrated page is never the default (H7).

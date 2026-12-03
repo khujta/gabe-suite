@@ -291,6 +291,16 @@ def main():
     if voice.startswith("kokoro-82m:"):
         print(f"narration.json names the local voice {voice!r} — record it with narrate-kokoro.py (this tool speaks edge-tts voices)")
         sys.exit(2)
+    if voice == "queue" or voice.split(":", 1)[0] in ("gemini", "elevenlabs", "cartesia", "edge"):
+        print(f"narration.json says \"voice\": {voice!r}: gabe-voice picks the reader and records the page — "
+              "<venv>/bin/python ~/.claude/skills/gabe-voice/tools/voice.py record <workdir> (this tool speaks edge-tts voices)")
+        sys.exit(2)
+    # the lock (operator 2026-12-03, «lock it», B-091): every recorded voice goes through gabe-voice. A bare edge-tts name is
+    # the same voice as its "edge:" id in gabe-voice's queue file, and a clip this tool sealed stays current under the id
+    print(f"narration.json says \"voice\": {voice!r}: every recorded voice goes through gabe-voice since 2026-12-03 — write "
+          f"\"voice\": \"edge:{voice}\" (the same voice; a clip recorded already stays current, nothing is recorded again), then "
+          "<venv>/bin/python ~/.claude/skills/gabe-voice/tools/voice.py record <workdir>. The lint (--lint-only) still runs here")
+    sys.exit(2)
     try:
         import edge_tts
     except ImportError:

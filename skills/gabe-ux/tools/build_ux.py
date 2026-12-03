@@ -1298,7 +1298,7 @@ def flow_page(fid: str, flow: dict, ev: dict | None, rubric: dict | None, order:
 # ── the narrated build: a flow page read aloud (gabe-artifact recorded engine, H7 — built only where asked) ──────
 # ux/narrated/<fid>/ holds narration.json (sections + "ux": the map's crops and beats) and txt/<clip>.txt (the scripts);
 # this builder writes body.html, page.css and page.js beside them, and narrate-build.py makes the page once
-# narrate-tts.py has recorded every clip. The map is too tall to stay on screen while the voice walks it, so it is cut
+# gabe-voice (voice.py record) has recorded every clip. The map is too tall to stay on screen while the voice walks it, so it is cut
 # into crops of a few rows each; each crop is its own figure, and the beats step all of them.
 NB_TOOL = SKILL / "tools/narrate-build.py"
 NARR_CSS = r"""
@@ -1519,7 +1519,7 @@ def build_narrated(fid: str, flow: dict, ev: dict | None, rubric: dict | None, p
     (wd / "page.js").write_text(JS_HEAD + JS_LINK + JS_CMP + JS_TAIL)
     missing = [s["clip"] for s in cfg["sections"] if not (wd / "mp3" / f'{s["clip"]}.mp3').exists()]
     if missing:
-        print(f"..  {fid} narrated: not recorded yet ({', '.join(missing)}) — record with narrate-tts.py {wd}, then rebuild")
+        print(f"..  {fid} narrated: not recorded yet ({', '.join(missing)}) — record with gabe-voice: voice.py record {wd}, then rebuild")
         return False
     out = UX / page_file(fid, flow)
     r = subprocess.run([sys.executable, str(NB_TOOL), str(wd), "-o", str(out)], capture_output=True, text=True)
